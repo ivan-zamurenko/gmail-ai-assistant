@@ -105,3 +105,14 @@ Operator /find navigation holds at most16 result snapshots in bot memory for up 
 
 ### Owner exception — 2026-11-04 reschedule console
 Explicit owner request allows the validated public consignment number (con_id) alongside local reschedule outcome/emoji. Internal ConsId, customer fields, Notes, auth/session data and raw responses remain prohibited. This exception does not authorize copying real numbers into repository evidence or external logs.
+
+## Private report formats — 2026-11-29
+
+/report and recovered ready reports show a private format picker. Up to16 memory-only
+snapshots bind owner/guild/channel and Administrator access, expire14min after opening,
+and disappear on restart. Format clicks never replay depot operations. Map/POD preparation
+is shared within a snapshot; failed file sends do not invalidate the original picker.
+PDF generation uses only existing report fields and existing map/POD inputs; no external
+PDF service or customer files on disk. Recipient name/mobile are included only when present.
+Phone links allow only normalized7–15 digit numbers; navigation URLs are constructed locally.
+PDF attachments, like existing images, may be manually saved/forwarded and outlive bot cleanup.

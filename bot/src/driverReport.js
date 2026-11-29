@@ -12,7 +12,7 @@ const point = value => value && Number.isFinite(value.lat) && Math.abs(value.lat
 const maps = (path, args) => `https://www.google.com/maps/${path}/?${new URLSearchParams({ api: '1', ...args })}`;
 const button = (id, label) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(ButtonStyle.Secondary);
 
-export async function renderDriverReport(parcel, { resultId, offset = 0, eircode, apiKey } = {}) {
+export async function renderDriverReport(parcel, { resultId, offset = 0, eircode, apiKey, media } = {}) {
   const report = parcel?.report;
   if (report?.version !== 1) throw new Error('Unsupported driver report');
   const common = { allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds };
@@ -34,16 +34,7 @@ export async function renderDriverReport(parcel, { resultId, offset = 0, eircode
   if (!destination) return { ...common,
     content: `Destination Eircode is missing or invalid. Run /report con_id:${clean(report.consNumber)} eircode:<correct Eircode>.`, components: [] };
   const text = buildDriverReportText(report, { eircode });
-  const body = parcel.pod?.body;
-  const pod = typeof body === 'string' && body.length <= 700000 && /^[A-Za-z0-9+/=]+$/.test(body)
-    ? Buffer.from(body, 'base64') : undefined;
-  let map;
-  if (point(report.event?.coords) && typeof apiKey === 'string' && apiKey.trim()) {
-    try {
-      const target = await geocode(destination, apiKey);
-      map = target ? await mapImage(report.event.coords, target, apiKey) : null;
-    } catch { console.warn('[report] MAP_UNAVAILABLE'); }
-  }
+  const { map, pod } = media ?? await prepareDriverReportMedia(parcel, { eircode, apiKey });
   let image;
   try {
     image = new AttachmentBuilder(await composeReportImage({ map, pod }), { name: 'driver-report.jpg' });
@@ -80,7 +71,7 @@ export function buildDriverReportText(report, { eircode } = {}) {
     attempted ? '📦 Attempted delivery' : '📦 Delivery recorded',
     `${attempted ? 'Attempted' : 'Delivered'}: ${clean(event.date)} ${clean(event.time)}`,
     ...(!attempted && event.signature ? [`Signed for by: ${clean(event.signature)}`] : []),
-    attempted ? 'Parcel not confirmed at this location.' : 'Recorded location; confirm the parcel is still there.',
+    ...(attempted ? ['Parcel not confirmed at this location.'] : []),
     ...(gps ? ['', `👉 Navigate to ${attempted ? 'attempted delivery' : 'collection'} point:`, navigate(gps)] : ['Location unavailable']), '',
     '🏠 Deliver to',
     ...[...new Set([a.contact, a.company].filter(Boolean)), ...address].filter(Boolean).map(clean),
@@ -90,4 +81,39 @@ export function buildDriverReportText(report, { eircode } = {}) {
     '', '👉 Navigate to delivery address:', navigate(destination),
   ];
   return lines.join('\n');
+}
+
+/** Optional media is fetched once per private report snapshot, not per output format. */
+export async function prepareDriverReportMedia(parcel, { eircode, apiKey } = {}) {
+  const report = parcel.report;
+  const destination = effectiveEircode(report, eircode);
+  const body = parcel.pod?.body;
+  const pod = typeof body === 'string' && body.length <= 700000 && /^[A-Za-z0-9+/=]+$/.test(body)
+    ? Buffer.from(body, 'base64') : undefined;
+  let map;
+  if (point(report.event?.coords) && typeof apiKey === 'string' && apiKey.trim()) {
+    try {
+      const target = await geocode(destination, apiKey);
+      map = target ? await mapImage(report.event.coords, target, apiKey) : null;
+    } catch { console.warn('[report] MAP_UNAVAILABLE'); }
+  }
+  return { map, pod };
+}
+
+/** One normalized presentation model for the picker and PDF. No guessed contact data. */
+export function reportDetails(report, { eircode } = {}) {
+  if (report?.version !== 1 || report.state !== 'ready' || !['Delivered', 'Carded'].includes(report.event?.type)) throw new Error('Report unavailable');
+  const destination = effectiveEircode(report, eircode);
+  if (!destination) throw new Error('Correct destination Eircode required');
+  const a = report.address ?? {}, event = report.event;
+  const navigate = target => maps('dir', { destination: target, travelmode: 'driving', dir_action: 'navigate' });
+  const gps = point(event.coords);
+  return {
+    consNumber: clean(report.consNumber), parcel: clean(event.parcel), attempted: event.type === 'Carded',
+    date: clean(event.date), time: clean(event.time), signature: clean(event.signature),
+    contact: clean(a.contact), company: clean(a.company), mobile: clean(a.mobile),
+    address: [...(Array.isArray(a.lines) ? a.lines : []), a.town, a.county].map(clean).filter(Boolean),
+    incomplete: a.truncated === true, destination,
+    pointUrl: gps ? navigate(gps) : null, destinationUrl: navigate(destination),
+  };
 }

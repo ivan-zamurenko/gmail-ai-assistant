@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createReportViews } from '../../bot/src/reportViews.js';
+import { createInteractionHandler } from '../../bot/src/interactions.js';
+
+const parcel = () => ({ report: { version: 1, state: 'ready', consNumber: '123456789',
+  event: { parcel: '1', type: 'Delivered', date: '29/11/2026', time: '10:42', coords: { lat: 53, lng: -6 } },
+  address: { contact: 'Synthetic recipient', mobile: '+353000000000', lines: ['1 Example Street'], postCode: 'D02AF30' } } });
+const actor = { user: { id: 'owner' }, guildId: 'guild', channelId: 'channel', memberPermissions: { has: () => true } };
+const ids = payload => payload.components.flatMap(row => row.toJSON().components.map(b => b.custom_id));
+
+test('report formats share one private snapshot and media, with fixed expiry, ownership and no stale output', async () => {
+  let clock = 1000, prepared = 0, payload, denied = 0, rendered = 0, expireDuringRender = false;
+  const views = createReportViews({ now: () => clock, prepareMedia: async () => { prepared++; return { map: null, pod: null }; },
+    renderImage: async (p, options) => { rendered++; assert.equal(p.report.address.contact, 'Synthetic recipient'); assert.equal(options.eircode, 'D01A1F2'); return { content: 'image' }; },
+    renderPdf: async () => { rendered++; if (expireDuringRender) clock += 14*60_000; return { content: 'pdf' }; } });
+  const source = parcel();
+  const card = await views.open(source, actor, { eircode: 'D01A1F2' });
+  assert.equal(prepared, 0, 'format picker does not call Maps');
+  assert.match(JSON.stringify(card.embeds), /Synthetic recipient/);
+  const [pdf, image] = ids(card);
+  source.report.address.contact = 'changed source';
+  const click = { ...actor, customId: image, deferReply: async () => {}, editReply: async p => { payload = p; }, reply: async () => { denied++; } };
+  for (const override of [{ user: { id: 'other' } }, { channelId: 'other' }, { guildId: 'other' }, { memberPermissions: { has: () => false } }]) await views.handle({ ...click, ...override });
+  assert.equal(denied, 4); assert.equal(rendered, 0);
+  await views.handle(click); assert.equal(payload.content, 'image');
+  await views.handle({ ...click, customId: pdf }); assert.equal(payload.content, 'pdf');
+  assert.equal(prepared, 1); assert.equal(rendered, 2);
+  expireDuringRender = true;
+  await views.handle({ ...click, customId: pdf });
+  assert.notEqual(payload.content, 'pdf', 'expiry during generation must not send the attachment');
+  await views.handle(click); assert.equal(denied, 5);
+  views.close();
+});
+
+test('report and recovered report show format picker; format clicks never enqueue or ACK depot again', async () => {
+  let payload, queues = 0, ack = 0;
+  const result = { id: 'synthetic-result', command: 'report', parcel: parcel(), args: {} };
+  const handler = createInteractionHandler({ cfg: { guildId: 'guild' }, enqueueAndWait: async () => { queues++; return result; },
+    acknowledgeResult: async () => { ack++; }, listResults: async () => [result] });
+  const base = { ...actor, commandName: 'report', isChatInputCommand: () => true, isButton: () => false,
+    options: { getString: key => key === 'con_id' ? '123456789' : null }, deferReply: async () => {}, editReply: async p => { payload = p; } };
+  await handler(base);
+  assert.equal(payload.files?.length ?? 0, 0); assert.equal(ids(payload).length, 2); assert.equal(ack, 1);
+  const [pdf, image] = ids(payload);
+  await handler({ ...base, isChatInputCommand: () => false, isButton: () => true, customId: image });
+  assert.equal(payload.files[0].name, 'driver-report.jpg'); assert.match(payload.content, /Synthetic recipient/);
+  await handler({ ...base, isChatInputCommand: () => false, isButton: () => true, customId: pdf });
+  assert.equal(payload.files[0].name, 'driver-report.pdf'); assert.equal(payload.files.length, 1);
+  assert.equal(queues, 1); assert.equal(ack, 1);
+  await handler({ ...base, commandName: 'result' });
+  assert.equal(ids(payload).length, 2); assert.equal(queues, 1); assert.equal(ack, 2);
+});

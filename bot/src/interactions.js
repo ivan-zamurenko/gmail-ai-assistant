@@ -2,6 +2,7 @@ import { createRescheduleViews, rescheduleLines } from './rescheduleViews.js';
 import { createFindViews } from './findViews.js';
 import { todoDisplayText, todoErrorMessage } from './todoService.js';
 import { normEircode } from './geo.js';
+import { createReportViews } from './reportViews.js';
 import { renderDriverReport } from './driverReport.js';
 /** Discord interaction boundary; importing this module never starts a client or Firebase. */
 import { createResultRecovery } from './resultRecovery.js';
@@ -32,8 +33,9 @@ export function createInteractionHandler({
 
   const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: cfg.guildId }) : null;
   const rescheduleViews = createRescheduleViews();
+  const reportViews = createReportViews({ apiKey: cfg.googleMapsApiKey });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: cfg.googleMapsApiKey });
-  const recoverResult = createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg });
+  const recoverResult = createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg });
 
   async function handleInteraction(interaction) {
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
@@ -73,7 +75,8 @@ export function createInteractionHandler({
       return;
     }
     if (reportButton) {
-      await handleReportButton(interaction);
+      if (interaction.customId.startsWith('report:format:')) await reportViews.handle(interaction);
+      else await handleReportButton(interaction);
       return;
     }
     if (recoveryButton || interaction.commandName === 'result') {
@@ -274,7 +277,7 @@ export function createInteractionHandler({
   async function showReport(interaction, result) {
     const report = result.parcel?.report;
     await interaction.editReply(report
-      ? await renderDriverReport(result.parcel, { resultId: result.id, eircode: result.args?.eircode, apiKey: cfg.googleMapsApiKey }) : resultMessage(result));
+      ? await reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }) : resultMessage(result));
     if (report?.state !== 'choose') await acknowledge(interaction, result);
     return report?.state === 'ready';
   }

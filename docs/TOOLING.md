@@ -345,3 +345,14 @@ Sources: [activeTab](https://developer.chrome.com/docs/extensions/develop/concep
 S09-18 update6.3.0.86: owner requested automatic loading. Existing IIFE now registered as static isolated/top-frame content script matching only https://discord.com/channels/* at document_idle; popup activation module/UI and activeTab removed. No broader host match. Login-to-channels SPA transition may require one reload; browser site-access policy still applies.
 
 Find map adapter scanMapImage uses existing guarded Maps Static request with one red scan marker, fixed zoom17, no geocoding/destination route. /report mapImage remains unchanged. Optional per-scan coords require extension6.3.0.87; old payload safely omits selected map.
+
+## S09-19 PDF reports — 2026-11-29
+
+Local PDFKit 0.17.2 (pinned for current Node20.14 compatibility; latest0.21 dependencies
+require newer Node) renders selectable Unicode text and URI annotations without HTML,
+browser or remote rendering. Noto Sans Regular/Bold are bundled under SIL OFL in
+bot/assets/fonts; source: https://github.com/notofonts/noto-fonts/tree/main/hinted/ttf/NotoSans.
+PDF uses bounded normalized sharp raster input, contain without crop, readable pagination
+and no real-data filesystem cache. Files are capped at8MiB; text16000 characters/pages16.
+Official docs: https://pdfkit.org/docs/text.html, https://pdfkit.org/docs/images.html,
+https://pdfkit.org/docs/annotations.html. Font license shipped alongside assets.

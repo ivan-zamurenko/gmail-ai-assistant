@@ -1,0 +1,70 @@
+/** Private, short-lived presentation snapshots. Format clicks never enqueue depot work. */
+import { randomUUID } from 'node:crypto';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { renderDriverReport, prepareDriverReportMedia, reportDetails } from './driverReport.js';
+
+const TTL = 14 * 60_000, LIMIT = 16;
+async function pdfPayload(parcel, options) {
+  const { composeReportPdf } = await import('./reportPdf.js');
+  const { AttachmentBuilder } = await import('discord.js');
+  return { content: '📄 Driver report · PDF', files: [new AttachmentBuilder(await composeReportPdf(parcel.report, options), { name: 'driver-report.pdf' })], allowedMentions: { parse: [] } };
+}
+export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = prepareDriverReportMedia,
+  renderImage = renderDriverReport, renderPdf = pdfPayload } = {}) {
+  const sessions = new Map();
+  const drop = id => { clearTimeout(sessions.get(id)?.timer); sessions.delete(id); };
+  const sweep = () => { for (const [id, state] of sessions) if (now() >= state.expires) drop(id); };
+  return {
+    async open(parcel, interaction, options = {}) {
+      if (parcel.report?.state !== 'ready') return renderDriverReport(parcel, options);
+      const data = reportDetails(parcel.report, options);
+      if (Buffer.byteLength(JSON.stringify(parcel), 'utf8') > 1024 * 1024) throw new Error('Report too large');
+      sweep();
+      while (sessions.size >= LIMIT) drop(sessions.keys().next().value);
+      const id = randomUUID();
+      const created = Number.isFinite(interaction.createdTimestamp) ? interaction.createdTimestamp : now();
+      const state = { parcel: globalThis.structuredClone(parcel), eircode: options.eircode,
+        owner: interaction.user.id, guild: interaction.guildId, channel: interaction.channelId,
+        expires: Math.min(now(), created) + TTL, busy: false, media: null };
+      sessions.set(id, state);
+      state.timer = setTimeout(() => drop(id), Math.max(0, state.expires - now())); state.timer.unref?.();
+      const clip = value => value.length > 900 ? `${value.slice(0, 897)}…` : value;
+      const embed = new EmbedBuilder().setColor(0x5865f2).setTitle('📦 Parcel recovery & redelivery')
+        .setDescription(`**Consignment:** ${data.consNumber} · **Parcel:** ${data.parcel}`)
+        .addFields(
+          { name: data.attempted ? '📍 Attempted delivery' : '📍 Delivery recorded', value: `${data.date} · ${data.time}\n\u200b` },
+          { name: '🏠 Deliver to', value: clip([data.contact, data.company !== data.contact ? data.company : '', ...data.address,
+            `Eircode: ${data.destination}`, data.mobile ? `Phone: ${data.mobile}` : ''].filter(Boolean).join('\n')) },
+        ).setFooter({ text: 'Choose a format to share with the driver.' });
+      const button = (format, label, style) => new ButtonBuilder().setCustomId(`report:format:${id}:${format}`).setLabel(label).setStyle(style);
+      return { content: '', embeds: [embed], files: [], attachments: [], allowedMentions: { parse: [] }, components: [new ActionRowBuilder().addComponents(
+        button('pdf', '📄 PDF report', ButtonStyle.Primary), button('image', '📷 Image + text', ButtonStyle.Secondary))] };
+    },
+    async handle(interaction) {
+      sweep();
+      const match = /^report:format:([a-f0-9-]{36}):(pdf|image)$/.exec(interaction.customId ?? '');
+      const state = match && sessions.get(match[1]);
+      if (!state || state.owner !== interaction.user?.id || state.guild !== interaction.guildId || state.channel !== interaction.channelId
+          || !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+        await interaction.reply({ content: 'Report view expired or unavailable. Use /report again.', flags: MessageFlags.Ephemeral }); return;
+      }
+      if (state.busy) {
+        await interaction.reply({ content: 'A report is being prepared. Please wait.', flags: MessageFlags.Ephemeral }); return;
+      }
+      state.busy = true;
+      try {
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        const options = { eircode: state.eircode, apiKey };
+        if (!state.media) state.media = await prepareMedia(state.parcel, options);
+        const payload = await (match[2] === 'pdf' ? renderPdf : renderImage)(state.parcel, { ...options, media: state.media });
+        if (now() >= state.expires || sessions.get(match[1]) !== state) throw new Error('Report expired');
+        await interaction.editReply(payload);
+      } catch {
+        console.warn('[report] FORMAT_UNAVAILABLE');
+        try { await interaction.editReply({ content: 'Unable to prepare this format. Try Image + text, or use /report if the view expired.', files: [], attachments: [], embeds: [] }); }
+        catch { console.warn('[report] FORMAT_NOTICE_FAILED'); }
+      } finally { state.busy = false; }
+    },
+    close() { for (const id of sessions.keys()) drop(id); },
+  };
+}

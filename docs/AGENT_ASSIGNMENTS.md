@@ -175,3 +175,6 @@ Owner verified synthetic WhatsApp Web workflow. discord_owner/root integrates lo
 
 ### S09-18 Discord Web buttons
 Owner approved extension copy helper. extension_owner/root implementation; discord_copy_review read-only. Total59 tasks. No bot/queue/rules changes; work-PC extension update and live DOM/CORS check pending.
+
+### S09-19 — dual-format driver report, 2026-11-29
+Owner approved PDF and image+text picker, recipient/phone and spaced layout. discord_owner/root sole writer; report_review read-only. Current roadmap60 tasks. Bot-only runtime change; live activation separate.

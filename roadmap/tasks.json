@@ -1203,6 +1203,24 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-19",
+      "title": "Driver report: PDF та Image + text з приватним вибором формату",
+      "stage": "S09",
+      "depends_on": [
+        "S09-15",
+        "S09-18"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-19.md",
+      "context": [
+        "bot/src/driverReport.js",
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

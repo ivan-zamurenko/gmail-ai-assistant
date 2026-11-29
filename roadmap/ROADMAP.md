@@ -142,6 +142,8 @@ Provider выбирает владелец; schema и hostile synthetic cases м
 | [S09-12](tasks/S09-12.md) | Провести разрешённый пилот существующего бота | S09-03, S09-04, S09-05, S09-06, S09-07, S09-08, S09-09 | G_DISCORD_ACCESS, G_TEST_ACCOUNTS, G_PRIVACY, G_DEPOT_POLICY |
 | [S09-13](tasks/S09-13.md) | Англомовний driver report: delivery point, правильна адреса, POD і Maps; без історії сканів | S09-02, S09-04, S09-06 | Offline без gates; live — окремий допуск |
 
+| [S09-19](tasks/S09-19.md) | Приватна картка вибору PDF / Image + text, контакти й клікабельна навігація | S09-15, S09-18 | Offline; runtime activation separate |
+
 ## Границы готовности
 
 Все команды бота и фактические limitations — [Discord](../docs/discord-bot.md). Contract/rules/delivery — [queue](../docs/queue-contract.md). Новые test paths — будущая реализация, не уже пройденные проверки.

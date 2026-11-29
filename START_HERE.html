@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 129 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 130 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">README.md<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S06-03 done — 2026-11-05<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-19 complete offline — 2026-11-29<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -127,8 +127,9 @@
 <a class="nav" href="#doc-124" data-target="doc-124">S09-16 — Auto-delete all bot replies<small>roadmap/tasks/S09-16.md</small></a>
 <a class="nav" href="#doc-125" data-target="doc-125">S09-17 — Two-button WhatsApp export<small>roadmap/tasks/S09-17.md</small></a>
 <a class="nav" href="#doc-126" data-target="doc-126">S09-18 — Discord Web copy buttons<small>roadmap/tasks/S09-18.md</small></a>
-<a class="nav" href="#doc-127" data-target="doc-127">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-128" data-target="doc-128">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-127" data-target="doc-127">S09-19 — Dual-format driver report<small>roadmap/tasks/S09-19.md</small></a>
+<a class="nav" href="#doc-128" data-target="doc-128">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-129" data-target="doc-129">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -357,6 +358,15 @@ For easier WhatsApp Web transfer, open the report attachment `open-for-whatsapp.
 Discord Web copy buttons: update the extension, open the Discord chat, click DPD extension → “Увімкнути копіювання report у Discord”. Use the two buttons beside report to copy image then caption. Re-enable after page refresh. This requires Chrome Web Discord, not the desktop Discord application; HTML export remains available as fallback.
 
 Owner update2026-11-03: HTML report export has been removed. Use the extension copy buttons in Discord Web; unusually long reports still attach complete .txt text. Earlier HTML-export instructions describe retired behavior.
+
+### Driver report formats — 2026-11-29
+
+Ready `/report` now opens a private Discord card with **PDF report** and **Image + text**.
+PDF is one document with clickable navigation, optional recipient name/phone, source map
+and POD. Long addresses flow onto extra pages. Image + text retains the existing caption,
+JPEG and Discord Web copy controls. Both formats use the same selected parcel/event snapshot;
+format buttons expire after14minutes and never rerun depot work. Forward files manually in
+WhatsApp. New bot0.3.0 requires runtime restart; extension/commands/rules unchanged.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -1260,6 +1270,10 @@ S09-09). Перед кожним PATCH — перевірка змін і кол
 ## Mail channel — 2026-11-05
 
 With `mailChannelId` in `bot/config/local.js` the bot polls every 2 minutes (`mail_check`) and posts each new depot22 message once to that channel: 📖 read (ephemeral full text), ✉️ AI reply (grounded `/reply` proposal), ✅ handled (Gmail label `AI-Read`, card edited). `/mail` (Administrator, ephemeral) checks now and lists open mail with jump links. Extension/auth problems are announced once and recovery once. Nothing is sent.
+
+## Always-on start on the Mac — 2026-11-06
+
+The bot runs as the LaunchAgent `com.dpd.assistant-bot` (`~/Library/LaunchAgents`, local, not in Git): starts at login, restarts on crash, log `~/Library/Logs/dpd-bot.log`. Control with `dpd-bot start|stop|restart|status|logs` (`~/.local/bin/dpd-bot`). Do not use `npm start` alongside it (its `prestart` kills the agent process and a second bot starts). `node` needs macOS Files and Folders access to Documents.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -1930,6 +1944,8 @@ Provider выбирает владелец; schema и hostile synthetic cases м
 | [S09-12](tasks/S09-12.md) | Провести разрешённый пилот существующего бота | S09-03, S09-04, S09-05, S09-06, S09-07, S09-08, S09-09 | G_DISCORD_ACCESS, G_TEST_ACCOUNTS, G_PRIVACY, G_DEPOT_POLICY |
 | [S09-13](tasks/S09-13.md) | Англомовний driver report: delivery point, правильна адреса, POD і Maps; без історії сканів | S09-02, S09-04, S09-06 | Offline без gates; live — окремий допуск |
 
+| [S09-19](tasks/S09-19.md) | Приватна картка вибору PDF / Image + text, контакти й клікабельна навігація | S09-15, S09-18 | Offline; runtime activation separate |
+
 ## Границы готовности
 
 Все команды бота и фактические limitations — [Discord](../docs/discord-bot.md). Contract/rules/delivery — [queue](../docs/queue-contract.md). Новые test paths — будущая реализация, не уже пройденные проверки.
@@ -2104,7 +2120,22 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S06-03 done — 2026-11-05</h1><pre class="markdown"># S06-03 done — 2026-11-05
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 complete offline — 2026-11-29</h1><pre class="markdown"># S09-19 complete offline — 2026-11-29
+
+Task / role / session: S09-19 / discord_owner + integrator / root-report-2026-11-29.
+Implementation complete; no active product writer. report_review ACCEPT.
+Branch codex; base a27bc6ecc676ac5faafbb30278a71dd47c85c3f4.
+Bot0.3.0/root1.1.87: spaced private PDF/Image + text picker, shared selected snapshot,
+local clickable Unicode PDF with recipient/mobile, no Delivered disclaimer.
+Extension/queue/rules/command schema unchanged. No live operation or restart.
+Evidence: .workflow/evidence/S09-19.json; full295/295 PASS7; actual synthetic PDF
+render/text/link inspection, long address pagination and independent mutation review.
+Next: scoped commit/push; owner runtime decision pending; Discord/mobile smoke afterward.
+Pre-existing WORKLOG/SECURITY-WORKLOG entries preserved outside this commit.
+
+---
+
+# S06-03 done — 2026-11-05
 
 Copilot; no active writer. Synthetic AI proposal evaluation: 8-case corpus, evaluator with separate critical count (false date, send/action claim, commitment, unsafe route), fixtures-only runner. Thresholds owner-approved: critical 0, pass ≥ 0.9. No product change, no version bump.
 G_AI_PROVIDER (local Ollama) and G_PRIVACY approved 2026-11-05. Next: S06-01.
@@ -3296,6 +3327,15 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-11-05 Copilot — /reply (bot 0.2.33): FIND facts → masked email → local qwen2.5:7b → grounding guard → ephemeral proposal, no send. Tests 4/4; live synthetic 3 cases: invented &quot;tomorrow 06/11&quot; rejected. Next: register + restart, owner tries /reply.
 - 2026-11-05 Copilot — Mail channel: ext 6.3.0.111 mail_check/mail_mark (Gmail read + AI-Read label, no send), bot 0.2.34 polls every 2 min → #emails-📩 cards (📖/✉️/✅) + /mail; root 1.1.82. Next: owner installs ext on work PC, authorizes Gmail in popup, sends test mail.
 - 2026-11-05 Copilot — Mail read personal account (Chrome profile) → paused polling, wiped cache. Ext 6.3.0.112: separate work-mailbox sign-in with account check; bot 0.2.35 compact card with expand. Next: owner creates Web OAuth client, gives client ID + depot22 address.
+- 2026-11-06 Copilot — mail channel: 🗑 hide button on cards and notices (deletes the Discord message only; Gmail untouched; hidden mail leaves /mail). Bot 0.2.36.
+- 2026-11-06 Copilot — Goods Held skipped next day: real depot note has author/&quot;Reschedule requested by customer.&quot; prefix and final period. RED 20/21 → GREEN 21/21; policy IE-reschedule-2026-11-06.1; ext 6.3.0.113.
+- 2026-11-06 Copilot — Goods Held still skipped: notes URL built in a variable and notes are .form-row, so notes were always empty. RED 21/22 → GREEN 22/22; policy IE-reschedule-2026-11-06.2; ext 6.3.0.114.
+- 2026-11-06 Copilot — Owner: Pending needs CAD today; NearRoute alone → SKIP. Tests updated per decision (RED → GREEN 23/23); policy IE-reschedule-2026-11-06.3; ext 6.3.0.115.
+
+- 2026-11-29 root — approved implementation: S09-15 dual-format report, spaced picker/PDF, optional recipient/phone, remove Delivered disclaimer; root sole writer/report_review read-only. Current code and access/recovery inspected; next minimal test-first regressions. No live calls.
+- 2026-11-29 root — S09-15 test-first: RED2/5 (removed-line expectation and absent PDF/views modules), implemented private picker/shared media/local PDF; focused18/18. Existing Eircode assertion moved to embed payload per approved UI. Next independent review, synthetic PDF inspection and full gates.
+- 2026-11-29 root — roadmap bookkeeping: assigned new S09-19 for dual-format follow-up; S09-15 remains historically done so completed dependent tasks stay valid. Layout regression RED0/1 reproduces unnecessary second page; fix and visual review next.
+- 2026-11-29 root — S09-19 completed offline: PDF/image picker, shared bounded private snapshot, recipient/mobile and clickable Unicode PDF. Full295/295 PASS7; reviewer ACCEPT; actual1page/long3page PDF inspected; orphan-heading regression mutation-sensitive. Bot0.3.0/root1.1.87; no runtime activation. Next scoped commit/push and owner runtime decision.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -3612,6 +3652,9 @@ Owner verified synthetic WhatsApp Web workflow. discord_owner/root integrates lo
 
 ### S09-18 Discord Web buttons
 Owner approved extension copy helper. extension_owner/root implementation; discord_copy_review read-only. Total59 tasks. No bot/queue/rules changes; work-PC extension update and live DOM/CORS check pending.
+
+### S09-19 — dual-format driver report, 2026-11-29
+Owner approved PDF and image+text picker, recipient/phone and spaced layout. discord_owner/root sole writer; report_review read-only. Current roadmap60 tasks. Bot-only runtime change; live activation separate.
 </pre></article>
 <article id="doc-29" tabindex="-1" hidden><p class="path"><a href="docs/ai-boundary.md">docs/ai-boundary.md</a></p><h1>AI-подсистема: отделить планы от работающей интеграции</h1><pre class="markdown"># AI-подсистема: отделить планы от работающей интеграции
 
@@ -4769,6 +4812,27 @@ Owner wants depot22 mail visible in Discord. Approved: every unread Inbox messag
 ## MAIL-IN-DISCORD amendment 2026-11-05 — work mailbox only
 
 The first live run read the Chrome profile account (owner&#39;s personal mail) instead of depot22; polling was paused and the bot cache deleted. Owner chose option B: the extension signs in to the work Gmail separately from the Chrome account (`launchWebAuthFlow`, Web OAuth client, scope `gmail.modify`, `login_hint` = configured `gmailAccount`). Every new token is accepted only if Gmail&#39;s profile confirms that exact address; any other account is refused and never read. Queue mail tasks never open a sign-in window; the owner signs in from the popup (&quot;Увійти в робочу пошту&quot;). Card format per owner: sender name, subject, first sentences; 📖 expands/collapses in place.
+
+## GOODS-HELD-NOTE-FORMAT 2026-11-06 — owner approved
+
+Live case: a Goods Held parcel rescheduled by us the day before was skipped the next day because the real depot note reads &quot;&lt;Name&gt;, Depot NN PLACE - Reschedule requested by customer. Del. date changed FROM 05/11/26 TO 06/11/26.&quot; while the rule required the bare phrase. Owner chose the narrow fix: accept the optional depot author prefix, optional &quot;- &quot;, optional &quot;Reschedule requested by customer.&quot; and an optional final period; any other prefix (e.g. &quot;NOT&quot;, &quot;Customer refused.&quot;) still SKIPs; the TO date must still be today. Policy version IE-reschedule-2026-11-06.1.
+
+Follow-up 2026-11-06 (owner page dump): the notes were never read at all. The real page builds the notes URL in a variable (`urlConNotes = &#39;…ConsId=&#39; + consReq + &#39;&amp;rnd=&#39; + my_num + &#39;&amp;UID=…&#39;; $(&quot;#ConsignmentsNotes&quot;).load(urlConNotes)`) and renders each note as a `.form-row` (&quot;DD/MM/YYYY HH:MM &lt;Name&gt;, Depot NN PLACE - &lt;text&gt;&quot;), not table cells. `getNotes` now rebuilds that URL from the same script and reads normalized form rows; the note rule also allows the leading date/time. Same narrow prefix list; policy IE-reschedule-2026-11-06.2.
+
+## CAD-REQUIRED 2026-11-06 — owner decision (supersedes NearRoute-alone of 2026-11-04)
+
+Live case: a Pending parcel whose only today scan was NearRoute was rescheduled. Owner: a Pending parcel is rescheduled only with a CAD scan today (latest scan CAD or NearRoute after that CAD, nothing later such as OFD/Delivered); NearRoute without CAD today → SKIP &quot;NearRoute today without CAD scan&quot;. Goods Held: reschedule when the notes show yesterday&#39;s change to today (existing note rule). Owner reconfirmed (same day): the mixed-series rule (one parcel OFD/Delivered, another still in depot with CAD today → whole series) and the cancelled-OFD rule (OFD then Cancelled OFD, never returned to depot → reschedule, no CAD needed) both stay. Policy IE-reschedule-2026-11-06.3.
+
+## REPORT-FORMATS-2026-11-29 — owner approved
+
+/report shows a compact, spaced Discord embed with PDF report (primary) and Image + text
+(secondary) buttons. Both formats use the same selected parcel/event snapshot and manual
+Eircode override. PDF includes actual source map/POD without crop, full address, recipient
+name and phone when present, and clickable navigation; long text flows onto extra pages.
+Existing image+text/clipboard path remains available. Remove only the Delivered disclaimer
+&quot;Recorded location; confirm the parcel is still there.&quot; Preserve truthful event labels and
+Carded uncertainty. English driver content; manual WhatsApp forwarding; no automatic send.
+Implementation authorized here, no bot restart/deploy/command registration requested.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7131,6 +7195,16 @@ Fixtures are synthetic; no provider call. See `docs/ai-evaluation.md`.
 `test/gmail/inbox.test.js`: the Inbox query excludes `AI-Read`, reading uses only GET, handling only adds the label (no send/draft/trash, no UNREAD change). `test/bot/mailWatch.test.js`: each message is posted once across polls; an error is announced once and recovery once; AI reply button only with exactly one consignment.
 
 `test/gmail/mailAuth.test.js` (2026-11-05): a token for any account other than the configured work mailbox is refused and not cached; queue refresh is non-interactive with `login_hint`; missing config fails closed. `test/bot/mailWatch.test.js` also covers the collapsed card (name, subject, first sentences; address only when expanded).
+
+## S09-19 dual-format report — 2026-11-29
+
+Existing driverReport regression requires recipient/phone and removes only the owner-rejected
+Delivered disclaimer. reportViews tests protect private fixed-lifetime owner/guild/channel/admin
+snapshots, shared media, post-render expiry, format clicks without depot replay/ACK, and /result
+picker recovery. reportPdf tests generate actual PDFs: embedded Unicode fonts, two exact Maps
+URI annotations, safe optional tel link, manual Eircode, missing/corrupt media and multipage
+long address. Synthetic only; desktop PDF text/render inspection complements the unit tests.
+Actual Discord card spacing and mobile PDF/WhatsApp link handling require owner smoke.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -12608,7 +12682,26 @@ Owner approved extension approach to avoid downloading HTML. extension_owner/roo
 4. Singleton observer handles current/new/removed/changed rendered rows without duplicate controls or retained history; safe status on failures. Existing depot/runtime guard unchanged.
 5. Minimal synthetic regressions first, IIFE artifact parse, full gates/docs/version/commit/push. Real Discord DOM/CORS/clipboard owner verification after installing updated dist; no claim live browser success.
 </pre></article>
-<article id="doc-127" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-127" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-19.md">roadmap/tasks/S09-19.md</a></p><h1>S09-19 — Dual-format driver report</h1><pre class="markdown"># S09-19 — Dual-format driver report
+
+Owner approved 2026-11-29; discord_owner/root sole writer, report_review read-only.
+Depends on S09-15/S09-18; status only in .workflow/state.json.
+
+## Acceptance
+
+1. Ready /report and recovered reports show a private spaced embed with PDF report
+   (primary) and Image + text (secondary). Format clicks never re-enqueue depot work.
+2. Both outputs share the exact selected parcel/event/Eircode snapshot and prepared
+   media. Name/phone appear when present; remove the owner-rejected Delivered disclaimer.
+3. Local PDF has clickable navigation/phone, bundled Unicode font, complete address,
+   real media without crop/metadata, explicit missing-media text and readable pagination.
+4. Private snapshot enforces author/guild/channel/admin, fixed14min expiry, bounded
+   count and bytes; no PII logs/disk cache. Existing selection/ACK/recovery and copy survive.
+5. Minimal test-first regression, actual synthetic PDF visual review, independent review,
+   full gates/docs/versions/evidence and scoped commit/push. No runtime activation,
+   WhatsApp API, send, command registration or live depot operation in this assignment.
+</pre></article>
+<article id="doc-128" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -12677,7 +12770,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-128" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-129" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

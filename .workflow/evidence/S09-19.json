@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-19",
+  "outcome": "passed",
+  "base_sha": "a27bc6ecc676ac5faafbb30278a71dd47c85c3f4",
+  "branch": "codex",
+  "completed_on": "2026-11-29",
+  "scope": "Private PDF/image format picker; same selected snapshot/media, name/mobile, Unicode clickable local PDF, spacing and owner-requested Delivered disclaimer removal. Extension and queue unchanged.",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/driverReport.test.js test/bot/reportViews.test.js test/bot/reportPdf.test.js",
+      "exit_code": 1,
+      "result": "2 passed, 3 failed: removed disclaimer expectation and missing new modules"
+    },
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/reportPdf.test.js",
+      "exit_code": 1,
+      "result": "Typical full media report unexpectedly2pages; layout fixed. Reviewer mutation removes photo-block ensure and reproduces heading/image split."
+    },
+    {
+      "phase": "green",
+      "command": "node tools/checks.mjs",
+      "exit_code": 0,
+      "result": "PASS7: lint,295/295 tests,build,artifacts,roadmap,docs links,diff"
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "command": "Synthetic actual PDF generated with production composeReportPdf, rendered/text extracted with macOS PDFKit via Swift (module cache in /tmp)",
+      "details": "Typical complete report1page; Unicode recipient and phone correct;2Maps URI annotations+tel; long address3pages including final Ukrainian sentinel. Source pixels contained. Actual preview inspected."
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "command": "Independent report_review",
+      "details": "ACCEPT; focused7/7 final, earlier20/20 broader. Orphan-heading regression mutation sensitivity verified in-memory."
+    }
+  ],
+  "untested": [
+    "Real Discord embed/button rendering and clipboard after private format reply",
+    "Mobile PDF link opening/WhatsApp forwarding",
+    "Real depot/Maps/POD source data for new format"
+  ],
+  "external_effects": [
+    "Downloaded pinned PDFKit dependency and OFL Noto fonts; no customer data",
+    "No bot restart, command registration, WhatsApp/email send, deploy or depot mutation"
+  ],
+  "versions": {
+    "root": "1.1.87",
+    "bot": "0.3.0",
+    "extension": "unchanged"
+  },
+  "next_step": "Commit/push codex; activate only after owner runtime instruction, then fresh /report and manual mobile smoke"
+}

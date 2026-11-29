@@ -50,6 +50,9 @@ test('driver report uses effective Eircode, current-location routes and optional
   const output = await renderDriverReport({ report });
   assert.match(output.content, /Delivery recorded/);
   assert.match(output.content, /Signed for by: Synthetic signer/);
+  assert.match(output.content, /Synthetic recipient/);
+  assert.match(output.content, /Phone: \+353000000000/);
+  assert.doesNotMatch(output.content, /Recorded location; confirm the parcel is still there/);
   assert.doesNotMatch(output.content, /History|hidden@example|Goods Held/);
   const routes = output.content.match(/https:\/\/www.google.com\/maps\/dir\/\?\S+/g).map(route => new URL(route));
   assert.equal(routes.length, 2);
@@ -139,7 +142,7 @@ test('report choices retain recovery state, check ownership, and acknowledge onl
   assert.deepEqual(calls.ack, ['selected-id', 'synthetic-id']);
   assert.deepEqual(calls.queue.at(-1).args.selection, selection(delivered));
   assert.equal(calls.queue.at(-1).args.eircode, 'D01A1F2');
-  assert.match(calls.edit.at(-1).content, /D01A1F2/);
+  assert.match(JSON.stringify(calls.edit.at(-1)), /D01A1F2/);
   const recovery = createResultRecovery({ listResults: async () => [record], acknowledgeResult: async id => calls.ack.push(id), cfg: {} });
   await recovery({ ...base, isButton: () => false, options: { getString: () => '123456789' } });
   assert.equal(calls.ack.length, 2, 'recovered choices remain unacknowledged');
@@ -148,7 +151,7 @@ test('report choices retain recovery state, check ownership, and acknowledge onl
   const recoverReady = createResultRecovery({ listResults: async () => [ready], acknowledgeResult: async id => calls.ack.push(id), cfg: {} });
   await recoverReady({ ...base, isButton: () => false, options: { getString: () => '123456789' } });
   assert.deepEqual(calls.ack.slice(-2), ['recovered-id', 'synthetic-id']);
-  assert.match(calls.edit.at(-1).content, /D01A1F2/);
+  assert.match(JSON.stringify(calls.edit.at(-1)), /D01A1F2/);
   const queued = calls.queue.length;
   await handler({ ...base, commandName: 'report', isChatInputCommand: () => true, options: { getString: key => key === 'eircode' ? 'zz0000' : '123456789' } });
   assert.equal(calls.queue.length, queued);

@@ -186,3 +186,12 @@ For easier WhatsApp Web transfer, open the report attachment `open-for-whatsapp.
 Discord Web copy buttons: update the extension, open the Discord chat, click DPD extension → “Увімкнути копіювання report у Discord”. Use the two buttons beside report to copy image then caption. Re-enable after page refresh. This requires Chrome Web Discord, not the desktop Discord application; HTML export remains available as fallback.
 
 Owner update2026-11-03: HTML report export has been removed. Use the extension copy buttons in Discord Web; unusually long reports still attach complete .txt text. Earlier HTML-export instructions describe retired behavior.
+
+### Driver report formats — 2026-11-29
+
+Ready `/report` now opens a private Discord card with **PDF report** and **Image + text**.
+PDF is one document with clickable navigation, optional recipient name/phone, source map
+and POD. Long addresses flow onto extra pages. Image + text retains the existing caption,
+JPEG and Discord Web copy controls. Both formats use the same selected parcel/event snapshot;
+format buttons expire after14minutes and never rerun depot work. Forward files manually in
+WhatsApp. New bot0.3.0 requires runtime restart; extension/commands/rules unchanged.

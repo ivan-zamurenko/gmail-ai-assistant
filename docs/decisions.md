@@ -407,3 +407,14 @@ Follow-up 2026-11-06 (owner page dump): the notes were never read at all. The re
 ## CAD-REQUIRED 2026-11-06 — owner decision (supersedes NearRoute-alone of 2026-11-04)
 
 Live case: a Pending parcel whose only today scan was NearRoute was rescheduled. Owner: a Pending parcel is rescheduled only with a CAD scan today (latest scan CAD or NearRoute after that CAD, nothing later such as OFD/Delivered); NearRoute without CAD today → SKIP "NearRoute today without CAD scan". Goods Held: reschedule when the notes show yesterday's change to today (existing note rule). Owner reconfirmed (same day): the mixed-series rule (one parcel OFD/Delivered, another still in depot with CAD today → whole series) and the cancelled-OFD rule (OFD then Cancelled OFD, never returned to depot → reschedule, no CAD needed) both stay. Policy IE-reschedule-2026-11-06.3.
+
+## REPORT-FORMATS-2026-11-29 — owner approved
+
+/report shows a compact, spaced Discord embed with PDF report (primary) and Image + text
+(secondary) buttons. Both formats use the same selected parcel/event snapshot and manual
+Eircode override. PDF includes actual source map/POD without crop, full address, recipient
+name and phone when present, and clickable navigation; long text flows onto extra pages.
+Existing image+text/clipboard path remains available. Remove only the Delivered disclaimer
+"Recorded location; confirm the parcel is still there." Preserve truthful event labels and
+Carded uncertainty. English driver content; manual WhatsApp forwarding; no automatic send.
+Implementation authorized here, no bot restart/deploy/command registration requested.

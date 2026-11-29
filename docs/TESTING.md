@@ -1306,3 +1306,13 @@ Fixtures are synthetic; no provider call. See `docs/ai-evaluation.md`.
 `test/gmail/inbox.test.js`: the Inbox query excludes `AI-Read`, reading uses only GET, handling only adds the label (no send/draft/trash, no UNREAD change). `test/bot/mailWatch.test.js`: each message is posted once across polls; an error is announced once and recovery once; AI reply button only with exactly one consignment.
 
 `test/gmail/mailAuth.test.js` (2026-11-05): a token for any account other than the configured work mailbox is refused and not cached; queue refresh is non-interactive with `login_hint`; missing config fails closed. `test/bot/mailWatch.test.js` also covers the collapsed card (name, subject, first sentences; address only when expanded).
+
+## S09-19 dual-format report — 2026-11-29
+
+Existing driverReport regression requires recipient/phone and removes only the owner-rejected
+Delivered disclaimer. reportViews tests protect private fixed-lifetime owner/guild/channel/admin
+snapshots, shared media, post-render expiry, format clicks without depot replay/ACK, and /result
+picker recovery. reportPdf tests generate actual PDFs: embedded Unicode fonts, two exact Maps
+URI annotations, safe optional tel link, manual Eircode, missing/corrupt media and multipage
+long address. Synthetic only; desktop PDF text/render inspection complements the unit tests.
+Actual Discord card spacing and mobile PDF/WhatsApp link handling require owner smoke.

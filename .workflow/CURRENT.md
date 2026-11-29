@@ -1,3 +1,16 @@
+# S09-19 variant4 activated — 2026-11-29
+
+root / discord_owner; implementation complete, no active writer. report_review ACCEPT.
+Bot0.3.2/root1.1.89: selected two-column PDF; event facts beside POD, recipient/contact
+beside map; small header logo/no watermark; plain route links with vector arrows.
+Actual synthetic1page/long8page PDF inspected; independent10page stress-case retains
+full signature/address and left-column bounds. Lint,295/295 tests and build PASS.
+Existing-authorized exact LaunchAgent restart complete; fresh Discord ready/no startup errors.
+Evidence: .workflow/evidence/S09-19.json. Next owner fresh /report PDF/mobile smoke.
+Legacy image+text, source data and access/snapshot behavior unchanged.
+
+---
+
 # S09-19 PDF style follow-up activated — 2026-11-29
 
 root / discord_owner; implementation complete, no active writer. report_review ACCEPT.

@@ -48,11 +48,11 @@
     "No bot restart, command registration, WhatsApp/email send, deploy or depot mutation"
   ],
   "versions": {
-    "root": "1.1.88",
-    "bot": "0.3.1",
+    "root": "1.1.89",
+    "bot": "0.3.2",
     "extension": "unchanged"
   },
-  "next_step": "Owner fresh /report → PDF report; review new PDF on phone",
+  "next_step": "Owner fresh /report → PDF report to check selected variant4",
   "activation": {
     "date": "2026-11-29",
     "authorization": "Owner explicitly requested bot responses in the new format",
@@ -76,6 +76,22 @@
     "untested": [
       "Actual new PDF generated via Discord",
       "WhatsApp/mobile display of new styling"
+    ]
+  },
+  "variant4_followup": {
+    "date": "2026-11-29",
+    "scope": "Owner-selected two-column PDF: facts beside POD, recipient/contact beside map; small header logo, no watermark, plain clickable navigation with vector arrows",
+    "red": "Existing PDF regression RED0/1 before layout replacement",
+    "checks": [
+      "npm run lint PASS",
+      "npm test295/295 PASS",
+      "npm run build PASS",
+      "Actual synthetic PDF rendered/extracted via macOS PDFKit: normal1page, long8pages with final address sentinel; arrows visible"
+    ],
+    "review": "report_review ACCEPT6/6; independent10page stress case verifies full signature/address, left text bounds and contained portrait/right media",
+    "activation": "Exact LaunchAgent restarted under existing owner authorization; fresh Discord ready, running process, no startup errors",
+    "untested": [
+      "Fresh /report via real Discord and mobile viewer appearance"
     ]
   }
 }

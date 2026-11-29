@@ -427,3 +427,11 @@ underlined text, not filled buttons: Delivered uses "Collect your parcel from th
 with a pin, destination "Deliver to this address" with a house. Carded retains neutral
 "View attempted delivery point" since the scan does not establish collection availability.
 Small vector icons avoid missing emoji glyphs. Legacy image+text format unchanged.
+
+### REPORT-VARIANT4-2026-11-29 — owner selection supersedes watermark layout
+
+Owner rejected the watermark design and selected preview4: small header logo, no watermark;
+two columns with recorded/attempted event facts beside POD, then recipient/address/phone
+beside map. Plain links use Open recorded location / Open delivery address; Carded uses
+Open attempted location. Vector arrows avoid missing font glyphs. Preserve all data and
+contain images without crop/background; long left-column text paginates without overlap.

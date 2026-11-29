@@ -1321,3 +1321,8 @@ S09-19 PDF style follow-up extends the existing PDF test (no extra group): opaci
 no filled media/link rectangles, exact new labels and neutral Carded link, existing URI/
 Unicode/pagination retained. Synthetic rendered PDF reviewed; owner's supplied PDF was
 inspected for page size/link counts only, never copied into fixtures or screenshots.
+
+S09-19 variant4 updates the same PDF regression: watermark absent, small header logo,
+POD aligned with event facts and map with recipient, exact link destinations and neutral
+Carded wording. Actual PDFKit fragments for long addresses stay inside left-column/page
+bounds and include final sentinel; existing Unicode/phone/missing-media checks retained.

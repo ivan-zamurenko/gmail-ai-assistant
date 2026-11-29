@@ -13,39 +13,39 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   const sharp = createRequire(new URL('../../bot/package.json', import.meta.url))('sharp');
   const png = await sharp({ create: { width: 1000, height: 330, channels: 3, background: '#dddddd' } }).png().toBuffer();
   const PDF = createRequire(new URL('../../bot/package.json', import.meta.url))('pdfkit');
-  const originalRect = PDF.prototype.roundedRect, originalLabel = PDF.prototype.text;
-  const frames = [], labels = [];
+  const originalRect = PDF.prototype.roundedRect, originalLabel = PDF.prototype.text, originalPicture = PDF.prototype.image;
+  const frames = [], labels = [], positions = [], pictures = [];
   t.mock.method(PDF.prototype, 'roundedRect', function(x, y, width, height, ...args) {
     if (width > 100) frames.push({ width, height });
     return originalRect.call(this, x, y, width, height, ...args);
   });
-  t.mock.method(PDF.prototype, 'text', function(value, ...args) { labels.push(value); return originalLabel.call(this, value, ...args); });
+  t.mock.method(PDF.prototype, 'text', function(value, ...args) {
+    labels.push(value); positions.push({ value, x: args[0], y: args[1], page: this.bufferedPageRange().count });
+    return originalLabel.call(this, value, ...args);
+  });
+  t.mock.method(PDF.prototype, 'image', function(bytes, x, y, options) {
+    pictures.push({ x, y, options, page: this.bufferedPageRange().count });
+    return originalPicture.call(this, bytes, x, y, options);
+  });
   const complete = await composeReportPdf({ ...report, event: { ...report.event, signature: 'Synthetic signer' }, address: { ...report.address, town: 'Dublin' } }, { media: { map: png, pod: png } });
   assert.equal((complete.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length, 1, 'typical complete report fits one page');
   assert.match(complete.toString('latin1'), /\/Subtype \/Image/);
-  assert.match(complete.toString('latin1'), /\/ca 0\.2\b/, 'watermark opacity is20percent');
+  assert.doesNotMatch(complete.toString('latin1'), /\/ca 0\.2\b/, 'approved variant4 has no watermark');
+  const mediaPictures = pictures.filter(p => p.options.fit);
+  assert.equal(mediaPictures.length, 2);
+  const event = positions.find(p => p.value === 'RECORDED DELIVERY');
+  const destination = positions.find(p => p.value === 'DELIVER TO');
+  assert.ok(mediaPictures[0].x > event.x + 150 && Math.abs(mediaPictures[0].y - event.y) < 10, 'POD is alongside event facts');
+  assert.ok(mediaPictures[1].x > destination.x + 150 && Math.abs(mediaPictures[1].y - destination.y) < 10, 'map is alongside recipient details');
+  assert.ok(mediaPictures[1].y > mediaPictures[0].y + mediaPictures[0].options.fit[1]);
+  assert.ok(pictures.filter(p => !p.options.fit).every(p => p.options.width <= 80), 'only a small header logo');
   assert.deepEqual(frames, [], 'no filled navigation buttons or media frames');
-  assert.ok(labels.includes('Collect your parcel from this point'));
-  assert.ok(labels.includes('Deliver to this address'));
+  assert.ok(labels.includes('Open recorded location'));
+  assert.ok(labels.includes('Open delivery address'));
   labels.length = 0;
   await composeReportPdf({ ...report, event: { ...report.event, type: 'Carded' } });
-  assert.ok(labels.includes('View attempted delivery point'));
-  assert.ok(!labels.includes('Collect your parcel from this point'), 'attempted scan must not imply collection');
-
-  const PDFDocument = createRequire(new URL('../../bot/package.json', import.meta.url))('pdfkit');
-  const originalText = PDFDocument.prototype.text, originalImage = PDFDocument.prototype.image;
-  let photoHeadingPage, photoPage;
-  t.mock.method(PDFDocument.prototype, 'text', function(value, ...args) {
-    if (value === 'DELIVERY PHOTO') photoHeadingPage = this.bufferedPageRange().count;
-    return originalText.call(this, value, ...args);
-  });
-  t.mock.method(PDFDocument.prototype, 'image', function(...args) {
-    photoPage = this.bufferedPageRange().count;
-    return originalImage.apply(this, args);
-  });
-  await composeReportPdf({ ...report, event: { ...report.event, signature: 'Synthetic signer' },
-    address: { ...report.address, lines: ['1 Example Street', 'Example Business Park'], town: 'Dublin', county: 'County Dublin' } }, { media: { map: png, pod: png } });
-  assert.equal(photoHeadingPage, photoPage, 'photo heading travels with its image across a page break');
+  assert.ok(labels.includes('Open attempted location'));
+  assert.ok(!labels.includes('Open recorded location'), 'attempted scan must not imply collection');
 
   const pdf = await composeReportPdf(report, { eircode: 'D01A1F2', media: { map: null, pod: null } });
   const raw = pdf.toString('latin1');
@@ -54,8 +54,19 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   assert.match(raw, /destination=D01A1F2/); assert.doesNotMatch(raw, /destination=D02AF30/);
   assert.match(raw, /\/URI \(tel:\+353000000000\)/);
   assert.equal((raw.match(/\/Type \/Page\b/g) ?? []).length, 1);
-  const long = await composeReportPdf({ ...report, address: { ...report.address, contact: '', mobile: '', lines: Array(15).fill('Long synthetic address '.repeat(20)) } }, { media: { map: Buffer.from('bad'), pod: Buffer.from('bad') } });
+  const fragments = [];
+  const originalFragment = PDF.prototype._fragment;
+  t.mock.method(PDF.prototype, '_fragment', function(value, x, y, options) {
+    if (x === 36 && !value.startsWith('Consignment:') && !value.startsWith('Depot Assistant')) {
+      fragments.push({ value, x, y, width: this.widthOfString(value), size: this._fontSize });
+    }
+    return originalFragment.call(this, value, x, y, options);
+  });
+  const long = await composeReportPdf({ ...report, address: { ...report.address, contact: '', mobile: '', lines: [...Array(15).fill('Long synthetic address '.repeat(20)), 'ENDOFADDRESS'] } }, { media: { map: Buffer.from('bad'), pod: Buffer.from('bad') } });
   assert.ok((long.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length > 1);
   assert.doesNotMatch(long.toString('latin1'), /\/URI \(tel:/);
+  assert.ok(fragments.some(f => f.value.includes('ENDOFADDRESS')), 'last address text reaches the actual PDF text engine');
+  assert.ok(fragments.every(f => f.x + f.width <= 246.1), 'left-column text never reaches the media column');
+  assert.ok(fragments.every(f => f.y >= 36 && f.y + f.size <= 793.9), 'long text stays inside page body');
   await assert.rejects(() => composeReportPdf(report, { eircode: 'invalid' }));
 });

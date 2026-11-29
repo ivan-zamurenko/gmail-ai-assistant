@@ -39,97 +39,89 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
   // Attach a rejection handler even if layout itself throws before awaiting the stream.
   void finished.catch(() => {});
   const x = 36, width = doc.page.width - 72;
+  const leftWidth = 210, gutter = 24, rightX = x + leftWidth + gutter, rightWidth = width - leftWidth - gutter;
+  const bottom = doc.page.height - 48;
   let y = 36, pages = 1;
-  function watermark() {
-    const savedX = doc.x, savedY = doc.y;
-    const logoWidth = 420, logoHeight = logoWidth * 850.39 / 1942.48;
-    doc.save().opacity(0.2).image(logo, (doc.page.width - logoWidth) / 2,
-      (doc.page.height - logoHeight) / 2, { width: logoWidth }).restore();
-    doc.x = savedX; doc.y = savedY;
-  }
-  doc.on('pageAdded', () => { if (++pages > 16) throw new Error('Report too long'); watermark(); });
-  const ensure = height => { if (y + height > doc.page.height - 48) { doc.addPage(); y = 36; } };
-  function text(value, { bold = false, size = 11, color = INK, after = 4 } = {}) {
+  doc.on('pageAdded', () => { if (++pages > 16) throw new Error('Report too long'); });
+  const newPage = () => { doc.addPage(); y = 36; };
+  function text(value, { bold = false, size = 11, color = INK, after = 7, link, external = false } = {}) {
     doc.font(bold ? 'bold' : 'regular').fontSize(size).fillColor(color);
-    const options = { width, lineGap: 2 };
+    const options = { width: leftWidth, lineGap: 3, ...(link && { link, underline: true }) };
     const height = doc.heightOfString(value, options);
-    if (height <= doc.page.height - 84) ensure(height);
+    if (height <= bottom - 36 && y + height > bottom) newPage();
+    const top = y;
     doc.text(value, x, y, options);
+    if (external) {
+      const end = x + doc.widthOfString(value) + 6;
+      doc.save().translate(end, top + 5).path('M0 7 L7 0 M0 0 L7 0 L7 7').lineWidth(0.8).strokeColor(BLUE).stroke().restore();
+      doc.link(end - 3, top, 14, 17, link);
+    }
     y = doc.y + after;
   }
-  function section(number, title) {
-    ensure(65);
-    doc.moveTo(x, y).lineTo(x + width, y).lineWidth(0.7).strokeColor(LINE).stroke();
-    y += 14;
-    doc.roundedRect(x, y, 25, 22, 4).fill('#EAF0FF');
-    doc.font('bold').fontSize(10).fillColor(BLUE).text(number, x + 6, y + 4, { lineBreak: false });
-    doc.font('bold').fontSize(12).fillColor(INK).text(title, x + 36, y + 2, { lineBreak: false });
-    y += 30;
+  function rule() {
+    doc.moveTo(x, y).lineTo(x + width, y).lineWidth(0.6).strokeColor(LINE).stroke();
   }
-  function link(label, url, icon) {
-    ensure(30);
-    doc.font('bold').fontSize(11).fillColor(BLUE);
-    const textWidth = doc.widthOfString(label), top = y;
-    doc.text(label, x, top, { lineBreak: false });
-    doc.moveTo(x, top + 16).lineTo(x + textWidth, top + 16).lineWidth(0.5).strokeColor(BLUE).stroke();
-    // Small vector pin/house: portable PDF icons without missing emoji glyphs.
-    doc.save().translate(x + textWidth + 7, top + 1);
-    if (icon === 'house') {
-      doc.path('M0 7 L7 0 L14 7 L12 7 L12 14 L2 14 L2 7 Z').fill('#347D68');
-      doc.rect(6, 9, 3, 5).fill('#FFFFFF');
-    } else {
-      doc.path('M7 15 C5 12 1 8 1 5 C1 -2 13 -2 13 5 C13 8 9 12 7 15 Z').fill('#DC0032');
-      doc.circle(7, 5, 2).fill('#FFFFFF');
+  function mediaBlock(bytes, top, caption, missing) {
+    doc.font('regular').fontSize(9).fillColor(MUTED);
+    if (!bytes) {
+      doc.text(missing, rightX, top, { width: rightWidth });
+      return doc.y + 12;
     }
-    doc.restore();
-    doc.link(x, top, textWidth + 24, 19, url);
-    y += 31;
+    const image = doc.openImage(bytes);
+    const scale = Math.min(rightWidth / image.width, 235 / image.height);
+    const height = image.height * scale;
+    // Independent right column; never crop evidence or map attribution.
+    doc.image(image, rightX, top, { fit: [rightWidth, 235], align: 'center', valign: 'top' });
+    doc.text(caption, rightX, top + height + 8, { width: rightWidth, lineGap: 2 });
+    return doc.y + 12;
   }
-  function picture(bytes, height, unavailable) {
-    if (!bytes) { text(unavailable, { color: MUTED, after: 10 }); return; }
-    ensure(height + 12);
-    // fit, never cover: all POD pixels and map attribution remain visible.
-    doc.image(bytes, x, y, { fit: [width, height], align: 'center', valign: 'center' });
-    y += height + 12;
+  function row(title, bytes, caption, missing, renderFacts) {
+    // Reserve a complete media column and enough text to keep the heading attached.
+    if (y + 265 > bottom) newPage();
+    const top = y, startPage = pages;
+    const mediaBottom = mediaBlock(bytes, top, caption, missing);
+    y = top;
+    text(title, { bold: true, size: 12, after: 19 });
+    renderFacts();
+    y = pages === startPage ? Math.max(y, mediaBottom, top + 255) : y;
   }
   try {
-    watermark();
-    text('DRIVER REPORT', { bold: true, size: 23, after: 3 });
-    text('Parcel recovery & redelivery', { size: 12, color: MUTED, after: 14 });
-    text(`Consignment: ${data.consNumber}  /  Parcel ${data.parcel}`, { bold: true, after: 16 });
-    section('01', data.attempted ? 'ATTEMPTED DELIVERY' : 'RECORDED DELIVERY');
-    text(`${data.date}  ·  ${data.time}`);
-    if (!data.attempted && data.signature) text(`Signed for by: ${data.signature}`);
-    if (data.attempted) text('Parcel not confirmed at this location.', { color: MUTED });
-    picture(map, 110, 'Map unavailable');
-    if (map) text('Red S: scanned point  ·  Blue D: delivery address', { size: 8, color: MUTED, after: 8 });
-    if (data.pointUrl) link(data.attempted ? 'View attempted delivery point' : 'Collect your parcel from this point', data.pointUrl, 'pin');
-    else text('Location unavailable', { color: MUTED, after: 14 });
-    section('02', 'DELIVER TO');
-    if (data.contact) text(data.contact, { bold: true });
-    if (data.company && data.company !== data.contact) text(data.company);
-    for (const line of data.address) text(line);
-    text(`Eircode: ${data.destination}`, { bold: true });
-    if (data.mobile) {
-      const phone = data.mobile.replace(/[\s().-]/g, '');
-      doc.font('regular').fontSize(11);
-      const label = `Phone: ${data.mobile}`, h = doc.heightOfString(label, { width, lineGap: 2 });
-      ensure(h); const top = y, page = pages;
-      text(label);
-      if (/^\+?\d{7,15}$/.test(phone) && page === pages) doc.link(x, top, Math.min(width, doc.widthOfString(label)), h, `tel:${phone}`);
-    }
-    if (data.incomplete) text('Address incomplete; verify before redelivery.', { color: MUTED });
-    y += 3;
-    link('Deliver to this address', data.destinationUrl, 'house');
-    ensure(pod ? 14 + 30 + 135 + 12 : 75);
-    section('03', 'DELIVERY PHOTO');
-    picture(pod, 135, 'Delivery photo unavailable');
+    doc.image(logo, x, y, { width: 65 });
+    doc.font('bold').fontSize(17).fillColor(INK).text('RECOVERY & REDELIVERY', x + 85, y + 5, { width: width - 85 });
+    y = 94;
+    doc.font('bold').fontSize(12).text(`Consignment: ${data.consNumber}  /  Parcel ${data.parcel}`, x, y, { width });
+    y = doc.y + 19; rule(); y += 28;
+    row(data.attempted ? 'ATTEMPTED DELIVERY' : 'RECORDED DELIVERY', pod, 'Delivery photo', 'Delivery photo unavailable', () => {
+      text(data.date, { bold: true, size: 13, after: 5 });
+      text(data.time, { bold: true, size: 13, after: 17 });
+      if (!data.attempted && data.signature) text(`Signed for by: ${data.signature}`, { after: 15 });
+      if (data.attempted) text('Parcel not confirmed at this location.', { color: MUTED, after: 15 });
+      if (data.pointUrl) text(data.attempted ? 'Open attempted location' : 'Open recorded location', { color: BLUE, link: data.pointUrl, external: true });
+      else text('Location unavailable', { color: MUTED });
+    });
+    y += 18;
+    // Keep the row separator with the destination row; long facts retain full text.
+    if (y + 294 > bottom) newPage();
+    rule(); y += 28;
+    row('DELIVER TO', map, 'Red S: scan · Blue D: destination', 'Map unavailable', () => {
+      if (data.contact) text(data.contact, { bold: true, size: 12 });
+      if (data.company && data.company !== data.contact) text(data.company);
+      for (const line of data.address) text(line, { after: 3 });
+      y += 9;
+      text(`Eircode: ${data.destination}`, { bold: true, after: 14 });
+      if (data.mobile) {
+        const phone = data.mobile.replace(/[\s().-]/g, '');
+        text(`Phone: ${data.mobile}`, { after: 16, ...(/^\+?\d{7,15}$/.test(phone) && { link: `tel:${phone}` }) });
+      }
+      if (data.incomplete) text('Address incomplete; verify before redelivery.', { color: MUTED });
+      text('Open delivery address', { color: BLUE, link: data.destinationUrl, external: true });
+    });
     const range = doc.bufferedPageRange();
     for (let index = range.start; index < range.start + range.count; index++) {
       doc.switchToPage(index);
-      const bottom = doc.page.height - 29;
-      doc.moveTo(x, bottom - 9).lineTo(x + width, bottom - 9).strokeColor(LINE).lineWidth(0.6).stroke();
-      doc.font('regular').fontSize(8).fillColor(MUTED).text(`Depot Assistant  ·  ${index + 1} / ${range.count}`, x, bottom, { lineBreak: false });
+      const footer = doc.page.height - 29;
+      doc.moveTo(x, footer - 9).lineTo(x + width, footer - 9).strokeColor(LINE).lineWidth(0.6).stroke();
+      doc.font('regular').fontSize(8).fillColor(MUTED).text(`Depot Assistant  ·  ${index + 1} / ${range.count}`, x, footer, { lineBreak: false });
     }
     doc.end();
     return await finished;

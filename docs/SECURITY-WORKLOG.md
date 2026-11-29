@@ -659,3 +659,6 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-11-29 root — applied PDF style update using existing owner runtime authorization: exact service metadata verified, restarted bot0.3.1, fresh ready marker/no startup errors confirmed without raw log output. No command registration or manual depot/WhatsApp action.
 
 - 2026-11-29 root — selected PDF variant4 uses same source fields/local assets; synthetic visual/tests only, no new provider/access/storage. Existing-authorized exact LaunchAgent restarted after checks, fresh ready and no startup error markers verified without raw log output.
+
+- 2026-11-29 root — S09-19 approved Routes enrichment sends only two coordinate pairs to Google Routes, key in header; bounded one attempt/no raw logs/no persistent data. Tests use synthetic mocked requests, no real customer data or billed API request.
+- 2026-11-29 root — S09-19 route activation: exact project LaunchAgent verified and restarted under existing owner authorization; fresh log inspected only for readiness/error booleans, no raw log or PII output. No live route or depot operation triggered.

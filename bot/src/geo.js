@@ -24,14 +24,14 @@ const fail = code => { const error = new Error('Optional Maps unavailable'); err
 const FAILURE_CODES = new Set(['TIMEOUT', 'HTTP', 'INVALID_RESPONSE', 'SIZE_LIMIT', 'NO_RESULT']);
 
 /** One attempt; deadline includes response-body reads even if a provider ignores abort. */
-async function request(url, kind, { timeoutMs = 1000 } = {}) {
+async function request(url, kind, { timeoutMs = 1000 } = {}, init = {}) {
   const controller = new globalThis.AbortController();
   const limit = kind === 'image' ? 2_000_000 : 256_000;
   let timer;
   let reader;
   try {
     const work = (async () => {
-      const response = await fetch(url, { signal: controller.signal, redirect: 'error' });
+      const response = await fetch(url, { ...init, signal: controller.signal, redirect: 'error' });
       if (controller.signal.aborted) {
         if (response.body) void response.body.cancel().catch(() => {});
         fail('TIMEOUT');
@@ -62,6 +62,7 @@ async function request(url, kind, { timeoutMs = 1000 } = {}) {
       }
       let data;
       try { data = JSON.parse(bytes.toString('utf8')); } catch { fail('INVALID_RESPONSE'); }
+      if (kind === 'route') return data;
       if (!data || !['OK', 'ZERO_RESULTS'].includes(data.status) || !Array.isArray(data.results)
           || (data.status === 'ZERO_RESULTS' && data.results.length !== 0)
           || data.results.length > 100 || data.results.some(value => !value || typeof value !== 'object')) fail('INVALID_RESPONSE');
@@ -138,12 +139,44 @@ export function haversineKm(a, b) {
   return R * 2 * Math.asin(Math.sqrt(Math.max(0, Math.min(1, h))));
 }
 
+/** Reject malformed, unbounded or out-of-range encoded coordinate sequences. */
+function validPolyline(value) {
+  if (typeof value !== 'string' || value.length < 4 || value.length > 4000 || !/^[?-~]+$/.test(value)) return false;
+  let total = 0, shift = 0, count = 0;
+  const coords = [0, 0];
+  for (const char of value) {
+    const byte = char.charCodeAt(0) - 63;
+    total += (byte & 31) * 2 ** shift;
+    if (byte >= 32) { shift += 5; if (shift > 30) return false; continue; }
+    const axis = count % 2;
+    coords[axis] += total % 2 ? -(total + 1) / 2 : total / 2;
+    if (Math.abs(coords[axis]) > (axis ? 180 : 90) * 100000) return false;
+    count++; total = 0; shift = 0;
+  }
+  return shift === 0 && count >= 4 && count % 2 === 0;
+}
+
+/** One driving route, overview geometry only. No steps, traffic, retries or PII logs. */
+export async function drivingPolyline(drop, addr, apiKey, options) {
+  if (!validKey(apiKey) || !validPoint(drop) || !validPoint(addr)) return null;
+  const waypoint = p => ({ location: { latLng: { latitude: p.lat, longitude: p.lng } } });
+  const data = await request('https://routes.googleapis.com/directions/v2:computeRoutes', 'route', options, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey,
+      'X-Goog-FieldMask': 'routes.polyline.encodedPolyline' },
+    body: JSON.stringify({ origin: waypoint(drop), destination: waypoint(addr),
+      travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', polylineQuality: 'OVERVIEW' }),
+  });
+  const polyline = data?.routes?.[0]?.polyline?.encodedPolyline;
+  return validPolyline(polyline) ? polyline : null;
+}
+
 /**
- * PNG of the two points joined by a line, fetched server-side so the key never
+ * PNG of the two points with optional provider route, fetched server-side so the key never
  * reaches Discord. Needs the Maps Static API enabled. Returns a Buffer or null.
  * `drop` is the scan (red S), `addr` is the delivery address (blue D).
  */
-export async function mapImage(drop, addr, apiKey, options) {
+export async function mapImage(drop, addr, apiKey, options = {}) {
   if (!validKey(apiKey) || !validPoint(drop) || !validPoint(addr)) return null;
 
   // Under 300 m the two pins overlap and hide the whole map — shrink them.
@@ -156,7 +189,7 @@ export async function mapImage(drop, addr, apiKey, options) {
     + '&style=feature:transit|visibility:off'
     + `&markers=size:${size}|color:red|label:S|${drop.lat},${drop.lng}`
     + `&markers=size:${size}|color:blue|label:D|${addr.lat},${addr.lng}`
-    + `&path=color:0x1a73e8ff|weight:4|${drop.lat},${drop.lng}|${addr.lat},${addr.lng}`
+    + (validPolyline(options.polyline) ? `&path=${encodeURIComponent(`color:0x1a73e8ff|weight:4|enc:${options.polyline}`)}` : '')
     + `&key=${encodeURIComponent(apiKey)}`;
 
   return request(url, 'image', options);

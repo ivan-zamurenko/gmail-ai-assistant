@@ -43,6 +43,9 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   assert.ok(labels.includes('Open recorded location'));
   assert.ok(labels.includes('Open delivery address'));
   labels.length = 0;
+  await composeReportPdf(report, { media: { map: png, routeAvailable: false } });
+  assert.ok(labels.some(label => label.includes('Road route unavailable')));
+  labels.length = 0;
   await composeReportPdf({ ...report, event: { ...report.event, type: 'Carded' } });
   assert.ok(labels.includes('Open attempted location'));
   assert.ok(!labels.includes('Open recorded location'), 'attempted scan must not imply collection');

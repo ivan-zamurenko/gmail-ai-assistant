@@ -1,7 +1,7 @@
 /** Driver-facing presentation; pure text with optional bounded Maps enrichment. */
 import { AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { fileURLToPath, URL, URLSearchParams } from 'node:url';
-import { normEircode, geocode, mapImage } from './geo.js';
+import { normEircode, geocode, mapImage, drivingPolyline } from './geo.js';
 import { composeReportImage } from './reportImage.js';
 
 const PLACEHOLDER = fileURLToPath(new URL('../assets/pod-unavailable.png', import.meta.url));
@@ -33,8 +33,9 @@ export async function renderDriverReport(parcel, { resultId, offset = 0, eircode
   const destination = effectiveEircode(report, eircode);
   if (!destination) return { ...common,
     content: `Destination Eircode is missing or invalid. Run /report con_id:${clean(report.consNumber)} eircode:<correct Eircode>.`, components: [] };
-  const text = buildDriverReportText(report, { eircode });
-  const { map, pod } = media ?? await prepareDriverReportMedia(parcel, { eircode, apiKey });
+  let text = buildDriverReportText(report, { eircode });
+  const { map, pod, routeAvailable } = media ?? await prepareDriverReportMedia(parcel, { eircode, apiKey });
+  if (map && routeAvailable === false) text += '\n\nRoad route unavailable; use the navigation links.';
   let image;
   try {
     image = new AttachmentBuilder(await composeReportImage({ map, pod }), { name: 'driver-report.jpg' });
@@ -91,13 +92,18 @@ export async function prepareDriverReportMedia(parcel, { eircode, apiKey } = {})
   const pod = typeof body === 'string' && body.length <= 700000 && /^[A-Za-z0-9+/=]+$/.test(body)
     ? Buffer.from(body, 'base64') : undefined;
   let map;
+  let routeAvailable = false;
   if (point(report.event?.coords) && typeof apiKey === 'string' && apiKey.trim()) {
     try {
       const target = await geocode(destination, apiKey);
-      map = target ? await mapImage(report.event.coords, target, apiKey) : null;
+      if (target) {
+        const polyline = await drivingPolyline(report.event.coords, target, apiKey);
+        routeAvailable = Boolean(polyline);
+        map = await mapImage(report.event.coords, target, apiKey, { polyline });
+      }
     } catch { console.warn('[report] MAP_UNAVAILABLE'); }
   }
-  return { map, pod };
+  return { map, pod, routeAvailable };
 }
 
 /** One normalized presentation model for the picker and PDF. No guessed contact data. */

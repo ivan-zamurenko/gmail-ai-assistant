@@ -435,3 +435,11 @@ two columns with recorded/attempted event facts beside POD, then recipient/addre
 beside map. Plain links use Open recorded location / Open delivery address; Carded uses
 Open attempted location. Vector arrows avoid missing font glyphs. Preserve all data and
 contain images without crop/background; long left-column text paginates without overlap.
+
+## 2026-11-29 — S09-19 road route on report map (approved, implemented)
+Owner explicitly chose a route line following roads on the embedded map, preserving
+variant4. Bot requests one Google Routes DRIVE overview polyline between selected scan
+coordinates and geocoded destination, then renders it on the existing Google Static map.
+No route means pins only with a short unavailable caption; never a straight-line substitute.
+Both formats reuse snapshot media. No route steps, traffic or ETA; navigation links unchanged.
+Routes API enablement/key restrictions/billing remain an external prerequisite, not assumed.

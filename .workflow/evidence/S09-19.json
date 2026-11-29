@@ -93,5 +93,48 @@
     "untested": [
       "Fresh /report via real Discord and mobile viewer appearance"
     ]
+  },
+  "route_followup": {
+    "date": "2026-11-29",
+    "versions": {
+      "root": "1.1.90",
+      "bot": "0.3.3"
+    },
+    "scope": "Owner-approved road route in embedded report map; bounded Routes POST, encoded Static path, markers-only fallback; shared PDF/image media.",
+    "checks": [
+      {
+        "command": "node --test --import ./test/helpers/noNetwork.js test/bot/geo.test.js",
+        "phase": "red",
+        "result": "7 passed,1 failed: missing drivingPolyline"
+      },
+      {
+        "command": "node --test --import ./test/helpers/noNetwork.js test/bot/geo.test.js test/bot/driverReport.test.js test/bot/reportPdf.test.js test/bot/reportViews.test.js",
+        "phase": "green",
+        "result": "14/14 passed"
+      },
+      {
+        "command": "npm run lint && npm test && npm run build && git diff --check",
+        "result": "PASS;296/296 tests"
+      },
+      {
+        "command": "Synthetic production PDF generated/rendered via PDFKit/AppKit",
+        "result": "One-page layout/line/attribution inspected; map illustration is synthetic"
+      },
+      {
+        "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs; node tools/build-start-here.mjs",
+        "result": "PASS60tasks/130docs/38tests; reader rebuilt from scoped journal content"
+      }
+    ],
+    "untested": [
+      "Routes API enablement/key restrictions/billing",
+      "Live road routing response",
+      "Owner fresh report/mobile navigation smoke"
+    ],
+    "review": "report_review ACCEPT; focused25/25 PASS",
+    "activation": {
+      "authorized": "Existing owner report activation authorization; exact project LaunchAgent only",
+      "result": "running, fresh Discord ready, no startup errors",
+      "version": "0.3.3"
+    }
   }
 }

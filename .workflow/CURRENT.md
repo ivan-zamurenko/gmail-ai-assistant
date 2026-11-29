@@ -1,3 +1,15 @@
+# S09-19 road route activated — 2026-11-29
+
+root / discord_owner; implementation complete, no active writer. report_review ACCEPT.
+Bot0.3.3/root1.1.90: embedded Google Routes driving line, bounded geometry request,
+markers-only fallback; shared PDF/image snapshot and variant4 layout retained.
+Lint,296/296 tests,build,38/38 tooling, roadmap/docs PASS; synthetic PDF inspected.
+Authorized exact LaunchAgent restart complete: fresh Discord ready, running, no errors.
+No real routing/customer request made. Routes API enablement/key restrictions/billing
+and owner fresh /report/mobile smoke remain unverified external boundaries.
+Evidence: .workflow/evidence/S09-19.json. Next owner checks a fresh report.
+
+---
 # S09-19 variant4 activated — 2026-11-29
 
 root / discord_owner; implementation complete, no active writer. report_review ACCEPT.

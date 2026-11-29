@@ -1326,3 +1326,10 @@ S09-19 variant4 updates the same PDF regression: watermark absent, small header 
 POD aligned with event facts and map with recipient, exact link destinations and neutral
 Carded wording. Actual PDFKit fragments for long addresses stay inside left-column/page
 bounds and include final sentinel; existing Unicode/phone/missing-media checks retained.
+
+S09-19 road route follow-up: geo regression proves minimal bounded Routes POST,
+provider encoded geometry in Static Maps path, invalid/no-route/oversize/timeout
+fallback, no straight-line substitute and no secrets in logs. Driver/PDF tests protect
+route-unavailable wording and actual report integration. Existing view tests protect
+one media preparation across formats. Synthetic only; API enablement, billing and
+live road geometry remain external smoke boundaries.

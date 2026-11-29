@@ -356,3 +356,18 @@ PDF uses bounded normalized sharp raster input, contain without crop, readable p
 and no real-data filesystem cache. Files are capped at8MiB; text16000 characters/pages16.
 Official docs: https://pdfkit.org/docs/text.html, https://pdfkit.org/docs/images.html,
 https://pdfkit.org/docs/annotations.html. Font license shipped alongside assets.
+
+## S09-19 road geometry — 2026-11-29
+Existing Google Maps key additionally needs Routes API enabled and allowed by its API
+restrictions. No new key/config setting or dependency. One POST to computeRoutes per
+prepared report snapshot requests only routes.polyline.encodedPolyline, DRIVE,
+TRAFFIC_UNAWARE, OVERVIEW. Same bounded request adapter: 1s deadline including body,
+256KB JSON, redirects refused, no retry/raw errors; validated encoded geometry <=4000
+characters keeps Static Maps URL comfortably below16384 bytes for normal API keys.
+Static map renders enc: polyline; no geometry => markers-only with explicit caption.
+No live billed request used in tests; check enabled APIs in Google Cloud before live smoke.
+Routes usage may incur additional charges under the account's Google Maps billing.
+Official references: https://developers.google.com/maps/documentation/routes/compute_route_directions
+and https://developers.google.com/maps/documentation/maps-static/start.
+EEA guidance restricts descriptions/steps with maps; neither is requested or displayed:
+https://developers.google.com/maps/comms/eea/routes.

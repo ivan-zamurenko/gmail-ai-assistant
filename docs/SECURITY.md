@@ -116,3 +116,10 @@ PDF generation uses only existing report fields and existing map/POD inputs; no 
 PDF service or customer files on disk. Recipient name/mobile are included only when present.
 Phone links allow only normalized7–15 digit numbers; navigation URLs are constructed locally.
 PDF attachments, like existing images, may be manually saved/forwarded and outlive bot cleanup.
+
+### Report road route (2026-11-29)
+Owner-approved Google Routes enrichment sends only selected scan and destination
+coordinates to routes.googleapis.com; API key stays in a server-side request header.
+No names, phone, consignment, notes or POD are sent to Routes. Provider responses/URLs
+are not logged. Geometry shares the existing short-lived private report media snapshot;
+no disk cache. Redirects rejected, response deadline/size bounded, no retries.

@@ -103,7 +103,8 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     // Keep the row separator with the destination row; long facts retain full text.
     if (y + 294 > bottom) newPage();
     rule(); y += 28;
-    row('DELIVER TO', map, 'Red S: scan · Blue D: destination', 'Map unavailable', () => {
+    row('DELIVER TO', map, 'Red S: scan · Blue D: destination'
+      + (media.routeAvailable === false ? '\nRoad route unavailable; use navigation links.' : ''), 'Map unavailable', () => {
       if (data.contact) text(data.contact, { bold: true, size: 12 });
       if (data.company && data.company !== data.contact) text(data.company);
       for (const line of data.address) text(line, { after: 3 });

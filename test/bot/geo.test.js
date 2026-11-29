@@ -132,3 +132,50 @@ test('optional Maps bounds failures, body timeouts, coordinates and image bytes 
   assert.ok(warnings.length);
   assert.doesNotMatch(JSON.stringify(warnings), /SYNTHETIC_MAP_SECRET|https:|53|longitude/);
 });
+
+test('road route uses bounded minimal Routes POST and encoded static path; failures leave pins only', async t => {
+  const { drivingPolyline } = await import('../../bot/src/geo.js');
+  const a = { lat: 38.5, lng: -120.2 }, b = { lat: 43.252, lng: -126.453 };
+  const encoded = '_p~iF~ps|U_ulLnnqC_mqNvxq`@';
+  const calls = [], warnings = [];
+  const json = data => new globalThis.Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } });
+  t.mock.method(globalThis.console, 'warn', (...args) => warnings.push(args));
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, options });
+    return json({ routes: [{ polyline: { encodedPolyline: encoded } }] });
+  });
+  assert.equal(await drivingPolyline(a, b, 'SYNTHETIC_SECRET'), encoded);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://routes.googleapis.com/directions/v2:computeRoutes');
+  assert.equal(calls[0].options.method, 'POST');
+  assert.equal(calls[0].options.headers['X-Goog-FieldMask'], 'routes.polyline.encodedPolyline');
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    origin: { location: { latLng: { latitude: a.lat, longitude: a.lng } } },
+    destination: { location: { latLng: { latitude: b.lat, longitude: b.lng } } },
+    travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', polylineQuality: 'OVERVIEW',
+  });
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7ioAAAAASUVORK5CYII=', 'base64');
+  globalThis.fetch = async url => { calls.push({ url }); return new globalThis.Response(png, { headers: { 'content-type': 'image/png' } }); };
+  await mapImage(a, b, 'key', { polyline: encoded });
+  assert.equal(new globalThis.URL(calls.at(-1).url).searchParams.get('path'), `color:0x1a73e8ff|weight:4|enc:${encoded}`);
+  await mapImage(a, b, 'key');
+  assert.equal(new globalThis.URL(calls.at(-1).url).searchParams.has('path'), false, 'never substitute a straight line');
+  for (const body of [{ routes: [] }, {}, { routes: [{ polyline: { encodedPolyline: 'not a route' } }] },
+    { routes: [{ polyline: { encodedPolyline: '?'.repeat(16000) } }] }]) {
+    globalThis.fetch = async () => json(body);
+    assert.equal(await drivingPolyline(a, b, 'SYNTHETIC_SECRET'), null);
+  }
+  let attempts = 0;
+  globalThis.fetch = async () => { attempts++; throw new Error('SYNTHETIC_SECRET'); };
+  assert.equal(await drivingPolyline(a, b, 'SYNTHETIC_SECRET'), null);
+  assert.equal(attempts, 1);
+  assert.equal(await drivingPolyline(null, b, 'key'), null);
+  assert.equal(attempts, 1);
+  let signal;
+  globalThis.fetch = async (_url, options) => { signal = options.signal; return json({ routes: [], padding: 'x'.repeat(256001) }); };
+  assert.equal(await drivingPolyline(a, b, 'key'), null);
+  globalThis.fetch = async (_url, options) => { signal = options.signal; return new globalThis.Response(new globalThis.ReadableStream({ start() {} }), { headers: { 'content-type': 'application/json' } }); };
+  assert.equal(await drivingPolyline(a, b, 'key', { timeoutMs: 5 }), null);
+  assert.equal(signal.aborted, true);
+  assert.doesNotMatch(JSON.stringify(warnings), /SYNTHETIC_SECRET|https:|latitude/);
+});

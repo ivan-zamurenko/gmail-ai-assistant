@@ -4,6 +4,9 @@ import { reportDetails } from './driverReport.js';
 
 const FONT = fileURLToPath(new URL('../assets/fonts/NotoSans-Regular.ttf', import.meta.url));
 const BOLD = fileURLToPath(new URL('../assets/fonts/NotoSans-Bold.ttf', import.meta.url));
+const LOGO = fileURLToPath(new URL('../assets/dpd-logo.svg', import.meta.url));
+let logoPromise;
+const logoImage = () => logoPromise ??= import('sharp').then(({ default: sharp }) => sharp(LOGO).resize(1000).png().toBuffer());
 const MAX_BYTES = 8 * 1024 * 1024;
 const INK = '#182544', MUTED = '#596579', BLUE = '#285BE8', LINE = '#DCE2EC';
 
@@ -22,7 +25,7 @@ async function safeImage(input) {
 export async function composeReportPdf(report, { eircode, media = {} } = {}) {
   const data = reportDetails(report, { eircode });
   if (JSON.stringify(data).length > 16000) throw new Error('Report text too large');
-  const [map, pod] = await Promise.all([safeImage(media.map), safeImage(media.pod)]);
+  const [map, pod, logo] = await Promise.all([safeImage(media.map), safeImage(media.pod), logoImage()]);
   const { default: PDFDocument } = await import('pdfkit');
   const doc = new PDFDocument({ size: 'A4', margins: { top: 36, bottom: 48, left: 36, right: 36 }, bufferPages: true,
     info: { Title: 'Parcel recovery & redelivery', Author: 'Depot Assistant', Creator: 'Depot Assistant' } });
@@ -37,7 +40,14 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
   void finished.catch(() => {});
   const x = 36, width = doc.page.width - 72;
   let y = 36, pages = 1;
-  doc.on('pageAdded', () => { if (++pages > 16) throw new Error('Report too long'); });
+  function watermark() {
+    const savedX = doc.x, savedY = doc.y;
+    const logoWidth = 420, logoHeight = logoWidth * 850.39 / 1942.48;
+    doc.save().opacity(0.2).image(logo, (doc.page.width - logoWidth) / 2,
+      (doc.page.height - logoHeight) / 2, { width: logoWidth }).restore();
+    doc.x = savedX; doc.y = savedY;
+  }
+  doc.on('pageAdded', () => { if (++pages > 16) throw new Error('Report too long'); watermark(); });
   const ensure = height => { if (y + height > doc.page.height - 48) { doc.addPage(); y = 36; } };
   function text(value, { bold = false, size = 11, color = INK, after = 4 } = {}) {
     doc.font(bold ? 'bold' : 'regular').fontSize(size).fillColor(color);
@@ -56,22 +66,34 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     doc.font('bold').fontSize(12).fillColor(INK).text(title, x + 36, y + 2, { lineBreak: false });
     y += 30;
   }
-  function link(label, url) {
-    ensure(40);
-    doc.roundedRect(x, y, width, 31, 5).fill(BLUE);
-    doc.font('bold').fontSize(10.5).fillColor('#ffffff').text(label, x + 12, y + 8, { lineBreak: false });
-    doc.link(x, y, width, 31, url);
-    y += 41;
+  function link(label, url, icon) {
+    ensure(30);
+    doc.font('bold').fontSize(11).fillColor(BLUE);
+    const textWidth = doc.widthOfString(label), top = y;
+    doc.text(label, x, top, { lineBreak: false });
+    doc.moveTo(x, top + 16).lineTo(x + textWidth, top + 16).lineWidth(0.5).strokeColor(BLUE).stroke();
+    // Small vector pin/house: portable PDF icons without missing emoji glyphs.
+    doc.save().translate(x + textWidth + 7, top + 1);
+    if (icon === 'house') {
+      doc.path('M0 7 L7 0 L14 7 L12 7 L12 14 L2 14 L2 7 Z').fill('#347D68');
+      doc.rect(6, 9, 3, 5).fill('#FFFFFF');
+    } else {
+      doc.path('M7 15 C5 12 1 8 1 5 C1 -2 13 -2 13 5 C13 8 9 12 7 15 Z').fill('#DC0032');
+      doc.circle(7, 5, 2).fill('#FFFFFF');
+    }
+    doc.restore();
+    doc.link(x, top, textWidth + 24, 19, url);
+    y += 31;
   }
   function picture(bytes, height, unavailable) {
     if (!bytes) { text(unavailable, { color: MUTED, after: 10 }); return; }
     ensure(height + 12);
-    doc.roundedRect(x, y, width, height, 5).fill('#F4F6FA');
     // fit, never cover: all POD pixels and map attribution remain visible.
     doc.image(bytes, x, y, { fit: [width, height], align: 'center', valign: 'center' });
     y += height + 12;
   }
   try {
+    watermark();
     text('DRIVER REPORT', { bold: true, size: 23, after: 3 });
     text('Parcel recovery & redelivery', { size: 12, color: MUTED, after: 14 });
     text(`Consignment: ${data.consNumber}  /  Parcel ${data.parcel}`, { bold: true, after: 16 });
@@ -81,7 +103,7 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     if (data.attempted) text('Parcel not confirmed at this location.', { color: MUTED });
     picture(map, 110, 'Map unavailable');
     if (map) text('Red S: scanned point  ·  Blue D: delivery address', { size: 8, color: MUTED, after: 8 });
-    if (data.pointUrl) link(data.attempted ? 'Navigate to attempted delivery point' : 'Navigate to recorded point', data.pointUrl);
+    if (data.pointUrl) link(data.attempted ? 'View attempted delivery point' : 'Collect your parcel from this point', data.pointUrl, 'pin');
     else text('Location unavailable', { color: MUTED, after: 14 });
     section('02', 'DELIVER TO');
     if (data.contact) text(data.contact, { bold: true });
@@ -98,7 +120,7 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     }
     if (data.incomplete) text('Address incomplete; verify before redelivery.', { color: MUTED });
     y += 3;
-    link('Navigate to delivery address', data.destinationUrl);
+    link('Deliver to this address', data.destinationUrl, 'house');
     ensure(pod ? 14 + 30 + 135 + 12 : 75);
     section('03', 'DELIVERY PHOTO');
     picture(pod, 135, 'Delivery photo unavailable');

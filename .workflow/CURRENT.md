@@ -1,14 +1,31 @@
-# S09-19 complete offline — 2026-11-29
+# S09-19 PDF style follow-up activated — 2026-11-29
+
+root / discord_owner; implementation complete, no active writer. report_review ACCEPT.
+Bot0.3.1/root1.1.88: DPD watermark20percent on each PDF page; source media unframed;
+plain underlined route links with vector pin/house; Carded neutral wording retained.
+Same source data, destinations, privacy, snapshot and legacy image+text path.
+Checks: lint,295/295 tests,build,38/38 tooling; actual synthetic1page/3page PDF inspected.
+Reviewer verifies watermark on every page without changing text coordinates/pagination.
+Authorized exact LaunchAgent restart complete; fresh Discord ready/running/no startup errors.
+Evidence: .workflow/evidence/S09-19.json. Next owner fresh /report → PDF report and mobile smoke.
+Supplied PDF inspected structurally only; no customer data retained in source/logs/screenshots.
+
+---
+
+# S09-19 activated — 2026-11-29
 
 Task / role / session: S09-19 / discord_owner + integrator / root-report-2026-11-29.
 Implementation complete; no active product writer. report_review ACCEPT.
 Branch codex; base a27bc6ecc676ac5faafbb30278a71dd47c85c3f4.
 Bot0.3.0/root1.1.87: spaced private PDF/Image + text picker, shared selected snapshot,
 local clickable Unicode PDF with recipient/mobile, no Delivered disclaimer.
-Extension/queue/rules/command schema unchanged. No live operation or restart.
+Extension/queue/rules/command schema unchanged. Owner explicitly authorized activation;
+LaunchAgent restarted from this bot directory, fresh Discord ready and running process verified.
+No command registration, WhatsApp send or manual depot operation.
 Evidence: .workflow/evidence/S09-19.json; full295/295 PASS7; actual synthetic PDF
 render/text/link inspection, long address pagination and independent mutation review.
-Next: scoped commit/push; owner runtime decision pending; Discord/mobile smoke afterward.
+Product commit4c09bfb pushed to codex. Next: owner fresh /report, PDF/Image + text
+and mobile WhatsApp/PDF navigation smoke. Existing report messages are not retrofitted.
 Pre-existing WORKLOG/SECURITY-WORKLOG entries preserved outside this commit.
 
 ---

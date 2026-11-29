@@ -48,9 +48,34 @@
     "No bot restart, command registration, WhatsApp/email send, deploy or depot mutation"
   ],
   "versions": {
-    "root": "1.1.87",
-    "bot": "0.3.0",
+    "root": "1.1.88",
+    "bot": "0.3.1",
     "extension": "unchanged"
   },
-  "next_step": "Commit/push codex; activate only after owner runtime instruction, then fresh /report and manual mobile smoke"
+  "next_step": "Owner fresh /report → PDF report; review new PDF on phone",
+  "activation": {
+    "date": "2026-11-29",
+    "authorization": "Owner explicitly requested bot responses in the new format",
+    "service": "com.dpd.assistant-bot",
+    "verification": "LaunchAgent working directory/program verified; restart succeeded; fresh Discord ClientReady marker, running process and no fresh startup error markers",
+    "untested": "Actual owner /report interaction and mobile PDF links; no command sent by agent"
+  },
+  "style_followup": {
+    "date": "2026-11-29",
+    "scope": "Local DPD watermark opacity0.2 every page, no added image background, plain clickable text links with vector pin/house; Carded neutral wording",
+    "red": "Existing PDF regression RED0/1 before implementation",
+    "checks": [
+      "npm run lint PASS",
+      "npm test295/295 PASS",
+      "npm run build PASS",
+      "node --test tools/tests/*.test.mjs38/38 PASS",
+      "Synthetic PDF rendered with macOS PDFKit1page and3pages; full long text preserved"
+    ],
+    "review": "report_review ACCEPT6/6; watermark on all3pages; text coordinates identical with/without watermark in independent memory-only comparison",
+    "activation": "Existing owner runtime authorization; exact LaunchAgent restarted; fresh Discord ready/running and no startup error markers",
+    "untested": [
+      "Actual new PDF generated via Discord",
+      "WhatsApp/mobile display of new styling"
+    ]
+  }
 }

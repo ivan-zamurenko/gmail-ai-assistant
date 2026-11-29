@@ -194,4 +194,5 @@ PDF is one document with clickable navigation, optional recipient name/phone, so
 and POD. Long addresses flow onto extra pages. Image + text retains the existing caption,
 JPEG and Discord Web copy controls. Both formats use the same selected parcel/event snapshot;
 format buttons expire after14minutes and never rerun depot work. Forward files manually in
-WhatsApp. New bot0.3.0 requires runtime restart; extension/commands/rules unchanged.
+WhatsApp. Bot0.3.1 is activated locally; extension/commands/rules unchanged. PDF uses a20percent
+DPD watermark, unframed source images and clickable text navigation links.

@@ -1316,3 +1316,8 @@ picker recovery. reportPdf tests generate actual PDFs: embedded Unicode fonts, t
 URI annotations, safe optional tel link, manual Eircode, missing/corrupt media and multipage
 long address. Synthetic only; desktop PDF text/render inspection complements the unit tests.
 Actual Discord card spacing and mobile PDF/WhatsApp link handling require owner smoke.
+
+S09-19 PDF style follow-up extends the existing PDF test (no extra group): opacity0.2,
+no filled media/link rectangles, exact new labels and neutral Carded link, existing URI/
+Unicode/pagination retained. Synthetic rendered PDF reviewed; owner's supplied PDF was
+inspected for page size/link counts only, never copied into fixtures or screenshots.

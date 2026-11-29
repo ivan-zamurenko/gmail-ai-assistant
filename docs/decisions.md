@@ -418,3 +418,12 @@ Existing image+text/clipboard path remains available. Remove only the Delivered 
 "Recorded location; confirm the parcel is still there." Preserve truthful event labels and
 Carded uncertainty. English driver content; manual WhatsApp forwarding; no automatic send.
 Implementation authorized here, no bot restart/deploy/command registration requested.
+
+### REPORT-PDF-STYLE-2026-11-29 — owner follow-up
+
+PDF uses existing DPD logo as centered background watermark at opacity0.2 on every page.
+Map/POD have no added frame/background; original source pixels stay intact. Navigation is
+underlined text, not filled buttons: Delivered uses "Collect your parcel from this point"
+with a pin, destination "Deliver to this address" with a house. Carded retains neutral
+"View attempted delivery point" since the scan does not establish collection availability.
+Small vector icons avoid missing emoji glyphs. Legacy image+text format unchanged.

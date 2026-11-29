@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-19 complete offline — 2026-11-29<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-19 PDF style follow-up activated — 2026-11-29<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -366,7 +366,8 @@ PDF is one document with clickable navigation, optional recipient name/phone, so
 and POD. Long addresses flow onto extra pages. Image + text retains the existing caption,
 JPEG and Discord Web copy controls. Both formats use the same selected parcel/event snapshot;
 format buttons expire after14minutes and never rerun depot work. Forward files manually in
-WhatsApp. New bot0.3.0 requires runtime restart; extension/commands/rules unchanged.
+WhatsApp. Bot0.3.1 is activated locally; extension/commands/rules unchanged. PDF uses a20percent
+DPD watermark, unframed source images and clickable text navigation links.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -2120,17 +2121,34 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 complete offline — 2026-11-29</h1><pre class="markdown"># S09-19 complete offline — 2026-11-29
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 PDF style follow-up activated — 2026-11-29</h1><pre class="markdown"># S09-19 PDF style follow-up activated — 2026-11-29
+
+root / discord_owner; implementation complete, no active writer. report_review ACCEPT.
+Bot0.3.1/root1.1.88: DPD watermark20percent on each PDF page; source media unframed;
+plain underlined route links with vector pin/house; Carded neutral wording retained.
+Same source data, destinations, privacy, snapshot and legacy image+text path.
+Checks: lint,295/295 tests,build,38/38 tooling; actual synthetic1page/3page PDF inspected.
+Reviewer verifies watermark on every page without changing text coordinates/pagination.
+Authorized exact LaunchAgent restart complete; fresh Discord ready/running/no startup errors.
+Evidence: .workflow/evidence/S09-19.json. Next owner fresh /report → PDF report and mobile smoke.
+Supplied PDF inspected structurally only; no customer data retained in source/logs/screenshots.
+
+---
+
+# S09-19 activated — 2026-11-29
 
 Task / role / session: S09-19 / discord_owner + integrator / root-report-2026-11-29.
 Implementation complete; no active product writer. report_review ACCEPT.
 Branch codex; base a27bc6ecc676ac5faafbb30278a71dd47c85c3f4.
 Bot0.3.0/root1.1.87: spaced private PDF/Image + text picker, shared selected snapshot,
 local clickable Unicode PDF with recipient/mobile, no Delivered disclaimer.
-Extension/queue/rules/command schema unchanged. No live operation or restart.
+Extension/queue/rules/command schema unchanged. Owner explicitly authorized activation;
+LaunchAgent restarted from this bot directory, fresh Discord ready and running process verified.
+No command registration, WhatsApp send or manual depot operation.
 Evidence: .workflow/evidence/S09-19.json; full295/295 PASS7; actual synthetic PDF
 render/text/link inspection, long address pagination and independent mutation review.
-Next: scoped commit/push; owner runtime decision pending; Discord/mobile smoke afterward.
+Product commit4c09bfb pushed to codex. Next: owner fresh /report, PDF/Image + text
+and mobile WhatsApp/PDF navigation smoke. Existing report messages are not retrofitted.
 Pre-existing WORKLOG/SECURITY-WORKLOG entries preserved outside this commit.
 
 ---
@@ -3336,6 +3354,11 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-11-29 root — S09-15 test-first: RED2/5 (removed-line expectation and absent PDF/views modules), implemented private picker/shared media/local PDF; focused18/18. Existing Eircode assertion moved to embed payload per approved UI. Next independent review, synthetic PDF inspection and full gates.
 - 2026-11-29 root — roadmap bookkeeping: assigned new S09-19 for dual-format follow-up; S09-15 remains historically done so completed dependent tasks stay valid. Layout regression RED0/1 reproduces unnecessary second page; fix and visual review next.
 - 2026-11-29 root — S09-19 completed offline: PDF/image picker, shared bounded private snapshot, recipient/mobile and clickable Unicode PDF. Full295/295 PASS7; reviewer ACCEPT; actual1page/long3page PDF inspected; orphan-heading regression mutation-sensitive. Bot0.3.0/root1.1.87; no runtime activation. Next scoped commit/push and owner runtime decision.
+
+- 2026-11-29 root — S09-19 activated on explicit owner request: exact LaunchAgent path verified, bot0.3.0 restarted, fresh Discord ready/running/no startup error markers confirmed. Product4c09bfb already pushed; no registration/depot command/WhatsApp send. Next owner fresh /report and PDF mobile smoke.
+- 2026-11-29 root — owner-approved S09-19 PDF style follow-up: DPD watermark0.2, no image backgrounds, text navigation links. Existing local SVG found; supplied PDF inspected for page/link structure only without customer output. Root writer/report_review read-only; next test-first.
+- 2026-11-29 root — PDF styling implemented test-first RED0/1→GREEN1/1: local watermark20percent, unframed media, text links with pin/house and neutral Carded label; actual synthetic PDF preview inspected. Next full gates/review and authorized report runtime update.
+- 2026-11-29 root — PDF style follow-up complete and activated: root1.1.88/bot0.3.1; lint/full295/295/build/tooling38/38 PASS; independent ACCEPT with3page watermark/cursor verification. Exact service restarted, fresh Discord ready/no startup errors. Next owner fresh /report PDF and mobile smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -3400,6 +3423,12 @@ Ship this directory with the bot; renderer resolves it relative to its module.
 ```text
 Use case: stylized-concept. Create a finished minimalist landscape 3:2 placeholder illustration for a missing proof-of-delivery photo in a DPD Ireland Discord parcel report. Warm off-white background, lots of negative space, premium clean flat editorial illustration. Huge centered bold charcoal &quot;404&quot;, the zero subtly incorporates a tiny red parcel cube with a small green shamrock tag and a short dotted detour path. DPD red accents, tiny tasteful Irish green detail; no flags, no leprechauns, no clutter, no realistic parcel label or barcode. Small tasteful heading at top &quot;DPD IRELAND&quot;. Under 404 exact text &quot;Delivery photo unavailable&quot;. Beneath that smaller muted humorous line &quot;Photo took a detour.&quot; Crisp extremely legible typography, balanced spacing, understated friendly wit. This is clearly an unavailable PHOTO placeholder, never imply the parcel is missing. No mockup frame, no UI buttons, no watermark.
 ```
+
+## PDF watermark
+
+`dpd-logo.svg` is an unchanged copy of the existing repository `assets/dpd-logo.svg`.
+Bundled with bot for independent deployment; local raster preparation only. PDF paints it
+at20percent opacity behind content on each page; source map and POD are not watermarked.
 </pre></article>
 <article id="doc-26" tabindex="-1" hidden><p class="path"><a href="CLAUDE.md">CLAUDE.md</a></p><h1>DPD Assistance — старт для Claude Code</h1><pre class="markdown"># DPD Assistance — старт для Claude Code
 
@@ -4833,6 +4862,15 @@ Existing image+text/clipboard path remains available. Remove only the Delivered 
 &quot;Recorded location; confirm the parcel is still there.&quot; Preserve truthful event labels and
 Carded uncertainty. English driver content; manual WhatsApp forwarding; no automatic send.
 Implementation authorized here, no bot restart/deploy/command registration requested.
+
+### REPORT-PDF-STYLE-2026-11-29 — owner follow-up
+
+PDF uses existing DPD logo as centered background watermark at opacity0.2 on every page.
+Map/POD have no added frame/background; original source pixels stay intact. Navigation is
+underlined text, not filled buttons: Delivered uses &quot;Collect your parcel from this point&quot;
+with a pin, destination &quot;Deliver to this address&quot; with a house. Carded retains neutral
+&quot;View attempted delivery point&quot; since the scan does not establish collection availability.
+Small vector icons avoid missing emoji glyphs. Legacy image+text format unchanged.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7205,6 +7243,11 @@ picker recovery. reportPdf tests generate actual PDFs: embedded Unicode fonts, t
 URI annotations, safe optional tel link, manual Eircode, missing/corrupt media and multipage
 long address. Synthetic only; desktop PDF text/render inspection complements the unit tests.
 Actual Discord card spacing and mobile PDF/WhatsApp link handling require owner smoke.
+
+S09-19 PDF style follow-up extends the existing PDF test (no extra group): opacity0.2,
+no filled media/link rectangles, exact new labels and neutral Carded link, existing URI/
+Unicode/pagination retained. Synthetic rendered PDF reviewed; owner&#39;s supplied PDF was
+inspected for page size/link counts only, never copied into fixtures or screenshots.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

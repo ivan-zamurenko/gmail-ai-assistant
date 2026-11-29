@@ -12,9 +12,26 @@ address: { contact: 'Zoë Тестова', mobile: '+353 000 000 000', lines: ['
 test('actual PDF contains navigation and telephone links, embedded Unicode fonts and paginated full text', async t => {
   const sharp = createRequire(new URL('../../bot/package.json', import.meta.url))('sharp');
   const png = await sharp({ create: { width: 1000, height: 330, channels: 3, background: '#dddddd' } }).png().toBuffer();
+  const PDF = createRequire(new URL('../../bot/package.json', import.meta.url))('pdfkit');
+  const originalRect = PDF.prototype.roundedRect, originalLabel = PDF.prototype.text;
+  const frames = [], labels = [];
+  t.mock.method(PDF.prototype, 'roundedRect', function(x, y, width, height, ...args) {
+    if (width > 100) frames.push({ width, height });
+    return originalRect.call(this, x, y, width, height, ...args);
+  });
+  t.mock.method(PDF.prototype, 'text', function(value, ...args) { labels.push(value); return originalLabel.call(this, value, ...args); });
   const complete = await composeReportPdf({ ...report, event: { ...report.event, signature: 'Synthetic signer' }, address: { ...report.address, town: 'Dublin' } }, { media: { map: png, pod: png } });
   assert.equal((complete.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length, 1, 'typical complete report fits one page');
   assert.match(complete.toString('latin1'), /\/Subtype \/Image/);
+  assert.match(complete.toString('latin1'), /\/ca 0\.2\b/, 'watermark opacity is20percent');
+  assert.deepEqual(frames, [], 'no filled navigation buttons or media frames');
+  assert.ok(labels.includes('Collect your parcel from this point'));
+  assert.ok(labels.includes('Deliver to this address'));
+  labels.length = 0;
+  await composeReportPdf({ ...report, event: { ...report.event, type: 'Carded' } });
+  assert.ok(labels.includes('View attempted delivery point'));
+  assert.ok(!labels.includes('Collect your parcel from this point'), 'attempted scan must not imply collection');
+
   const PDFDocument = createRequire(new URL('../../bot/package.json', import.meta.url))('pdfkit');
   const originalText = PDFDocument.prototype.text, originalImage = PDFDocument.prototype.image;
   let photoHeadingPage, photoPage;

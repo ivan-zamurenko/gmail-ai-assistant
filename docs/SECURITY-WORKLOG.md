@@ -653,3 +653,7 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-11-04 root — investigated owner-supplied depot screenshot in conversation; used only de-identified synthetic row structure for regression. No image/session/customer/tracking data copied into repository or logs, no live depot access. Narrow administrative-row parser fix retains unknown movement identity guards.
 
 - 2026-11-29 root — owner-authorized report formats: local PDF with existing recipient/phone/map/POD, private bounded snapshot and actor/guild/channel/admin checks; no new recipient/provider, automatic WhatsApp send, customer disk cache or depot mutation. Synthetic tests/visual artifacts only; live Discord/mobile handling untested.
+
+- 2026-11-29 root — owner authorized new-report activation: inspected service metadata and fresh log markers only, no secret/raw log contents exposed. Restarted exact bot LaunchAgent; Discord ready confirmed. No permission/rules change, command registration or manual customer/depot action.
+- 2026-11-29 root — PDF style follow-up uses existing local DPD SVG; no new outbound provider or data. Supplied customer PDF inspected only for page dimensions/link count; no content printed, copied into tests or screenshotted. Regression/preview use synthetic data.
+- 2026-11-29 root — applied PDF style update using existing owner runtime authorization: exact service metadata verified, restarted bot0.3.1, fresh ready marker/no startup errors confirmed without raw log output. No command registration or manual depot/WhatsApp action.

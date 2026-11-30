@@ -230,3 +230,13 @@ Reschedule pages are ephemeral actor/guild/channel-bound snapshots, max16 sessio
 ## Mail commands — 2026-11-05
 
 `mail_check` (args `{}`) → `done` with `parcel.mail`: up to 10 `{id, threadId, from, subject, date, text≤3500, noText}` for `in:inbox is:unread -label:AI-Read newer_than:3d`. `mail_mark` (args `{messageId}`) → adds the `AI-Read` label (created if missing). Both run non-interactive Gmail auth in the worker; missing auth is an explicit error. Task schema version unchanged (old extensions answer "Невідома queue command"); results use the existing terminal `parcel` map, so no rules deployment.
+
+## S09-20 additive drivers_sync (2026-11-30)
+Task schema remains2; new COMMANDS.DRIVERS_SYNC='drivers_sync', args.snapshotVersion=1.
+Result parcel.driverAssignments={version:1,depot,date,rows:[{route,driver}]} with <=500
+unique exact routes. Both mirrors updated. Old executors reject unsupported command,
+never reinterpret it as another operation; extension>=6.3.0.118 is required for sync.
+Existing Firestore result map/rules and queue serial claim/expiry remain unchanged.
+Report version1 gains optional event.route/event.depot from selected fresh scan;
+old payloads remain readable and simply have no driver lookup. Failed Discord delivery
+retains the sync result; /result reimports locally/idempotently without another GET.

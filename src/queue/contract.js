@@ -10,6 +10,7 @@ export const COMMANDS = Object.freeze({
   RESCHEDULE: 'reschedule',
   FIND:       'find',
   REPORT:     'report',
+  DRIVERS_SYNC: 'drivers_sync', // additive read-only command; result version1
   // Mail-to-Discord (2026-11-05): read unread Inbox / add the AI-Read label.
   MAIL_CHECK: 'mail_check',
   MAIL_MARK:  'mail_mark',

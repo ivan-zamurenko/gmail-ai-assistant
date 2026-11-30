@@ -1,3 +1,4 @@
+import { createDriverViews } from './driverViews.js';
 import { createRescheduleViews, rescheduleLines } from './rescheduleViews.js';
 import { createFindViews } from './findViews.js';
 import { todoDisplayText, todoErrorMessage } from './todoService.js';
@@ -18,7 +19,7 @@ import { createMailViews } from './mailViews.js';
 export function createInteractionHandler({
   cfg, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null,
+  propose = proposeReply, mail = null, driverStore = null,
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -33,17 +34,19 @@ export function createInteractionHandler({
 
   const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: cfg.guildId }) : null;
   const rescheduleViews = createRescheduleViews();
-  const reportViews = createReportViews({ apiKey: cfg.googleMapsApiKey });
+  const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge });
+  const reportViews = createReportViews({ apiKey: cfg.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: cfg.googleMapsApiKey });
-  const recoverResult = createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg });
+  const recoverResult = createResultRecovery({ recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg });
 
   async function handleInteraction(interaction) {
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
     const findButton = interaction.isButton?.() && interaction.customId?.startsWith('find:');
     const reportButton = interaction.isButton?.() && interaction.customId?.startsWith('report:');
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
+    const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
     const mailButton = interaction.isButton?.() && interaction.customId?.startsWith('mail:');
-    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton) return;
+    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton) return;
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it
     // protects us if registration changes or an interaction is ever misrouted.
@@ -58,6 +61,9 @@ export function createInteractionHandler({
       return;
     }
 
+    if (driversButton || interaction.commandName === 'drivers') {
+      await (driversButton ? driverViews.handle(interaction) : driverViews.command(interaction)); return;
+    }
     if (mailButton || interaction.commandName === 'mail') {
       if (!mailViews) {
         await interaction.reply({ content: '⚠️ Канал пошти не налаштовано (mailChannelId).', flags: MessageFlags.Ephemeral });

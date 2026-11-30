@@ -1348,3 +1348,12 @@ Copy controller upgrade regression: a pre-filename version4 controller must be s
 and replaced (not rescanned); repeated current-version startup remains singleton.
 Existing toolbar lifecycle and private attachment checks remain covered. This synthetic
 upgrade reproduction does not prove the cause of a particular live Discord failure.
+
+S09-20 tests use only synthetic driver codes. Real temporary SQLite proves persistence,
+exact03/103 separation, date/depot isolation, idempotency, confirmation/CAS rejection,
+backup old value and invalid snapshot rejection. Mocked DOM/fetch proves fixed same-origin
+GET, header/date/footer-count requirements and no customer/session projection; source
+fixture shape is synthetic, not captured live depot HTML. Handler tests protect admin
+access, conflict author checks, save/deliver/ACK order, local-only recovery and private
+historical event lookup. Executor tests protect snapshot version and origin ambiguity.
+Live source DOM/count labels, deployment and work-PC update remain explicit boundaries.

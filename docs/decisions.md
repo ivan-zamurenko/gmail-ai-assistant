@@ -463,3 +463,14 @@ active isolated-world controller remain unverified. Reproduced stale version4 re
 filename matcher changed without a controller version change. Version5 now replaces
 version4 on reinjection and keeps current-version startup idempotent. This fixes the
 reproduced upgrade path; the exact live cause still requires owner verification.
+
+## 2026-11-30 — Daily Route/Driver archive (S09-20, approved)
+Owner approved one local SQLite table for date/route/driver code, no phone; prefers
+GET inside authenticated depot session over manually opening Drivers Routes.
+Implemented guild-scoped DB and depot/date/exact-route key. Depot is necessary to
+avoid matching another depot's same-numbered route. Codes are not guessed human names.
+Sync merges observed assignments; absence on a later activity monitor is not proof
+of unassignment, so rows are not deleted. Changed drivers require private confirmation;
+no timeshift inference: one assignment per day, label Assigned driver, not Delivered by.
+Private /report picker only; forwarded PDF/image/text unchanged. Missing exact match
+stays unknown. First real source smoke is pending; screenshot is not a DOM fixture.

@@ -298,3 +298,6 @@
 
 - 2026-11-30 root — Copy controls diagnostic: user ext116 and header/text/navigation/filename pass; missing toolbar. Reproduced same-version stale helper retention (RED1/2), bumped internal controller5/ext117/root1.1.93; full297/297 lint/build PASS. Live cause remains unverified; next review and owner update/smoke.
 - 2026-11-30 root — Copy helper upgrade repair reviewed ACCEPT2/2; full297/297 lint/build PASS. Prepared ext117/root1.1.93; no bot change. Next owner update and refresh; live symptom resolution not yet confirmed.
+
+- 2026-11-30 root — S09-20 owner-approved driver archive/GET implementation: storage/source/views each RED0/1 before module, then focused22/22 and full303/303 lint/build PASS. Single SQLite table, conflict confirmation, backup, versioned queue snapshot, exact historical private report lookup. No live GET/registration performed yet; review and deployment next.
+- 2026-11-30 root — S09-20 completed/registered:303/303 lint/build and38tooling PASS; review ACCEPT, minor path/date fixes applied.8 guild commands registered, bot0.3.6 fresh ready. Ext118 and real source GET/import remain owner smoke; safe source errors prevent writes.

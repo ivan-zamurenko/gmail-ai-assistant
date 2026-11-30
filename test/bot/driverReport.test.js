@@ -8,7 +8,7 @@ import { executeTask } from '../../src/queue/executor.js';
 import { createResultRecovery } from '../../bot/src/resultRecovery.js';
 import { createInteractionHandler } from '../../bot/src/interactions.js';
 
-const delivered = { parcel: '1', type: 'Delivered', date: '01/11/2026', time: '12:00:00', eventId: '111', signature: 'Synthetic signer', coords: { lat: 53, lng: -6 } };
+const delivered = { route:'03', depot:'22', parcel: '1', type: 'Delivered', date: '01/11/2026', time: '12:00:00', eventId: '111', signature: 'Synthetic signer', coords: { lat: 53, lng: -6 } };
 const carded = { ...delivered, parcel: '2', type: 'Carded', eventId: '222', signature: '', coords: { lat: 54, lng: -7 } };
 const selection = ({ parcel, type, date, time }) => ({ parcel, type, date, time });
 
@@ -36,6 +36,8 @@ test('report selects one exact parcel/event and never borrows later unrelated GP
   assert.equal(pending.parcel.report.state, 'choose');
   const selected = await executeTask({ ...task, args: { ...task.args, selection: selection(carded) } });
   assert.equal(selected.parcel.report.state, 'ready');
+  assert.equal(selected.parcel.report.event.route, '03');
+  assert.equal(selected.parcel.report.event.depot, '22');
   assert.deepEqual(selected.parcel.report.event.coords, carded.coords);
   assert.equal(selected.parcel.report.address.lines[0], fullLine);
   assert.equal(selected.parcel.pod, undefined);

@@ -342,3 +342,15 @@ With `mailChannelId` in `bot/config/local.js` the bot polls every 2 minutes (`ma
 ## Always-on start on the Mac — 2026-11-06
 
 The bot runs as the LaunchAgent `com.dpd.assistant-bot` (`~/Library/LaunchAgents`, local, not in Git): starts at login, restarts on crash, log `~/Library/Logs/dpd-bot.log`. Control with `dpd-bot start|stop|restart|status|logs` (`~/.local/bin/dpd-bot`). Do not use `npm start` alongside it (its `prestart` kills the agent process and a second bot starts). `node` needs macOS Files and Folders access to Documents.
+
+## Daily driver archive — S09-20
+`/drivers sync` reads authenticated depot Drivers Routes by GET;
+list date:YYYY-MM-DD returns saved assignments (default today Europe/Dublin).
+Both are administrator-only and ephemeral. Conflicts show a complete changes TXT
+and a14min author/guild/channel-bound confirmation; intervening DB changes refuse.
+Driver codes appear only in the private report picker, based on selected scan event.
+DB: bot/data/drivers-<guild>.sqlite, one rolling .backup, ignored by Git. Keep an
+independent machine backup. Required runtime SQLite CLI at /usr/bin/sqlite3.
+Rollout: update extension to6.3.0.118, register current command set, restart bot;
+then owner /drivers sync and /drivers list, verify exact-date report lookup.
+No automatic schedule or WhatsApp sending is introduced.

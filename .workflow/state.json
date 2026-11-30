@@ -301,6 +301,11 @@
       "status": "done",
       "evidence": ".workflow/evidence/S09-19.json",
       "block_reason": null
+    },
+    "S09-20": {
+      "status": "done",
+      "evidence": ".workflow/evidence/S09-20.json",
+      "block_reason": null
     }
   },
   "gates": {

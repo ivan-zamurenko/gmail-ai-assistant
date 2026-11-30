@@ -668,3 +668,6 @@ only, free prose remains unverified; no external AI data transmission.
 
 - 2026-11-30 root — Report names now include existing report consignment identifier and generation time. Unsafe IDs fall back to unknown; no path separators accepted. Private attachment handling unchanged. Copy helper only widens filename pattern on existing allowed Discord hosts; no new outbound provider.
 - 2026-11-30 root — S09-19 filename activation: exact authorized LaunchAgent restarted; readiness/error booleans only, no raw logs/customer data or live depot request. Client filename allowlist retains host and bounded image checks.
+
+- 2026-11-30 root — S09-20: implemented bounded same-origin read-only GET, projecting only depot/date/Route/Driver to assigned queue and private guild-scoped SQLite. No phone/customer columns/session exported. SQL stdin hex literals, no shell/raw error logs,0600DB/0700dir and rolling backup. Synthetic tests only; supplied screenshots not copied into fixtures or docs.
+- 2026-11-30 root — S09-20 activation: registered current8 guild commands including private admin-only /drivers, exact project LaunchAgent restarted; fresh readiness/errors inspected as booleans. No live Drivers Routes GET, DB import, depot mutation or raw log output.

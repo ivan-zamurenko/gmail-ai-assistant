@@ -1,3 +1,18 @@
+# S09-20 driver archive implemented/registered — 2026-11-30
+
+root / integrator; no active writer. Root1.1.94/bot0.3.6/ext6.3.0.118.
+Same-origin bounded Drivers Routes GET, dated depot/route/code SQLite archive,
+private admin sync/list and confirmed conflicts, exact selected-scan report lookup.
+Snapshot rows are merged: later absence is not evidence of unassignment.
+303/303 tests, lint/build,38 tooling, roadmap61/docs131 PASS; report_review ACCEPT.
+8 guild commands registered; exact bot restart fresh ready/running/no errors.
+No live Drivers Routes read or customer-data import performed.
+Next owner updates work-PC extension118, runs /drivers sync, checks /drivers list.
+Real DOM/header/footer-count compatibility and historical route mapping unverified;
+unsupported/incomplete source returns safe ROSTER_* code and does not write.
+Evidence .workflow/evidence/S09-20.json.
+
+---
 # S09-19 copy helper upgrade repaired — 2026-11-30
 
 root / extension_owner; no active writer. Root1.1.93/ext6.3.0.117; bot unchanged.

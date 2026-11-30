@@ -1221,6 +1221,23 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-20",
+      "title": "Daily Route/Driver snapshots and report lookup",
+      "stage": "S09",
+      "depends_on": [
+        "S09-19"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-20.md",
+      "context": [
+        "docs/SECURITY.md",
+        "docs/TESTING.md",
+        "src/queue/executor.js",
+        "bot/src/reportViews.js"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

@@ -10,7 +10,7 @@ async function pdfPayload(parcel, options) {
   return { content: '📄 Driver report · PDF', files: [new AttachmentBuilder(await composeReportPdf(parcel.report, options), { name: `${reportFileStem(parcel.report, options.generatedAt)}.pdf` })], allowedMentions: { parse: [] } };
 }
 export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = prepareDriverReportMedia,
-  renderImage = renderDriverReport, renderPdf = pdfPayload } = {}) {
+  renderImage = renderDriverReport, renderPdf = pdfPayload, lookupDriver } = {}) {
   const sessions = new Map();
   const drop = id => { clearTimeout(sessions.get(id)?.timer); sessions.delete(id); };
   const sweep = () => { for (const [id, state] of sessions) if (now() >= state.expires) drop(id); };
@@ -36,6 +36,12 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
           { name: '🏠 Deliver to', value: clip([data.contact, data.company !== data.contact ? data.company : '', ...data.address,
             `Eircode: ${data.destination}`, data.mobile ? `Phone: ${data.mobile}` : ''].filter(Boolean).join('\n')) },
         ).setFooter({ text: 'Choose a format to share with the driver.' });
+      if (lookupDriver) {
+        let driver = null, unavailable = false;
+        try { driver = await lookupDriver(parcel.report.event); } catch { unavailable = true; }
+        const route = /^\d{1,6}$/.test(parcel.report.event?.route ?? '') ? parcel.report.event.route : 'Not recorded';
+        embed.addFields({ name:'Route / assigned driver', value:`Route: ${route}\n${unavailable ? 'Driver lookup unavailable' : driver ? `Assigned driver: ${driver}` : 'Driver not recorded'}` });
+      }
       const button = (format, label, style) => new ButtonBuilder().setCustomId(`report:format:${id}:${format}`).setLabel(label).setStyle(style);
       return { content: '', embeds: [embed], files: [], attachments: [], allowedMentions: { parse: [] }, components: [new ActionRowBuilder().addComponents(
         button('pdf', '📄 PDF report', ButtonStyle.Primary), button('image', '📷 Image + text', ButtonStyle.Secondary))] };

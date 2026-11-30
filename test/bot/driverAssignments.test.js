@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('driver snapshots persist exact dated routes, reject conflicts until confirmed and guard stale confirmation', async t => {
+  const { createDriverAssignments } = await import('../../bot/src/driverAssignments.js');
+  const dir = await mkdtemp(join(tmpdir(), 'dpd-drivers-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, 'drivers.sqlite');
+  const store = createDriverAssignments({ path });
+  const snapshot = { version: 1, depot: '22', date: '2026-11-30', rows: [{ route: '03', driver: 'DEMO_A' }, { route: '103', driver: 'DEMO_B' }] };
+  assert.equal((await store.sync(snapshot)).saved, 2);
+  assert.equal((await store.sync(snapshot)).saved, 0);
+  const reopened = createDriverAssignments({ path });
+  assert.equal(await reopened.lookup({ depot: '22', route: '03', date: '30/11/2026' }), 'DEMO_A');
+  assert.equal(await reopened.lookup({ depot: '22', route: '3', date: '30/11/2026' }), null);
+  assert.equal(await reopened.lookup({ depot: '23', route: '03', date: '30/11/2026' }), null);
+  assert.equal(await reopened.lookup({ depot: '22', route: '03', date: '29/11/2026' }), null);
+  const changed = { ...snapshot, rows: [{ route: '03', driver: 'DEMO_C' }] };
+  const preview = await store.sync(changed);
+  assert.equal(preview.conflicts.length, 1);
+  assert.equal(await store.lookup({ depot: '22', route: '03', date: '30/11/2026' }), 'DEMO_A');
+  assert.equal((await store.sync(changed, { expected: preview.current })).saved, 1);
+  const backup=createDriverAssignments({path:path+'.backup'});
+  assert.equal(await backup.lookup({depot:'22',route:'03',date:'30/11/2026'}),'DEMO_A');
+  await assert.rejects(store.sync(snapshot, { expected: preview.current }), /changed/);
+  await assert.rejects(store.sync({ ...snapshot, rows: [{ route: '03', driver: 'DEMO_A' }, { route: '03', driver: 'DEMO_C' }] }));
+  await assert.rejects(store.sync({ ...snapshot, date: '2026-02-30' }));
+  assert.equal((await store.list('2026-11-30')).length, 2);
+});

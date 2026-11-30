@@ -376,3 +376,13 @@ https://developers.google.com/maps/comms/eea/routes.
 Supersedes the road-geometry section above: Routes API integration removed at owner
 request. mapImage sends the two coordinate pairs as the Static Maps path. No Routes
 API enablement/billing required; existing Geocoding and Static Maps usage still applies.
+
+## S09-20 local SQLite adapter
+Current Mac/Node20 uses /usr/bin/sqlite3 (verified3.51.0), no new npm/native dependency.
+execFile without shell, -init /dev/null -batch -bail -json; SQL supplied on stdin,
+values encoded as hex text literals.5s timeout/2MB output, generic errors only.
+One table route_assignments(depot,date,route,driver,captured_at), TEXT composite key.
+Serialized bot writes, BEGIN IMMEDIATE plus compare-and-swap guard, atomic batch;
+unchanged rows retain capture time. Before changing existing day data, VACUUM INTO
+creates a rolling .backup; this is not an audit log or off-machine disaster backup.
+On another host supply a compatible SQLite CLI adapter; no implicit download/install.

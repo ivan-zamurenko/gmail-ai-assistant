@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { createDriverAssignments } from './driverAssignments.js';
 import { createResponseLifecycle } from './responseLifecycle.js';
 import { safeErrorMessage } from './errors.js';
 /** Running bot: configuration and adapters are wired here, outside the testable handler. */
@@ -33,7 +35,9 @@ client.once(Events.ClientReady, () => {
   globalThis.setInterval(() => void mailWatch.poll(), 120_000).unref();
 });
 
+const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${cfg.guildId}.sqlite`, import.meta.url)) });
 const handleInteraction = createInteractionHandler({
+  driverStore,
   cfg, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,

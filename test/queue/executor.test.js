@@ -552,3 +552,14 @@ test('parcel: unusable lookups and dates never reach a depot date change (fixed 
   assert.equal(ok.status, 'done');
   assert.deepEqual(calls, ['depotLookup', 'depotMain']);
 });
+
+test('driver sync requires versioned request, a single depot origin and projects only validated snapshot', async t => {
+  const old=globalThis.chrome;t.after(()=>{if(old===undefined)delete globalThis.chrome;else globalThis.chrome=old;});
+  let injected=0;
+  globalThis.chrome={tabs:{query:async()=>[{id:1,url:'http://demo.interlink.local/home'}],update:async()=>{}},scripting:{executeScript:async()=>{injected++;return [{result:{ok:true,snapshot:{version:1,depot:'22',date:'2026-11-30',rows:[{route:'03',driver:'DEMO_A',customer:'PRIVATE'}]},html:'PRIVATE'}}];}}};
+  assert.equal((await executeTask({schemaVersion:TASK_SCHEMA_VERSION,command:'drivers_sync',args:{}})).status,'error'); assert.equal(injected,0);
+  const task={schemaVersion:TASK_SCHEMA_VERSION,command:'drivers_sync',args:{snapshotVersion:1}};
+  const result=await executeTask(task);assert.equal(result.status,'done');assert.doesNotMatch(JSON.stringify(result),/PRIVATE|customer|html/);
+  globalThis.chrome.tabs.query=async()=>[{id:1,url:'http://one.interlink.local/'},{id:2,url:'http://two.interlink.local/'}];
+  assert.equal((await executeTask(task)).status,'error');assert.equal(injected,1);
+});

@@ -178,3 +178,8 @@ Owner approved extension copy helper. extension_owner/root implementation; disco
 
 ### S09-19 — dual-format driver report, 2026-11-29
 Owner approved PDF and image+text picker, recipient/phone and spaced layout. discord_owner/root sole writer; report_review read-only. Current roadmap60 tasks. Bot-only runtime change; live activation separate.
+
+### S09-20 — daily driver archive, 2026-11-30
+Owner approved dated route/driver storage and authenticated GET sync. Root/integrator
+owns source/queue/bot integration; report_review read-only.61tasks. One SQLite table,
+private exact historical lookup; real source DOM and work-PC rollout need verification.

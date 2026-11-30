@@ -7,7 +7,7 @@ import { safeErrorMessage } from './errors.js';
 const PAGE_SIZE = 4;
 const button = (id, label) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(ButtonStyle.Secondary);
 
-export function createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderFind, renderReschedule, renderReport, resultMessage, cfg }) {
+export function createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderFind, renderReschedule, renderReport, resultMessage, cfg, recoverDrivers }) {
   return async function recover(interaction) {
     const actor = { requestedBy: interaction.user.id, guildId: interaction.guildId };
     let id;
@@ -55,6 +55,7 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
         await interaction.editReply('Збереженого результату немає або минуло 24 години. Depot-команду не повторено.');
         return;
       }
+      if (result.command === 'drivers_sync' && recoverDrivers) { await recoverDrivers(result, interaction); return; }
       const report = result.parcel?.report;
       const reschedule = result.command === 'reschedule' && result.parcel?.rescheduleResults;
       const payload = reschedule ? (renderReschedule?.(result, interaction) ?? resultMessage(result)) : report ? await (renderReport ? renderReport(result, interaction) : renderDriverReport(result.parcel, { resultId: result.id, eircode: result.args?.eircode, apiKey: cfg.googleMapsApiKey }))

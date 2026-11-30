@@ -1,3 +1,5 @@
+import { depotDriverRoutes } from '../depot/driverRoutes.js';
+import { validateDriverSnapshot } from '../../shared/driverAssignments.js';
 import { logRescheduleResult } from '../depot/rescheduleDiagnostics.js';
 import { irishDay, manualDateMessage, prepareDepotArgs } from '../../shared/depotCalendar.js';
 import { resultReport } from './resultDetails.js';
@@ -297,6 +299,8 @@ async function runReport(args) {
     report: { version: 1, state: 'ready', consNumber: args.conId,
       address,
       event: { parcel: String(Number(event.parcel)), type: event.type, date: event.date, time: event.time,
+        route: /^\d{1,6}$/.test(event.route ?? '') ? event.route : '',
+        depot: /^\d{1,4}$/.test(event.depot ?? '') ? event.depot : '',
         signature: event.type === 'Delivered' ? event.signature ?? '' : '',
         coords: validCoords ? { lat: coords.lat, lng: coords.lng } : null },
     },
@@ -387,6 +391,20 @@ export function projectFindResult(res, podBody = '') {
 export async function executeTask(task) {
   if (!task || task.schemaVersion !== TASK_SCHEMA_VERSION) {
     return error('Непідтримувана версія queue task');
+  }
+
+  if (task.command === COMMANDS.DRIVERS_SYNC) {
+    if (task.args?.snapshotVersion !== 1) return error('Unsupported driver snapshot request');
+    const tabs = await findDepotTabs();
+    if (!tabs.length || new Set(tabs.map(tab => new URL(tab.url).origin)).size !== 1) return error('Open depot tabs for one depot only');
+    const tab = tabs.find(tab => tab.active) ?? tabs[0];
+    try {
+      const [read] = await chrome.scripting.executeScript({ target:{tabId:tab.id}, func:depotDriverRoutes, args:[], world:'MAIN' });
+      if (!read?.result?.ok) return error(/^ROSTER_(REQUEST|METADATA|TABLE|ROWS|COUNT)$/.test(read?.result?.code ?? '')
+        ? read.result.code : 'Driver routes unavailable or incomplete');
+      const snapshot = validateDriverSnapshot(read.result.snapshot);
+      return done('Driver assignments read', { parcel:{driverAssignments:snapshot} });
+    } catch { return error('Driver routes unavailable'); }
   }
 
   if (task.command === COMMANDS.FIND || task.command === COMMANDS.REPORT) {

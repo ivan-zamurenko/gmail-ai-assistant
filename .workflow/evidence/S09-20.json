@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-20",
+  "outcome": "passed",
+  "base_sha": "6814f62",
+  "branch": "codex",
+  "completed_on": "2026-11-30",
+  "scope": "Owner-approved daily Route/Driver archive via same-origin GET; SQLite, private sync/list/conflict confirmation and historical report lookup",
+  "versions": {
+    "root": "1.1.94",
+    "bot": "0.3.6",
+    "extension": "6.3.0.118"
+  },
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/driverAssignments.test.js",
+      "result": "0/1 missing adapter",
+      "exit_code": 1
+    },
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/depot/driverRoutes.test.js",
+      "result": "0/1 missing source",
+      "exit_code": 1
+    },
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/driverViews.test.js",
+      "result": "0/1 missing views",
+      "exit_code": 1
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint && npm test && npm run build && git diff --check",
+      "result": "PASS303/303; doc trailing whitespace cleaned",
+      "exit_code": 0
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs; node tools/build-start-here.mjs",
+      "result": "PASS61tasks/131docs/38tests; scoped reader rebuilt",
+      "exit_code": 0
+    }
+  ],
+  "review": {
+    "agent": "report_review",
+    "result": "ACCEPT33/33 focused; normalized list filename date and fileURLToPath findings fixed"
+  },
+  "activation": {
+    "commands": "8 guild commands registered via existing registration script",
+    "bot": "Exact existing LaunchAgent restarted; fresh Discord ready/running/no startup errors",
+    "data": "No real source GET/import or depot mutation performed"
+  },
+  "untested": [
+    "Real Drivers Routes DOM/header/footer count",
+    "Work-PC extension118 installation",
+    "Owner sync/list and exact historical route smoke"
+  ],
+  "next": "Update extension118, /drivers sync, inspect /drivers list; diagnose safe ROSTER_* codes if source shape differs"
+}

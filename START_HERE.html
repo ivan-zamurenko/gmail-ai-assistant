@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 130 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 131 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">README.md<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-19 copy helper upgrade repaired — 2026-11-30<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-20 driver archive implemented/registered — 2026-11-30<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -128,8 +128,9 @@
 <a class="nav" href="#doc-125" data-target="doc-125">S09-17 — Two-button WhatsApp export<small>roadmap/tasks/S09-17.md</small></a>
 <a class="nav" href="#doc-126" data-target="doc-126">S09-18 — Discord Web copy buttons<small>roadmap/tasks/S09-18.md</small></a>
 <a class="nav" href="#doc-127" data-target="doc-127">S09-19 — Dual-format driver report<small>roadmap/tasks/S09-19.md</small></a>
-<a class="nav" href="#doc-128" data-target="doc-128">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-129" data-target="doc-129">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-128" data-target="doc-128">S09-20 — Daily driver assignments<small>roadmap/tasks/S09-20.md</small></a>
+<a class="nav" href="#doc-129" data-target="doc-129">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-130" data-target="doc-130">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -380,6 +381,13 @@ older report filenames remain supported.
 
 Extension6.3.0.117 replaces the previous copy controller on reinjection instead of
 reusing its stale filename matcher. Refresh Discord after updating the extension.
+
+Daily driver archive (bot0.3.6/extension6.3.0.118): `/drivers sync` reads Route/Driver
+via authenticated depot GET and archives dated assignments in local SQLite;
+`/drivers list date:2026-11-30` shows the saved day. Private `/report` picker shows
+assigned driver for the exact historical scan depot/date/route. No driver in exports.
+SQLite CLI `/usr/bin/sqlite3` required; data/rolling backup stay in ignored bot/data.
+Real Drivers Routes HTML is still awaiting owner smoke; incomplete responses fail closed.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -1287,6 +1295,18 @@ With `mailChannelId` in `bot/config/local.js` the bot polls every 2 minutes (`ma
 ## Always-on start on the Mac — 2026-11-06
 
 The bot runs as the LaunchAgent `com.dpd.assistant-bot` (`~/Library/LaunchAgents`, local, not in Git): starts at login, restarts on crash, log `~/Library/Logs/dpd-bot.log`. Control with `dpd-bot start|stop|restart|status|logs` (`~/.local/bin/dpd-bot`). Do not use `npm start` alongside it (its `prestart` kills the agent process and a second bot starts). `node` needs macOS Files and Folders access to Documents.
+
+## Daily driver archive — S09-20
+`/drivers sync` reads authenticated depot Drivers Routes by GET;
+list date:YYYY-MM-DD returns saved assignments (default today Europe/Dublin).
+Both are administrator-only and ephemeral. Conflicts show a complete changes TXT
+and a14min author/guild/channel-bound confirmation; intervening DB changes refuse.
+Driver codes appear only in the private report picker, based on selected scan event.
+DB: bot/data/drivers-&lt;guild&gt;.sqlite, one rolling .backup, ignored by Git. Keep an
+independent machine backup. Required runtime SQLite CLI at /usr/bin/sqlite3.
+Rollout: update extension to6.3.0.118, register current command set, restart bot;
+then owner /drivers sync and /drivers list, verify exact-date report lookup.
+No automatic schedule or WhatsApp sending is introduced.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -1520,6 +1540,16 @@ Reschedule pages are ephemeral actor/guild/channel-bound snapshots, max16 sessio
 ## Mail commands — 2026-11-05
 
 `mail_check` (args `{}`) → `done` with `parcel.mail`: up to 10 `{id, threadId, from, subject, date, text≤3500, noText}` for `in:inbox is:unread -label:AI-Read newer_than:3d`. `mail_mark` (args `{messageId}`) → adds the `AI-Read` label (created if missing). Both run non-interactive Gmail auth in the worker; missing auth is an explicit error. Task schema version unchanged (old extensions answer &quot;Невідома queue command&quot;); results use the existing terminal `parcel` map, so no rules deployment.
+
+## S09-20 additive drivers_sync (2026-11-30)
+Task schema remains2; new COMMANDS.DRIVERS_SYNC=&#39;drivers_sync&#39;, args.snapshotVersion=1.
+Result parcel.driverAssignments={version:1,depot,date,rows:[{route,driver}]} with &lt;=500
+unique exact routes. Both mirrors updated. Old executors reject unsupported command,
+never reinterpret it as another operation; extension&gt;=6.3.0.118 is required for sync.
+Existing Firestore result map/rules and queue serial claim/expiry remain unchanged.
+Report version1 gains optional event.route/event.depot from selected fresh scan;
+old payloads remain readable and simply have no driver lookup. Failed Discord delivery
+retains the sync result; /result reimports locally/idempotently without another GET.
 </pre></article>
 <article id="doc-9" tabindex="-1" hidden><p class="path"><a href="docs/discord/RUNBOOK_RU.md">docs/discord/RUNBOOK_RU.md</a></p><h1>Discord + Firestore + Chrome — порядок подготовки и эксплуатации</h1><pre class="markdown"># Discord + Firestore + Chrome — порядок подготовки и эксплуатации
 
@@ -1968,6 +1998,8 @@ S09-01…S09-09 сохраняют и укрепляют существующи�
 S05/S06 сохраняют OWNER-D01 и S06-05. Никакой автоматической публикации email/AI proposal в Discord или автоматической отправки клиенту не добавлено. Допуск к боту не разрешает чтение личной почты.
 
 [Вехи](MILESTONES.md) · [Совместимость](MIGRATIONS.md) · [Вопросы](../QUESTIONS_RU.md) · [Решения](../docs/decisions.md). Реальное состояние пользователя сохранять при merge, не сбрасывать исходным state комплекта.
+
+| [S09-20](tasks/S09-20.md) | Daily Route/Driver archive and private historical report lookup | S09-19 | Owner-approved; live source smoke pending |
 </pre></article>
 <article id="doc-14" tabindex="-1" hidden><p class="path"><a href=".agents/skills/dpd-task-delivery/SKILL.md">.agents/skills/dpd-task-delivery/SKILL.md</a></p><h1>Deliver one DPD task</h1><pre class="markdown">---
 name: dpd-task-delivery
@@ -2133,7 +2165,22 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 copy helper upgrade repaired — 2026-11-30</h1><pre class="markdown"># S09-19 copy helper upgrade repaired — 2026-11-30
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-20 driver archive implemented/registered — 2026-11-30</h1><pre class="markdown"># S09-20 driver archive implemented/registered — 2026-11-30
+
+root / integrator; no active writer. Root1.1.94/bot0.3.6/ext6.3.0.118.
+Same-origin bounded Drivers Routes GET, dated depot/route/code SQLite archive,
+private admin sync/list and confirmed conflicts, exact selected-scan report lookup.
+Snapshot rows are merged: later absence is not evidence of unassignment.
+303/303 tests, lint/build,38 tooling, roadmap61/docs131 PASS; report_review ACCEPT.
+8 guild commands registered; exact bot restart fresh ready/running/no errors.
+No live Drivers Routes read or customer-data import performed.
+Next owner updates work-PC extension118, runs /drivers sync, checks /drivers list.
+Real DOM/header/footer-count compatibility and historical route mapping unverified;
+unsupported/incomplete source returns safe ROSTER_* code and does not write.
+Evidence .workflow/evidence/S09-20.json.
+
+---
+# S09-19 copy helper upgrade repaired — 2026-11-30
 
 root / extension_owner; no active writer. Root1.1.93/ext6.3.0.117; bot unchanged.
 Reproduced version4 stale matcher reuse, fixed by controller5 replacement.
@@ -3447,6 +3494,9 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-11-30 root — Copy controls diagnostic: user ext116 and header/text/navigation/filename pass; missing toolbar. Reproduced same-version stale helper retention (RED1/2), bumped internal controller5/ext117/root1.1.93; full297/297 lint/build PASS. Live cause remains unverified; next review and owner update/smoke.
 - 2026-11-30 root — Copy helper upgrade repair reviewed ACCEPT2/2; full297/297 lint/build PASS. Prepared ext117/root1.1.93; no bot change. Next owner update and refresh; live symptom resolution not yet confirmed.
+
+- 2026-11-30 root — S09-20 owner-approved driver archive/GET implementation: storage/source/views each RED0/1 before module, then focused22/22 and full303/303 lint/build PASS. Single SQLite table, conflict confirmation, backup, versioned queue snapshot, exact historical private report lookup. No live GET/registration performed yet; review and deployment next.
+- 2026-11-30 root — S09-20 completed/registered:303/303 lint/build and38tooling PASS; review ACCEPT, minor path/date fixes applied.8 guild commands registered, bot0.3.6 fresh ready. Ext118 and real source GET/import remain owner smoke; safe source errors prevent writes.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -3772,6 +3822,11 @@ Owner approved extension copy helper. extension_owner/root implementation; disco
 
 ### S09-19 — dual-format driver report, 2026-11-29
 Owner approved PDF and image+text picker, recipient/phone and spaced layout. discord_owner/root sole writer; report_review read-only. Current roadmap60 tasks. Bot-only runtime change; live activation separate.
+
+### S09-20 — daily driver archive, 2026-11-30
+Owner approved dated route/driver storage and authenticated GET sync. Root/integrator
+owns source/queue/bot integration; report_review read-only.61tasks. One SQLite table,
+private exact historical lookup; real source DOM and work-PC rollout need verification.
 </pre></article>
 <article id="doc-29" tabindex="-1" hidden><p class="path"><a href="docs/ai-boundary.md">docs/ai-boundary.md</a></p><h1>AI-подсистема: отделить планы от работающей интеграции</h1><pre class="markdown"># AI-подсистема: отделить планы от работающей интеграции
 
@@ -4995,6 +5050,17 @@ active isolated-world controller remain unverified. Reproduced stale version4 re
 filename matcher changed without a controller version change. Version5 now replaces
 version4 on reinjection and keeps current-version startup idempotent. This fixes the
 reproduced upgrade path; the exact live cause still requires owner verification.
+
+## 2026-11-30 — Daily Route/Driver archive (S09-20, approved)
+Owner approved one local SQLite table for date/route/driver code, no phone; prefers
+GET inside authenticated depot session over manually opening Drivers Routes.
+Implemented guild-scoped DB and depot/date/exact-route key. Depot is necessary to
+avoid matching another depot&#39;s same-numbered route. Codes are not guessed human names.
+Sync merges observed assignments; absence on a later activity monitor is not proof
+of unassignment, so rows are not deleted. Changed drivers require private confirmation;
+no timeshift inference: one assignment per day, label Assigned driver, not Delivered by.
+Private /report picker only; forwarded PDF/image/text unchanged. Missing exact match
+stays unknown. First real source smoke is pending; screenshot is not a DOM fixture.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7399,6 +7465,15 @@ Copy controller upgrade regression: a pre-filename version4 controller must be s
 and replaced (not rescanned); repeated current-version startup remains singleton.
 Existing toolbar lifecycle and private attachment checks remain covered. This synthetic
 upgrade reproduction does not prove the cause of a particular live Discord failure.
+
+S09-20 tests use only synthetic driver codes. Real temporary SQLite proves persistence,
+exact03/103 separation, date/depot isolation, idempotency, confirmation/CAS rejection,
+backup old value and invalid snapshot rejection. Mocked DOM/fetch proves fixed same-origin
+GET, header/date/footer-count requirements and no customer/session projection; source
+fixture shape is synthetic, not captured live depot HTML. Handler tests protect admin
+access, conflict author checks, save/deliver/ACK order, local-only recovery and private
+historical event lookup. Executor tests protect snapshot version and origin ambiguity.
+Live source DOM/count labels, deployment and work-PC update remain explicit boundaries.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -12895,7 +12970,21 @@ Depends on S09-15/S09-18; status only in .workflow/state.json.
    full gates/docs/versions/evidence and scoped commit/push. No runtime activation,
    WhatsApp API, send, command registration or live depot operation in this assignment.
 </pre></article>
-<article id="doc-128" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-128" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-20.md">roadmap/tasks/S09-20.md</a></p><h1>S09-20 — Daily driver assignments</h1><pre class="markdown"># S09-20 — Daily driver assignments
+Owner approved2026-11-30; root sole writer, report_review read-only.
+
+## Acceptance
+1. Authenticated same-origin read-only GET of Drivers Routes; bounded and validated
+   date/table/completeness, export only route/driver plus date/depot metadata.
+2. One local SQLite table keyed by depot/date/exact route, atomic deduplicated snapshots;
+   conflicting assignments require explicit confirmation, stale confirmation refuses.
+3. Administrator-only ephemeral /drivers sync/list; no raw HTML/session/PII logs.
+4. Private report picker resolves only selected scan date/depot/exact route; missing
+   data stays unknown. No driver code in forwarded report files.
+5. Synthetic test-first, proportionate full gates, versions/docs/evidence, review;
+   live source smoke and command registration are explicit deployment boundaries.
+</pre></article>
+<article id="doc-129" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -12964,7 +13053,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-129" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-130" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

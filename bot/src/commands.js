@@ -94,4 +94,9 @@ export const commands = [
     .setDescription('Перевірити пошту depot22 і показати необроблені листи')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
+  new SlashCommandBuilder().setName('drivers').setDescription('Daily route and driver assignments')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand(s => s.setName('sync').setDescription('Read driver assignments from depot and save the dated snapshot'))
+    .addSubcommand(s => s.setName('list').setDescription('Show saved assignments')
+      .addStringOption(o => o.setName('date').setDescription('YYYY-MM-DD; defaults to today in Ireland'))),
 ];

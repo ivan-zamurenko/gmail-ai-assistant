@@ -208,3 +208,10 @@ older report filenames remain supported.
 
 Extension6.3.0.117 replaces the previous copy controller on reinjection instead of
 reusing its stale filename matcher. Refresh Discord after updating the extension.
+
+Daily driver archive (bot0.3.6/extension6.3.0.118): `/drivers sync` reads Route/Driver
+via authenticated depot GET and archives dated assignments in local SQLite;
+`/drivers list date:2026-11-30` shows the saved day. Private `/report` picker shows
+assigned driver for the exact historical scan depot/date/route. No driver in exports.
+SQLite CLI `/usr/bin/sqlite3` required; data/rolling backup stay in ignored bot/data.
+Real Drivers Routes HTML is still awaiting owner smoke; incomplete responses fail closed.

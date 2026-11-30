@@ -121,3 +121,13 @@ PDF attachments, like existing images, may be manually saved/forwarded and outli
 Owner restored a straight connector. Routes API requests and route geometry handling
 were removed. Existing Google Geocoding and Maps Static requests remain unchanged;
 no new provider or data transfer. Private report snapshot behavior remains unchanged.
+
+### S09-20 driver assignments
+Authenticated GET remains in MAIN world of a validated .interlink.local tab, same
+origin, fixed read-only Drivers Routes endpoint, no redirects,10s/2MB limit. Session
+and UID never leave depot tab; raw HTML and unrelated customer columns are not returned.
+Only version/depot/date/route/driver codes cross the existing assigned-executor queue.
+Private admin-only sync/list/conflict confirmation; retained result reimports locally,
+never automatically repeats depot work. Guild-scoped SQLite in ignored bot/data;
+0700 directory/0600 DB and one rolling pre-change backup. No external driver service.
+No driver phone. Report lookup uses exact scan depot/date/route; no current-day fallback.

@@ -51,3 +51,14 @@ test('report and recovered report show format picker; format clicks never enqueu
   await handler({ ...base, commandName: 'result' });
   assert.equal(ids(payload).length, 2); assert.equal(queues, 1); assert.equal(ack, 2);
 });
+
+test('private picker looks up driver using exact selected historic event and keeps exports unchanged', async () => {
+  let event;
+  const views = createReportViews({ lookupDriver: async e => { event=e; return 'DEMO_DRIVER'; } });
+  const source=parcel(); source.report.event.route='03';source.report.event.depot='22';
+  const payload=await views.open(source,actor);
+  assert.equal(event.date,'29/11/2026'); assert.equal(event.route,'03'); assert.equal(event.depot,'22');
+  assert.match(JSON.stringify(payload.embeds), /Assigned driver: DEMO_DRIVER/);
+  assert.equal(source.report.driver,undefined);
+  views.close();
+});

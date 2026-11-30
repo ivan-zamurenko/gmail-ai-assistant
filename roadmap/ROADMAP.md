@@ -153,3 +153,5 @@ S09-01…S09-09 сохраняют и укрепляют существующи�
 S05/S06 сохраняют OWNER-D01 и S06-05. Никакой автоматической публикации email/AI proposal в Discord или автоматической отправки клиенту не добавлено. Допуск к боту не разрешает чтение личной почты.
 
 [Вехи](MILESTONES.md) · [Совместимость](MIGRATIONS.md) · [Вопросы](../QUESTIONS_RU.md) · [Решения](../docs/decisions.md). Реальное состояние пользователя сохранять при merge, не сбрасывать исходным state комплекта.
+
+| [S09-20](tasks/S09-20.md) | Daily Route/Driver archive and private historical report lookup | S09-19 | Owner-approved; live source smoke pending |

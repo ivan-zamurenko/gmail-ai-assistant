@@ -62,8 +62,8 @@ function ensureOffscreen() {
 async function warmDepotTabs() {
   try {
     const tabs = await chrome.tabs.query({ url: CONSTANTS.DEPOT_URL_PATTERN });
-    await Promise.all(tabs.map(t =>
-      chrome.scripting.executeScript({ target: { tabId: t.id }, func: () => true })));
+    await Promise.all(tabs.map(tab =>
+      chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => true })));
     reportedFailures.delete('DEPOT_WARMUP_UNAVAILABLE');
   } catch (error) {
     reportFailure('DEPOT_WARMUP_UNAVAILABLE', error);
@@ -101,48 +101,48 @@ const labelScan = createLabelScanRoutes({
   newId: () => globalThis.crypto.randomUUID(),
 });
 const LABEL_SCAN = {
-  'label-scan-start': (msg) => labelScan.start(msg),
-  'label-scan-progress': (msg) => labelScan.progress(msg),
-  'label-scan-item': (msg) => labelScan.item(msg),
-  'label-scan-cancel': (msg) => labelScan.cancel(msg),
-  'label-scan-finish': (msg) => labelScan.finish(msg),
+  'label-scan-start': (message) => labelScan.start(message),
+  'label-scan-progress': (message) => labelScan.progress(message),
+  'label-scan-item': (message) => labelScan.item(message),
+  'label-scan-cancel': (message) => labelScan.cancel(message),
+  'label-scan-finish': (message) => labelScan.finish(message),
   'label-scan-boot': () => labelScan.boot(),
 };
 
 // The offscreen listener asks us to run a task in the depot tab; we own
 // chrome.scripting, it does not.
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Popup "sign in to the work mailbox": the auth window outlives the popup.
-  if (msg?.type === 'mail-signin') {
+  if (message?.type === 'mail-signin') {
     if (sender?.id !== chrome.runtime.id || sender?.url !== chrome.runtime.getURL(POPUP_URL) || sender?.tab !== undefined) {
       sendResponse({ reason: 'Untrusted runtime sender' });
       return;
     }
     mailAuth.forget().then(() => mailAuth.getToken({ interactive: true }))
       .then(() => sendResponse({ ok: true }))
-      .catch((err) => sendResponse({ reason: err?.message || 'Sign-in failed' }));
+      .catch((caughtError) => sendResponse({ reason: caughtError?.message || 'Sign-in failed' }));
     return true;
   }
-  if (Object.hasOwn(LABEL_SCAN, msg?.type ?? '')) {
+  if (Object.hasOwn(LABEL_SCAN, message?.type ?? '')) {
     const context = {
       runtimeId: chrome.runtime.id,
       popupUrl: chrome.runtime.getURL(POPUP_URL),
       offscreenUrl: chrome.runtime.getURL(OFFSCREEN_URL),
       workerUrl: chrome.runtime.getURL(WORKER_URL),
     };
-    if (!authorizeSender(msg.type, sender, context)) {
+    if (!authorizeSender(message.type, sender, context)) {
       sendResponse({ reason: 'Untrusted runtime sender' });
       return;
     }
-    LABEL_SCAN[msg.type](msg).then(sendResponse).catch((err) => {
-      sendResponse({ reason: safeErrorMessage(err) });
+    LABEL_SCAN[message.type](message).then(sendResponse).catch((caughtError) => {
+      sendResponse({ reason: safeErrorMessage(caughtError) });
     });
     return true;
   }
   const supported = ['keepalive', 'execute', 'label-lookup', 'label-reschedule',
     'drive-auth-token', 'drive-remove-token', 'label-recovery-get',
     'label-recovery-set', 'label-recovery-remove'];
-  if (!supported.includes(msg?.type)) return;
+  if (!supported.includes(message?.type)) return;
   // Browser-provided sender metadata, never a claim supplied inside the payload.
   if (sender?.id !== chrome.runtime.id
       || sender?.url !== chrome.runtime.getURL(OFFSCREEN_URL)
@@ -151,47 +151,47 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return;
   }
   // The offscreen heartbeat: receiving it keeps the worker awake between tasks.
-  if (msg?.type === 'keepalive') { sendResponse({ ok: true }); return; }
-  if (msg?.type === 'label-lookup') {
-    lookupLabelTarget(msg.number).then(sendResponse).catch((err) => {
-      sendResponse({ reason: safeErrorMessage(err) });
+  if (message?.type === 'keepalive') { sendResponse({ ok: true }); return; }
+  if (message?.type === 'label-lookup') {
+    lookupLabelTarget(message.number).then(sendResponse).catch((caughtError) => {
+      sendResponse({ reason: safeErrorMessage(caughtError) });
     });
     return true;
   }
-  if (msg?.type === 'label-reschedule') {
-    rescheduleLabelTargets(msg.options).then(sendResponse).catch((err) => {
-      sendResponse({ reason: safeErrorMessage(err) });
+  if (message?.type === 'label-reschedule') {
+    rescheduleLabelTargets(message.options).then(sendResponse).catch((caughtError) => {
+      sendResponse({ reason: safeErrorMessage(caughtError) });
     });
     return true;
   }
-  if (msg?.type === 'drive-auth-token') {
+  if (message?.type === 'drive-auth-token') {
     getAuthToken({ interactive: false })
       .then((token) => sendResponse({ token }))
-      .catch((err) => sendResponse({ reason: safeErrorMessage(err) }));
+      .catch((caughtError) => sendResponse({ reason: safeErrorMessage(caughtError) }));
     return true;
   }
-  if (msg?.type === 'drive-remove-token') {
-    if (typeof msg.token !== 'string' || !msg.token) {
+  if (message?.type === 'drive-remove-token') {
+    if (typeof message.token !== 'string' || !message.token) {
       sendResponse({ reason: 'Invalid cached Drive token' });
       return;
     }
-    removeCachedAuthToken(msg.token)
+    removeCachedAuthToken(message.token)
       .then(() => sendResponse({ ok: true }))
-      .catch((err) => sendResponse({ reason: safeErrorMessage(err) }));
+      .catch((caughtError) => sendResponse({ reason: safeErrorMessage(caughtError) }));
     return true;
   }
-  if (msg?.type === 'label-recovery-get') {
-    if (msg.key !== LABEL_RESCHEDULE_RECOVERY_KEY) {
+  if (message?.type === 'label-recovery-get') {
+    if (message.key !== LABEL_RESCHEDULE_RECOVERY_KEY) {
       sendResponse({ reason: 'Invalid recovery storage key' });
       return;
     }
-    chrome.storage.local.get(msg.key)
+    chrome.storage.local.get(message.key)
       .then((result) => sendResponse({ result }))
-      .catch((err) => sendResponse({ reason: safeErrorMessage(err) }));
+      .catch((caughtError) => sendResponse({ reason: safeErrorMessage(caughtError) }));
     return true;
   }
-  if (msg?.type === 'label-recovery-set') {
-    const entries = msg.entries;
+  if (message?.type === 'label-recovery-set') {
+    const entries = message.entries;
     if (!entries || Object.keys(entries).length !== 1
         || !(LABEL_RESCHEDULE_RECOVERY_KEY in entries)) {
       sendResponse({ reason: 'Invalid recovery storage value' });
@@ -199,22 +199,22 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     chrome.storage.local.set(entries)
       .then(() => sendResponse({ result: true }))
-      .catch((err) => sendResponse({ reason: safeErrorMessage(err) }));
+      .catch((caughtError) => sendResponse({ reason: safeErrorMessage(caughtError) }));
     return true;
   }
-  if (msg?.type === 'label-recovery-remove') {
-    if (msg.key !== LABEL_RESCHEDULE_RECOVERY_KEY) {
+  if (message?.type === 'label-recovery-remove') {
+    if (message.key !== LABEL_RESCHEDULE_RECOVERY_KEY) {
       sendResponse({ reason: 'Invalid recovery storage key' });
       return;
     }
-    chrome.storage.local.remove(msg.key)
+    chrome.storage.local.remove(message.key)
       .then(() => sendResponse({ result: true }))
-      .catch((err) => sendResponse({ reason: safeErrorMessage(err) }));
+      .catch((caughtError) => sendResponse({ reason: safeErrorMessage(caughtError) }));
     return true;
   }
-  if (msg?.type !== 'execute') return;
-  executeTask(msg.task)
+  if (message?.type !== 'execute') return;
+  executeTask(message.task)
     .then(sendResponse)
-    .catch((err) => sendResponse({ status: STATUS.ERROR, summary: safeErrorMessage(err) }));
+    .catch((caughtError) => sendResponse({ status: STATUS.ERROR, summary: safeErrorMessage(caughtError) }));
   return true; // keep the channel open for the async response
 });

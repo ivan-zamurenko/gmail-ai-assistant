@@ -17,7 +17,7 @@ import { proposeReply } from './aiReply.js';
 import { createMailViews } from './mailViews.js';
 
 export function createInteractionHandler({
-  cfg, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
+  cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
   propose = proposeReply, mail = null, driverStore = null,
 }) {
@@ -25,19 +25,19 @@ export function createInteractionHandler({
   async function acknowledge(interaction, result) {
     if (!result.id) return;
     try { await acknowledgeResult(result.id, actor(interaction)); }
-    catch (err) { console.error('Result acknowledgement failed:', safeErrorMessage(err, 'Queue acknowledgement failed')); }
+    catch (error) { console.error('Result acknowledgement failed:', safeErrorMessage(error, 'Queue acknowledgement failed')); }
   }
-  async function deliveryError(interaction, err, retained = false) {
-    try { await interaction.editReply(`⚠️ ${safeErrorMessage(err, 'Discord operation failed')}${retained ? '\nЗбережений результат можна знайти через /result; не повторюй depot-команду.' : ''}`); }
+  async function deliveryError(interaction, error, retained = false) {
+    try { await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Discord operation failed')}${retained ? '\nЗбережений результат можна знайти через /result; не повторюй depot-команду.' : ''}`); }
     catch (failure) { console.error('Result delivery failed:', safeErrorMessage(failure, 'Discord operation failed')); }
   }
 
-  const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: cfg.guildId }) : null;
+  const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: config.guildId }) : null;
   const rescheduleViews = createRescheduleViews();
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge });
-  const reportViews = createReportViews({ apiKey: cfg.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined });
-  const findViews = createFindViews({ buildParcelEmbed, apiKey: cfg.googleMapsApiKey });
-  const recoverResult = createResultRecovery({ recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg });
+  const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined });
+  const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey });
+  const recoverResult = createResultRecovery({ recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
 
   async function handleInteraction(interaction) {
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
@@ -50,7 +50,7 @@ export function createInteractionHandler({
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it
     // protects us if registration changes or an interaction is ever misrouted.
-    if (interaction.guildId !== cfg.guildId) {
+    if (interaction.guildId !== config.guildId) {
       await interaction.reply({ content: '⛔ This bot is not enabled here.', flags: MessageFlags.Ephemeral });
       return;
     }
@@ -195,8 +195,8 @@ export function createInteractionHandler({
           + (failed ? `\n⚠️ Не підтверджено: ${failed}. Онови список через /todo list.` : '')
           + (hasMore ? '\n⚠️ Перевірено лише перші 100 записів; очищення часткове.' : ''));
       }
-    } catch (err) {
-      await send(`⚠️ ${todoErrorMessage(err) ?? safeErrorMessage(err, 'Discord operation failed')}`);
+    } catch (error) {
+      await send(`⚠️ ${todoErrorMessage(error) ?? safeErrorMessage(error, 'Discord operation failed')}`);
     }
   }
 
@@ -224,7 +224,7 @@ export function createInteractionHandler({
           published = { ...progress, publishedAt: now };
           edits = edits
             .then(() => interaction.autoCleanupExpired ? undefined : interaction.editReply(renderBarcodeProgress(progress, dryRun)))
-            .catch((err) => console.error('Barcode progress update failed:', safeErrorMessage(err, 'Discord operation failed')));
+            .catch((error) => console.error('Barcode progress update failed:', safeErrorMessage(error, 'Discord operation failed')));
         };
 
         const queued = enqueueAndWait({
@@ -252,15 +252,15 @@ export function createInteractionHandler({
             await acknowledge(interaction, result);
             if (!interaction.autoCleanupExpired) await interaction.editReply('✅ Scan Drive Labels завершено — звіт у каналі.');
           },
-          async (err) => {
+          async (error) => {
             await edits;
-            const message = `⚠️ Scan Drive Labels: ${safeErrorMessage(err, 'Discord operation failed')}`;
+            const message = `⚠️ Scan Drive Labels: ${safeErrorMessage(error, 'Discord operation failed')}`;
             await interaction.channel.send({ content: message, allowedMentions: { parse: [] } });
             if (!interaction.autoCleanupExpired) await interaction.editReply(message);
           },
-        ).catch(async err => {
-          console.error('Barcode result delivery failed:', safeErrorMessage(err, 'Discord operation failed'));
-          if (!delivered) await deliveryError(interaction, err, terminalReceived);
+        ).catch(async error => {
+          console.error('Barcode result delivery failed:', safeErrorMessage(error, 'Discord operation failed'));
+          if (!delivered) await deliveryError(interaction, error, terminalReceived);
         });
         return;
       }
@@ -275,8 +275,8 @@ export function createInteractionHandler({
       retained = true;
       await replyWithResult(interaction, result);
       await acknowledge(interaction, result);
-    } catch (err) {
-      await deliveryError(interaction, err, retained);
+    } catch (error) {
+      await deliveryError(interaction, error, retained);
     }
   }
 
@@ -296,7 +296,7 @@ export function createInteractionHandler({
       retained = true;
       const delivered = await showReport(interaction, result);
       if (delivered && sourceId) await acknowledge(interaction, { id: sourceId });
-    } catch (err) { await deliveryError(interaction, err, retained); }
+    } catch (error) { await deliveryError(interaction, error, retained); }
   }
 
   async function handleReportButton(interaction) {
@@ -318,7 +318,7 @@ export function createInteractionHandler({
     }
     if (match[1] === 'page') {
       try { await interaction.editReply(await renderDriverReport(source.parcel, { resultId: source.id, offset: index, eircode: source.args?.eircode })); }
-      catch (err) { await deliveryError(interaction, err, true); }
+      catch (error) { await deliveryError(interaction, error, true); }
       return;
     }
     await handleReport(interaction, { conId: report.consNumber, selection: report.candidates[index], ...(source.args?.eircode !== undefined && { eircode: source.args.eircode }) }, source.id, true);
@@ -338,15 +338,15 @@ export function createInteractionHandler({
       }
       await interaction.editReply({ content: renderReply(await propose({ parcel: result.parcel, query: conId, text }), result.parcel) });
       await acknowledge(interaction, result);
-    } catch (err) {
-      await deliveryError(interaction, err, retained);
+    } catch (error) {
+      await deliveryError(interaction, error, retained);
     }
   }
 
   async function handleFind(interaction, conId) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    const t0 = Date.now();
+    const findStartedAt = Date.now();
     let retained = false;
     try {
       const result = await enqueueAndWait({
@@ -355,9 +355,9 @@ export function createInteractionHandler({
         requestedBy: interaction.user.id,
       });
       retained = true;
-      const t1 = Date.now();
+      const resultReceivedAt = Date.now();
       // Split the round trip: queue pickup (listener asleep?) vs depot work itself.
-      const totalMs  = t1 - t0;
+      const totalMs  = resultReceivedAt - findStartedAt;
       const duration = (value) => Number.isFinite(value) && value >= 0 ? value : 0;
       const execMs   = duration(result.execMs);
       const pickupMs = totalMs - execMs;
@@ -365,17 +365,17 @@ export function createInteractionHandler({
         + ` (pickup ${(pickupMs / 1000).toFixed(1)}s + depot ${(execMs / 1000).toFixed(1)}s)`);
 
       if (result.parcel) {
-        const tm = result.parcel.timing;
-        if (tm) console.log(`[find] depot phases: search ${duration(tm.search)}ms + detail ${duration(tm.detail)}ms + scans ${duration(tm.scans)}ms`);
+        const timing = result.parcel.timing;
+        if (timing) console.log(`[find] depot phases: search ${duration(timing.search)}ms + detail ${duration(timing.detail)}ms + scans ${duration(timing.scans)}ms`);
         const payload = await findViews.open(result.parcel, interaction);
-        console.log(`[find] geo+map+render: ${((Date.now() - t1) / 1000).toFixed(1)}s`);
+        console.log(`[find] geo+map+render: ${((Date.now() - resultReceivedAt) / 1000).toFixed(1)}s`);
         await interaction.editReply(payload);
       } else {
         await replyWithResult(interaction, result);
       }
       await acknowledge(interaction, result);
-    } catch (err) {
-      await deliveryError(interaction, err, retained);
+    } catch (error) {
+      await deliveryError(interaction, error, retained);
     }
   }
 

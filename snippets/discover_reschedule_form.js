@@ -32,12 +32,12 @@
     `?session=${encodeURIComponent(session)}&ConsId=${encodeURIComponent(CONS_ID)}`;
 
   const html = await (await fetch(url, { credentials: 'include' })).text();
-  const doc  = new DOMParser().parseFromString(html, 'text/html');
-  const form = doc.querySelector('form');
+  const formDocument  = new DOMParser().parseFromString(html, 'text/html');
+  const form = formDocument.querySelector('form');
   if (!form) { console.error('No <form> in the response.'); return; }
 
   const lines = [];
-  const add = (...s) => lines.push(...s);
+  const add = (...reportLines) => lines.push(...reportLines);
 
   add('── FORM ──');
   add(`action:   ${form.getAttribute('action')}`);
@@ -45,22 +45,22 @@
   add(`onsubmit: ${form.getAttribute('onsubmit')}`);
 
   add('', '── FIELDS ──');
-  for (const el of form.elements) {
-    if (!el.name) continue;
-    const checked = /radio|checkbox/.test(el.type) ? ` checked=${el.checked}` : '';
-    add(`${el.type.padEnd(10)} ${el.name.padEnd(28)} = ${JSON.stringify(el.value)}${checked}`);
+  for (const field of form.elements) {
+    if (!field.name) continue;
+    const checked = /radio|checkbox/.test(field.type) ? ` checked=${field.checked}` : '';
+    add(`${field.type.padEnd(10)} ${field.name.padEnd(28)} = ${JSON.stringify(field.value)}${checked}`);
   }
 
   add('', '── BUTTONS (what they run on click) ──');
-  for (const el of form.querySelectorAll('button, input[type=submit], input[type=button], a')) {
-    const label = (el.value || el.textContent || '').trim().slice(0, 40);
-    add(`${el.tagName} "${label}" onclick=${el.getAttribute('onclick')} href=${el.getAttribute('href')}`);
+  for (const button of form.querySelectorAll('button, input[type=submit], input[type=button], a')) {
+    const label = (button.value || button.textContent || '').trim().slice(0, 40);
+    add(`${button.tagName} "${label}" onclick=${button.getAttribute('onclick')} href=${button.getAttribute('href')}`);
   }
 
   // The value for the hidden `action` field is assigned somewhere in these scripts.
   add('', '── SCRIPT LINES MENTIONING action ──');
-  for (const s of doc.querySelectorAll('script')) {
-    for (const line of (s.textContent ?? '').split('\n')) {
+  for (const scriptElement of formDocument.querySelectorAll('script')) {
+    for (const line of (scriptElement.textContent ?? '').split('\n')) {
       if (/\baction\b/.test(line)) add(line.trim());
     }
   }

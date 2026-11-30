@@ -37,8 +37,8 @@ export function createMailAuth({ identity, storage, fetchImpl = globalThis.fetch
     const token = fragment.get('access_token');
     const seconds = Number(fragment.get('expires_in'));
     if (!token || fragment.get('error')) throw fail('signin_required');
-    const res = await fetchImpl(PROFILE, { headers: { Authorization: `Bearer ${token}` } });
-    const email = res.ok ? String((await res.json())?.emailAddress ?? '').toLowerCase() : '';
+    const profileResponse = await fetchImpl(PROFILE, { headers: { Authorization: `Bearer ${token}` } });
+    const email = profileResponse.ok ? String((await profileResponse.json())?.emailAddress ?? '').toLowerCase() : '';
     if (email !== expected) {
       await storage.remove(KEY);
       throw fail('wrong_account');

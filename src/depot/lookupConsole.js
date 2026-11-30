@@ -2,7 +2,7 @@
 // try the real module by hand — no duplicated snippet to drift out of sync.
 import { depotLookup } from './lookup.js';
 
-const dash = (v) => v || '—';
+const dash = (value) => value || '—';
 
 function show(result) {
   if (!result.ok) {

@@ -13,9 +13,9 @@ test('each mail is posted once; a problem is announced once and its recovery onc
     { status: 'error', id: 'c', summary: 'Gmail не авторизовано' }, { status: 'error', id: 'd', summary: 'Gmail не авторизовано' },
     { status: 'done', id: 'e', parcel: { mail: [] } }];
   const watch = createMailWatch({ enqueueAndWait: async () => replies.shift(), acknowledgeResult: async () => true,
-    getChannel: async () => ({ send: async msg => { sent.push(msg.content); return { id: `p${sent.length}` }; } }),
+    getChannel: async () => ({ send: async message => { sent.push(message.content); return { id: `p${sent.length}` }; } }),
     store: createMailStore(), guildId: 'g' });
-  for (let i = 0; i < 5; i++) await watch.poll();
+  for (let pollIndex = 0; pollIndex < 5; pollIndex++) await watch.poll();
   assert.equal(sent.filter(text => text.startsWith('📨')).length, 1);
   assert.equal(sent.filter(text => text.includes('не перевіряється')).length, 1);
   assert.equal(sent.filter(text => text.includes('знову перевіряється')).length, 1);
@@ -25,7 +25,7 @@ test('card offers AI reply only with exactly one consignment number', () => {
   const buttons = card => card.components[0].toJSON().components;
   assert.equal(buttons(renderMailCard({ ...mail[0], seenAt: 1 }))[1].disabled, false);
   assert.equal(buttons(renderMailCard({ ...mail[0], subject: 'Hi', seenAt: 1 }))[1].disabled, true);
-  assert.deepEqual(buttons(renderMailCard({ ...mail[0], seenAt: 1 }, { handled: 2 })).map(b => b.custom_id), ['mail:more:m1', 'mail:hide:m1']);
+  assert.deepEqual(buttons(renderMailCard({ ...mail[0], seenAt: 1 }, { handled: 2 })).map(button => button.custom_id), ['mail:more:m1', 'mail:hide:m1']);
   assert.equal(buttons(renderMailCard({ ...mail[0], seenAt: 1 })).at(-1).custom_id, 'mail:hide:m1');
 });
 

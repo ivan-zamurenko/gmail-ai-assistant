@@ -9,21 +9,21 @@ const report = { version: 1, state: 'ready', consNumber: '123456789', event: { p
   date: '29/11/2026', time: '10:42', coords: { lat: 53, lng: -6 } },
 address: { contact: 'Zoë Тестова', mobile: '+353 000 000 000', lines: ['1 Example Street'], postCode: 'D02AF30' } };
 
-test('actual PDF contains navigation and telephone links, embedded Unicode fonts and paginated full text', async t => {
+test('actual PDF contains navigation and telephone links, embedded Unicode fonts and paginated full text', async testContext => {
   const sharp = createRequire(new URL('../../bot/package.json', import.meta.url))('sharp');
   const png = await sharp({ create: { width: 1000, height: 330, channels: 3, background: '#dddddd' } }).png().toBuffer();
   const PDF = createRequire(new URL('../../bot/package.json', import.meta.url))('pdfkit');
   const originalRect = PDF.prototype.roundedRect, originalLabel = PDF.prototype.text, originalPicture = PDF.prototype.image;
   const frames = [], labels = [], positions = [], pictures = [];
-  t.mock.method(PDF.prototype, 'roundedRect', function(x, y, width, height, ...args) {
+  testContext.mock.method(PDF.prototype, 'roundedRect', function(x, y, width, height, ...args) {
     if (width > 100) frames.push({ width, height });
     return originalRect.call(this, x, y, width, height, ...args);
   });
-  t.mock.method(PDF.prototype, 'text', function(value, ...args) {
+  testContext.mock.method(PDF.prototype, 'text', function(value, ...args) {
     labels.push(value); positions.push({ value, x: args[0], y: args[1], page: this.bufferedPageRange().count });
     return originalLabel.call(this, value, ...args);
   });
-  t.mock.method(PDF.prototype, 'image', function(bytes, x, y, options) {
+  testContext.mock.method(PDF.prototype, 'image', function(bytes, x, y, options) {
     pictures.push({ x, y, options, page: this.bufferedPageRange().count });
     return originalPicture.call(this, bytes, x, y, options);
   });
@@ -31,14 +31,14 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   assert.equal((complete.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length, 1, 'typical complete report fits one page');
   assert.match(complete.toString('latin1'), /\/Subtype \/Image/);
   assert.doesNotMatch(complete.toString('latin1'), /\/ca 0\.2\b/, 'approved variant4 has no watermark');
-  const mediaPictures = pictures.filter(p => p.options.fit);
+  const mediaPictures = pictures.filter(picture => picture.options.fit);
   assert.equal(mediaPictures.length, 2);
-  const event = positions.find(p => p.value === 'RECORDED DELIVERY');
-  const destination = positions.find(p => p.value === 'DELIVER TO');
+  const event = positions.find(textFragment => textFragment.value === 'RECORDED DELIVERY');
+  const destination = positions.find(textFragment => textFragment.value === 'DELIVER TO');
   assert.ok(mediaPictures[0].x > event.x + 150 && Math.abs(mediaPictures[0].y - event.y) < 10, 'POD is alongside event facts');
   assert.ok(mediaPictures[1].x > destination.x + 150 && Math.abs(mediaPictures[1].y - destination.y) < 10, 'map is alongside recipient details');
   assert.ok(mediaPictures[1].y > mediaPictures[0].y + mediaPictures[0].options.fit[1]);
-  assert.ok(pictures.filter(p => !p.options.fit).every(p => p.options.width <= 80), 'only a small header logo');
+  assert.ok(pictures.filter(picture => !picture.options.fit).every(picture => picture.options.width <= 80), 'only a small header logo');
   assert.deepEqual(frames, [], 'no filled navigation buttons or media frames');
   assert.ok(labels.includes('Open recorded location'));
   assert.ok(labels.includes('Open delivery address'));
@@ -56,7 +56,7 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   assert.equal((raw.match(/\/Type \/Page\b/g) ?? []).length, 1);
   const fragments = [];
   const originalFragment = PDF.prototype._fragment;
-  t.mock.method(PDF.prototype, '_fragment', function(value, x, y, options) {
+  testContext.mock.method(PDF.prototype, '_fragment', function(value, x, y, options) {
     if (x === 36 && !value.startsWith('Consignment:') && !value.startsWith('Depot Assistant')) {
       fragments.push({ value, x, y, width: this.widthOfString(value), size: this._fontSize });
     }
@@ -65,8 +65,8 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   const long = await composeReportPdf({ ...report, address: { ...report.address, contact: '', mobile: '', lines: [...Array(15).fill('Long synthetic address '.repeat(20)), 'ENDOFADDRESS'] } }, { media: { map: Buffer.from('bad'), pod: Buffer.from('bad') } });
   assert.ok((long.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length > 1);
   assert.doesNotMatch(long.toString('latin1'), /\/URI \(tel:/);
-  assert.ok(fragments.some(f => f.value.includes('ENDOFADDRESS')), 'last address text reaches the actual PDF text engine');
-  assert.ok(fragments.every(f => f.x + f.width <= 246.1), 'left-column text never reaches the media column');
-  assert.ok(fragments.every(f => f.y >= 36 && f.y + f.size <= 793.9), 'long text stays inside page body');
+  assert.ok(fragments.some(textFragment => textFragment.value.includes('ENDOFADDRESS')), 'last address text reaches the actual PDF text engine');
+  assert.ok(fragments.every(textFragment => textFragment.x + textFragment.width <= 246.1), 'left-column text never reaches the media column');
+  assert.ok(fragments.every(textFragment => textFragment.y >= 36 && textFragment.y + textFragment.size <= 793.9), 'long text stays inside page body');
   await assert.rejects(() => composeReportPdf(report, { eircode: 'invalid' }));
 });

@@ -37,8 +37,8 @@ export function validateProject(project) {
     if (!Array.isArray(task.depends_on) || !Array.isArray(task.gates) || !Array.isArray(task.context)) errors.push('Invalid arrays: ' + task.id);
     if (!Number.isInteger(task.acceptance_count) || task.acceptance_count < 1) errors.push('Missing acceptance count: ' + task.id);
     try {
-      const p = safePath(root, task.path);
-      if (!p.endsWith('.md') || !fs.statSync(p).isFile()) throw new Error('Not a Markdown file');
+      const cardPath = safePath(root, task.path);
+      if (!cardPath.endsWith('.md') || !fs.statSync(cardPath).isFile()) throw new Error('Not a Markdown file');
     } catch (error) { errors.push('Invalid card ' + task.id + ': ' + error.message); }
     for (const item of Array.isArray(task.context) ? task.context : []) {
       try { safePath(root,item); } catch { errors.push('Unsafe context path: ' + task.id); }
@@ -95,16 +95,16 @@ export function blockers(project, task) {
   ];
 }
 export function nextTask(project) {
-  const active = project.metadata.tasks.find(t => project.state.tasks[t.id]?.status === 'in_progress');
+  const active = project.metadata.tasks.find(task => project.state.tasks[task.id]?.status === 'in_progress');
   if (active) return { task: active, reason: 'in_progress', blockers: blockers(project, active) };
-  const ready = project.metadata.tasks.find(t => project.state.tasks[t.id]?.status === 'todo' && blockers(project, t).length === 0);
+  const ready = project.metadata.tasks.find(task => project.state.tasks[task.id]?.status === 'todo' && blockers(project, task).length === 0);
   return ready ? {task: ready, reason: 'ready', blockers: []} : {task: null, reason: 'no_ready_task', blockers: []};
 }
 export function run(argv = process.argv.slice(2)) {
   const args = [...argv];
   let root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const r = args.indexOf('--root');
-  if (r !== -1) { if (!args[r+1]) throw new Error('--root requires a path'); root = path.resolve(args[r+1]); args.splice(r,2); }
+  const rootOptionIndex = args.indexOf('--root');
+  if (rootOptionIndex !== -1) { if (!args[rootOptionIndex+1]) throw new Error('--root requires a path'); root = path.resolve(args[rootOptionIndex+1]); args.splice(rootOptionIndex,2); }
   const [command = 'next', id] = args;
   if (!['validate','next','show','context'].includes(command) || args.length > (['show','context'].includes(command) ? 2 : 1)) throw new Error('Usage: node tools/roadmap.mjs validate|next|show ID|context ID [--root PATH]');
   const project = loadProject(root);
@@ -115,9 +115,9 @@ export function run(argv = process.argv.slice(2)) {
   }
   if (command === 'next') {
     const result = nextTask(project);
-    console.log(JSON.stringify(result.task ? {id:result.task.id,title:result.task.title,path:result.task.path,reason:result.reason,blockers:result.blockers} : {reason:result.reason,remaining:project.metadata.tasks.filter(t => project.state.tasks[t.id].status !== 'done').map(t=>({id:t.id,status:project.state.tasks[t.id].status,block_reason:project.state.tasks[t.id].block_reason,blockers:blockers(project,t)}))},null,2)); return 0;
+    console.log(JSON.stringify(result.task ? {id:result.task.id,title:result.task.title,path:result.task.path,reason:result.reason,blockers:result.blockers} : {reason:result.reason,remaining:project.metadata.tasks.filter(task => project.state.tasks[task.id].status !== 'done').map(task=>({id:task.id,status:project.state.tasks[task.id].status,block_reason:project.state.tasks[task.id].block_reason,blockers:blockers(project,task)}))},null,2)); return 0;
   }
-  const task = project.metadata.tasks.find(t=>t.id === id);
+  const task = project.metadata.tasks.find(task=>task.id === id);
   if (!task) throw new Error('Unknown or missing task ID: ' + String(id));
   if (command === 'show') console.log(fs.readFileSync(safePath(root,task.path),'utf8'));
   else console.log(JSON.stringify({id:task.id,card:task.path,context:task.context.map(item=>({path:item,present:fs.existsSync(safePath(root,item))})),note:'Missing source/future paths may be expected in the documentation-only kit. Do not fabricate their contents.'},null,2));

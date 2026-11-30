@@ -80,7 +80,7 @@ try {
   emulator.stdout.on('data', record);
   emulator.stderr.on('data', record);
   const ready = (async () => {
-    for (let i = 0; i < 120; i++) {
+    for (let readinessAttempt = 0; readinessAttempt < 120; readinessAttempt++) {
       if (log.includes('Dev App Server is now running.')) return;
       if (interrupted) throw new Error('Interrupted');
       if (emulator.exitCode !== null || emulator.signalCode !== null) throw new Error(`Emulator stopped. ${log.slice(-4000)}`);

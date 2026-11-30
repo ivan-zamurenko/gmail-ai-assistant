@@ -42,31 +42,31 @@ export function initSettingsFlow({
 
     try {
       const token = await getAuthToken();
-      const q = `mimeType='application/vnd.google-apps.folder' and 'root' in parents and trashed=false`;
-      const res = await fetch(
-        `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&orderBy=name&pageSize=50`,
+      const folderQuery = `mimeType='application/vnd.google-apps.folder' and 'root' in parents and trashed=false`;
+      const foldersResponse = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(folderQuery)}&fields=files(id,name)&orderBy=name&pageSize=50`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      if (!res.ok) throw new Error(`Drive ${res.status}`);
-      const { files } = await res.json();
+      if (!foldersResponse.ok) throw new Error(`Drive ${foldersResponse.status}`);
+      const { files } = await foldersResponse.json();
 
       driveFolderPicker.innerHTML = '';
       if (!files?.length) {
-        const opt = document.createElement('option');
-        opt.textContent = 'No folders found';
-        opt.disabled = true;
-        driveFolderPicker.appendChild(opt);
+        const emptyOption = document.createElement('option');
+        emptyOption.textContent = 'No folders found';
+        emptyOption.disabled = true;
+        driveFolderPicker.appendChild(emptyOption);
       } else {
-        files.forEach(f => {
-          const opt = document.createElement('option');
-          opt.value = f.id;
-          opt.textContent = f.name;
-          driveFolderPicker.appendChild(opt);
+        files.forEach(folder => {
+          const folderOption = document.createElement('option');
+          folderOption.value = folder.id;
+          folderOption.textContent = folder.name;
+          driveFolderPicker.appendChild(folderOption);
         });
       }
       driveFolderPicker.hidden = false;
-    } catch (err) {
-      onBrowseError?.(`Browse failed: ${safeErrorMessage(err, 'Drive browse failed')}`);
+    } catch (caughtError) {
+      onBrowseError?.(`Browse failed: ${safeErrorMessage(caughtError, 'Drive browse failed')}`);
     } finally {
       browseDriveBtn.disabled = false;
       browseDriveBtn.textContent = '📁';

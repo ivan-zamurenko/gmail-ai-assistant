@@ -15,12 +15,12 @@ const base64url = text => globalThis.btoa(unescape(encodeURIComponent(text)))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 function rawReply({ to, subject, messageIdHeader, references, body }) {
-  const re = /^re:/i.test(subject) ? subject : `Re: ${subject}`;
-  const refs = [references, messageIdHeader].filter(Boolean).join(' ');
+  const replySubject = /^re:/i.test(subject) ? subject : `Re: ${subject}`;
+  const referenceHeaders = [references, messageIdHeader].filter(Boolean).join(' ');
   return [
     `To: ${header(to)}`,
-    `Subject: ${header(re)}`,
-    ...(messageIdHeader ? [`In-Reply-To: ${header(messageIdHeader)}`, `References: ${header(refs)}`] : []),
+    `Subject: ${header(replySubject)}`,
+    ...(messageIdHeader ? [`In-Reply-To: ${header(messageIdHeader)}`, `References: ${header(referenceHeaders)}`] : []),
     'Content-Type: text/plain; charset=UTF-8',
     '',
     body,
@@ -28,15 +28,15 @@ function rawReply({ to, subject, messageIdHeader, references, body }) {
 }
 
 async function call(fetchImpl, token, url, init = {}) {
-  const res = await fetchImpl(url, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
-  if (!res.ok) throw Object.assign(new Error(`Gmail HTTP ${res.status}`), { code: 'http', status: res.status });
-  return res.json();
+  const response = await fetchImpl(url, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+  if (!response.ok) throw Object.assign(new Error(`Gmail HTTP ${response.status}`), { code: 'http', status: response.status });
+  return response.json();
 }
 
 async function draftExists(fetchImpl, token, threadId, messageIdHeader) {
   const thread = await call(fetchImpl, token, `${API}/threads/${encodeURIComponent(threadId)}?format=metadata&metadataHeaders=In-Reply-To`);
-  return (thread.messages ?? []).some(m => (m.labelIds ?? []).includes('DRAFT')
-    && (m.payload?.headers ?? []).some(h => /^in-reply-to$/i.test(h.name) && h.value === messageIdHeader));
+  return (thread.messages ?? []).some(message => (message.labelIds ?? []).includes('DRAFT')
+    && (message.payload?.headers ?? []).some(header => /^in-reply-to$/i.test(header.name) && header.value === messageIdHeader));
 }
 
 /**
@@ -56,8 +56,8 @@ export function createReplyDraft({ message, decision, body, token, labels, fetch
         references: message.headers?.references?.[0] ?? '', body }));
       const draft = await call(fetchImpl, token, `${API}/drafts`, { method: 'POST', body: JSON.stringify({ message: { raw, threadId: message.threadId } }) });
       result = { status: 'created', draftId: draft.id };
-    } catch (err) {
-      if (err.code === 'http') return { status: 'failed' };
+    } catch (caughtError) {
+      if (caughtError.code === 'http') return { status: 'failed' };
       // The create may have reached Gmail: look before anyone retries.
       const found = messageIdHeader ? await draftExists(fetchImpl, token, message.threadId, messageIdHeader).catch(() => null) : null;
       if (!found) return { status: 'uncertain' };

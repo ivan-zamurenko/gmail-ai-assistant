@@ -70,7 +70,7 @@ test('serialized depot preview uses dated calendar plan and rejects missing/stal
       return kind === 'detail' ? { querySelectorAll: () => [{}, { textContent: 'PENDING' }],
         getElementById: id => ({ value: id === 'hiddenConsBarcodeValue' ? '123456789' : '7654321' }) }
         : { getElementById: () => ({}), querySelectorAll: () => [{ querySelectorAll: () =>
-          Array.from({ length: 12 }, (_, i) => ({ textContent: ({ 3: 'CAD scan', 4: '24/12/2026 09:00:00', 7: '1' })[i] ?? '', getAttribute: () => null })) }] };
+          Array.from({ length: 12 }, (_, cellIndex) => ({ textContent: ({ 3: 'CAD scan', 4: '24/12/2026 09:00:00', 7: '1' })[cellIndex] ?? '', getAttribute: () => null })) }] };
     } },
   });
   const run = vm.runInContext(`(${depotMain.toString()})`, context);
@@ -89,7 +89,7 @@ test('serialized depot preview uses dated calendar plan and rejects missing/stal
   assert.equal(requests, 2, 'invalid/stale plans must not add any requests');
 });
 
-test('popup retry confirmation crossing Irish midnight does not rewrite or execute saved targets', async (t) => {
+test('popup retry confirmation crossing Irish midnight does not rewrite or execute saved targets', async (testContext) => {
   // Bundle as the extension does; barcode/credentials are unrelated to retry.
   const compiled = await build({ entryPoints: ['src/popup/depotFlow.js'], bundle: true,
     format: 'esm', platform: 'node', write: false, plugins: [{ name: 'retry-only', setup(builder) {
@@ -98,14 +98,14 @@ test('popup retry confirmation crossing Irish midnight does not rewrite or execu
     } }] });
   const { initDepotFlow } = await import(`data:text/javascript,${encodeURIComponent(compiled.outputFiles[0].text)}`);
   const originals = new Map(['Date', 'window', 'document'].map(key => [key, globalThis[key]]));
-  t.after(() => { for (const [key, value] of originals) {
+  testContext.after(() => { for (const [key, value] of originals) {
     if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
   } });
   let now = '2026-06-01T22:59:59Z';
   const RealDate = Date;
   globalThis.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [now])); } };
   const batch = { version: 3, runDay: '2026-06-01', targets: [{ consNumber: '123456789', consId: '1001' }] };
-  useChrome(t, { storage: { [LABEL_RESCHEDULE_RECOVERY_KEY]: batch } });
+  useChrome(testContext, { storage: { [LABEL_RESCHEDULE_RECOVERY_KEY]: batch } });
   let writes = 0;
   globalThis.chrome.storage.local.set = async () => { writes++; };
   globalThis.chrome.tabs = { query: async () => { writes++; throw new Error('Unexpected injection'); } };

@@ -21,8 +21,8 @@ const STATUS_STYLES = [
   [/order received/, 0x2c3e50, '⬛'],                                           // administrative
 ];
 function statusStyle(status) {
-  const s = (status || '').toLowerCase();
-  const match = STATUS_STYLES.find(([pattern]) => pattern.test(s));
+  const normalizedStatus = (status || '').toLowerCase();
+  const match = STATUS_STYLES.find(([pattern]) => pattern.test(normalizedStatus));
   return match ? { color: match[1], badge: match[2] } : { color: 0x95a5a6, badge: '⬜' };
 }
 // A zero-width line gives each block room to breathe on desktop and phone.
@@ -46,16 +46,16 @@ const coord = (value) => Number(value).toFixed(6);
 
 export const MAX_HISTORY = 12;
 export function findParcelNumbers(parcel) {
-  return [...new Set((Array.isArray(parcel?.scans) ? parcel.scans : []).filter(s => numberedParcel(s?.parcel)).map(s => String(Number(s.parcel))))].sort((a,b) => Number(a)-Number(b));
+  return [...new Set((Array.isArray(parcel?.scans) ? parcel.scans : []).filter(scan => numberedParcel(scan?.parcel)).map(scan => String(Number(scan.parcel))))].sort((firstParcelNumber,secondParcelNumber) => Number(firstParcelNumber)-Number(secondParcelNumber));
 }
 
 /** DD/MM/YYYY + HH:MM:SS → sortable ms; string dates sort wrong (10/08 vs 07/08). */
 function stamp({ date, time }) {
-  const d = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(date || '');
-  const t = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(time || '');
-  if (!d || !t) return NaN;
-  const [, day, month, year] = d.map(Number);
-  const [, hour, minute, second = 0] = t.map(value => value === undefined ? 0 : Number(value));
+  const dateMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(date || '');
+  const timeMatch = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(time || '');
+  if (!dateMatch || !timeMatch) return NaN;
+  const [, day, month, year] = dateMatch.map(Number);
+  const [, hour, minute, second = 0] = timeMatch.map(value => value === undefined ? 0 : Number(value));
   if (hour > 23 || minute > 59 || second > 59) return NaN;
   const value = Date.UTC(year, month - 1, day, hour, minute, second);
   const check = new Date(value);
@@ -83,9 +83,9 @@ const numberedParcel = value => /^\d{1,6}$/.test(value || '') && Number(value) >
 function normalize(parcel) {
   const source = parcel && typeof parcel === 'object' ? parcel : {};
   const address = source.address && typeof source.address === 'object' ? source.address : {};
-  const a = Object.fromEntries(['contact', 'company', 'town', 'county', 'postCode', 'depot', 'mobile', 'email']
+  const normalizedAddress = Object.fromEntries(['contact', 'company', 'town', 'county', 'postCode', 'depot', 'mobile', 'email']
     .map(key => [key, clean(address[key], 100)]));
-  a.lines = (Array.isArray(address.lines) ? address.lines : []).slice(0, 5).map(value => clean(value, 100)).filter(Boolean);
+  normalizedAddress.lines = (Array.isArray(address.lines) ? address.lines : []).slice(0, 5).map(value => clean(value, 100)).filter(Boolean);
   const scans = (Array.isArray(source.scans) ? source.scans : []).map(value => {
     const scan = value && typeof value === 'object' ? value : {};
     const validTime = Number.isFinite(stamp(scan));
@@ -100,15 +100,15 @@ function normalize(parcel) {
     };
   });
   return { consNumber: clean(source.consNumber, 20) || 'Unknown consignment',
-    query: clean(source.query, 20) || '—', arrangedDate: clean(source.arrangedDate, 24), address: a, scans };
+    query: clean(source.query, 20) || '—', arrangedDate: clean(source.arrangedDate, 24), address: normalizedAddress, scans };
 }
 
 
 /** A redirected parcel gets a new onward barcode, tucked in the scan's notes tooltip. */
 function onwardBc(scan) {
   if (scan?.onwardBc) return scan.onwardBc;
-  const m = /Onward BC:\s*([^/\s]+)/i.exec(scan?.notes || '');
-  return m ? m[1] : null;
+  const onwardBarcodeMatch = /Onward BC:\s*([^/\s]+)/i.exec(scan?.notes || '');
+  return onwardBarcodeMatch ? onwardBarcodeMatch[1] : null;
 }
 
 /** CAD location: bay plus its physical sequence within that bay. */
@@ -122,14 +122,14 @@ function cadLocation(scan) {
 /** One consignment holds several parcels — return each parcel's latest scan, ordered 1..n. */
 function byParcel(scans) {
   const latest = new Map();
-  for (const s of scans) {
-    if (!numberedParcel(s.parcel)) continue;
-    const key = String(Number(s.parcel));
-    const prev = latest.get(key);
-    if (!prev || !Number.isFinite(stamp(s)) || (Number.isFinite(stamp(prev)) && stamp(s) >= stamp(prev))) latest.set(key, s);
+  for (const scan of scans) {
+    if (!numberedParcel(scan.parcel)) continue;
+    const key = String(Number(scan.parcel));
+    const previousScan = latest.get(key);
+    if (!previousScan || !Number.isFinite(stamp(scan)) || (Number.isFinite(stamp(previousScan)) && stamp(scan) >= stamp(previousScan))) latest.set(key, scan);
   }
   return [...latest.entries()]
-    .sort((a, b) => Number(a[0]) - Number(b[0]))
+    .sort((firstParcelEntry, secondParcelEntry) => Number(firstParcelEntry[0]) - Number(secondParcelEntry[0]))
     .map(([parcel, lastScan]) => ({ parcel, lastScan: Number.isFinite(stamp(lastScan)) ? lastScan : unknownScan() }));
 }
 
@@ -140,9 +140,9 @@ function displayRoute(route) {
 
 /** Compact per-parcel statuses, without desktop-only ANSI tables. */
 function parcelsBlock(parcels) {
-  const lines = parcels.slice(0, 6).map(p => {
-    const bc = onwardBc(p.lastScan);
-    return `**Parcel ${p.parcel}** · ${badgeFor(p.lastScan.type)}\n${hms(p.lastScan.time) || 'Unknown time'}${bc ? ` · Onward ${bc}` : ''}`;
+  const lines = parcels.slice(0, 6).map(parcelSummary => {
+    const onwardBarcode = onwardBc(parcelSummary.lastScan);
+    return `**Parcel ${parcelSummary.parcel}** · ${badgeFor(parcelSummary.lastScan.type)}\n${hms(parcelSummary.lastScan.time) || 'Unknown time'}${onwardBarcode ? ` · Onward ${onwardBarcode}` : ''}`;
   });
   if (parcels.length > lines.length) lines.push(`… +${parcels.length - lines.length} parcels not shown`);
   return lines.join('\n\n');
@@ -164,37 +164,37 @@ export function findHistoryPages(parcel, parcelNumber) {
 
 /** Newest first with one aligned line per visible scan. */
 function historyBlock(scans, showParcel, page = 0) {
-  const rows = scans.map((scan, index) => ({ scan, index })).sort((a, b) => {
-    const difference = (Number.isFinite(stamp(b.scan)) ? stamp(b.scan) : -Infinity)
-      - (Number.isFinite(stamp(a.scan)) ? stamp(a.scan) : -Infinity);
-    return difference || b.index - a.index;
-  }).map(item => item.scan).filter((s) => !isNearestRoute(s)).slice(page * MAX_HISTORY, (page + 1) * MAX_HISTORY);
-  const lines = rows.map(s => {
-    const route = displayRoute(s.route);
-    const location = cadLocation(s);
-    const identity = showParcel ? (numberedParcel(s.parcel) ? `P${s.parcel}` : 'Unassigned') : '';
-    const bc = onwardBc(s);
-    const dateTime = Number.isFinite(stamp(s)) ? `${shortDate(s.date)} ${hms(s.time)}` : 'Unknown time';
-    const context = [identity, route && `🚚 Route ${route}`, location && `📍 ${location}`, bc && `🔁 Onward ${bc}`].filter(Boolean).join(' · ');
-    return `**${dateTime}** · ${badgeFor(s.type)}${context ? `\n${context}` : ''}`;
+  const rows = scans.map((scan, index) => ({ scan, index })).sort((firstScanEntry, secondScanEntry) => {
+    const difference = (Number.isFinite(stamp(secondScanEntry.scan)) ? stamp(secondScanEntry.scan) : -Infinity)
+      - (Number.isFinite(stamp(firstScanEntry.scan)) ? stamp(firstScanEntry.scan) : -Infinity);
+    return difference || secondScanEntry.index - firstScanEntry.index;
+  }).map(item => item.scan).filter((scan) => !isNearestRoute(scan)).slice(page * MAX_HISTORY, (page + 1) * MAX_HISTORY);
+  const lines = rows.map(scan => {
+    const route = displayRoute(scan.route);
+    const location = cadLocation(scan);
+    const identity = showParcel ? (numberedParcel(scan.parcel) ? `P${scan.parcel}` : 'Unassigned') : '';
+    const onwardBarcode = onwardBc(scan);
+    const dateTime = Number.isFinite(stamp(scan)) ? `${shortDate(scan.date)} ${hms(scan.time)}` : 'Unknown time';
+    const context = [identity, route && `🚚 Route ${route}`, location && `📍 ${location}`, onwardBarcode && `🔁 Onward ${onwardBarcode}`].filter(Boolean).join(' · ');
+    return `**${dateTime}** · ${badgeFor(scan.type)}${context ? `\n${context}` : ''}`;
   });
 
-  const hidden = Math.max(0, scans.filter((s) => !isNearestRoute(s)).length - (page * MAX_HISTORY + lines.length));
+  const hidden = Math.max(0, scans.filter((scan) => !isNearestRoute(scan)).length - (page * MAX_HISTORY + lines.length));
   if (hidden > 0) lines.push(`… +${hidden} ${scans.some(scan => !Number.isFinite(stamp(scan))) ? 'not shown' : 'earlier'}`);
 
   return lines.join('\n\u200b\n') || 'No scan history.';
 }
 
 /** The headline already carries status; this field gives its time and context. */
-function lastEventLine(s) {
-  const route = displayRoute(s.route);
-  const bc = onwardBc(s);
-  const location = cadLocation(s);
+function lastEventLine(scan) {
+  const route = displayRoute(scan.route);
+  const onwardBarcode = onwardBc(scan);
+  const location = cadLocation(scan);
   return [
-    `📅 ${Number.isFinite(stamp(s)) ? `${shortDate(s.date)} ${hms(s.time)}` : 'Time unavailable'}`,
+    `📅 ${Number.isFinite(stamp(scan)) ? `${shortDate(scan.date)} ${hms(scan.time)}` : 'Time unavailable'}`,
     route && `🚚 Route ${route}`,
-    s.signature && `✍️ Signed for by: ${s.signature}`,
-    bc && `🔁 Onward barcode: ${bc}`,
+    scan.signature && `✍️ Signed for by: ${scan.signature}`,
+    onwardBarcode && `🔁 Onward barcode: ${onwardBarcode}`,
     location && `📍 ${location}`,
   ].filter(Boolean).join('\n');
 }
@@ -211,51 +211,51 @@ export async function buildParcelEmbed(parcel, apiKey, { parcelNumber, page = 0 
   if (parcelNumber && !selected) throw new Error('Parcel selection unavailable');
   if (selected) parcel = { ...parcel, scans: parcel.scans.filter(scan => String(Number(scan?.parcel)) === parcelNumber) };
   parcel = normalize(parcel);
-  const a = parcel.address;
-  const consignee = [...new Set([a.contact, a.company].filter(Boolean))].join(', ');
+  const address = parcel.address;
+  const consignee = [...new Set([address.contact, address.company].filter(Boolean))].join(', ');
 
   const scans = visibleScans(parcel.scans);
-  const unknownIdentity = unresolvedIdentity || scans.some(sc => !numberedParcel(sc.parcel) && !/^0+$/.test(sc.parcel));
+  const unknownIdentity = unresolvedIdentity || scans.some(scan => !numberedParcel(scan.parcel) && !/^0+$/.test(scan.parcel));
   // The honest current status is the latest real scan — the detail page goes stale
   // (still says "Delivered" after a later redirect).
   const invalidTime = scans.some(scan => !Number.isFinite(stamp(scan)));
-  const s = !scans.length ? { ...unknownScan(), type: 'No scan history' }
-    : invalidTime || unknownIdentity ? unknownScan() : scans.reduce((x, y) => (stamp(y) >= stamp(x) ? y : x));
+  const latestScan = !scans.length ? { ...unknownScan(), type: 'No scan history' }
+    : invalidTime || unknownIdentity ? unknownScan() : scans.reduce((latestCandidate, candidateScan) => (stamp(candidateScan) >= stamp(latestCandidate) ? candidateScan : latestCandidate));
 
   // Per-parcel view: how many parcels share the headline status (Delivered 1/2,
   // Redirected 2/2 …) — that count is what makes multi-parcel tracking honest.
   const parcels  = byParcel(scans);
   const multi    = parcels.length > 1;
-  const matching = parcels.filter((p) => p.lastScan.type === s.type).length;
+  const matching = parcels.filter((parcelSummary) => parcelSummary.lastScan.type === latestScan.type).length;
   const count    = multi && !invalidTime && !unknownIdentity ? ` (${matching}/${parcels.length})` : '';
 
-  const desc = overview ? ['Select a parcel below to view its scan history.'] : [badgeFor(s.type)];
-  if (unknownIdentity) desc.push('Some scans have an unassigned parcel identity; latest status cannot be confirmed.');
-  if (invalidTime) desc.push('Some scan timestamps are invalid or missing; latest status cannot be confirmed.');
+  const descriptionLines = overview ? ['Select a parcel below to view its scan history.'] : [badgeFor(latestScan.type)];
+  if (unknownIdentity) descriptionLines.push('Some scans have an unassigned parcel identity; latest status cannot be confirmed.');
+  if (invalidTime) descriptionLines.push('Some scan timestamps are invalid or missing; latest status cannot be confirmed.');
 
-  const fields = overview ? [] : [{ name: '🕒 Latest event', value: breathe(`${lastEventLine(s)}${cadLocation(s) ? '' : '\n📍 Depot position: not recorded in latest scan'}`) }];
+  const fields = overview ? [] : [{ name: '🕒 Latest event', value: breathe(`${lastEventLine(latestScan)}${cadLocation(latestScan) ? '' : '\n📍 Depot position: not recorded in latest scan'}`) }];
   const details = [selected ? `🔢 Selected parcel: ${parcelNumber}` : `🔢 Parcels in scan history: ${allParcelNumbers.length || 'unknown'}`,
-    parcel.arrangedDate && `🗓️ Planned delivery: ${parcel.arrangedDate}`, a.depot && `🏢 Delivery depot: ${a.depot}`].filter(Boolean);
+    parcel.arrangedDate && `🗓️ Planned delivery: ${parcel.arrangedDate}`, address.depot && `🏢 Delivery depot: ${address.depot}`].filter(Boolean);
   fields.push({ name: '📋 Parcel details', value: breathe(details.join('\n')) });
   if (multi) fields.push({ name: '📦 Parcels', value: breathe(parcelsBlock(parcels)) });
   const recipientFields = [];
 
-  const addressParts = [...new Set([...(a.lines ?? []), a.town, a.county].filter(Boolean))];
-  recipientFields.push({ name: '🏠 Delivery address', value: breathe([consignee, ...addressParts, a.postCode].filter(Boolean).join('\n') || 'Address unavailable') });
-  const contact = [a.mobile && `Phone: ${a.mobile}`, a.email].filter(Boolean);
+  const addressParts = [...new Set([...(address.lines ?? []), address.town, address.county].filter(Boolean))];
+  recipientFields.push({ name: '🏠 Delivery address', value: breathe([consignee, ...addressParts, address.postCode].filter(Boolean).join('\n') || 'Address unavailable') });
+  const contact = [address.mobile && `Phone: ${address.mobile}`, address.email].filter(Boolean);
   if (contact.length) recipientFields.push({ name: '📞 Contact', value: breathe(contact.join('\n')) });
   const pageCount = Math.max(1, Math.ceil(scans.length / MAX_HISTORY));
   page = Math.min(Math.max(0, Number.isSafeInteger(page) ? page : 0), pageCount - 1);
   const historyStr = historyBlock(scans, multi || unknownIdentity, page);
 
   const mainEmbed = new EmbedBuilder()
-    .setColor(overview ? 0x95a5a6 : colorFor(s.type))
-    .setTitle(overview ? `📦 ${parcel.consNumber} · OVERVIEW` : `📦 ${parcel.consNumber}${selected ? ` · Parcel ${parcelNumber}` : ''} — ${s.type}${count}`)
-    .setDescription(desc.join('\n\n') || null)
+    .setColor(overview ? 0x95a5a6 : colorFor(latestScan.type))
+    .setTitle(overview ? `📦 ${parcel.consNumber} · OVERVIEW` : `📦 ${parcel.consNumber}${selected ? ` · Parcel ${parcelNumber}` : ''} — ${latestScan.type}${count}`)
+    .setDescription(descriptionLines.join('\n\n') || null)
     .addFields(...fields);
   const notes = [];
-  if (selected && allParcelNumbers.length > 1) desc.push(`Showing only Parcel ${parcelNumber}.`);
-  mainEmbed.setDescription(desc.join('\n\n') || null);
+  if (selected && allParcelNumbers.length > 1) descriptionLines.push(`Showing only Parcel ${parcelNumber}.`);
+  mainEmbed.setDescription(descriptionLines.join('\n\n') || null);
   if (parcel.query !== '—' && parcel.query !== parcel.consNumber) notes.push(`Searched as ${parcel.query}`);
   if (notes.length) mainEmbed.setFooter({ text: notes.join(' · ') });
 
@@ -265,7 +265,7 @@ export async function buildParcelEmbed(parcel, apiKey, { parcelNumber, page = 0 
   // make choosing a latest location unsafe, so keep the map unavailable.
   const located = !overview && selected && !invalidTime && !unknownIdentity
     ? scans.filter(scan => scan.coords) : [];
-  let latestLocation = located.length ? located.reduce((x,y) => stamp(y) >= stamp(x) ? y : x) : null;
+  let latestLocation = located.length ? located.reduce((latestCandidate,candidateScan) => stamp(candidateScan) >= stamp(latestCandidate) ? candidateScan : latestCandidate) : null;
   if (latestLocation && located.some(scan => stamp(scan) === stamp(latestLocation)
     && (scan.type !== latestLocation.type || scan.coords.lat !== latestLocation.coords.lat || scan.coords.lng !== latestLocation.coords.lng))) latestLocation = null;
   if (latestLocation) {
@@ -287,12 +287,12 @@ export async function buildParcelEmbed(parcel, apiKey, { parcelNumber, page = 0 
   }
   // History stays above recipient and optional media.
   const historyEmbed = new EmbedBuilder()
-    .setColor(colorFor(s.type))
+    .setColor(colorFor(latestScan.type))
     .setTitle(selected ? `🕒 SCAN HISTORY — PARCEL ${parcelNumber}` : '🕒 UNASSIGNED SCANS')
     .setDescription(historyStr)
     .setFooter({ text: `Page ${page + 1} of ${pageCount} · ${scans.length} scans · newest first` });
 
-  const recipientEmbed = new EmbedBuilder().setColor(overview ? 0x95a5a6 : colorFor(s.type)).setTitle('👤 Recipient').addFields(...recipientFields);
+  const recipientEmbed = new EmbedBuilder().setColor(overview ? 0x95a5a6 : colorFor(latestScan.type)).setTitle('👤 Recipient').addFields(...recipientFields);
   const embeds = [mainEmbed, ...(!overview ? [historyEmbed] : []), ...locationEmbeds, recipientEmbed];
   const size = embeds.reduce((sum, embed) => {
     const data = embed.toJSON();

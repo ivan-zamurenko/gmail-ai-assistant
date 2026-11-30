@@ -83,13 +83,13 @@ test('reverseGeocode makes no request without a key or point', async () => {
 });
 
 
-test('optional Maps bounds failures, body timeouts, coordinates and image bytes without leaking keys', async (t) => {
+test('optional Maps bounds failures, body timeouts, coordinates and image bytes without leaking keys', async (testContext) => {
   const key = 'SYNTHETIC_MAP_SECRET';
   const warnings = [];
-  t.mock.method(globalThis.console, 'warn', (...args) => warnings.push(args));
+  testContext.mock.method(globalThis.console, 'warn', (...args) => warnings.push(args));
   const point = { lat: 53, lng: -6 };
   const original = globalThis.fetch;
-  t.after(() => { globalThis.fetch = original; });
+  testContext.after(() => { globalThis.fetch = original; });
   let calls = 0;
   const json = body => new globalThis.Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
   for (const fetcher of [
@@ -134,10 +134,10 @@ test('optional Maps bounds failures, body timeouts, coordinates and image bytes 
 });
 
 
-test('report map draws a straight connector with one Static Maps request and no Routes API', async t => {
+test('report map draws a straight connector with one Static Maps request and no Routes API', async testContext => {
   const calls = [];
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7ioAAAAASUVORK5CYII=', 'base64');
-  t.mock.method(globalThis, 'fetch', async url => {
+  testContext.mock.method(globalThis, 'fetch', async url => {
     calls.push(new globalThis.URL(url));
     return new globalThis.Response(png, { headers: { 'content-type': 'image/png' } });
   });

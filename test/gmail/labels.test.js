@@ -10,9 +10,9 @@ import { initGmailFlow } from '../../src/popup/gmailFlow.js';
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 const fixture = await loadFixture('gmail-labels.json');
 
-test('findLabelId resolves the exact label name with the identity token', async (t) => {
-  const chrome = useChrome(t, { token: 'synthetic-token-1' });
-  const net = useFetch(t, [
+test('findLabelId resolves the exact label name with the identity token', async (testContext) => {
+  const chrome = useChrome(testContext, { token: 'synthetic-token-1' });
+  const net = useFetch(testContext, [
     { url: `${API}/labels`, json: { labels: fixture.labels } },
     { url: `${API}/labels`, json: { labels: fixture.labels } },
   ]);
@@ -26,9 +26,9 @@ test('findLabelId resolves the exact label name with the identity token', async 
   assert.deepEqual(net.unexpected, []);
 });
 
-test('listByLabel enumerates unique ids across pages and distinguishes an empty queue', async (t) => {
-  const chrome = useChrome(t);
-  const net = useFetch(t, [
+test('listByLabel enumerates unique ids across pages and distinguishes an empty queue', async (testContext) => {
+  const chrome = useChrome(testContext);
+  const net = useFetch(testContext, [
     { url: `${API}/messages?labelIds=Label_SYN_1`, json: { messages: fixture.messages, nextPageToken: 'page-2', resultSizeEstimate: 999 } },
     { url: `${API}/messages?labelIds=Label_SYN_1&pageToken=page-2`, json: { messages: [{ id: 'msg-syn-002' }, { id: 'msg-syn-003' }], nextPageToken: 'page-3' } },
     { url: `${API}/messages?labelIds=Label_SYN_1&pageToken=page-3`, json: { messages: [{ id: 'msg-syn-004' }] } },
@@ -44,17 +44,17 @@ test('listByLabel enumerates unique ids across pages and distinguishes an empty 
   assert.deepEqual(net.unused(), []);
 });
 
-test('label mutations require the gmail.modify permission', async (t) => {
-  const chrome = useChrome(t);
-  const net = useFetch(t, []);
+test('label mutations require the gmail.modify permission', async (testContext) => {
+  const chrome = useChrome(testContext);
+  const net = useFetch(testContext, []);
   await assert.rejects(moveLabels('msg-syn-001', { add: ['Label_SYN_2'] }), /permission is missing/);
   assert.deepEqual(net.calls, []);
   assert.deepEqual(chrome.tokenRequests, []);
 });
 
-test('a non-2xx Gmail response is an error carrying the status', async (t) => {
-  useChrome(t);
-  useFetch(t, [
+test('a non-2xx Gmail response is an error carrying the status', async (testContext) => {
+  useChrome(testContext);
+  useFetch(testContext, [
     { url: `${API}/labels`, status: 403, json: {} },
     { url: `${API}/labels`, status: 401, json: {} },
   ]);
@@ -63,28 +63,28 @@ test('a non-2xx Gmail response is an error carrying the status', async (t) => {
   await assert.rejects(findLabelId('AI-Reply'), /HTTP 401/);
 });
 
-test('an identity failure stops before any Gmail request', async (t) => {
-  useChrome(t, { tokenError: 'synthetic: user not signed in' });
-  const net = useFetch(t, []);
+test('an identity failure stops before any Gmail request', async (testContext) => {
+  useChrome(testContext, { tokenError: 'synthetic: user not signed in' });
+  const net = useFetch(testContext, []);
 
   await assert.rejects(findLabelId('AI-Reply'), /user not signed in/);
   assert.deepEqual(net.calls, []);
   assert.deepEqual(net.unexpected, []);
 });
 
-test('an unlisted Gmail endpoint is refused by the harness', async (t) => {
-  useChrome(t);
-  const net = useFetch(t, []);
+test('an unlisted Gmail endpoint is refused by the harness', async (testContext) => {
+  useChrome(testContext);
+  const net = useFetch(testContext, []);
 
   await assert.rejects(listByLabel('Label_SYN_1'), { code: NETWORK_BLOCKED });
   assert.deepEqual(net.unexpected, [{ method: 'GET', url: `${API}/messages?labelIds=Label_SYN_1` }]);
 });
 
 
-test('Gmail enumeration bounds loops/size and rejects malformed responses without writes', async (t) => {
-  useChrome(t);
+test('Gmail enumeration bounds loops/size and rejects malformed responses without writes', async (testContext) => {
+  useChrome(testContext);
   const base = `${API}/messages?labelIds=Label_SYN_1`;
-  const net = useFetch(t, [
+  const net = useFetch(testContext, [
     { url: base, json: { messages: [{ id: 'a' }], nextPageToken: 'repeat' } },
     { url: `${base}&pageToken=repeat`, json: { messages: [{ id: 'a' }, { id: 'b' }], nextPageToken: 'repeat' } },
     { url: base, json: { messages: [{ id: 'a' }], nextPageToken: 'more' } },
@@ -100,7 +100,7 @@ test('Gmail enumeration bounds loops/size and rejects malformed responses withou
   assert.deepEqual(await listByLabel('Label_SYN_1', { maxPages: 1 }), { ids: ['a'], complete: false, reason: 'page_limit' });
   assert.deepEqual(await listByLabel('Label_SYN_1', { maxMessages: 2 }), { ids: ['a', 'b'], complete: false, reason: 'message_limit' });
   assert.deepEqual(await listByLabel('Label_SYN_1', { maxMessages: 1 }), { ids: ['a'], complete: true, reason: null });
-  for (let i = 0; i < 3; i++) await assert.rejects(listByLabel('Label_SYN_1'), /^Error: Gmail queue response invalid$/);
+  for (let invalidResponseIndex = 0; invalidResponseIndex < 3; invalidResponseIndex++) await assert.rejects(listByLabel('Label_SYN_1'), /^Error: Gmail queue response invalid$/);
   await assert.rejects(listByLabel('Label_SYN_1'), /HTTP 403/);
   await assert.rejects(findLabelId('AI-Reply'), /^Error: Gmail labels response invalid$/);
   const before = net.calls.length;
@@ -113,11 +113,11 @@ test('Gmail enumeration bounds loops/size and rejects malformed responses withou
   assert.deepEqual(net.unused(), []);
 });
 
-test('actual Gmail UI separates missing label, empty queue, partial enumeration and API failure', async (t) => {
-  useChrome(t);
+test('actual Gmail UI separates missing label, empty queue, partial enumeration and API failure', async (testContext) => {
+  useChrome(testContext);
   const base = `${API}/messages?labelIds=Label_SYN_1`;
   const label = { labels: fixture.labels };
-  const net = useFetch(t, [
+  const net = useFetch(testContext, [
     { url: `${API}/labels`, json: { labels: [] } },
     { url: `${API}/labels`, json: label }, { url: base, json: {} },
     { url: `${API}/labels`, json: label }, { url: base, json: { messages: [{ id: 'a' }], nextPageToken: 'again', resultSizeEstimate: 10000 } },

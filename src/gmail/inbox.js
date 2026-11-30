@@ -15,16 +15,16 @@ const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$
 const clip = (value, max) => String(value ?? '').slice(0, max);
 
 async function call(fetchImpl, token, url, init = {}) {
-  const res = await fetchImpl(url, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
-  if (!res.ok) throw Object.assign(new Error(`Gmail HTTP ${res.status}`), { code: 'http', status: res.status });
-  return res.json();
+  const response = await fetchImpl(url, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+  if (!response.ok) throw Object.assign(new Error(`Gmail HTTP ${response.status}`), { code: 'http', status: response.status });
+  return response.json();
 }
 
 /** @returns {Promise<Array<{id, threadId, from, subject, date, text, noText}>>} newest first, at most max. */
 export async function checkInbox({ token, fetchImpl = globalThis.fetch, max = 10 }) {
   const params = new URLSearchParams({ q: INBOX_QUERY, maxResults: String(Math.min(Math.max(max, 1), 20)) });
   const list = await call(fetchImpl, token, `${API}/messages?${params}`);
-  const ids = (Array.isArray(list?.messages) ? list.messages : []).map(m => m?.id).filter(identifier);
+  const ids = (Array.isArray(list?.messages) ? list.messages : []).map(message => message?.id).filter(identifier);
   const mail = [];
   for (const id of ids) {
     const raw = await call(fetchImpl, token, `${API}/messages/${encodeURIComponent(id)}?format=full`);
@@ -45,7 +45,7 @@ export async function checkInbox({ token, fetchImpl = globalThis.fetch, max = 10
 export async function markHandled({ token, messageId, fetchImpl = globalThis.fetch }) {
   if (!identifier(messageId)) throw new Error('Gmail message ID invalid');
   const labels = await call(fetchImpl, token, `${API}/labels`);
-  let labelId = (Array.isArray(labels?.labels) ? labels.labels : []).find(l => l?.name === READ_LABEL)?.id;
+  let labelId = (Array.isArray(labels?.labels) ? labels.labels : []).find(label => label?.name === READ_LABEL)?.id;
   if (!labelId) labelId = (await call(fetchImpl, token, `${API}/labels`, { method: 'POST',
     body: JSON.stringify({ name: READ_LABEL, labelListVisibility: 'labelShow', messageListVisibility: 'show' }) })).id;
   if (!identifier(labelId)) throw new Error('Gmail label unavailable');

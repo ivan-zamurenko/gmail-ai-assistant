@@ -22,7 +22,7 @@ function collector() {
 }
 
 test('a failing stage stops the pipeline with its exit code and no overall PASS', async () => {
-  const out = collector();
+  const outputCollector = collector();
   const ran = [];
   const stages = [
     { name: 'first', ...node('process.exit(0)'), after: () => ran.push('first') },
@@ -30,22 +30,22 @@ test('a failing stage stops the pipeline with its exit code and no overall PASS'
     { name: 'never', ...node('process.exit(0)'), after: () => ran.push('never') },
   ];
 
-  const code = await runStages(stages, { log: out.log, cwd: REPO });
+  const code = await runStages(stages, { log: outputCollector.log, cwd: REPO });
 
   assert.equal(code, 7);
   assert.deepEqual(ran, ['first']);
-  assert.match(out.text(), /FAIL broken \(exit 7\)/);
-  assert.doesNotMatch(out.text(), /^PASS/m);
-  assert.doesNotMatch(out.text(), /never/);
+  assert.match(outputCollector.text(), /FAIL broken \(exit 7\)/);
+  assert.doesNotMatch(outputCollector.text(), /^PASS/m);
+  assert.doesNotMatch(outputCollector.text(), /never/);
 });
 
 test('a stage whose post-check throws fails even when the command exited 0', async () => {
-  const out = collector();
+  const outputCollector = collector();
   const code = await runStages([
-    { name: 'tests', ...node('console.log("# tests 0")'), after: (o) => parseTestSummary(o) },
-  ], { log: out.log, cwd: REPO });
+    { name: 'tests', ...node('console.log("# tests 0")'), after: (testOutput) => parseTestSummary(testOutput) },
+  ], { log: outputCollector.log, cwd: REPO });
   assert.notEqual(code, 0);
-  assert.match(out.text(), /FAIL tests/);
+  assert.match(outputCollector.text(), /FAIL tests/);
 });
 
 test('test summary must report at least one test and zero failures', () => {
@@ -55,9 +55,9 @@ test('test summary must report at least one test and zero failures', () => {
   assert.throws(() => parseTestSummary('all good'), /summary/);
 });
 
-test('missing manifest artifacts are reported by path', async (t) => {
+test('missing manifest artifacts are reported by path', async (testContext) => {
   const dist = await mkdtemp(join(tmpdir(), 'dpd-dist-'));
-  t.after(() => rm(dist, { recursive: true, force: true }));
+  testContext.after(() => rm(dist, { recursive: true, force: true }));
   await writeFile(join(dist, 'manifest.json'), JSON.stringify({
     name: 'Synthetic',
     background: { service_worker: 'src/background/background.js' },
@@ -76,16 +76,16 @@ test('missing manifest artifacts are reported by path', async (t) => {
   });
 });
 
-test('the source marker in a built manifest is rejected', async (t) => {
+test('the source marker in a built manifest is rejected', async (testContext) => {
   const dist = await mkdtemp(join(tmpdir(), 'dpd-dist-'));
-  t.after(() => rm(dist, { recursive: true, force: true }));
+  testContext.after(() => rm(dist, { recursive: true, force: true }));
   await writeFile(join(dist, 'manifest.json'), JSON.stringify({ name: 'X (SOURCE — load dist/ instead)' }));
   await assert.rejects(verifyArtifacts(dist), /source marker/);
 });
 
-test('a lockfile changed by install is detected', async (t) => {
+test('a lockfile changed by install is detected', async (testContext) => {
   const dir = await mkdtemp(join(tmpdir(), 'dpd-lock-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
+  testContext.after(() => rm(dir, { recursive: true, force: true }));
   const lock = join(dir, 'package-lock.json');
   await writeFile(lock, '{"lockfileVersion":3}');
 
@@ -97,15 +97,15 @@ test('a lockfile changed by install is detected', async (t) => {
 });
 
 test('the default plan runs the same local gates, browser tests are reported separately', () => {
-  const names = STAGES.map((s) => s.name);
+  const names = STAGES.map((checkStep) => checkStep.name);
   for (const required of ['lint', 'test', 'build', 'artifacts', 'docs', 'diff-check']) {
     assert.ok(names.includes(required), `missing stage ${required}`);
   }
-  const commands = STAGES.map((s) => [s.cmd, ...(s.args ?? [])].join(' '));
-  assert.ok(commands.some((c) => /npm run lint$/.test(c)));
-  assert.ok(commands.some((c) => /npm test$/.test(c)));
-  assert.ok(commands.some((c) => /npm run build$/.test(c)));
-  assert.ok(!commands.some((c) => /register|start|deploy|publish/.test(c)), 'no live commands');
+  const commands = STAGES.map((checkStep) => [checkStep.cmd, ...(checkStep.args ?? [])].join(' '));
+  assert.ok(commands.some((commandText) => /npm run lint$/.test(commandText)));
+  assert.ok(commands.some((commandText) => /npm test$/.test(commandText)));
+  assert.ok(commands.some((commandText) => /npm run build$/.test(commandText)));
+  assert.ok(!commands.some((commandText) => /register|start|deploy|publish/.test(commandText)), 'no live commands');
 });
 
 test('CI workflow is read-only, secret-free and runs the shared runner with locked installs', async () => {

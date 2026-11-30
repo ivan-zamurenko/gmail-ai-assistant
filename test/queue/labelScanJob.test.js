@@ -6,7 +6,7 @@ import {
   applyItem, interruptActive, isActive, markAccepted, parseStart, requestCancel,
 } from '../../src/queue/labelScanJob.js';
 
-const ctx = {
+const senderContext = {
   runtimeId: 'ext-id',
   popupUrl: 'chrome-extension://ext-id/src/popup/popup.html',
   offscreenUrl: 'chrome-extension://ext-id/src/offscreen/offscreen.html',
@@ -66,17 +66,17 @@ test('an active job found after the runner restarts is interrupted, never resume
 test('start accepts only an explicit boolean dryRun', () => {
   assert.deepEqual(parseStart({ type: 'label-scan-start', dryRun: true }), { dryRun: true });
   assert.deepEqual(parseStart({ type: 'label-scan-start', dryRun: false }), { dryRun: false });
-  for (const msg of [{ type: 'label-scan-start' }, { type: 'label-scan-start', dryRun: 'false' }, { type: 'other', dryRun: true }, null]) {
-    assert.equal(parseStart(msg), null, JSON.stringify(msg));
+  for (const message of [{ type: 'label-scan-start' }, { type: 'label-scan-start', dryRun: 'false' }, { type: 'other', dryRun: true }, null]) {
+    assert.equal(parseStart(message), null, JSON.stringify(message));
   }
 });
 
 test('each message type is accepted only from its own extension context', () => {
-  const popup = { id: 'ext-id', url: ctx.popupUrl };
-  const offscreen = { id: 'ext-id', url: ctx.offscreenUrl };
-  const worker = { id: 'ext-id', url: ctx.workerUrl };
+  const popup = { id: 'ext-id', url: senderContext.popupUrl };
+  const offscreen = { id: 'ext-id', url: senderContext.offscreenUrl };
+  const worker = { id: 'ext-id', url: senderContext.workerUrl };
   const depotPage = { id: 'ext-id', url: 'http://synthetic.interlink.local/home', tab: { id: 7 } };
-  const otherExtension = { id: 'evil', url: ctx.popupUrl };
+  const otherExtension = { id: 'evil', url: senderContext.popupUrl };
   const table = {
     'label-scan-start': popup,
     'label-scan-cancel': popup,
@@ -88,13 +88,13 @@ test('each message type is accepted only from its own extension context', () => 
     'label-scan-run': worker,
   };
   for (const [type, allowed] of Object.entries(table)) {
-    assert.equal(authorizeSender(type, allowed, ctx), true, type);
+    assert.equal(authorizeSender(type, allowed, senderContext), true, type);
     for (const sender of [popup, offscreen, worker, depotPage, otherExtension, { ...allowed, tab: { id: 1 } }, undefined]) {
       if (sender === allowed) continue;
-      assert.equal(authorizeSender(type, sender, ctx), false, `${type} from ${sender?.url}`);
+      assert.equal(authorizeSender(type, sender, senderContext), false, `${type} from ${sender?.url}`);
     }
   }
-  assert.equal(authorizeSender('drive-auth-token', popup, ctx), false, 'unknown types are not authorised here');
+  assert.equal(authorizeSender('drive-auth-token', popup, senderContext), false, 'unknown types are not authorised here');
 });
 
 test('journal keeps the last state per file; an interrupted in-flight move becomes uncertain; cancel is a flag', () => {
@@ -108,6 +108,6 @@ test('journal keeps the last state per file; an interrupted in-flight move becom
   assert.equal(cancelled.cancelRequested, true);
   assert.equal(isActive(cancelled), true, 'cancel only stops new work; the runner finishes the job');
   const interrupted = interruptActive(cancelled, T0);
-  assert.deepEqual(interrupted.items.map(i => i.state), ['applied', 'uncertain']);
+  assert.deepEqual(interrupted.items.map(progressItem => progressItem.state), ['applied', 'uncertain']);
   assert.match(interrupted.summary, /Uncertain moves: 1/);
 });

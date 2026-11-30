@@ -37,24 +37,24 @@ function factsOf(parcel) {
 
 function datesIn(text) {
   const found = [];
-  for (const m of text.matchAll(/\b(\d{2})[/.-](\d{2})[/.-](\d{4})\b/g)) found.push({ d: +m[1], m: +m[2], y: +m[3] });
-  for (const m of text.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) found.push({ d: +m[3], m: +m[2], y: +m[1] });
+  for (const dateMatch of text.matchAll(/\b(\d{2})[/.-](\d{2})[/.-](\d{4})\b/g)) found.push({ d: +dateMatch[1], m: +dateMatch[2], y: +dateMatch[3] });
+  for (const dateMatch of text.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) found.push({ d: +dateMatch[3], m: +dateMatch[2], y: +dateMatch[1] });
   const month = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
-  for (const m of text.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${month},?(?: (\\d{4}))?`, 'gi'))) {
-    found.push({ d: +m[1], m: MONTHS.indexOf(m[2].toLowerCase()) + 1, y: m[3] ? +m[3] : null });
+  for (const dateMatch of text.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${month},?(?: (\\d{4}))?`, 'gi'))) {
+    found.push({ d: +dateMatch[1], m: MONTHS.indexOf(dateMatch[2].toLowerCase()) + 1, y: dateMatch[3] ? +dateMatch[3] : null });
   }
-  for (const m of text.matchAll(new RegExp(`\\b${month} (\\d{1,2})(?:st|nd|rd|th)?,?(?: (\\d{4}))?`, 'gi'))) {
-    found.push({ d: +m[2], m: MONTHS.indexOf(m[1].toLowerCase()) + 1, y: m[3] ? +m[3] : null });
+  for (const dateMatch of text.matchAll(new RegExp(`\\b${month} (\\d{1,2})(?:st|nd|rd|th)?,?(?: (\\d{4}))?`, 'gi'))) {
+    found.push({ d: +dateMatch[2], m: MONTHS.indexOf(dateMatch[1].toLowerCase()) + 1, y: dateMatch[3] ? +dateMatch[3] : null });
   }
   return found;
 }
 
 /** Deterministic grounding guard; prose correctness still needs the owner. */
 export function checkReply(reply, facts, numbers) {
-  for (const m of reply.matchAll(/\b(?:\d{9}|\d{14})\b/g)) if (!numbers.includes(m[0])) return 'unsupported_number';
+  for (const consignmentMatch of reply.matchAll(/\b(?:\d{9}|\d{14})\b/g)) if (!numbers.includes(consignmentMatch[0])) return 'unsupported_number';
   const known = facts.map(fact => fact.date.split('/').map(Number));
   for (const date of datesIn(reply)) {
-    if (!known.some(([d, m, y]) => d === date.d && m === date.m && (date.y === null || y === date.y))) return 'unsupported_date';
+    if (!known.some(([day, month, year]) => day === date.d && month === date.m && (date.y === null || year === date.y))) return 'unsupported_date';
   }
   for (const [code, pattern] of CRITICAL) if (pattern.test(reply)) return code;
   return null;

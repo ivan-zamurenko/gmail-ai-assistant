@@ -1357,3 +1357,9 @@ fixture shape is synthetic, not captured live depot HTML. Handler tests protect 
 access, conflict author checks, save/deliver/ACK order, local-only recovery and private
 historical event lookup. Executor tests protect snapshot version and origin ambiguity.
 Live source DOM/count labels, deployment and work-PC update remain explicit boundaries.
+
+### Naming-only maintenance — S08-05
+Existing304 functional/tooling regressions characterize behavior before/after binding renames.
+A temporary espree/eslint-scope audit compared normalized ASTs and resolved binding identity,
+preserving external property keys; embedded reader JavaScript was checked separately.
+This is offline equivalence evidence, not a live browser/depot smoke test.

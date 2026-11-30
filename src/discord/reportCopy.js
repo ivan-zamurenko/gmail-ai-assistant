@@ -40,20 +40,20 @@ export function readReport(row) {
 function jpegDimensions(bytes) {
   if (bytes[0] !== 255 || bytes[1] !== 216) throw new Error('Unsupported image');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  for (let i = 2; i + 4 <= bytes.length;) {
-    if (bytes[i++] !== 255) throw new Error('Invalid image');
-    while (bytes[i] === 255) i++;
-    const marker = bytes[i++];
+  for (let byteOffset = 2; byteOffset + 4 <= bytes.length;) {
+    if (bytes[byteOffset++] !== 255) throw new Error('Invalid image');
+    while (bytes[byteOffset] === 255) byteOffset++;
+    const marker = bytes[byteOffset++];
     if (marker === 217 || marker === 218) break;
-    const length = view.getUint16(i);
-    if (length < 2 || i + length > bytes.length) throw new Error('Invalid image');
+    const length = view.getUint16(byteOffset);
+    if (length < 2 || byteOffset + length > bytes.length) throw new Error('Invalid image');
     if ([192,193,194].includes(marker)) {
       if (length < 7) break;
-      const height = view.getUint16(i + 3), width = view.getUint16(i + 5);
+      const height = view.getUint16(byteOffset + 3), width = view.getUint16(byteOffset + 5);
       if (!width || !height || width > 2000 || height > 2000) break;
       return { width, height };
     }
-    i += length;
+    byteOffset += length;
   }
   throw new Error('Image dimensions unavailable or too large');
 }

@@ -12,12 +12,12 @@ import admin from 'firebase-admin';
 
 import { loadConfig } from '../config/config.js';
 
-const cfg = loadConfig();
+const config = loadConfig();
 
 const BOT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 try {
   const serviceAccount = JSON.parse(
-    readFileSync(resolve(BOT_ROOT, cfg.firebase.serviceAccountPath), 'utf8'),
+    readFileSync(resolve(BOT_ROOT, config.firebase.serviceAccountPath), 'utf8'),
   );
   admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 } catch {

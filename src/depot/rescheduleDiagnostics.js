@@ -23,13 +23,13 @@ export function logRescheduleResult(result, logger = console) {
   }
   const rows = result.results ?? [];
   logger.log(`[DPD reschedule] RESULT | ${result.dryRun ? 'DRY RUN' : 'LIVE'} | ${rows.length} consignment(s)`);
-  rows.forEach((row, i) => {
+  rows.forEach((row, rowIndex) => {
     const action = row.action === 'CHANGE_DATE' ? (result.dryRun ? 'WOULD_CHANGE' : 'SAVED')
       : ['SKIP', 'ERROR', 'REVIEW'].includes(row.action) ? row.action : 'REVIEW';
     const number = /^\d{8,9}$|^\d{14}$/.test(String(row.consNumber ?? '')) ? String(row.consNumber) : 'невідомий con_id';
     const label = { SAVED: '✅ Перенесено', WOULD_CHANGE: '🔎 Буде перенесено', SKIP: '⏭️ Пропущено',
       ERROR: '❌ Помилка', REVIEW: '⚠️ Потрібна перевірка' }[action];
-    const line = `[DPD reschedule] [${i + 1}/${rows.length}] ${number} → ${label} (${action}) | ${safeReason(row.reason)}`;
+    const line = `[DPD reschedule] [${rowIndex + 1}/${rows.length}] ${number} → ${label} (${action}) | ${safeReason(row.reason)}`;
     (action === 'ERROR' ? logger.error : logger.log).call(logger, line);
   });
 }

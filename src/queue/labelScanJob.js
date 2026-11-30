@@ -89,8 +89,8 @@ export function interruptActive(job, now, { orphaned = false } = {}) {
   };
 }
 
-export function parseStart(msg) {
-  return msg?.type === 'label-scan-start' && typeof msg.dryRun === 'boolean' ? { dryRun: msg.dryRun } : null;
+export function parseStart(message) {
+  return message?.type === 'label-scan-start' && typeof message.dryRun === 'boolean' ? { dryRun: message.dryRun } : null;
 }
 
 /**

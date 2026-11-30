@@ -86,12 +86,12 @@ async function findFolder(name, parentId, token, signal, limits) {
 }
 
 async function createFolder(name, parentId, token, signal) {
-  const res = await fetchApi(`${DRIVE_API}/files?fields=id`, {
+  const createFolderResponse = await fetchApi(`${DRIVE_API}/files?fields=id`, {
     method:  'POST', signal,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body:    JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parentId] }),
   });
-  return res.id;
+  return createFolderResponse.id;
 }
 
 // Drive moves and renames in the same request, so filing a photo costs one call.
@@ -191,8 +191,8 @@ export async function processDriveLabels({
       note('applying');
       try {
         await moveAndRename(photo.id, rootId, folder.id, name, token, signal);
-      } catch (err) {
-        if (err?.code === 'uncertain-write') {
+      } catch (caughtError) {
+        if (caughtError?.code === 'uncertain-write') {
           // The PATCH may have landed: trust Drive, not the lost response.
           const after = await driveGet(`files/${photo.id}?fields=id,name,parents,trashed`, token, signal).catch(() => null);
           if (record(after) && after.name === name && after.trashed === false && Array.isArray(after.parents)
@@ -204,7 +204,7 @@ export async function processDriveLabels({
         } else {
           note('failed');
         }
-        throw err;
+        throw caughtError;
       }
       note('applied');
     },

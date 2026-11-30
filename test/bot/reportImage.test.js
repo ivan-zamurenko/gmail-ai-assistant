@@ -21,12 +21,12 @@ test('report image preserves complete map/POD, strips metadata and survives miss
   let red = 0, green = 0, blue = 0;
   let leftRed = 0, rightBlue = 0;
   const blueBounds = { minX: Infinity, maxX: 0, minY: Infinity, maxY: 0 };
-  for (let i = 0; i < data.length; i += info.channels) {
-    const x = (i / info.channels) % info.width;
-    const y = Math.floor(i / info.channels / info.width);
-    if (data[i] > 200 && data[i + 1] < 60 && data[i + 2] < 60) { red++; if (x < 800) leftRed++; }
-    if (data[i + 1] > 200 && data[i] < 60 && data[i + 2] < 60) green++;
-    if (data[i + 2] > 200 && data[i] < 60 && data[i + 1] < 60) {
+  for (let byteOffset = 0; byteOffset < data.length; byteOffset += info.channels) {
+    const x = (byteOffset / info.channels) % info.width;
+    const y = Math.floor(byteOffset / info.channels / info.width);
+    if (data[byteOffset] > 200 && data[byteOffset + 1] < 60 && data[byteOffset + 2] < 60) { red++; if (x < 800) leftRed++; }
+    if (data[byteOffset + 1] > 200 && data[byteOffset] < 60 && data[byteOffset + 2] < 60) green++;
+    if (data[byteOffset + 2] > 200 && data[byteOffset] < 60 && data[byteOffset + 1] < 60) {
       blue++; if (x >= 800) rightBlue++;
       blueBounds.minX = Math.min(blueBounds.minX, x); blueBounds.maxX = Math.max(blueBounds.maxX, x);
       blueBounds.minY = Math.min(blueBounds.minY, y); blueBounds.maxY = Math.max(blueBounds.maxY, y);

@@ -7,9 +7,9 @@ window.runAll = async () => {
   const taken = new Set();
   let unknownIndex = 0;
 
-  for (const { name, src, date } of window.LABELS) {
-    const img  = await loadImage(src);
-    const pick = pickConsignment(readBarcodes(img));
+  for (const { name, src: imageSource, date } of window.LABELS) {
+    const labelImage  = await loadImage(imageSource);
+    const pick = pickConsignment(readBarcodes(labelImage));
 
     if (!pick) unknownIndex += 1;
     const newName = makeUnique(buildLabelName({

@@ -4,11 +4,11 @@ import { db, admin } from './firebase.js';
 import { loadConfig } from '../config/config.js';
 import { createQueueService } from './queueService.js';
 
-const cfg = loadConfig();
+const config = loadConfig();
 export const { enqueueAndWait, getResult, listResults, acknowledgeResult, sweepResults } = createQueueService({
   db,
-  executorUid: cfg.firebase.executorUid,
-  guildId: cfg.guildId,
+  executorUid: config.firebase.executorUid,
+  guildId: config.guildId,
   randomId: randomUUID,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   timestampFromMillis: value => admin.firestore.Timestamp.fromMillis(value),

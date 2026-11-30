@@ -12,20 +12,20 @@ import { createInteractionHandler } from './interactions.js';
 import { createMailStore } from './mailStore.js';
 import { createMailWatch } from './mailWatch.js';
 
-const cfg = loadConfig();
+const config = loadConfig();
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-client.once(Events.ClientReady, (c) => {
-  console.log(`✅ Bot online as ${c.user.tag}`);
+client.once(Events.ClientReady, (readyClient) => {
+  console.log(`✅ Bot online as ${readyClient.user.tag}`);
 });
 
 // A stray API error must never take the whole bot down.
-client.on(Events.Error, (err) => console.error('Client error:', safeErrorMessage(err, 'Discord client failed')));
+client.on(Events.Error, (error) => console.error('Client error:', safeErrorMessage(error, 'Discord client failed')));
 // Optional mail channel: only when local config names a private channel.
-const mailChannelId = /^\d{17,20}$/.test(cfg.mailChannelId ?? '') ? cfg.mailChannelId : null;
+const mailChannelId = /^\d{17,20}$/.test(config.mailChannelId ?? '') ? config.mailChannelId : null;
 const mailStore = mailChannelId ? createMailStore({ path: new globalThis.URL('../data/mail.json', import.meta.url).pathname }) : null;
 const mailWatch = mailChannelId ? createMailWatch({
-  enqueueAndWait, acknowledgeResult, store: mailStore, guildId: cfg.guildId,
+  enqueueAndWait, acknowledgeResult, store: mailStore, guildId: config.guildId,
   getChannel: () => client.channels.fetch(mailChannelId),
 }) : null;
 client.once(Events.ClientReady, () => {
@@ -35,16 +35,16 @@ client.once(Events.ClientReady, () => {
   globalThis.setInterval(() => void mailWatch.poll(), 120_000).unref();
 });
 
-const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${cfg.guildId}.sqlite`, import.meta.url)) });
+const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${config.guildId}.sqlite`, import.meta.url)) });
 const handleInteraction = createInteractionHandler({
   driverStore,
-  cfg, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
+  cfg: config, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,
 });
 const withCleanup = createResponseLifecycle();
 client.on(Events.InteractionCreate, interaction => {
-  handleInteraction(withCleanup(interaction)).catch(err => console.error('Interaction failed:', safeErrorMessage(err, 'Discord operation failed')));
+  handleInteraction(withCleanup(interaction)).catch(error => console.error('Interaction failed:', safeErrorMessage(error, 'Discord operation failed')));
 });
 
 // Best-effort physical cleanup; recovery independently denies expired data.
@@ -53,9 +53,9 @@ async function cleanupResults() {
   if (sweeping) return;
   sweeping = true;
   try { await sweepResults(); }
-  catch (err) { console.error('Result cleanup failed:', safeErrorMessage(err, 'Queue cleanup failed')); }
+  catch (error) { console.error('Result cleanup failed:', safeErrorMessage(error, 'Queue cleanup failed')); }
   finally { sweeping = false; }
 }
 void cleanupResults();
 globalThis.setInterval(cleanupResults, 60_000).unref();
-client.login(cfg.discordToken);
+client.login(config.discordToken);

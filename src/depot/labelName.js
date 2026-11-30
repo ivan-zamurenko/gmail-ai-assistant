@@ -58,11 +58,11 @@ export function makeUnique(name, taken) {
 
   const dot = name.lastIndexOf('.');
   const stem = name.slice(0, dot);
-  const ext  = name.slice(dot);
+  const extension  = name.slice(dot);
 
   let copy = 2;
-  while (taken.has(`${stem}-${copy}${ext}`)) copy += 1;
-  return `${stem}-${copy}${ext}`;
+  while (taken.has(`${stem}-${copy}${extension}`)) copy += 1;
+  return `${stem}-${copy}${extension}`;
 }
 
 /**

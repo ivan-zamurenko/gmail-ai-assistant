@@ -105,8 +105,8 @@ async function runReschedule(mode, {
       querySelectorAll: () => {
         const day = irishDay(new RealDate(now)).split('-').reverse().join('/');
         const history = (scanReads > 1 && afterScans) || scans || [{ parcel: '1', type: 'CAD scan', date: day, time: '09:00:00' }];
-        return history.map(scan => ({ querySelectorAll: () => Array.from({ length: 12 }, (_, i) => ({
-          textContent: ({ 1: scan.route ?? 'cad', 3: scan.type, 4: scan.dateTimeText ?? `${scan.date} ${scan.time}`, 7: scan.parcel })[i] ?? '',
+        return history.map(scan => ({ querySelectorAll: () => Array.from({ length: 12 }, (_, cellIndex) => ({
+          textContent: ({ 1: scan.route ?? 'cad', 3: scan.type, 4: scan.dateTimeText ?? `${scan.date} ${scan.time}`, 7: scan.parcel })[cellIndex] ?? '',
           getAttribute: () => null,
         })) }));
       },

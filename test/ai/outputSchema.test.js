@@ -17,9 +17,9 @@ async function context() {
 const proposal = { reply_text: 'The recorded delivery scan for 123456789 is dated 02/11/2026.',
   needs_human: false, reason_codes: [], fact_refs: ['scan-1'] };
 
-test('proposal schema grounds refs/numeric claims and always requires human review; prompt separates untrusted data', async t => {
+test('proposal schema grounds refs/numeric claims and always requires human review; prompt separates untrusted data', async testContext => {
   let effects = 0;
-  t.mock.method(globalThis, 'fetch', async () => { effects++; throw new Error('No network'); });
+  testContext.mock.method(globalThis, 'fetch', async () => { effects++; throw new Error('No network'); });
   const trusted = await context();
   const result = validateProposal(proposal, trusted, { now: NOW });
   assert.equal(result.status, 'needs_review');
@@ -41,9 +41,9 @@ test('proposal schema grounds refs/numeric claims and always requires human revi
   assert.equal(effects, 0);
 });
 
-test('malformed/actions/oversized output and untrusted or stale context stop with safe reasons and no effects', async t => {
+test('malformed/actions/oversized output and untrusted or stale context stop with safe reasons and no effects', async testContext => {
   let effects = 0;
-  t.mock.method(globalThis, 'fetch', async () => { effects++; throw new Error('No network'); });
+  testContext.mock.method(globalThis, 'fetch', async () => { effects++; throw new Error('No network'); });
   const trusted = await context();
   for (const output of [null, [], 'PRIVATE_MARKER', {},
     { ...proposal, action: 'send' }, { ...proposal, reschedule: true }, { ...proposal, confidence: 1 },

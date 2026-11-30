@@ -301,3 +301,8 @@
 
 - 2026-11-30 root — S09-20 owner-approved driver archive/GET implementation: storage/source/views each RED0/1 before module, then focused22/22 and full303/303 lint/build PASS. Single SQLite table, conflict confirmation, backup, versioned queue snapshot, exact historical private report lookup. No live GET/registration performed yet; review and deployment next.
 - 2026-11-30 root — S09-20 completed/registered:303/303 lint/build and38tooling PASS; review ACCEPT, minor path/date fixes applied.8 guild commands registered, bot0.3.6 fresh ready. Ext118 and real source GET/import remain owner smoke; safe source errors prevent writes.
+
+- 2026-11-30 root — S09-20 raw source diagnosis: confirmed GET ISO-8859-1 and64 one-row tables including1header; menu count51 differs from63data rows. Implemented/tested target-link UID, charset and split-table handling (304/304 lint/build); awaiting safe occupancy counts before release. No customer/session data retained.
+- 2026-11-30 root — implemented/verified S09-20 source follow-up: exact GET link, charset, split tables; all63 observed routes including letters and dotted driver codes. Full304/304; live import pending. Next naming review.
+- 2026-11-30 root — S08-05 implemented:783 contextual binding renames across runtime/tests/tooling/snippets, AST/binding equality verified including reader inline script. Reviewers checked injected boundaries and naming. Full gates next.
+- 2026-11-30 root — S08-05 verified/done:783 renames/115files,304tests/lint/build/38tooling/62tasks/132docs PASS; external keys and34 injected boundaries preserved. Versions1.1.96/0.3.8/120. Next scoped commit/push, work-PC smoke.

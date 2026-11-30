@@ -5,7 +5,7 @@ import { findLabelId, moveLabels } from '../../src/gmail/labels.js';
 import { useChrome, useFetch } from '../helpers/harness.js';
 
 const manifest = { permissions: ['identity'], oauth2: { scopes: ['https://www.googleapis.com/auth/gmail.readonly', 'https://www.googleapis.com/auth/drive'] } };
-test('capabilities separate implementation/config/permission/verification and guard actual Gmail operations', async t => {
+test('capabilities separate implementation/config/permission/verification and guard actual Gmail operations', async testContext => {
   const config = { geminiApiKey: 'PRIVATE_MARKER', driveFolderId: 'synthetic-folder' };
   const capabilities = getCapabilities({ config, manifest });
   assert.equal(capabilities.aiReply.status, 'unsupported');
@@ -18,9 +18,9 @@ test('capabilities separate implementation/config/permission/verification and gu
   assert.throws(() => requireCapability('aiReply', { config, manifest }), /not available/);
   assert.throws(() => requireCapability('invented', { config, manifest }), /not available/);
   assert.doesNotThrow(() => requireCapability('gmailRead', { manifest }));
-  useChrome(t);
+  useChrome(testContext);
   globalThis.chrome.runtime.getManifest = () => ({});
-  const net = useFetch(t, []);
+  const net = useFetch(testContext, []);
   await assert.rejects(findLabelId('AI-Reply'), /permission is missing/);
   globalThis.chrome.runtime.getManifest = () => manifest;
   // Implemented since S05-05, but a read-only manifest still lacks gmail.modify.

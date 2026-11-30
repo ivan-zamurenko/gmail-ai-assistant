@@ -30,11 +30,11 @@ async function scanWithDriveAdapter(options) {
   return processLabels(options);
 }
 
-function detailsFor(res) {
-  const legacyPreview = res.dryRun && !res.results;
+function detailsFor(depotResult) {
+  const legacyPreview = depotResult.dryRun && !depotResult.results;
   const lines = legacyPreview
-    ? (res.packages ?? []).map(pkg => `${String(pkg.consNumber).padEnd(11)} ${pkg.consId}`)
-    : (res.results ?? []).map(item =>
+    ? (depotResult.packages ?? []).map(consignment => `${String(consignment.consNumber).padEnd(11)} ${consignment.consId}`)
+    : (depotResult.results ?? []).map(item =>
       `${String(item.consNumber).padEnd(11)} ${ACTION_ICON[item.action] ?? '•'} ${item.action}`
       + (item.status ? ` (${item.status})` : '') + (item.reason ? ` — ${item.reason}` : ''));
   return resultReport(lines);
@@ -94,12 +94,12 @@ export async function executeBarcodeTask(task, ports = {}) {
       signal: ports.signal,
       journal: ports.journal,
     });
-  } catch (err) {
-    if (err.code === 'unauthenticated') {
+  } catch (caughtError) {
+    if (caughtError.code === 'unauthenticated') {
       await ports.removeCachedAuthToken?.(token);
       return error('Google Drive authorization expired — open the extension and authorize Drive again');
     }
-    return error(safeErrorMessage(err, 'Drive scan failed'));
+    return error(safeErrorMessage(caughtError, 'Drive scan failed'));
   }
 
   if (results.length === 0) return done('У папці Drive немає фотографій лейблів');
@@ -129,24 +129,24 @@ export async function executeBarcodeTask(task, ports = {}) {
     return error(`${response?.reason ?? 'Depot не повернув результат'} | Для retry: ${targets.length}`);
   }
 
-  const res = response.result;
+  const depotResult = response.result;
   if (dryRun) {
     return (photoErrors ? error : done)(
       `Dry run — Фото: ${results.length} | Розпізнано: ${recognized}`
-      + ` | Reschedule: ${res.eligible ?? res.count ?? 0} | File errors: ${photoErrors}${reviewNote}`
-      + (Number.isInteger(res.eligible) ? ` | Skipped: ${res.skipped} | Review: ${res.review ?? 0} | Depot errors: ${res.errors}` : '')
-      + (res.date ? ` | Date: ${res.date} (${res.calendarTimeZone}; ${res.calendarVersion})` : ''),
-      detailsFor(res),
+      + ` | Reschedule: ${depotResult.eligible ?? depotResult.count ?? 0} | File errors: ${photoErrors}${reviewNote}`
+      + (Number.isInteger(depotResult.eligible) ? ` | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Depot errors: ${depotResult.errors}` : '')
+      + (depotResult.date ? ` | Date: ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion})` : ''),
+      detailsFor(depotResult),
     );
   }
 
-  const remaining = await applyRecoveryResult(storage, res);
+  const remaining = await applyRecoveryResult(storage, depotResult);
   return (photoErrors ? error : done)(
-    `Фото: ${results.length - photoErrors}/${results.length} | Змінено: ${res.changed}`
+    `Фото: ${results.length - photoErrors}/${results.length} | Змінено: ${depotResult.changed}`
     + ` | File errors: ${photoErrors}${reviewNote}`
-    + ` | Пропущено: ${res.skipped} | Перевірка: ${res.review ?? 0} | Помилки: ${res.errors}`
+    + ` | Пропущено: ${depotResult.skipped} | Перевірка: ${depotResult.review ?? 0} | Помилки: ${depotResult.errors}`
     + ` | Retry: ${remaining.length}`
     + (unresolved ? ` | Unresolved: ${unresolved}` : ''),
-    detailsFor(res),
+    detailsFor(depotResult),
   );
 }

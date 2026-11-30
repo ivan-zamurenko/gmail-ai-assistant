@@ -474,3 +474,9 @@ of unassignment, so rows are not deleted. Changed drivers require private confir
 no timeshift inference: one assignment per day, label Assigned driver, not Delivered by.
 Private /report picker only; forwarded PDF/image/text unchanged. Missing exact match
 stays unknown. First real source smoke is pending; screenshot is not a DOM fixture.
+
+## Meaningful variable names — 2026-11-30
+
+Owner requested a whole-code naming review. Use domain-specific names such as response, depotResult, scanRow and taskSnapshot, including diagnostic snippets. Preserve external field keys and established coordinate notation where clear. Rename bindings without business-rule changes.
+
+Drivers Routes source follow-up: owner diagnostics confirm63 unique rows, including9 alphanumeric route codes and3 dotted driver codes. Menu51 is not an assignment total. Decode ISO-8859-1, parse separate row tables and use the observed same-origin target URL; do not synthesize its UID.

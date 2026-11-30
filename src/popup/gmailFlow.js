@@ -34,8 +34,8 @@ export function initGmailFlow({
         setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'done',
           `At least ${ids.length} email(s) found`, `Partial list — ${detail} No messages were processed.`);
       }
-    } catch (err) {
-      setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'error', safeErrorMessage(err, 'Gmail check failed'));
+    } catch (caughtError) {
+      setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'error', safeErrorMessage(caughtError, 'Gmail check failed'));
     } finally {
       checkLabelBtn.disabled = false;
     }

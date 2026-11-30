@@ -23,12 +23,12 @@ const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$
 /** Gmail addresses labels by id, not by the name shown in the UI. */
 export async function findLabelId(name) {
   if (typeof name !== 'string' || !name || name.length > 225) throw new Error('Gmail label name invalid');
-  const res = await request.get(`${API}/labels`, { headers: await authHeader() });
-  if (!record(res) || !Array.isArray(res.labels) || res.labels.length > 10000
-      || res.labels.some(l => !record(l) || !identifier(l.id) || typeof l.name !== 'string')) {
+  const labelsResponse = await request.get(`${API}/labels`, { headers: await authHeader() });
+  if (!record(labelsResponse) || !Array.isArray(labelsResponse.labels) || labelsResponse.labels.length > 10000
+      || labelsResponse.labels.some(label => !record(label) || !identifier(label.id) || typeof label.name !== 'string')) {
     throw new Error('Gmail labels response invalid');
   }
-  const matches = res.labels.filter(l => l.name === name);
+  const matches = labelsResponse.labels.filter(label => label.name === name);
   if (matches.length > 1) throw new Error('Gmail labels response invalid');
   return matches[0]?.id ?? null;
 }
@@ -48,19 +48,19 @@ export async function listByLabel(labelId, { maxPages = 20, maxMessages = 1000, 
   for (let page = 0; page < maxPages; page++) {
     const params = new URLSearchParams({ labelIds: labelId });
     if (pageToken) params.set('pageToken', pageToken);
-    const res = await request.get(`${API}/messages?${params}`, { headers, signal });
-    if (!record(res) || (res.messages !== undefined && !Array.isArray(res.messages))
-        || (res.messages?.length ?? 0) > 500
-        || res.messages?.some(m => !record(m) || !identifier(m.id))
-        || (res.nextPageToken !== undefined
-          && (typeof res.nextPageToken !== 'string' || res.nextPageToken.length > 2048))) {
+    const messagesResponse = await request.get(`${API}/messages?${params}`, { headers, signal });
+    if (!record(messagesResponse) || (messagesResponse.messages !== undefined && !Array.isArray(messagesResponse.messages))
+        || (messagesResponse.messages?.length ?? 0) > 500
+        || messagesResponse.messages?.some(message => !record(message) || !identifier(message.id))
+        || (messagesResponse.nextPageToken !== undefined
+          && (typeof messagesResponse.nextPageToken !== 'string' || messagesResponse.nextPageToken.length > 2048))) {
       throw new Error('Gmail queue response invalid');
     }
-    for (const { id } of res.messages ?? []) {
+    for (const { id } of messagesResponse.messages ?? []) {
       if (!ids.has(id) && ids.size === maxMessages) return result('message_limit');
       ids.add(id);
     }
-    pageToken = res.nextPageToken ?? '';
+    pageToken = messagesResponse.nextPageToken ?? '';
     if (!pageToken) return result(null);
     if (tokens.has(pageToken)) return result('repeated_page_token');
     if (ids.size === maxMessages) return result('message_limit');

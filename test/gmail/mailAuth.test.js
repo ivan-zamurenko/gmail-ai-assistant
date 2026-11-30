@@ -10,7 +10,7 @@ function memory() {
 const setup = (email, flows = []) => {
   const storage = memory();
   const auth = createMailAuth({ storage, clientId: 'c', account: 'Depot22@gmail.com', redirectUri: 'https://x.chromiumapp.org/', now: () => 1000,
-    identity: { launchWebAuthFlow: async opts => { flows.push(opts); return 'https://x.chromiumapp.org/#access_token=T&expires_in=3600'; } },
+    identity: { launchWebAuthFlow: async authenticationOptions => { flows.push(authenticationOptions); return 'https://x.chromiumapp.org/#access_token=T&expires_in=3600'; } },
     fetchImpl: async () => ({ ok: true, json: async () => ({ emailAddress: email }) }) });
   return { auth, storage, flows };
 };

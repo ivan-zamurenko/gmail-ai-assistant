@@ -31,40 +31,40 @@ export function createQueueService({
     if (actor?.guildId !== guildId || typeof actor.requestedBy !== 'string') return [];
     if (consignment !== undefined && !/^(?:\d{9}|\d{14})$/.test(consignment)) return [];
     const snapshots = await tasks().where('requestedBy', '==', actor.requestedBy).get();
-    return snapshots.docs.map(snap => ({ ...snap.data(), id: snap.id }))
+    return snapshots.docs.map(taskSnapshot => ({ ...taskSnapshot.data(), id: taskSnapshot.id }))
       .filter(data => owned(data, actor) && available(data)
         && (consignment === undefined || data.args?.conId === consignment || data.parcel?.consNumber === consignment))
-      .sort((a, b) => millis(b.completedAt) - millis(a.completedAt));
+      .sort((firstTask, secondTask) => millis(secondTask.completedAt) - millis(firstTask.completedAt));
   }
 
   async function acknowledgeResult(id, actor) {
     if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(id)) return false;
-    const ref = tasks().doc(id);
-    const marked = await db.runTransaction(async tx => {
-      const snapshot = await tx.get(ref);
+    const taskReference = tasks().doc(id);
+    const marked = await db.runTransaction(async transaction => {
+      const snapshot = await transaction.get(taskReference);
       const data = snapshot.exists ? snapshot.data() : null;
       if (!owned(data, actor) || !TERMINAL.has(data.status)) return false;
-      tx.update(ref, { delivery: { ...data.delivery, deliveredAt: serverTimestamp() } });
+      transaction.update(taskReference, { delivery: { ...data.delivery, deliveredAt: serverTimestamp() } });
       return true;
     });
-    if (marked) await ref.delete();
+    if (marked) await taskReference.delete();
     return marked;
   }
 
   async function sweepResults() {
     const snapshots = await tasks().where('executorUid', '==', executorUid).get();
     for (const snapshot of snapshots.docs) {
-      const ref = tasks().doc(snapshot.id);
+      const taskReference = tasks().doc(snapshot.id);
       // Recheck transactionally: a stale query must never delete active work.
-      await db.runTransaction(async tx => {
-        const current = await tx.get(ref);
+      await db.runTransaction(async transaction => {
+        const current = await transaction.get(taskReference);
         if (!current.exists) return;
         const data = current.data();
         if (data.executorUid !== executorUid || !TERMINAL.has(data.status)) return;
         if (data.delivery?.guildId && data.delivery.guildId !== guildId) return;
         if (data.delivery?.deliveredAt || !Number.isFinite(millis(data.completedAt))
             || millis(data.completedAt) > now() + CLOCK_SKEW_MS
-            || now() - millis(data.completedAt) >= RETENTION_MS) tx.delete(ref);
+            || now() - millis(data.completedAt) >= RETENTION_MS) transaction.delete(taskReference);
       });
     }
   }
@@ -79,7 +79,7 @@ export function createQueueService({
     onProgress,
   } = {}) {
     const id  = randomId();
-    const ref = db.collection(TASKS_COLLECTION).doc(id);
+    const taskReference = db.collection(TASKS_COLLECTION).doc(id);
 
     const record = buildPendingTask(task, {
       id,
@@ -105,26 +105,26 @@ export function createQueueService({
         cleanup();
         resolvePromise({ ...data, id });
       };
-      const finishWithError = (err) => {
+      const finishWithError = (error) => {
         if (settled) return;
         settled = true;
         cleanup();
-        reject(err);
+        reject(error);
       };
 
       const timer = scheduleTimeout(async () => {
         try {
-          const data = await db.runTransaction(async (tx) => {
-            const snap = await tx.get(ref);
-            if (!snap.exists) return null;
-            const current = snap.data();
+          const data = await db.runTransaction(async (transaction) => {
+            const taskSnapshot = await transaction.get(taskReference);
+            if (!taskSnapshot.exists) return null;
+            const current = taskSnapshot.data();
             if (current.status === STATUS.PENDING) {
               const cancelled = {
                 ...current,
                 status: STATUS.CANCELLED,
                 summary: 'Задача прострочена до початку виконання',
               };
-              tx.update(ref, {
+              transaction.update(taskReference, {
                 status:      STATUS.CANCELLED,
                 summary:     cancelled.summary,
                 completedAt: serverTimestamp(),
@@ -140,14 +140,14 @@ export function createQueueService({
               ? 'Розширення почало виконання, але результат не підтверджено. Не повторюй live-команду автоматично.'
               : 'Розширення не відповіло вчасно — перевір його стан і depot session.',
           ));
-        } catch (err) {
-          finishWithError(new Error(safeErrorMessage(err)));
+        } catch (error) {
+          finishWithError(new Error(safeErrorMessage(error)));
         }
       }, timeoutMs);
 
-      unsubscribe = ref.onSnapshot(
-        (snap) => {
-          const data = snap.data();
+      unsubscribe = taskReference.onSnapshot(
+        (taskSnapshot) => {
+          const data = taskSnapshot.data();
           if (!data) return;
           if (data.status === STATUS.CLAIMED && typeof onProgress === 'function') {
             const progress = {
@@ -167,11 +167,11 @@ export function createQueueService({
         },
         // Do not reject early: the extension may already have claimed/executed the
         // task. The timeout transaction will determine pending vs claimed safely.
-        (err) => console.error('Queue listener error:', safeErrorMessage(err)),
+        (error) => console.error('Queue listener error:', safeErrorMessage(error)),
       );
 
-      ref.set(record).catch((err) => {
-        finishWithError(new Error(safeErrorMessage(err)));
+      taskReference.set(record).catch((error) => {
+        finishWithError(new Error(safeErrorMessage(error)));
       });
     });
   }

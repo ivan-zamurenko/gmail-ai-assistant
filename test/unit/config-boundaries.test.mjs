@@ -8,16 +8,16 @@ async function loader(entry, local, missing = false, accountMode = null) {
   const result = await build({
     entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'esm',
     define: { 'import.meta.url': JSON.stringify(new URL(`../../${entry}`, import.meta.url).href) },
-    plugins: [{ name: 'synthetic-config', setup(b) {
+    plugins: [{ name: 'synthetic-config', setup(buildContext) {
       if (accountMode) {
-        b.onResolve({ filter: /^(node:fs|firebase-admin)$/ }, args => ({ path: args.path, namespace: 'account' }));
-        b.onLoad({ filter: /.*/, namespace: 'account' }, args => ({ contents: args.path === 'node:fs'
+        buildContext.onResolve({ filter: /^(node:fs|firebase-admin)$/ }, args => ({ path: args.path, namespace: 'account' }));
+        buildContext.onLoad({ filter: /.*/, namespace: 'account' }, args => ({ contents: args.path === 'node:fs'
           ? `export function readFileSync(path) { ${accountMode === 'json' ? 'return "PRIVATE_MARKER";' : 'return JSON.stringify({ observedPath: path });'} }`
           : `let credential; export default { credential: { cert(value) { ${accountMode === 'sdk' ? 'throw new Error("PRIVATE_MARKER");' : 'return value;'} } }, initializeApp(value) { credential = value.credential; }, firestore() { return credential; } };`
         }));
       }
-      b.onResolve({ filter: /\/local\.js$/ }, () => ({ path: 'local', namespace: 'fixture' }));
-      b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({
+      buildContext.onResolve({ filter: /\/local\.js$/ }, () => ({ path: 'local', namespace: 'fixture' }));
+      buildContext.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({
         contents: missing ? 'throw new Error("PRIVATE_MARKER"); export const LOCAL = {};' : `export const LOCAL = ${JSON.stringify(local)};`,
       }));
     } }],
@@ -29,8 +29,8 @@ const validBot = {
   firebase: { serviceAccountPath: 'config/serviceAccount.json', executorUid: 'synthetic-executor' },
   googleMapsApiKey: '', legacy: 'keep',
 };
-function safeFailure(fn) {
-  assert.throws(fn, error => error.message.startsWith('Config ') && !error.message.includes('PRIVATE_MARKER'));
+function safeFailure(operation) {
+  assert.throws(operation, error => error.message.startsWith('Config ') && !error.message.includes('PRIVATE_MARKER'));
 }
 
 test('bot config refuses missing/placeholder/wrong shape safely before any startup', async () => {
@@ -55,7 +55,7 @@ test('bot config refuses missing/placeholder/wrong shape safely before any start
     error.message.startsWith('Config ') && !error.message.includes('PRIVATE_MARKER'));
 });
 
-test('extension optional config and Drive folder input fail before external work', async t => {
+test('extension optional config and Drive folder input fail before external work', async testContext => {
   const minimal = await loader('src/config/config.js', {});
   assert.equal(minimal.loadConfig().driveFolderId, '');
   const local = { driveFolderId: 'https://drive.google.com/drive/u/0/folders/synthetic-folder?usp=sharing',
@@ -74,7 +74,7 @@ test('extension optional config and Drive folder input fail before external work
     safeFailure(() => bad.loadConfig());
   }
   let calls = 0;
-  t.mock.method(globalThis, 'fetch', async () => { calls++; throw new Error('network must not run'); });
+  testContext.mock.method(globalThis, 'fetch', async () => { calls++; throw new Error('network must not run'); });
   for (const folderInput of [null, 42, '', "PRIVATE_MARKER' or trashed=false", 'https://evil.invalid/folders/abc',
     'https://drive.google.com/folders/abc/extra', 'https://user:password@drive.google.com/folders/abc']) {
     await assert.rejects(processDriveLabels({ folderInput, token: 'synthetic-token' }), /Config driveFolderId invalid/);

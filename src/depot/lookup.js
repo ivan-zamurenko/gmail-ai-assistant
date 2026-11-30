@@ -30,11 +30,11 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
   const SCAN_URL = '/scripts/cgiip.exe/WService=wsInterlink/woScanningHistoryList.p';
   const CONS_URL = '/scripts/cgiip.exe/WService=wsInterlink/woConsignmentDetails.p';
 
-  const text  = (el) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const text  = (element) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const toDoc = (html) => {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    if (doc.querySelector('input[type="password"]')) throw new Error('Depot login required');
-    return doc;
+    const parsedDocument = new DOMParser().parseFromString(html, 'text/html');
+    if (parsedDocument.querySelector('input[type="password"]')) throw new Error('Depot login required');
+    return parsedDocument;
   };
   const unsupported = () => { throw new Error('Unsupported depot response'); };
 
@@ -56,14 +56,14 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
   }
 
   function sessionParams() {
-    const p = new URLSearchParams(window.location.search);
-    return { session: p.get('session') ?? '', uid: p.get('UID') ?? '' };
+    const sessionParameters = new URLSearchParams(window.location.search);
+    return { session: sessionParameters.get('session') ?? '', uid: sessionParameters.get('UID') ?? '' };
   }
 
   async function fetchDoc(url) {
-    const res = await fetch(sameOrigin(url), { credentials: 'include' });
-    if (!res.ok) throw new Error(`Depot page returned HTTP ${res.status}`);
-    return toDoc(await res.text());
+    const response = await fetch(sameOrigin(url), { credentials: 'include' });
+    if (!response.ok) throw new Error(`Depot page returned HTTP ${response.status}`);
+    return toDoc(await response.text());
   }
 
   // ── Finding the consignment ──────────────────────────────────────────────────
@@ -83,39 +83,39 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
     const form = document.getElementById('ConQSearchForm');
     if (!form) throw new Error('Quick search form not found — is this a depot page?');
 
-    const res = await fetch(sameOrigin(form.action), {
+    const response = await fetch(sameOrigin(form.action), {
       method:      'POST',
       credentials: 'include',
       headers:     { 'Content-Type': 'application/x-www-form-urlencoded' },
       body:        new URLSearchParams({ 'con-quick-search': number }).toString(),
     });
-    if (!res.ok) throw new Error(`Quick search HTTP ${res.status}`);
-    return toDoc(await res.text());
+    if (!response.ok) throw new Error(`Quick search HTTP ${response.status}`);
+    return toDoc(await response.text());
   }
 
   /** Search results link straight to the detail page — unlike the CAD list, which uses chooseItem(). */
-  function parseHitList(doc) {
-    if (!doc.getElementById('MAINTABLE')) unsupported();
+  function parseHitList(searchDocument) {
+    if (!searchDocument.getElementById('MAINTABLE')) unsupported();
     const hits = new Map();
-    for (const a of doc.querySelectorAll('#MAINTABLE a[href*="woConsignmentDetails.p"]')) {
-      const consId = new URLSearchParams(a.getAttribute('href').split('?')[1]).get('ConsId');
-      if (!/^\d+$/.test(consId ?? '') || !text(a)) unsupported();
-      if (hits.has(consId) && hits.get(consId).consNumber !== text(a)) unsupported();
-      hits.set(consId, { consId, consNumber: text(a) });
+    for (const consignmentLink of searchDocument.querySelectorAll('#MAINTABLE a[href*="woConsignmentDetails.p"]')) {
+      const consId = new URLSearchParams(consignmentLink.getAttribute('href').split('?')[1]).get('ConsId');
+      if (!/^\d+$/.test(consId ?? '') || !text(consignmentLink)) unsupported();
+      if (hits.has(consId) && hits.get(consId).consNumber !== text(consignmentLink)) unsupported();
+      hits.set(consId, { consId, consNumber: text(consignmentLink) });
     }
-    if (!hits.size && doc.querySelectorAll('#MAINTABLE tbody tr').length) unsupported();
+    if (!hits.size && searchDocument.querySelectorAll('#MAINTABLE tbody tr').length) unsupported();
     return Array.from(hits.values());
   }
 
   /** Detail responses expose ConsId differently across depot page variants. */
-  function consIdFromDetail(doc) {
-    const hidden = doc.getElementById('hiddenConsIdValue')?.value
-      || doc.querySelector('input[name="ConsId" i]')?.value;
+  function consIdFromDetail(detailDocument) {
+    const hidden = detailDocument.getElementById('hiddenConsIdValue')?.value
+      || detailDocument.querySelector('input[name="ConsId" i]')?.value;
     if (hidden) return hidden;
 
     const ids = new Set();
-    for (const el of doc.querySelectorAll('[href*="ConsId="], [action*="ConsId="]')) {
-      const raw = el.getAttribute('href') || el.getAttribute('action') || '';
+    for (const linkedElement of detailDocument.querySelectorAll('[href*="ConsId="], [action*="ConsId="]')) {
+      const raw = linkedElement.getAttribute('href') || linkedElement.getAttribute('action') || '';
       const query = raw.split('?')[1];
       const consId = query ? new URLSearchParams(query).get('ConsId') : '';
       if (consId && !/^\d+$/.test(consId)) unsupported();
@@ -134,30 +134,30 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
   // ── Reading the detail page ──────────────────────────────────────────────────
 
   /** Rows render as `<label>Name</label> value`, so the value is a bare text node. */
-  function readBlock(doc, legendText) {
-    const legend = Array.from(doc.querySelectorAll('legend'))
-      .find((l) => text(l) === legendText);
+  function readBlock(detailDocument, legendText) {
+    const legend = Array.from(detailDocument.querySelectorAll('legend'))
+      .find((legendElement) => text(legendElement) === legendText);
     if (!legend) return [];
 
     return Array.from(legend.parentElement.querySelectorAll('.form-row')).map((row) => {
       const clone = row.cloneNode(true);
-      clone.querySelectorAll('label, div, input').forEach((el) => el.remove());
+      clone.querySelectorAll('label, div, input').forEach((nonValueElement) => nonValueElement.remove());
       return { label: text(row.querySelector('label')), value: text(clone) };
     });
   }
 
-  const pick = (rows, label) => rows.find((r) => r.label === label)?.value ?? '';
+  const pick = (rows, label) => rows.find((fieldRow) => fieldRow.label === label)?.value ?? '';
 
   /** Depot versions use slightly different labels for phone and email fields. */
-  const pickMatching = (rows, pattern) => rows.find((r) => pattern.test(r.label))?.value ?? '';
+  const pickMatching = (rows, pattern) => rows.find((fieldRow) => pattern.test(fieldRow.label))?.value ?? '';
 
   /** The second address line sits in its own row under an empty label. */
   function addressLines(rows) {
-    const start = rows.findIndex((r) => r.label === 'Address');
+    const start = rows.findIndex((fieldRow) => fieldRow.label === 'Address');
     if (start === -1) return [];
 
     const lines = [rows[start].value];
-    for (let i = start + 1; i < rows.length && !rows[i].label; i++) lines.push(rows[i].value);
+    for (let rowIndex = start + 1; rowIndex < rows.length && !rows[rowIndex].label; rowIndex++) lines.push(rows[rowIndex].value);
     return lines.filter(Boolean);
   }
 
@@ -175,23 +175,23 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
     return match?.[1]?.trim() ?? '';
   }
 
-  function parseScans(doc) {
-    if (!doc.getElementById('MAINTABLE')) unsupported();
-    return Array.from(doc.querySelectorAll('#MAINTABLE tbody tr')).flatMap((tr) => {
-      const tds = tr.querySelectorAll('td');
-      if (tds.length < 12 || !(tds[3].getAttribute('title')?.trim() || text(tds[3])) || !text(tds[4])) unsupported();
+  function parseScans(scanDocument) {
+    if (!scanDocument.getElementById('MAINTABLE')) unsupported();
+    return Array.from(scanDocument.querySelectorAll('#MAINTABLE tbody tr')).flatMap((scanRow) => {
+      const cells = scanRow.querySelectorAll('td');
+      if (cells.length < 12 || !(cells[3].getAttribute('title')?.trim() || text(cells[3])) || !text(cells[4])) unsupported();
 
-      const [date = '', time = ''] = text(tds[4]).split(' ');
-      const notes = tds[10].getAttribute('title')?.trim() || text(tds[10]);
-      const imageCell = Array.from(tds).find((td) => /setEventID\s*\(/i.test(td.innerHTML));
+      const [date = '', time = ''] = text(cells[4]).split(' ');
+      const notes = cells[10].getAttribute('title')?.trim() || text(cells[10]);
+      const imageCell = Array.from(cells).find((td) => /setEventID\s*\(/i.test(td.innerHTML));
       const eventId = imageCell?.innerHTML.match(/setEventID\s*\(\s*["']?(\d+)["']?\s*\)/i)?.[1] ?? '';
       return [{
-        route:  text(tds[1]),
-        depot:  text(tds[2]),
+        route:  text(cells[1]),
+        depot:  text(cells[2]),
         // CSS clips the visible text, the title attribute carries the full wording.
-        type:      tds[3].getAttribute('title')?.trim() || text(tds[3]),
+        type:      cells[3].getAttribute('title')?.trim() || text(cells[3]),
         // One consignment can hold several parcels; each scan names which one.
-        parcel:    text(tds[7]),
+        parcel:    text(cells[7]),
         date,
         time,
         notes,
@@ -199,31 +199,31 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
         sequence:   scanNoteField(notes, 'Sequence'),
         // The onward barcode carries a /N parcel suffix; keep only the barcode.
         onwardBc:   scanNoteField(notes, 'Onward BC').split('/')[0],
-        signature: text(tds[11]),
+        signature: text(cells[11]),
         eventId,
-        coords:    coordsFromRow(tr),
+        coords:    coordsFromRow(scanRow),
       }];
     });
   }
 
   /** The Map column links to OpenStreetMap with the scan's GPS in the query. */
-  function coordsFromRow(tr) {
-    const link = tr.querySelector('a[href*="openstreetmap.org"]');
+  function coordsFromRow(scanRow) {
+    const link = scanRow.querySelector('a[href*="openstreetmap.org"]');
     if (!link) return null;
-    const p   = new URLSearchParams(link.getAttribute('href').split('?')[1] ?? '');
-    if (!p.get('mlat')?.trim() || !p.get('mlon')?.trim()) return null;
-    const lat = Number(p.get('mlat'));
-    const lng = Number(p.get('mlon'));
+    const mapParameters   = new URLSearchParams(link.getAttribute('href').split('?')[1] ?? '');
+    if (!mapParameters.get('mlat')?.trim() || !mapParameters.get('mlon')?.trim()) return null;
+    const lat = Number(mapParameters.get('mlat'));
+    const lng = Number(mapParameters.get('mlon'));
     return Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lng) && Math.abs(lng) <= 180 ? { lat, lng } : null;
   }
 
   /** Dates are DD/MM/YYYY, so sorting them as strings would put 10/08 before 07/08. */
   function stamp({ date, time }) {
-    const [d, m, y] = date.split('/');
-    return new Date(`${y}-${m}-${d}T${time || '00:00:00'}`).getTime();
+    const [day, month, year] = date.split('/');
+    return new Date(`${year}-${month}-${day}T${time || '00:00:00'}`).getTime();
   }
 
-  const latest = (scans) => scans.reduce((a, b) => (stamp(b) >= stamp(a) ? b : a));
+  const latest = (scans) => scans.reduce((latestScan, candidateScan) => (stamp(candidateScan) >= stamp(latestScan) ? candidateScan : latestScan));
 
   // ── One consignment ──────────────────────────────────────────────────────────
 
@@ -233,9 +233,9 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
       return { query: normalized.raw, ok: false, reason: normalized.error };
     }
     const query = normalized.query;
-    const t0 = Date.now();
+    const lookupStartedAt = Date.now();
     const searched = await quickSearch(query);
-    const t1 = Date.now();
+    const searchFinishedAt = Date.now();
     let detail = searched;
     let consId = '';
     const directNumber = searched.getElementById('hiddenConsBarcodeValue')?.value ?? '';
@@ -255,14 +255,14 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
       if (detail.getElementById('hiddenConsBarcodeValue')?.value !== query
           || consIdFromDetail(detail) !== consId) unsupported();
     }
-    const t2 = Date.now();
+    const detailFinishedAt = Date.now();
     const consNumber = query;
     const delivery   = readBlock(detail, 'Delivery Address');
     const confirm    = readBlock(detail, 'Confirmation / Notification / Delivery Details');
     const contact    = [...delivery, ...confirm];
 
     const scans = parseScans(await fetchDoc(scanUrl(consNumber)));
-    const t3 = Date.now();
+    const scansFinishedAt = Date.now();
     // The parcel exists even with no scans, so callers that only need identity
     // (label renaming) still get the number back.
     if (!scans.length) return { query, ok: false, reason: 'no scans', consNumber, consId };
@@ -271,7 +271,7 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
 
     // Only field scans (delivery, carding, failed attempt) carry GPS; the most
     // recent of those is where the parcel physically ended up.
-    const located = scans.filter((s) => s.coords);
+    const located = scans.filter((scan) => scan.coords);
     const drop    = located.length ? latest(located) : null;
 
     return {
@@ -287,7 +287,7 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
       // The POD photo is fetched by the extension (podImage.js); only the event
       // id of the latest delivered scan leaves the page. null = not delivered.
       podEventId:   delivered.length ? latest(delivered).eventId : null,
-      timing:       { search: t1 - t0, detail: t2 - t1, scans: t3 - t2 },
+      timing:       { search: searchFinishedAt - lookupStartedAt, detail: detailFinishedAt - searchFinishedAt, scans: scansFinishedAt - detailFinishedAt },
       drop:         drop && { ...drop.coords, type: drop.type, date: drop.date, time: drop.time },
       address: {
         contact:  pick(delivery, 'Contact'),
@@ -313,8 +313,8 @@ export async function depotLookup(numbers, { identityOnly = false } = {}) {
     // One failure must not cost us the rest of the batch.
     try {
       results.push(await lookupOne(query));
-    } catch (err) {
-      results.push({ query, ok: false, reason: safeFailure(err, 'Lookup failed') });
+    } catch (caughtError) {
+      results.push({ query, ok: false, reason: safeFailure(caughtError, 'Lookup failed') });
     }
   }
   return results;

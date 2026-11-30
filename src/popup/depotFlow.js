@@ -109,8 +109,8 @@ export function initDepotFlow({
       if (!injection.result) throw new Error('Depot script returned no result — check you are on the depot page');
       if (injection.result.__error) throw new Error(injection.result.__error);
       showDepotResult(injection.result);
-    } catch (err) {
-      setDepotStatus('error', safeErrorMessage(err, 'Depot operation failed'));
+    } catch (caughtError) {
+      setDepotStatus('error', safeErrorMessage(caughtError, 'Depot operation failed'));
     } finally {
       setDepotButtons(false);
     }
@@ -140,26 +140,26 @@ export function initDepotFlow({
       world:  'MAIN',
     });
 
-    const res = injection?.result;
-    logRescheduleResult(res);
-    if (!res || res.__error) {
-      log.fail(`Reschedule: ${res?.__error ?? 'depot script returned nothing'}`);
+    const depotResult = injection?.result;
+    logRescheduleResult(depotResult);
+    if (!depotResult || depotResult.__error) {
+      log.fail(`Reschedule: ${depotResult?.__error ?? 'depot script returned nothing'}`);
       const remaining = await refreshRetryButton();
       return ` | Reschedule failed | Retry saved: ${remaining.length}`;
     }
-    if (res.dryRun) {
-      log.info(`Dry run — checked ${res.count} | Eligible: ${res.eligible} | Skipped: ${res.skipped} | Review: ${res.review ?? 0} | Errors: ${res.errors} | ${res.date} (${res.calendarTimeZone}; ${res.calendarVersion}; ${res.policyVersion})`);
-      for (const entry of (res.results ?? []).slice(0, 25)) log.info(`${entry.consNumber} — ${entry.action}: ${entry.reason ?? ''}`);
-      return ` | Would reschedule ${res.eligible} | Review: ${res.review ?? 0} | Errors: ${res.errors}`;
+    if (depotResult.dryRun) {
+      log.info(`Dry run — checked ${depotResult.count} | Eligible: ${depotResult.eligible} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors} | ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion}; ${depotResult.policyVersion})`);
+      for (const entry of (depotResult.results ?? []).slice(0, 25)) log.info(`${entry.consNumber} — ${entry.action}: ${entry.reason ?? ''}`);
+      return ` | Would reschedule ${depotResult.eligible} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`;
     }
-    if (res.warning) {
-      log.warn(res.warning);
+    if (depotResult.warning) {
+      log.warn(depotResult.warning);
       return ' | Reschedule: none matched';
     }
 
-    const errors = (res.results ?? []).filter(entry => entry.action === 'ERROR');
-    const skipped = (res.results ?? []).filter(entry => entry.action === 'SKIP');
-    const review = (res.results ?? []).filter(entry => entry.action === 'REVIEW');
+    const errors = (depotResult.results ?? []).filter(entry => entry.action === 'ERROR');
+    const skipped = (depotResult.results ?? []).filter(entry => entry.action === 'SKIP');
+    const review = (depotResult.results ?? []).filter(entry => entry.action === 'REVIEW');
     for (const entry of errors.slice(0, 20)) log.fail(`${entry.consNumber} — reschedule failed`);
     if (errors.length > 20) log.fail(`...and ${errors.length - 20} more failed parcel(s)`);
     for (const entry of review.slice(0, 20)) log.warn(`${entry.consNumber} — needs review (${entry.reason ?? 'manual review required'})`);
@@ -167,11 +167,11 @@ export function initDepotFlow({
     for (const entry of skipped.slice(0, 20)) log.warn(`${entry.consNumber} — skipped (${entry.status})`);
     if (skipped.length > 20) log.warn(`...and ${skipped.length - 20} more skipped parcel(s)`);
 
-    const remaining = await applyRecoveryResult(chrome.storage.local, res);
+    const remaining = await applyRecoveryResult(chrome.storage.local, depotResult);
     await refreshRetryButton();
-    log.info(`Reschedule — Changed: ${res.changed} | Skipped: ${res.skipped} | Review: ${res.review ?? 0} | Errors: ${res.errors}`);
+    log.info(`Reschedule — Changed: ${depotResult.changed} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`);
     if (remaining.length) log.warn(`${remaining.length} failed or review parcel(s) saved for retry`);
-    return ` | Rescheduled ${res.changed}`
+    return ` | Rescheduled ${depotResult.changed}`
       + (remaining.length ? ` | Retry saved: ${remaining.length}` : '');
   }
 
@@ -198,16 +198,16 @@ export function initDepotFlow({
         `${dryRun ? 'Retry preview complete' : 'Retry complete'}${result}`
         + (remaining.length ? ` | Still waiting: ${remaining.length}` : ''),
       );
-    } catch (err) {
-      log.fail(safeErrorMessage(err, 'Depot operation failed'));
-      setDepotStatus('error', `${safeErrorMessage(err, 'Depot operation failed')} | Saved targets remain available`);
+    } catch (caughtError) {
+      log.fail(safeErrorMessage(caughtError, 'Depot operation failed'));
+      setDepotStatus('error', `${safeErrorMessage(caughtError, 'Depot operation failed')} | Saved targets remain available`);
     } finally {
       setDepotButtons(false);
     }
   });
 
-  refreshRetryButton().catch((err) => {
-    log.fail(`Cannot load saved reschedules — ${safeErrorMessage(err, 'Depot operation failed')}`);
+  refreshRetryButton().catch((caughtError) => {
+    log.fail(`Cannot load saved reschedules — ${safeErrorMessage(caughtError, 'Depot operation failed')}`);
   });
 
   // ── Scan Drive Labels: a background job (S04-03) ─────────────────────────────
@@ -257,7 +257,7 @@ export function initDepotFlow({
       if (job) shownJob = isActive(job) ? null : job.id;
       renderLabelJob(job);
     })
-    .catch((err) => log.fail(`Cannot load label scan state — ${safeErrorMessage(err, 'Depot operation failed')}`));
+    .catch((caughtError) => log.fail(`Cannot load label scan state — ${safeErrorMessage(caughtError, 'Depot operation failed')}`));
 
   cancelScanBtn?.addEventListener('click', async () => {
     cancelScanBtn.disabled = true;
@@ -265,9 +265,9 @@ export function initDepotFlow({
       const response = await chrome.runtime.sendMessage({ type: 'label-scan-cancel', jobId: cancelScanBtn.dataset.jobId });
       if (response?.reason) throw new Error(response.reason);
       log.warn('Cancel requested — no new photos will start; finished moves are kept');
-    } catch (err) {
+    } catch (caughtError) {
       cancelScanBtn.disabled = false;
-      log.fail(safeErrorMessage(err, 'Cancel failed'));
+      log.fail(safeErrorMessage(caughtError, 'Cancel failed'));
     }
   });
 
@@ -284,8 +284,8 @@ export function initDepotFlow({
       const response = await chrome.runtime.sendMessage({ type: 'label-scan-start', dryRun });
       if (!response?.jobId || response.reason) throw new Error(response?.reason ?? 'Label scan did not start');
       log.info(`Label scan ${response.jobId.slice(0, 8)} started — it keeps running if you close this window`);
-    } catch (err) {
-      setDepotStatus('error', safeErrorMessage(err, 'Label scan did not start'));
+    } catch (caughtError) {
+      setDepotStatus('error', safeErrorMessage(caughtError, 'Label scan did not start'));
       setDepotButtons(false);
     }
   });

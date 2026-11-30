@@ -16,14 +16,14 @@ import {
   recoveryDay,
 } from '../../src/depot/rescheduleRecovery.js';
 
-test('invalid or unversioned tasks cannot reach a depot command', async (t) => {
+test('invalid or unversioned tasks cannot reach a depot command', async (testContext) => {
   const originalChrome = globalThis.chrome;
   let chromeAccesses = 0;
   globalThis.chrome = new Proxy({}, { get() {
     chromeAccesses++;
     throw new Error('Invalid task must not access Chrome');
   } });
-  t.after(() => {
+  testContext.after(() => {
     if (originalChrome === undefined) delete globalThis.chrome;
     else globalThis.chrome = originalChrome;
   });
@@ -195,9 +195,9 @@ test('retry task uses only today saved exact targets without Drive or barcode lo
   }
 });
 
-test('retry storage read crossing Irish midnight cannot promote targets to a new day', async (t) => {
+test('retry storage read crossing Irish midnight cannot promote targets to a new day', async (testContext) => {
   const originalChrome = globalThis.chrome;
-  t.after(() => { globalThis.chrome = originalChrome; });
+  testContext.after(() => { globalThis.chrome = originalChrome; });
   const now = '2026-11-03T23:59:59Z';
   globalThis.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [now])); } };
   let injections = 0;
@@ -257,9 +257,9 @@ test('retry task deletes a previous-day batch without reaching the depot', async
   }
 });
 
-test('find injects only the number and never requests a POD photo', async (t) => {
+test('find injects only the number and never requests a POD photo', async (testContext) => {
   const warnings = [];
-  t.mock.method(globalThis.console, 'warn', (...args) => warnings.push(args));
+  testContext.mock.method(globalThis.console, 'warn', (...args) => warnings.push(args));
   const originalChrome = globalThis.chrome;
   const injections = [];
   let podEventId = null;
@@ -283,7 +283,7 @@ test('find injects only the number and never requests a POD photo', async (t) =>
       },
     },
   };
-  t.after(() => {
+  testContext.after(() => {
     if (originalChrome === undefined) delete globalThis.chrome;
     else globalThis.chrome = originalChrome;
   });
@@ -309,7 +309,7 @@ test('find injects only the number and never requests a POD photo', async (t) =>
   assert.deepEqual(injections, [[['123456789']], [['123456789']]]);
 });
 
-test('a tab that left the depot after the query is never injected', async (t) => {
+test('a tab that left the depot after the query is never injected', async (testContext) => {
   const originalChrome = globalThis.chrome;
   const injectedTabs = [];
   globalThis.chrome = {
@@ -328,7 +328,7 @@ test('a tab that left the depot after the query is never injected', async (t) =>
       },
     },
   };
-  t.after(() => {
+  testContext.after(() => {
     if (originalChrome === undefined) delete globalThis.chrome;
     else globalThis.chrome = originalChrome;
   });
@@ -339,7 +339,7 @@ test('a tab that left the depot after the query is never injected', async (t) =>
   assert.deepEqual(injectedTabs, [7]);
 });
 
-test('all mode defaults an omitted dryRun to a depot preview', async (t) => {
+test('all mode defaults an omitted dryRun to a depot preview', async (testContext) => {
   const originalChrome = globalThis.chrome;
   const injections = [];
   globalThis.chrome = {
@@ -354,7 +354,7 @@ test('all mode defaults an omitted dryRun to a depot preview', async (t) => {
       },
     },
   };
-  t.after(() => {
+  testContext.after(() => {
     if (originalChrome === undefined) delete globalThis.chrome;
     else globalThis.chrome = originalChrome;
   });
@@ -371,9 +371,9 @@ test('all mode defaults an omitted dryRun to a depot preview', async (t) => {
   assert.deepEqual(injections, [{ name: 'depotMain', args: [prepareDepotArgs({ dryRun: true, mode: 'cad' })] }]);
 });
 
-test('live ambiguous injection stops; dry-run and explicit preflight rejection may try another tab', async (t) => {
+test('live ambiguous injection stops; dry-run and explicit preflight rejection may try another tab', async (testContext) => {
   const originalChrome = globalThis.chrome;
-  t.after(() => { globalThis.chrome = originalChrome; });
+  testContext.after(() => { globalThis.chrome = originalChrome; });
   for (const mode of ['throw', 'empty', 'wrong-page', 'preview']) {
     const calls = [];
     globalThis.chrome = {
@@ -395,7 +395,7 @@ test('live ambiguous injection stops; dry-run and explicit preflight rejection m
   }
 });
 
-test('find projection bounds optional values and excludes internal identity metadata', async (t) => {
+test('find projection bounds optional values and excludes internal identity metadata', async (testContext) => {
   const previous = globalThis.chrome;
   let source = { ok: true, consNumber: '123456789', query: '123456789', consId: 'PRIVATE_ID', notes: 'PRIVATE_NOTE', _diag: { token: 'PRIVATE_DIAG' },
     scans: [{ parcel: '1234567', type: 'Received', date: '01/11/2026junk', time: '12:00:00junk', route: 'R1', eventId: 'PRIVATE_EVENT', notes: 'PRIVATE_SCAN' }],
@@ -403,7 +403,7 @@ test('find projection bounds optional values and excludes internal identity meta
     drop: { lat: 53, lng: -6, type: 'Received', date: '01/11/2026', time: '12:00:00', token: 'PRIVATE_DROP' }, timing: { search: 1, detail: 'PRIVATE_TIME', scans: 2 },
   };
   globalThis.chrome = { tabs: { query: async () => [{ id: 7, url: 'http://synthetic.interlink.local/home' }], update: async () => ({}) }, scripting: { executeScript: async () => [{ result: [source] }] } };
-  t.after(() => { if (previous === undefined) delete globalThis.chrome; else globalThis.chrome = previous; });
+  testContext.after(() => { if (previous === undefined) delete globalThis.chrome; else globalThis.chrome = previous; });
   const task = { schemaVersion: TASK_SCHEMA_VERSION, command: 'find', args: { conId: '123456789' } };
   const result = await executeTask(task);
   assert.equal(result.status, 'done');
@@ -440,7 +440,7 @@ test('find projection bounds optional values and excludes internal identity meta
   assert.equal((await executeTask(task)).status, 'error', 'oversized history cannot silently lose latest or parcel counts');
 });
 
-test('reschedule summaries count needs-review separately from errors', async (t) => {
+test('reschedule summaries count needs-review separately from errors', async (testContext) => {
   const originalChrome = globalThis.chrome;
   const row = (action, reason) => ({ consNumber: '123456789', consId: '7654321', status: 'PENDING', action, reason });
   let response;
@@ -451,7 +451,7 @@ test('reschedule summaries count needs-review separately from errors', async (t)
     },
     scripting: { executeScript: async () => [{ result: response }] },
   };
-  t.after(() => {
+  testContext.after(() => {
     if (originalChrome === undefined) delete globalThis.chrome;
     else globalThis.chrome = originalChrome;
   });
@@ -476,9 +476,9 @@ test('reschedule summaries count needs-review separately from errors', async (t)
   assert.match(live.summary, /Змінено: 1 \| Пропущено: 0 \| Перевірка: 1 \| Помилки: 1/);
 });
 
-test('live CAD never reuses a preview list; a busy tab stops live without trying another tab', async (t) => {
+test('live CAD never reuses a preview list; a busy tab stops live without trying another tab', async (testContext) => {
   const originalChrome = globalThis.chrome;
-  t.after(() => { globalThis.chrome = originalChrome; });
+  testContext.after(() => { globalThis.chrome = originalChrome; });
   const injections = [];
   let busy = false;
   globalThis.chrome = {
@@ -506,13 +506,13 @@ test('live CAD never reuses a preview list; a busy tab stops live without trying
   const blocked = await run(false);
   assert.equal(blocked.status, 'error');
   assert.match(blocked.summary, /already running in this tab/);
-  assert.deepEqual(injections.map(i => i.tab), [1], 'a busy tab must not push the live run to another tab');
+  assert.deepEqual(injections.map(injection => injection.tab), [1], 'a busy tab must not push the live run to another tab');
 });
 
-test('parcel: unusable lookups and dates never reach a depot date change (fixed Irish clock)', async (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 10, 4, 12) }); // Wed 4 Nov 2026
+test('parcel: unusable lookups and dates never reach a depot date change (fixed Irish clock)', async (testContext) => {
+  testContext.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 10, 4, 12) }); // Wed 4 Nov 2026
   const originalChrome = globalThis.chrome;
-  t.after(() => { globalThis.chrome = originalChrome; });
+  testContext.after(() => { globalThis.chrome = originalChrome; });
   let lookup;
   const calls = [];
   globalThis.chrome = {
@@ -553,8 +553,8 @@ test('parcel: unusable lookups and dates never reach a depot date change (fixed 
   assert.deepEqual(calls, ['depotLookup', 'depotMain']);
 });
 
-test('driver sync requires versioned request, a single depot origin and projects only validated snapshot', async t => {
-  const old=globalThis.chrome;t.after(()=>{if(old===undefined)delete globalThis.chrome;else globalThis.chrome=old;});
+test('driver sync requires versioned request, a single depot origin and projects only validated snapshot', async testContext => {
+  const old=globalThis.chrome;testContext.after(()=>{if(old===undefined)delete globalThis.chrome;else globalThis.chrome=old;});
   let injected=0;
   globalThis.chrome={tabs:{query:async()=>[{id:1,url:'http://demo.interlink.local/home'}],update:async()=>{}},scripting:{executeScript:async()=>{injected++;return [{result:{ok:true,snapshot:{version:1,depot:'22',date:'2026-11-30',rows:[{route:'03',driver:'DEMO_A',customer:'PRIVATE'}]},html:'PRIVATE'}}];}}};
   assert.equal((await executeTask({schemaVersion:TASK_SCHEMA_VERSION,command:'drivers_sync',args:{}})).status,'error'); assert.equal(injected,0);

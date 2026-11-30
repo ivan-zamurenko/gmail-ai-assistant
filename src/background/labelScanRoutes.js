@@ -34,8 +34,8 @@ export function createLabelScanRoutes({ storage, ensureOffscreen, sendToRunner, 
     return next;
   });
 
-  async function start(msg) {
-    const parsed = parseStart(msg);
+  async function start(message) {
+    const parsed = parseStart(message);
     if (!parsed) return { reason: 'Invalid label scan request' };
     const created = await serial(async () => {
       const current = await read();
@@ -68,16 +68,16 @@ export function createLabelScanRoutes({ storage, ensureOffscreen, sendToRunner, 
 
   return {
     start,
-    progress: msg => update(current => applyProgress(current, msg, now())).then(() => ({ ok: true })),
-    item: msg => update(current => applyItem(current, msg, now())).then(() => ({ ok: true })),
+    progress: message => update(current => applyProgress(current, message, now())).then(() => ({ ok: true })),
+    item: message => update(current => applyItem(current, message, now())).then(() => ({ ok: true })),
     // Cancel stops new work only; what was already done stays recorded.
-    cancel: async msg => {
-      const job = await update(current => requestCancel(current, msg?.jobId, now()));
-      if (!job?.cancelRequested || job.id !== msg?.jobId) return { reason: 'No running label scan to cancel' };
+    cancel: async message => {
+      const job = await update(current => requestCancel(current, message?.jobId, now()));
+      if (!job?.cancelRequested || job.id !== message?.jobId) return { reason: 'No running label scan to cancel' };
       await sendToRunner({ type: 'label-scan-cancel-run', jobId: job.id }).catch(() => {});
       return { ok: true };
     },
-    finish: msg => update(current => applyFinish(current, msg, now())).then(() => ({ ok: true })),
+    finish: message => update(current => applyFinish(current, message, now())).then(() => ({ ok: true })),
     boot: () => update(current => interruptActive(current, now(), { orphaned: orphaned(current) })).then(() => ({ ok: true })),
   };
 }

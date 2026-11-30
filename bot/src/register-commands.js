@@ -14,19 +14,19 @@ import { loadConfig } from '../config/config.js';
 import { commands }   from './commands.js';
 
 async function main() {
-  const cfg  = loadConfig();
-  const rest = new REST().setToken(cfg.discordToken);
-  const body = commands.map(c => c.toJSON());
+  const config  = loadConfig();
+  const rest = new REST().setToken(config.discordToken);
+  const body = commands.map(command => command.toJSON());
 
   console.log(`Registering ${body.length} guild command(s)…`);
   await rest.put(
-    Routes.applicationGuildCommands(cfg.applicationId, cfg.guildId),
+    Routes.applicationGuildCommands(config.applicationId, config.guildId),
     { body },
   );
   console.log('✅ Commands registered — they appear immediately in your server.');
 }
 
-main().catch((err) => {
-  console.error('❌ Registration failed:', safeErrorMessage(err, 'Command registration failed'));
+main().catch((error) => {
+  console.error('❌ Registration failed:', safeErrorMessage(error, 'Command registration failed'));
   process.exit(1);
 });

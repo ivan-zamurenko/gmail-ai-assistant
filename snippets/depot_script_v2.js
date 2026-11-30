@@ -50,7 +50,7 @@ const IRISH_HOLIDAYS = new Set([
 ]);
 
 function toDateKey(date) {
-  const pad = n => String(n).padStart(2, '0');
+  const pad = value => String(value).padStart(2, '0');
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
 }
 
@@ -65,7 +65,7 @@ function isNonWorkingDay(date) {
 // Input format:  DD/MM/YYYY e.g. "30/06/2026"
 // ─────────────────────────────────────────────
 function getDates() {
-  const pad   = n => String(n).padStart(2, '0');
+  const pad   = value => String(value).padStart(2, '0');
   const today = new Date();
   const next  = new Date(today);
   next.setDate(today.getDate() + 1);
@@ -111,14 +111,14 @@ function classify(status, notes, todayShort) {
 // Fetches a URL and returns a parsed document.
 // credentials: 'include' ensures session cookies are forwarded (same-origin).
 async function fetchDoc(url) {
-  const res = await fetch(url, { credentials: 'include' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
-  return new DOMParser().parseFromString(await res.text(), 'text/html');
+  const response = await fetch(url, { credentials: 'include' });
+  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+  return new DOMParser().parseFromString(await response.text(), 'text/html');
 }
 
 function getSessionParams() {
-  const p = new URLSearchParams(window.location.search);
-  return { session: p.get('session'), uid: p.get('UID') };
+  const sessionParameters = new URLSearchParams(window.location.search);
+  return { session: sessionParameters.get('session'), uid: sessionParameters.get('UID') };
 }
 
 // ─────────────────────────────────────────────
@@ -133,25 +133,25 @@ async function getCADConsignments() {
   // The onclick handler calls window.open synchronously — capture the URL
   // and immediately restore the original to avoid side effects.
   let pendingUrl = null;
-  const orig = window.open;
+  const originalWindowOpen = window.open;
   window.open = (url) => { pendingUrl = url; return { closed: true, close() {} }; };
   trigger.click();
-  window.open = orig;
+  window.open = originalWindowOpen;
 
   if (!pendingUrl) throw new Error('Could not capture pending list URL from trigger link');
 
-  const doc = await fetchDoc(pendingUrl);
+  const cadDocument = await fetchDoc(pendingUrl);
 
-  return Array.from(doc.querySelectorAll('tbody tr'))
-    .map(tr => {
-      const tds  = tr.querySelectorAll('td');
-      const link = tds[1]?.querySelector('a');
+  return Array.from(cadDocument.querySelectorAll('tbody tr'))
+    .map(tableRow => {
+      const cells  = tableRow.querySelectorAll('td');
+      const link = cells[1]?.querySelector('a');
       if (!link) return null;
 
       const match = (link.getAttribute('href') ?? '').match(/chooseItem\('([^']+)'\s*,\s*'([^']+)'\)/);
       if (!match) return null;
 
-      if ((tds[5]?.textContent.trim() ?? '').toLowerCase() !== 'cad') return null;
+      if ((cells[5]?.textContent.trim() ?? '').toLowerCase() !== 'cad') return null;
 
       return { consNumber: link.textContent.trim(), consId: match[1], type: match[2] };
     })
@@ -185,19 +185,19 @@ async function getNotes(consigneeDoc) {
   let notesUrl = null;
   for (const script of consigneeDoc.querySelectorAll('script')) {
     // Matches: $('#ConsignmentsNotes').load('/some/path?...')
-    const m = script.textContent.match(
+    const notesUrlMatch = script.textContent.match(
       /ConsignmentsNotes['"]\s*\)\s*\.load\s*\(\s*['"]([^'"]+)['"]/
     );
-    if (m) { notesUrl = m[1]; break; }
+    if (notesUrlMatch) { notesUrl = notesUrlMatch[1]; break; }
   }
 
   if (!notesUrl) return '';
 
   try {
-    const doc = await fetchDoc(
+    const notesDocument = await fetchDoc(
       new URL(notesUrl, window.location.href).href
     );
-    return doc.body?.textContent?.trim() ?? '';
+    return notesDocument.body?.textContent?.trim() ?? '';
   } catch {
     return '';
   }
@@ -218,18 +218,18 @@ async function getNotes(consigneeDoc) {
 // Best-effort: errors here don't block the reschedule attempt.
 // If the server rejects the reschedule, submitReschedule() will throw.
 // ─────────────────────────────────────────────
-async function logCall(consId, consDoc) {
-  const btn = consDoc.getElementById('btnLogCall');
-  if (!btn) return; // button not present — step not required on this page
+async function logCall(consId, consignmentDocument) {
+  const logCallButton = consignmentDocument.getElementById('btnLogCall');
+  if (!logCallButton) return; // button not present — step not required on this page
 
   const { session } = getSessionParams();
 
   // Case 1: button lives inside a <form> — submit that form directly
-  const form = btn.closest('form');
+  const form = logCallButton.closest('form');
   if (form?.getAttribute('action')) {
     const body = new URLSearchParams({ session, ConsId: consId });
-    for (const el of form.elements) {
-      if (el.name && el.type === 'hidden') body.set(el.name, el.value);
+    for (const field of form.elements) {
+      if (field.name && field.type === 'hidden') body.set(field.name, field.value);
     }
     await fetch(new URL(form.getAttribute('action'), window.location.href).href, {
       method:      'POST',
@@ -241,7 +241,7 @@ async function logCall(consId, consDoc) {
   }
 
   // Case 2: onclick contains a navigable URL — e.g. window.open('woLogCall.p?...')
-  const onclick = btn.getAttribute('onclick') ?? '';
+  const onclick = logCallButton.getAttribute('onclick') ?? '';
   const onclickMatch = onclick.match(
     /(?:window\.open|location(?:\.href)?\s*=|location\.assign\s*\()\s*['"]([\/\w][^'"]+)['"]/);
   if (onclickMatch) {
@@ -279,16 +279,16 @@ async function submitReschedule(consId, tomorrowInput) {
     `&ConsId=${encodeURIComponent(consId)}`;
 
   // Step 1: Fetch the form to collect hidden fields and confirm the action URL
-  const formDoc = await fetchDoc(formUrl);
-  const form = formDoc.querySelector('form');
+  const formDocument = await fetchDoc(formUrl);
+  const form = formDocument.querySelector('form');
   if (!form) throw new Error('Reschedule form not found in server response');
 
   // Step 2: Build the POST body from all hidden fields in the form,
   // then add our reschedule values (same values fillReschedule() sets in v1).
   const body = new URLSearchParams();
-  for (const el of form.elements) {
-    if (el.name && el.type === 'hidden') {
-      body.append(el.name, el.value);
+  for (const field of form.elements) {
+    if (field.name && field.type === 'hidden') {
+      body.append(field.name, field.value);
     }
   }
   body.set('arranged-by',   'customer');
@@ -297,22 +297,22 @@ async function submitReschedule(consId, tomorrowInput) {
 
   // Step 3: POST — x-www-form-urlencoded for CGI compatibility
   const actionUrl = new URL(form.getAttribute('action') ?? formUrl, window.location.href).href;
-  const res = await fetch(actionUrl, {
+  const response = await fetch(actionUrl, {
     method:      'POST',
     headers:     { 'Content-Type': 'application/x-www-form-urlencoded' },
     body:        body.toString(),
     credentials: 'include',
   });
-  if (!res.ok) throw new Error(`Reschedule POST returned HTTP ${res.status}`);
+  if (!response.ok) throw new Error(`Reschedule POST returned HTTP ${response.status}`);
 
   // Step 4: Verify the response contains the success message
-  const resultDoc = new DOMParser().parseFromString(await res.text(), 'text/html');
-  const successEl = resultDoc.querySelector('.panel-success p, #panel-success p');
-  if (successEl) return successEl.textContent.trim();
+  const resultDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const successElement = resultDocument.querySelector('.panel-success p, #panel-success p');
+  if (successElement) return successElement.textContent.trim();
 
   // No success — surface any error message from the response
-  const errorEl = resultDoc.querySelector('.panel-danger p, #panel-error p, .alert p');
-  throw new Error(errorEl?.textContent.trim() ?? 'Server returned no success or error message');
+  const errorElement = resultDocument.querySelector('.panel-danger p, #panel-error p, .alert p');
+  throw new Error(errorElement?.textContent.trim() ?? 'Server returned no success or error message');
 }
 
 // ─────────────────────────────────────────────
@@ -347,37 +347,37 @@ async function run() {
 
   let changed = 0, skipped = 0, errors = 0;
 
-  for (const pkg of cadRows) {
-    console.log(`\n[${pkg.consNumber}] Fetching consignment...`);
+  for (const consignment of cadRows) {
+    console.log(`\n[${consignment.consNumber}] Fetching consignment...`);
     try {
-      const consDoc = await fetchConsignment(pkg.consId, pkg.type);
+      const consignmentDocument = await fetchConsignment(consignment.consId, consignment.type);
 
-      const status = consDoc.querySelectorAll('h1 b')[1]?.textContent.trim() ?? '';
+      const status = consignmentDocument.querySelectorAll('h1 b')[1]?.textContent.trim() ?? '';
       if (!status) throw new Error('Status element not found — page structure may have changed');
-      console.log(`[${pkg.consNumber}] Status: ${status}`);
+      console.log(`[${consignment.consNumber}] Status: ${status}`);
 
       let notes = '';
       if (status === CONFIG.status.goodsHeld) {
-        notes = await getNotes(consDoc);
+        notes = await getNotes(consignmentDocument);
       }
 
       const { action, reason } = classify(status, notes, todayShort);
-      console.log(`[${pkg.consNumber}] → ${action} | ${reason}`);
+      console.log(`[${consignment.consNumber}] → ${action} | ${reason}`);
 
       if (action === 'CHANGE_DATE') {
-        console.log(`[${pkg.consNumber}] → logCall...`);
-        await logCall(pkg.consId, consDoc);
-        console.log(`[${pkg.consNumber}] → submitReschedule...`);
-        const msg = await submitReschedule(pkg.consId, tomorrowInput);
-        console.log(`[${pkg.consNumber}] ✅ ${msg}`);
+        console.log(`[${consignment.consNumber}] → logCall...`);
+        await logCall(consignment.consId, consignmentDocument);
+        console.log(`[${consignment.consNumber}] → submitReschedule...`);
+        const resultMessage = await submitReschedule(consignment.consId, tomorrowInput);
+        console.log(`[${consignment.consNumber}] ✅ ${resultMessage}`);
         changed++;
       } else {
-        console.log(`[${pkg.consNumber}] ⏭️  Skipped`);
+        console.log(`[${consignment.consNumber}] ⏭️  Skipped`);
         skipped++;
       }
 
-    } catch (err) {
-      console.error(`[${pkg.consNumber}] ❌ Error: ${err.message}`);
+    } catch (error) {
+      console.error(`[${consignment.consNumber}] ❌ Error: ${error.message}`);
       errors++;
     }
   }

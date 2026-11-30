@@ -4,10 +4,10 @@
  * Shared helper for updating status dots and message elements.
  */
 
-export function setStatus(dot, label, msgEl, state, text, detail) {
+export function setStatus(dot, label, messageElement, state, text, detail) {
   dot.className   = 'status__dot';
-  msgEl.hidden    = true;
-  msgEl.className = 'message';
+  messageElement.hidden    = true;
+  messageElement.className = 'message';
 
   switch (state) {
     case 'running':
@@ -17,15 +17,15 @@ export function setStatus(dot, label, msgEl, state, text, detail) {
     case 'error':
       dot.classList.add('status__dot--error');
       label.textContent = 'Error';
-      msgEl.textContent = text ?? 'Something went wrong.';
-      msgEl.classList.add('message--error');
-      msgEl.hidden = false;
+      messageElement.textContent = text ?? 'Something went wrong.';
+      messageElement.classList.add('message--error');
+      messageElement.hidden = false;
       break;
     case 'done':
       label.textContent = text ?? 'Done';
       if (detail) {
-        msgEl.textContent = detail;
-        msgEl.hidden = false;
+        messageElement.textContent = detail;
+        messageElement.hidden = false;
       }
       break;
     default:

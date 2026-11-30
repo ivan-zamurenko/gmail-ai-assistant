@@ -8,7 +8,7 @@ const caption = 'Parcel recovery & redelivery\nConsignment: 123456789 · Parcel 
 function rowFixture() {
   const content = { innerText: caption, querySelectorAll: () => [] };
   const link = { href: url };
-  const node = () => ({ style: {}, children: [], callbacks: {}, attributes: {}, append(...x) { for (const child of x) child.parentNode = this; this.children.push(...x); }, setAttribute(k,v) { this.attributes[k]=v; }, getAttribute(k) { return this.attributes[k] ?? null; }, addEventListener(k, v) { this.callbacks[k] = v; }, remove() { this.removed = true; this.parentNode = null; } });
+  const node = () => ({ style: {}, children: [], callbacks: {}, attributes: {}, append(...children) { for (const child of children) child.parentNode = this; this.children.push(...children); }, setAttribute(propertyKey,assignedValue) { this.attributes[propertyKey]=assignedValue; }, getAttribute(propertyKey) { return this.attributes[propertyKey] ?? null; }, addEventListener(propertyKey, assignedValue) { this.callbacks[propertyKey] = assignedValue; }, remove() { this.removed = true; this.parentNode = null; } });
   const row = node(); row.isConnected = true;
   row.ownerDocument = { createElement: node };
   row.querySelectorAll = selector => selector.startsWith('[id') ? [content] : [link];
@@ -22,20 +22,20 @@ test('report copy binds one row and bounds trusted image reads before decoding',
   assert.equal(attachmentUrl(named.replace('_143052.jpg', '_bad.jpg')), null);
 
   for (const bad of ['https://evil.invalid/driver-report.jpg',url.replace('https:', 'http:'),url.replace('cdn.discordapp.com','cdn.discordapp.com.evil.invalid'),url+'#fragment',url.replace('/driver-report.jpg','/other.jpg')]) assert.equal(attachmentUrl(bad), null);
-  const f=rowFixture();assert.equal(readReport(f.row).caption,caption);
-  const nav = {tagName:'A',href:caption.split('\n').at(-1),innerText:'https://www.google.com/maps/dir/'};
-  f.content.childNodes=[{nodeType:3,nodeValue:caption.slice(0,caption.lastIndexOf('https:'))},nav];
-  f.content.querySelectorAll=()=>[nav];
-  assert.equal(readReport(f.row).caption,caption,'abbreviated link expanded exactly once');
-  f.content.querySelectorAll=()=>[];
-  f.content.childNodes = [{nodeType:3,nodeValue:caption+'\n'}, {tagName:'IMG',getAttribute:()=> '📦'}, {nodeType:3,nodeValue:' Delivery recorded'}, {tagName:'BR'}, {tagName:'IMG',getAttribute:()=> '🏠'}, {nodeType:3,nodeValue:' Deliver to'}];
-  assert.ok(readReport(f.row).caption.endsWith('📦 Delivery recorded\n🏠 Deliver to'), 'Discord image-rendered emoji and line breaks survive copying');
-  delete f.content.childNodes;
-  f.content.innerText='Driver report attached as text';assert.equal(readReport(f.row),null);
-  f.content.innerText=caption;f.row.querySelectorAll=selector=>selector.startsWith('[id')?[f.content,f.content]:[f.link];assert.equal(readReport(f.row),null);
+  const testHarness=rowFixture();assert.equal(readReport(testHarness.row).caption,caption);
+  const navigationLink = {tagName:'A',href:caption.split('\n').at(-1),innerText:'https://www.google.com/maps/dir/'};
+  testHarness.content.childNodes=[{nodeType:3,nodeValue:caption.slice(0,caption.lastIndexOf('https:'))},navigationLink];
+  testHarness.content.querySelectorAll=()=>[navigationLink];
+  assert.equal(readReport(testHarness.row).caption,caption,'abbreviated link expanded exactly once');
+  testHarness.content.querySelectorAll=()=>[];
+  testHarness.content.childNodes = [{nodeType:3,nodeValue:caption+'\n'}, {tagName:'IMG',getAttribute:()=> '📦'}, {nodeType:3,nodeValue:' Delivery recorded'}, {tagName:'BR'}, {tagName:'IMG',getAttribute:()=> '🏠'}, {nodeType:3,nodeValue:' Deliver to'}];
+  assert.ok(readReport(testHarness.row).caption.endsWith('📦 Delivery recorded\n🏠 Deliver to'), 'Discord image-rendered emoji and line breaks survive copying');
+  delete testHarness.content.childNodes;
+  testHarness.content.innerText='Driver report attached as text';assert.equal(readReport(testHarness.row),null);
+  testHarness.content.innerText=caption;testHarness.row.querySelectorAll=selector=>selector.startsWith('[id')?[testHarness.content,testHarness.content]:[testHarness.link];assert.equal(readReport(testHarness.row),null);
   const jpeg=new Uint8Array([255,216,255,192,0,11,8,0,10,0,20,1,1,17,0,255,217]);
   let request,decoded=0;
-  const png=await imagePng(url,{fetchImage:async(u,o)=>{request={u,o};return new globalThis.Response(jpeg,{headers:{'content-type':'image/jpeg'}});}, decode:async()=>{decoded++;return {width:20,height:10,close(){}};}, canvas:()=>({getContext:()=>({drawImage(){}}),toBlob:fn=>fn(new globalThis.Blob(['png'],{type:'image/png'}))})});
+  const png=await imagePng(url,{fetchImage:async(imageUrl,requestOptions)=>{request={u: imageUrl,o: requestOptions};return new globalThis.Response(jpeg,{headers:{'content-type':'image/jpeg'}});}, decode:async()=>{decoded++;return {width:20,height:10,close(){}};}, canvas:()=>({getContext:()=>({drawImage(){}}),toBlob:blobCallback=>blobCallback(new globalThis.Blob(['png'],{type:'image/png'}))})});
   assert.equal(png.type,'image/png');assert.equal(request.o.credentials,'omit');assert.equal(request.o.redirect,'error');
   jpeg[7]=255;
   await assert.rejects(imagePng(url,{fetchImage:async()=>new globalThis.Response(jpeg,{headers:{'content-type':'image/jpeg'}}),decode:async()=>{decoded++;}}));
@@ -48,12 +48,12 @@ test('controls are unique, copy fresh paired data and reject recycled or removed
  assert.equal(manifest.permissions.includes('clipboardRead'),false);
  assert.equal(manifest.permissions.includes('activeTab'),false);
  assert.equal(manifest.permissions.includes('clipboardWrite'),true);
- const f=rowFixture(),calls=[];
- const mount=createReportControls({copyText:async t=>calls.push(['text',t]),copyImage:async u=>calls.push(['image',u])});
- const legacy=f.row.ownerDocument.createElement('div');legacy.setAttribute('data-dpd-copy','true');f.row.append(legacy);
- mount(f.row);mount(f.row);assert.equal(f.row.children.length,2);
+ const testHarness=rowFixture(),calls=[];
+ const mount=createReportControls({copyText:async text=>calls.push(['text',text]),copyImage:async imageUrl=>calls.push(['image',imageUrl])});
+ const legacy=testHarness.row.ownerDocument.createElement('div');legacy.setAttribute('data-dpd-copy','true');testHarness.row.append(legacy);
+ mount(testHarness.row);mount(testHarness.row);assert.equal(testHarness.row.children.length,2);
  assert.equal(legacy.getAttribute('data-dpd-copy-obsolete'),'true','legacy controls cannot remain visible after activation');
- let controls=f.row.children[1].children;
+ let controls=testHarness.row.children[1].children;
  assert.equal(controls[0].getAttribute('aria-label'),'Копіювати картинку');
  assert.equal(controls[1].getAttribute('title'),'Копіювати підпис');
  await controls[0].callbacks.click();await controls[1].callbacks.click();
@@ -61,19 +61,19 @@ test('controls are unique, copy fresh paired data and reject recycled or removed
  assert.equal(controls[0].textContent,'Картинку скопійовано');
  assert.equal(controls[1].textContent,'Підпис скопійовано');
  assert.equal(controls[1].getAttribute('title'),'Підпис скопійовано');
- f.row.children[1].remove();mount(f.row);assert.equal(f.row.children.length,3,'restore controls removed by Discord re-render');
- controls=f.row.children[2].children;
- f.content.innerText='Another message';await controls[1].callbacks.click();assert.equal(calls.length,2);
- mount(f.row);assert.equal(f.row.children[2].removed,true);
+ testHarness.row.children[1].remove();mount(testHarness.row);assert.equal(testHarness.row.children.length,3,'restore controls removed by Discord re-render');
+ controls=testHarness.row.children[2].children;
+ testHarness.content.innerText='Another message';await controls[1].callbacks.click();assert.equal(calls.length,2);
+ mount(testHarness.row);assert.equal(testHarness.row.children[2].removed,true);
  const keys=['document','location','MutationObserver','__dpdReportCopy'];
  const saved=keys.map(key=>globalThis[key]);
  try {
-  const orphan=f.row.ownerDocument.createElement('div');orphan.setAttribute('data-dpd-copy','true');
+  const orphan=testHarness.row.ownerDocument.createElement('div');orphan.setAttribute('data-dpd-copy','true');
   const live=rowFixture();
-  const doc=new globalThis.EventTarget();doc.body={};doc.createElement=live.row.ownerDocument.createElement;
-  doc.querySelectorAll=selector=>selector==='[data-dpd-copy="true"]'
+  const documentContext=new globalThis.EventTarget();documentContext.body={};documentContext.createElement=live.row.ownerDocument.createElement;
+  documentContext.querySelectorAll=selector=>selector==='[data-dpd-copy="true"]'
    ? [orphan,...live.row.children.filter(child=>child.parentNode===live.row)] : [live.row];
-  globalThis.document=doc;globalThis.location={origin:'https://discord.com',pathname:'/channels/test'};
+  globalThis.document=documentContext;globalThis.location={origin:'https://discord.com',pathname:'/channels/test'};
   globalThis.MutationObserver=class { observe() {} disconnect() {} };
   let staleStopped = 0, staleScans = 0;
   globalThis.__dpdReportCopy = { version: 4, scan: () => { staleScans++; }, stop: () => { staleStopped++; } };
@@ -92,7 +92,7 @@ test('controls are unique, copy fresh paired data and reject recycled or removed
   assert.notEqual(globalThis.__dpdReportCopy,first,'explicit re-enable revives a stopped controller');
  } finally {
   globalThis.__dpdReportCopy?.stop?.();
-  keys.forEach((key,i)=>{if(saved[i]===undefined)delete globalThis[key];else globalThis[key]=saved[i];});
+  keys.forEach((key,globalIndex)=>{if(saved[globalIndex]===undefined)delete globalThis[key];else globalThis[key]=saved[globalIndex];});
  }
 
 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createTodoService, renderList, todoErrorMessage } from '../../bot/src/todoService.js';
 import { createInteractionHandler } from '../../bot/src/interactions.js';
 
-const stamp = n => ({ toMillis: () => n });
+const stamp = milliseconds => ({ toMillis: () => milliseconds });
 function fixture() {
   const documents = new Map();
   let clock = 10000;
@@ -11,7 +11,7 @@ function fixture() {
   let intercept;
   const failed = new Set();
   const snapshot = id => ({ id, exists: documents.has(id), data: () => documents.get(id) });
-  const doc = id => ({ id,
+  const documentReference = id => ({ id,
     get: async () => snapshot(id),
     set: async data => documents.set(id, data),
     update: async patch => documents.set(id, { ...documents.get(id), ...patch }),
@@ -19,81 +19,81 @@ function fixture() {
   });
   const db = { collection(name) {
     assert.equal(name, 'todos', 'checklist cannot access queue or other collections');
-    return { doc, where(field, operation, value) {
+    return { doc: documentReference, where(field, operation, value) {
       assert.equal(field, 'userId'); assert.equal(operation, '==');
-      const query = { cap: Infinity, limit(n) { this.cap = n; return this; }, get: async () => ({
+      const query = { cap: Infinity, limit(limit) { this.cap = limit; return this; }, get: async () => ({
         docs: [...documents].filter(([, item]) => item.userId === value).slice(0, query.cap).map(([id]) => snapshot(id)),
       }) };
       return query;
     } };
-  }, runTransaction: async fn => {
+  }, runTransaction: async transactionCallback => {
     intercept?.(); intercept = null;
     const writes = [];
-    const result = await fn({ get: ref => ref.get(),
-      update: (ref, patch) => writes.push(() => ref.update(patch)),
-      delete: ref => writes.push(() => ref.delete()),
+    const result = await transactionCallback({ get: documentReference => documentReference.get(),
+      update: (documentReference, patch) => writes.push(() => documentReference.update(patch)),
+      delete: documentReference => writes.push(() => documentReference.delete()),
     });
     for (const write of writes) await write();
     return result;
   } };
   const service = () => createTodoService({ db, serverTimestamp: () => stamp(clock), randomId: () => `new-${++nextId}`, now: () => clock });
-  return { documents, failed, service, advance(n) { clock += n; }, beforeTransaction(fn) { intercept = fn; } };
+  return { documents, failed, service, advance(elapsedMilliseconds) { clock += elapsedMilliseconds; }, beforeTransaction(beforeTransaction) { intercept = beforeTransaction; } };
 }
 const row = (userId, text, time = 10, done = false) => ({ userId, text, done, createdAt: stamp(time) });
 
 test('todo service scopes ownership, preserves displayed IDs, and reports partial clear safely', async () => {
   assert.equal(todoErrorMessage({ code: 'toString' }), null);
 
-  const f = fixture();
-  const service = f.service();
-  f.documents.set('second', row('owner', 'Second', 20));
-  f.documents.set('first', row('owner', 'First', 10, true));
-  f.documents.set('foreign', row('other', 'PRIVATE_MARKER', 1, true));
+  const testHarness = fixture();
+  const service = testHarness.service();
+  testHarness.documents.set('second', row('owner', 'Second', 20));
+  testHarness.documents.set('first', row('owner', 'First', 10, true));
+  testHarness.documents.set('foreign', row('other', 'PRIVATE_MARKER', 1, true));
   const shown = await service.listTodos('owner');
   assert.deepEqual(shown.map(item => item.text), ['First', 'Second']);
   service.rememberTodoList('owner', shown);
-  f.documents.delete('first'); // clear in another session shifts current positions
+  testHarness.documents.delete('first'); // clear in another session shifts current positions
   assert.equal((await service.markDone('owner', 2)).text, 'Second');
-  assert.equal(f.documents.get('second').done, true);
-  await assert.rejects(f.service().markDone('owner', 1), { code: 'todo-relist' });
+  assert.equal(testHarness.documents.get('second').done, true);
+  await assert.rejects(testHarness.service().markDone('owner', 1), { code: 'todo-relist' });
   for (const number of [0, -1, 1.5, Infinity, 99]) assert.equal(await service.markDone('owner', number), null);
 
-  f.documents.set('second', { ...row('owner', 'Second', 20), id: 'foreign' });
+  testHarness.documents.set('second', { ...row('owner', 'Second', 20), id: 'foreign' });
   service.rememberTodoList('owner', await service.listTodos('owner'));
-  f.beforeTransaction(() => { f.documents.get('second').userId = 'other'; });
+  testHarness.beforeTransaction(() => { testHarness.documents.get('second').userId = 'other'; });
   await assert.rejects(service.markDone('owner', 1), { code: 'todo-relist' });
-  assert.equal(f.documents.get('second').done, false);
-  assert.equal(f.documents.get('foreign').text, 'PRIVATE_MARKER');
+  assert.equal(testHarness.documents.get('second').done, false);
+  assert.equal(testHarness.documents.get('foreign').text, 'PRIVATE_MARKER');
 
-  f.documents.set('done-ok', row('owner', 'Done', 10, true));
-  f.documents.set('done-fail', row('owner', 'Fail', 20, true));
-  f.documents.set('pending', row('owner', 'Pending', 30));
-  f.failed.add('done-fail');
+  testHarness.documents.set('done-ok', row('owner', 'Done', 10, true));
+  testHarness.documents.set('done-fail', row('owner', 'Fail', 20, true));
+  testHarness.documents.set('pending', row('owner', 'Pending', 30));
+  testHarness.failed.add('done-fail');
   assert.deepEqual(await service.clearDone('owner'), { removed: 1, failed: 1 });
-  assert.equal(f.documents.has('pending'), true);
-  assert.equal(f.documents.has('foreign'), true);
-  assert.equal(f.documents.has('done-fail'), true);
-  f.failed.clear();
-  f.beforeTransaction(() => { f.documents.get('done-fail').done = false; });
+  assert.equal(testHarness.documents.has('pending'), true);
+  assert.equal(testHarness.documents.has('foreign'), true);
+  assert.equal(testHarness.documents.has('done-fail'), true);
+  testHarness.failed.clear();
+  testHarness.beforeTransaction(() => { testHarness.documents.get('done-fail').done = false; });
   assert.deepEqual(await service.clearDone('owner'), { removed: 0, failed: 0 });
-  assert.equal(f.documents.has('done-fail'), true);
+  assert.equal(testHarness.documents.has('done-fail'), true);
 
   for (const text of ['', ' ', 'x'.repeat(501), null]) await assert.rejects(service.addTodo('owner', text), { code: 'todo-text-invalid' });
   await service.addTodo('owner', '  New task  ');
-  assert.equal([...f.documents.values()].find(item => item.text === 'New task').userId, 'owner');
-  f.documents.set('no-time', { userId: 'owner', text: 'No time', done: false });
+  assert.equal([...testHarness.documents.values()].find(item => item.text === 'New task').userId, 'owner');
+  testHarness.documents.set('no-time', { userId: 'owner', text: 'No time', done: false });
   const listed = await service.listTodos('owner');
   assert.equal(listed.at(-1).id, 'no-time');
   assert.match(renderList(listed), /без дати/);
   service.rememberTodoList('owner', listed);
-  f.advance(600001);
+  testHarness.advance(600001);
   await assert.rejects(service.markDone('owner', 1), { code: 'todo-relist' });
 });
 
 test('actual todo handler bounds replies, suppresses mentions, and records only delivered list snapshots', async () => {
-  const f = fixture();
-  const service = f.service();
-  for (let i = 0; i < 25; i++) f.documents.set(`item-${i}`, row('owner', '@everyone **task**\n'.repeat(25), i));
+  const testHarness = fixture();
+  const service = testHarness.service();
+  for (let taskIndex = 0; taskIndex < 25; taskIndex++) testHarness.documents.set(`item-${taskIndex}`, row('owner', '@everyone **task**\n'.repeat(25), taskIndex));
   let remembered = 0;
   const replies = [];
   let rejectReply = false;

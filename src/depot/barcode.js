@@ -46,31 +46,31 @@ function createReader() {
   return reader;
 }
 
-function drawWindow(img, inset, degrees) {
-  const sx = Math.round(img.width * inset);
-  const sy = Math.round(img.height * inset);
-  const sw = img.width - sx * 2;
-  const sh = img.height - sy * 2;
+function drawWindow(labelImage, inset, degrees) {
+  const sourceX = Math.round(labelImage.width * inset);
+  const sourceY = Math.round(labelImage.height * inset);
+  const sourceWidth = labelImage.width - sourceX * 2;
+  const sourceHeight = labelImage.height - sourceY * 2;
 
-  const scale = Math.min(1, MAX_SIDE / Math.max(sw, sh));
-  const w = Math.round(sw * scale);
-  const h = Math.round(sh * scale);
+  const scale = Math.min(1, MAX_SIDE / Math.max(sourceWidth, sourceHeight));
+  const scaledWidth = Math.round(sourceWidth * scale);
+  const scaledHeight = Math.round(sourceHeight * scale);
 
   const canvas = document.createElement('canvas');
   const square = degrees % 90 !== 0;
   const sideways = Math.abs(degrees % 180) === 90;
-  const diagonal = Math.ceil(Math.hypot(w, h));
-  canvas.width  = square ? diagonal : (sideways ? h : w);
-  canvas.height = square ? diagonal : (sideways ? w : h);
+  const diagonal = Math.ceil(Math.hypot(scaledWidth, scaledHeight));
+  canvas.width  = square ? diagonal : (sideways ? scaledHeight : scaledWidth);
+  canvas.height = square ? diagonal : (sideways ? scaledWidth : scaledHeight);
 
-  const ctx = canvas.getContext('2d');
+  const canvasContext = canvas.getContext('2d');
   // A tilted photo leaves bare corners; white keeps them out of the way of the
   // quiet zone the reader looks for.
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.rotate((degrees * Math.PI) / 180);
-  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+  canvasContext.fillStyle = '#fff';
+  canvasContext.fillRect(0, 0, canvas.width, canvas.height);
+  canvasContext.translate(canvas.width / 2, canvas.height / 2);
+  canvasContext.rotate((degrees * Math.PI) / 180);
+  canvasContext.drawImage(labelImage, sourceX, sourceY, sourceWidth, sourceHeight, -scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight);
   return canvas;
 }
 
@@ -79,12 +79,12 @@ function decodeCanvas(canvas, reader) {
   return decodeWithConfiguredReader(bitmap, reader);
 }
 
-export function loadImage(src) {
+export function loadImage(imageSource) {
   return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload  = () => resolve(img);
-    img.onerror = () => reject(new Error('Image could not be loaded'));
-    img.src = src;
+    const image = new Image();
+    image.onload  = () => resolve(image);
+    image.onerror = () => reject(new Error('Image could not be loaded'));
+    image.src = imageSource;
   });
 }
 
@@ -92,16 +92,16 @@ export function loadImage(src) {
  * Reads every window, not just the first hit: a photo can catch a neighbouring
  * parcel's label or a product EAN, so the caller needs the full list to choose.
  *
- * @param {HTMLImageElement} img
+ * @param {HTMLImageElement} labelImage
  * @returns {{ text: string, format: string, reads: number }[]}
  */
-export function readBarcodes(img) {
+export function readBarcodes(labelImage) {
   const reader = createReader();
   const found  = new Map();
 
   for (const inset of INSETS) {
     for (const degrees of ANGLES) {
-      const result = decodeCanvas(drawWindow(img, inset, degrees), reader);
+      const result = decodeCanvas(drawWindow(labelImage, inset, degrees), reader);
       if (!result) continue;
 
       const text = result.getText();

@@ -27,7 +27,7 @@ test('inbox check reads unread Inbox mail without AI-Read and never changes it',
   assert.match(query, /in:inbox/);
   assert.match(query, /is:unread/);
   assert.match(query, /-label:AI-Read/);
-  assert.deepEqual(mail.map(m => [m.id, m.from, m.subject, m.text]), [['m1', 'Jane <jane@example.com>', 'Parcel 123456789', 'Where is my parcel 123456789?']]);
+  assert.deepEqual(mail.map(message => [message.id, message.from, message.subject, message.text]), [['m1', 'Jane <jane@example.com>', 'Parcel 123456789', 'Where is my parcel 123456789?']]);
   assert.ok(calls.every(call => call.method === 'GET'));
 });
 
@@ -37,9 +37,9 @@ test('handled mail only gets the AI-Read label (created once), never read/sent',
     [/messages\/m1\/modify/, () => ({})],
   ]);
   await markHandled({ token: 't', messageId: 'm1', fetchImpl });
-  assert.deepEqual(calls.filter(c => c.method === 'POST').map(c => [c.url.replace(/.*\/v1\/users\/me/, ''), c.body]), [
+  assert.deepEqual(calls.filter(request => request.method === 'POST').map(request => [request.url.replace(/.*\/v1\/users\/me/, ''), request.body]), [
     ['/labels', { name: 'AI-Read', labelListVisibility: 'labelShow', messageListVisibility: 'show' }],
     ['/messages/m1/modify', { addLabelIds: ['L9'] }],
   ]);
-  assert.ok(!calls.some(c => /send|drafts|trash/.test(c.url)));
+  assert.ok(!calls.some(request => /send|drafts|trash/.test(request.url)));
 });

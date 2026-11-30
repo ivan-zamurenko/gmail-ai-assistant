@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { irishDay } from '../../shared/depotCalendar.js';
 import { assignmentDay, validateDriverSnapshot } from '../../shared/driverAssignments.js';
-const TTL = 14 * 60_000;
+const SESSION_TTL_MS = 14 * 60_000;
 export function createDriverViews({ store, enqueueAndWait, acknowledge, now = Date.now }) {
   const pending = new Map();
   const drop = id => { clearTimeout(pending.get(id)?.timer); pending.delete(id); };
@@ -21,8 +21,8 @@ export function createDriverViews({ store, enqueueAndWait, acknowledge, now = Da
     }
     while (pending.size >= 16) drop(pending.keys().next().value);
     const id = randomUUID();
-    const state = { snapshot, expected:saved.current, result, owner:interaction.user.id, guild:interaction.guildId, channel:interaction.channelId, expires:now()+TTL, busy:false };
-    state.timer = setTimeout(() => drop(id), TTL); state.timer.unref?.(); pending.set(id,state);
+    const state = { snapshot, expected:saved.current, result, owner:interaction.user.id, guild:interaction.guildId, channel:interaction.channelId, expires:now()+SESSION_TTL_MS, busy:false };
+    state.timer = setTimeout(() => drop(id), SESSION_TTL_MS); state.timer.unref?.(); pending.set(id,state);
     const changes = saved.conflicts.map(row => `${row.route}\t${saved.current.find(old=>old.route===row.route)?.driver}\t${row.driver}`);
     const button = new ButtonBuilder().setCustomId(`drivers:confirm:${id}`).setLabel('Підтвердити зміни водіїв').setStyle(ButtonStyle.Primary);
     await interaction.editReply({ ...common, content:`За ${snapshot.date} змінилися ${changes.length} призначень. Перевір файл перед підтвердженням. БД ще не змінена.`,

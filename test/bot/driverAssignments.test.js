@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-test('driver snapshots persist exact dated routes, reject conflicts until confirmed and guard stale confirmation', async t => {
+test('driver snapshots persist exact dated routes, reject conflicts until confirmed and guard stale confirmation', async testContext => {
   const { createDriverAssignments } = await import('../../bot/src/driverAssignments.js');
-  const dir = await mkdtemp(join(tmpdir(), 'dpd-drivers-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const dir = await mkdtemp(join(tmpdir(), 'dpd-drivers-')); testContext.after(() => rm(dir, { recursive: true, force: true }));
   const path = join(dir, 'drivers.sqlite');
   const store = createDriverAssignments({ path });
   const snapshot = { version: 1, depot: '22', date: '2026-11-30', rows: [{ route: '03', driver: 'DEMO_A' }, { route: '103', driver: 'DEMO_B' }] };

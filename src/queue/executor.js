@@ -48,32 +48,32 @@ async function findDepotTabs() {
   // Chrome's Memory Saver discards idle background tabs; waking a discarded depot
   // tab forces a full page reload (10–40s), which is the bulk of a slow /find.
   // Pinning them keeps the renderer alive so later tasks inject instantly.
-  await Promise.all(tabs.map((t) =>
-    chrome.tabs.update(t.id, { autoDiscardable: false }).catch(() => {})));
+  await Promise.all(tabs.map((tab) =>
+    chrome.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {})));
   return tabs;
 }
 
 /** The same per-parcel detail the depot console shows, rendered for Discord. */
-function detailsFor(res) {
-  if (res.dryRun && !res.results) {
-    const lines = (res.packages ?? []).map((p) => `${String(p.consNumber).padEnd(11)} ${p.consId}`);
+function detailsFor(depotResult) {
+  if (depotResult.dryRun && !depotResult.results) {
+    const lines = (depotResult.packages ?? []).map((consignment) => `${String(consignment.consNumber).padEnd(11)} ${consignment.consId}`);
     return resultReport(lines);
   }
-  const lines = (res.results ?? []).map((r) =>
-    `${String(r.consNumber).padEnd(11)} ${ACTION_ICON[r.action] ?? '•'} ${r.action}` +
-    (r.status ? ` (${r.status})` : '') + (r.reason ? ` — ${r.reason}` : ''));
+  const lines = (depotResult.results ?? []).map((parcelResult) =>
+    `${String(parcelResult.consNumber).padEnd(11)} ${ACTION_ICON[parcelResult.action] ?? '•'} ${parcelResult.action}` +
+    (parcelResult.status ? ` (${parcelResult.status})` : '') + (parcelResult.reason ? ` — ${parcelResult.reason}` : ''));
   return resultReport(lines);
 }
 
 /** Mirrors the popup's showDepotResult, condensed to one Discord line. */
-function summarize(res) {
+function summarize(depotResult) {
   // Order matters: an empty scan returns a warning with no count, so it must be
-  // checked before the dry-run line that reads res.count.
-  if (res.warning) return res.warning;
-  if (res.dryRun)  return `Dry run: перевірено ${res.count} серій` + (Number.isInteger(res.eligible)
-    ? ` | Дозволено: ${res.eligible} | Пропущено: ${res.skipped} | Перевірка: ${res.review ?? 0} | Помилки: ${res.errors}` : '')
-    + (res.date ? ` | Дата: ${res.date} (${res.calendarTimeZone}; ${res.calendarVersion})` : '');
-  return `Готово — Змінено: ${res.changed} | Пропущено: ${res.skipped} | Перевірка: ${res.review ?? 0} | Помилки: ${res.errors}`;
+  // checked before the dry-run line that reads depotResult.count.
+  if (depotResult.warning) return depotResult.warning;
+  if (depotResult.dryRun)  return `Dry run: перевірено ${depotResult.count} серій` + (Number.isInteger(depotResult.eligible)
+    ? ` | Дозволено: ${depotResult.eligible} | Пропущено: ${depotResult.skipped} | Перевірка: ${depotResult.review ?? 0} | Помилки: ${depotResult.errors}` : '')
+    + (depotResult.date ? ` | Дата: ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion})` : '');
+  return `Готово — Змінено: ${depotResult.changed} | Пропущено: ${depotResult.skipped} | Перевірка: ${depotResult.review ?? 0} | Помилки: ${depotResult.errors}`;
 }
 
 /**
@@ -95,11 +95,11 @@ async function runInDepotTabs(func, args, classify, mutation = false) {
   if (!tabs.length) return { reason: 'Відкрий вкладку депо й залогінься' };
 
   let lastReason = null;
-  const diag = []; // per-tab inject cost — a discarded/frozen tab is slow to wake
+  const tabDiagnostics = []; // per-tab inject cost — a discarded/frozen tab is slow to wake
 
   for (const tab of tabs) {
-    let res;
-    const ti = Date.now();
+    let injectionResult;
+    const injectionStartedAt = Date.now();
     try {
       const [injection] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
@@ -109,22 +109,22 @@ async function runInDepotTabs(func, args, classify, mutation = false) {
         // ordinary page requests, exactly like running the snippet in the console.
         world:  'MAIN',
       });
-      res = injection?.result;
-    } catch (err) {
+      injectionResult = injection?.result;
+    } catch (caughtError) {
       if (mutation) return { reason: UNCERTAIN };
-      const safeMessage = safeErrorMessage(err, 'Depot injection failed');
-      diag.push({ id: tab.id, discarded: tab.discarded, ms: Date.now() - ti, err: safeMessage });
-      lastReason = /error page/i.test(err?.message ?? '')
+      const safeMessage = safeErrorMessage(caughtError, 'Depot injection failed');
+      tabDiagnostics.push({ id: tab.id, discarded: tab.discarded, ms: Date.now() - injectionStartedAt, err: safeMessage });
+      lastReason = /error page/i.test(caughtError?.message ?? '')
         ? 'Депо-вкладка показує помилку — онови її (F5), перевір мережу депо й залогінься'
         : `Не дістатися депо-вкладки — ${safeMessage}`;
       continue;
     }
-    diag.push({ id: tab.id, discarded: tab.discarded, ms: Date.now() - ti });
+    tabDiagnostics.push({ id: tab.id, discarded: tab.discarded, ms: Date.now() - injectionStartedAt });
 
-    if (mutation && !res) return { reason: UNCERTAIN };
-    const verdict = classify(res);
+    if (mutation && !injectionResult) return { reason: UNCERTAIN };
+    const verdict = classify(injectionResult);
     if (verdict.wrongPage) { lastReason = verdict.reason; continue; }
-    if (verdict.ok && verdict.value && typeof verdict.value === 'object') verdict.value._diag = diag;
+    if (verdict.ok && verdict.value && typeof verdict.value === 'object') verdict.value._diag = tabDiagnostics;
     return verdict.ok ? { result: verdict.value } : { reason: verdict.reason };
   }
 
@@ -134,31 +134,31 @@ async function runInDepotTabs(func, args, classify, mutation = false) {
 // depotMain reports a wrong page through __error; only these mean "try elsewhere".
 const WRONG_PAGE = /trigger link not found|correct depot page/i;
 
-function classifyDepot(res) {
-  if (!res) return { wrongPage: true, reason: 'Депо-скрипт не повернув результат — ти на сторінці депо?' };
-  if (res.__error) {
-    return WRONG_PAGE.test(res.__error)
-      ? { wrongPage: true, reason: res.__error }
-      : { ok: false, reason: res.__error };
+function classifyDepot(depotResult) {
+  if (!depotResult) return { wrongPage: true, reason: 'Депо-скрипт не повернув результат — ти на сторінці депо?' };
+  if (depotResult.__error) {
+    return WRONG_PAGE.test(depotResult.__error)
+      ? { wrongPage: true, reason: depotResult.__error }
+      : { ok: false, reason: depotResult.__error };
   }
-  return { ok: true, value: res };
+  return { ok: true, value: depotResult };
 }
 
 // depotLookup returns one result per query; only a missing search box means the
 // tab is wrong. "0 matches" / "no scans" are honest answers, not wrong pages.
-function classifyLookup(res) {
-  if (!Array.isArray(res) || !res.length) {
+function classifyLookup(lookupResults) {
+  if (!Array.isArray(lookupResults) || !lookupResults.length) {
     return { wrongPage: true, reason: 'Депо-пошук нічого не повернув — ти на сторінці депо?' };
   }
-  const [r] = res;
-  if (!r.ok && /depot page/i.test(r.reason ?? '')) return { wrongPage: true, reason: r.reason };
-  return { ok: true, value: r };
+  const [lookupResult] = lookupResults;
+  if (!lookupResult.ok && /depot page/i.test(lookupResult.reason ?? '')) return { wrongPage: true, reason: lookupResult.reason };
+  return { ok: true, value: lookupResult };
 }
 
 const injectDepot = async (args) => {
   let prepared;
   try { prepared = prepareDepotArgs(args); }
-  catch (err) { return { reason: safeErrorMessage(err, 'Calendar preparation failed') }; }
+  catch (caughtError) { return { reason: safeErrorMessage(caughtError, 'Calendar preparation failed') }; }
   const response = await runInDepotTabs(depotMain, [prepared], classifyDepot, args.dryRun === false);
   logRescheduleResult(response.result ?? { __error: response.reason });
   return response;
@@ -186,9 +186,9 @@ export async function rescheduleLabelTargets({ dryRun, targets }) {
 }
 
 async function runCad(dryRun) {
-  const { result: res, reason } = await injectDepot({ dryRun, mode: 'cad' });
+  const { result: depotResult, reason } = await injectDepot({ dryRun, mode: 'cad' });
   if (reason) return error(reason);
-  return done(summarize(res), detailsFor(res));
+  return done(summarize(depotResult), detailsFor(depotResult));
 }
 
 const manualDateError = manualDateMessage;
@@ -201,14 +201,14 @@ async function runParcel({ conId, newDate, dryRun }) {
   if (!lookup.consId) return error('Depot lookup не повернув точний внутрішній ConsId');
 
   const targetNumber = /^0\d{8}$/.test(conId) ? conId : lookup.consNumber;
-  const { result: res, reason } = await injectDepot({
+  const { result: depotResult, reason } = await injectDepot({
     dryRun,
     mode: 'manual',
     date: newDate,
     targets: [{ consNumber: targetNumber, consId: lookup.consId, type: 'PopUp' }],
   });
   if (reason) return error(reason);
-  return done(`${summarize(res)} | Дата: ${newDate}`, detailsFor(res));
+  return done(`${summarize(depotResult)} | Дата: ${newDate}`, detailsFor(depotResult));
 }
 
 async function runRetry(dryRun) {
@@ -218,50 +218,50 @@ async function runRetry(dryRun) {
     return done('Немає server errors із сьогоднішнього Scan Drive Labels');
   }
 
-  const { result: res, reason } = await injectDepot({ dryRun, mode: 'labels', targets, expectedDay });
+  const { result: depotResult, reason } = await injectDepot({ dryRun, mode: 'labels', targets, expectedDay });
   if (reason) return error(`${reason} | ${targets.length} посилок залишено для retry`);
 
   if (dryRun) {
-    return done(`${summarize(res)} | Збережено для retry: ${targets.length}`, detailsFor(res));
+    return done(`${summarize(depotResult)} | Збережено для retry: ${targets.length}`, detailsFor(depotResult));
   }
 
-  const remaining = await applyRecoveryResult(chrome.storage.local, res);
-  return done(`${summarize(res)} | Залишилось для retry: ${remaining.length}`, detailsFor(res));
+  const remaining = await applyRecoveryResult(chrome.storage.local, depotResult);
+  return done(`${summarize(depotResult)} | Залишилось для retry: ${remaining.length}`, detailsFor(depotResult));
 }
 
 // ── Find one consignment ───────────────────────────────────────────────────────
 
 /** Turns a lookup miss into a plain-English one-liner for Discord. */
-function findFailure(res) {
-  const who = res.consNumber || res.query;
-  if (/no scans/i.test(res.reason))       return `${who} — no scans yet (parcel hasn't moved)`;
-  if (/^\d+ matches$/i.test(res.reason)) {
-    const [n] = res.reason.split(' ');
-    return Number(n) === 0
-      ? `${who} — not found`
-      : `${who} — ambiguous: ${n} matches, use the full number`;
+function findFailure(lookupResult) {
+  const consignmentNumber = lookupResult.consNumber || lookupResult.query;
+  if (/no scans/i.test(lookupResult.reason))       return `${consignmentNumber} — no scans yet (parcel hasn't moved)`;
+  if (/^\d+ matches$/i.test(lookupResult.reason)) {
+    const [matchCount] = lookupResult.reason.split(' ');
+    return Number(matchCount) === 0
+      ? `${consignmentNumber} — not found`
+      : `${consignmentNumber} — ambiguous: ${matchCount} matches, use the full number`;
   }
-  return `${who} — ${res.reason}`;
+  return `${consignmentNumber} — ${lookupResult.reason}`;
 }
 
 async function runFind(args) {
   const conId = args?.conId;
   if (!conId) return error('Не вказано номер посилки');
 
-  const { result: res, reason } = await injectLookup(conId);
+  const { result: lookupResult, reason } = await injectLookup(conId);
   if (reason)  return error(reason);
-  if (!res.ok) return error(findFailure(res));
+  if (!lookupResult.ok) return error(findFailure(lookupResult));
 
   // Operator find needs scan facts only; POD stays in the driver report flow.
-  return projectFindResult(res);
+  return projectFindResult(lookupResult);
 }
 
 /** Report selection is read-only; chosen tuples are rechecked against fresh depot scans. */
 async function runReport(args) {
-  const { result: res, reason } = await injectLookup(args.conId);
+  const { result: lookupResult, reason } = await injectLookup(args.conId);
   if (reason) return error(reason);
-  if (!res?.ok) return error(findFailure(res));
-  const selected = reportSelection(res.scans, args.selection);
+  if (!lookupResult?.ok) return error(findFailure(lookupResult));
+  const selected = reportSelection(lookupResult.scans, args.selection);
   if (selected.error) return error(selected.error);
   if (selected.candidates) return { status: STATUS.DONE, parcel: { report: {
     version: 1, state: 'choose', consNumber: args.conId, candidates: selected.candidates,
@@ -272,7 +272,7 @@ async function runReport(args) {
   if (podResult?.error) console.warn('[report] POD_UNAVAILABLE', podFailureCode(podResult.error));
   // Preserve the complete approved address. Oversized values require manual review,
   // never a silently shortened destination. Arbitrary depot fields stay local.
-  const sourceAddress = res.address && typeof res.address === 'object' ? res.address : {};
+  const sourceAddress = lookupResult.address && typeof lookupResult.address === 'object' ? lookupResult.address : {};
   const address = {};
   for (const key of ['contact', 'company', 'town', 'county', 'postCode', 'mobile']) {
     const value = sourceAddress[key];
@@ -308,7 +308,7 @@ async function runReport(args) {
 }
 
 /** Explicit outbound parcel contract; no depot/session objects cross this boundary. */
-export function projectFindResult(res, podBody = '') {
+export function projectFindResult(lookupResult, podBody = '') {
   // /find is an administrator-only, ephemeral operational card. Keep the payload
   // structured and bounded; arbitrary depot notes still stay inside the extension.
   const operationalValue = (value) => {
@@ -324,11 +324,11 @@ export function projectFindResult(res, podBody = '') {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max);
-  if (!Array.isArray(res.scans) || res.scans.length > 1000
-      || res.scans.some(scan => !scan || typeof scan !== 'object')) {
+  if (!Array.isArray(lookupResult.scans) || lookupResult.scans.length > 1000
+      || lookupResult.scans.some(scan => !scan || typeof scan !== 'object')) {
     return error('Parcel data unavailable: unsupported or oversized scan history');
   }
-  const scans = res.scans.map((scan) => {
+  const scans = lookupResult.scans.map((scan) => {
     const bay      = operationalValue(scan.bay);
     const sequence = operationalValue(scan.sequence);
     const onwardBc = operationalValue(scan.onwardBc);
@@ -349,25 +349,25 @@ export function projectFindResult(res, podBody = '') {
         && { coords: { lat: scan.coords.lat, lng: scan.coords.lng } }),
     };
   });
-  const address = res.address && typeof res.address === 'object' ? res.address : {};
+  const address = lookupResult.address && typeof lookupResult.address === 'object' ? lookupResult.address : {};
   const addressTruncated = address.truncated === true
     || (address.lines != null && !Array.isArray(address.lines))
     || (Array.isArray(address.lines) && (address.lines.length > 5
       || address.lines.some(line => typeof line !== 'string' || line.length > 200)))
     || [address.town, address.county].some(value => value != null
       && (typeof value !== 'string' || value.length > 200));
-  const drop = res.drop;
+  const drop = lookupResult.drop;
   const validDrop = drop && Number.isFinite(drop.lat) && Math.abs(drop.lat) <= 90
     && Number.isFinite(drop.lng) && Math.abs(drop.lng) <= 180;
   const duration = value => Number.isFinite(value) && value >= 0 && value <= 7200000 ? value : 0;
   const parcel = {
-    query:      textValue(res.query, 20),
-    consNumber: textValue(res.consNumber, 20),
-    arrangedDate: textValue(res.arrangedDate, 24),
+    query:      textValue(lookupResult.query, 20),
+    consNumber: textValue(lookupResult.consNumber, 20),
+    arrangedDate: textValue(lookupResult.arrangedDate, 24),
     scans,
     ...(typeof podBody === 'string' && podBody.length <= 700000 && /^[A-Za-z0-9+/=]+$/.test(podBody) && { pod: { mime: 'image/jpeg', body: podBody } }),
     drop: validDrop ? { lat: drop.lat, lng: drop.lng, type: textValue(drop.type, 48), date: textValue(drop.date, 10), time: textValue(drop.time, 8) } : null,
-    timing: { search: duration(res.timing?.search), detail: duration(res.timing?.detail), scans: duration(res.timing?.scans) },
+    timing: { search: duration(lookupResult.timing?.search), detail: duration(lookupResult.timing?.detail), scans: duration(lookupResult.timing?.scans) },
     address: {
       ...(addressTruncated && { truncated: true }),
       contact:  textValue(address.contact),
@@ -457,11 +457,11 @@ export const mailAuth = createMailAuth({
 async function runMail(work) {
   let token;
   try { token = await mailAuth.getToken({ interactive: false }); }
-  catch (err) { return error(err?.message || 'Gmail не авторизовано'); }
+  catch (caughtError) { return error(caughtError?.message || 'Gmail не авторизовано'); }
   try {
     return await work(token);
-  } catch (err) {
-    if (err?.status === 401) await mailAuth.forget().catch(() => {});
-    return error(err?.code === 'http' ? `Gmail відповів HTTP ${err.status}` : safeErrorMessage(err, 'Gmail недоступний'));
+  } catch (caughtError) {
+    if (caughtError?.status === 401) await mailAuth.forget().catch(() => {});
+    return error(caughtError?.code === 'http' ? `Gmail відповів HTTP ${caughtError.status}` : safeErrorMessage(caughtError, 'Gmail недоступний'));
   }
 }

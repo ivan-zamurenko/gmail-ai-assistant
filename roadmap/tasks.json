@@ -1238,6 +1238,22 @@
         "bot/src/reportViews.js"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S08-05",
+      "title": "Змістовні назви змінних у власному коді",
+      "stage": "S08",
+      "depends_on": [
+        "S09-20"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S08-05.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/TESTING.md",
+        "docs/SECURITY.md"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

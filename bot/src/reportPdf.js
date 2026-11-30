@@ -27,53 +27,53 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
   if (JSON.stringify(data).length > 16000) throw new Error('Report text too large');
   const [map, pod, logo] = await Promise.all([safeImage(media.map), safeImage(media.pod), logoImage()]);
   const { default: PDFDocument } = await import('pdfkit');
-  const doc = new PDFDocument({ size: 'A4', margins: { top: 36, bottom: 48, left: 36, right: 36 }, bufferPages: true,
+  const pdfDocument = new PDFDocument({ size: 'A4', margins: { top: 36, bottom: 48, left: 36, right: 36 }, bufferPages: true,
     info: { Title: 'Parcel recovery & redelivery', Author: 'Depot Assistant', Creator: 'Depot Assistant' } });
-  doc.registerFont('regular', FONT); doc.registerFont('bold', BOLD);
+  pdfDocument.registerFont('regular', FONT); pdfDocument.registerFont('bold', BOLD);
   const chunks = []; let size = 0;
   const finished = new Promise((resolve, reject) => {
-    doc.on('data', chunk => { size += chunk.length; if (size > MAX_BYTES) doc.destroy(new Error('PDF too large')); else chunks.push(chunk); });
-    doc.on('end', () => resolve(Buffer.concat(chunks)));
-    doc.on('error', () => reject(new Error('PDF generation unavailable')));
+    pdfDocument.on('data', chunk => { size += chunk.length; if (size > MAX_BYTES) pdfDocument.destroy(new Error('PDF too large')); else chunks.push(chunk); });
+    pdfDocument.on('end', () => resolve(Buffer.concat(chunks)));
+    pdfDocument.on('error', () => reject(new Error('PDF generation unavailable')));
   });
   // Attach a rejection handler even if layout itself throws before awaiting the stream.
   void finished.catch(() => {});
-  const x = 36, width = doc.page.width - 72;
+  const x = 36, width = pdfDocument.page.width - 72;
   const leftWidth = 210, gutter = 24, rightX = x + leftWidth + gutter, rightWidth = width - leftWidth - gutter;
-  const bottom = doc.page.height - 48;
+  const bottom = pdfDocument.page.height - 48;
   let y = 36, pages = 1;
-  doc.on('pageAdded', () => { if (++pages > 16) throw new Error('Report too long'); });
-  const newPage = () => { doc.addPage(); y = 36; };
+  pdfDocument.on('pageAdded', () => { if (++pages > 16) throw new Error('Report too long'); });
+  const newPage = () => { pdfDocument.addPage(); y = 36; };
   function text(value, { bold = false, size = 11, color = INK, after = 7, link, external = false } = {}) {
-    doc.font(bold ? 'bold' : 'regular').fontSize(size).fillColor(color);
+    pdfDocument.font(bold ? 'bold' : 'regular').fontSize(size).fillColor(color);
     const options = { width: leftWidth, lineGap: 3, ...(link && { link, underline: true }) };
-    const height = doc.heightOfString(value, options);
+    const height = pdfDocument.heightOfString(value, options);
     if (height <= bottom - 36 && y + height > bottom) newPage();
     const top = y;
-    doc.text(value, x, y, options);
+    pdfDocument.text(value, x, y, options);
     if (external) {
-      const end = x + doc.widthOfString(value) + 6;
-      doc.save().translate(end, top + 5).path('M0 7 L7 0 M0 0 L7 0 L7 7').lineWidth(0.8).strokeColor(BLUE).stroke().restore();
-      doc.link(end - 3, top, 14, 17, link);
+      const end = x + pdfDocument.widthOfString(value) + 6;
+      pdfDocument.save().translate(end, top + 5).path('M0 7 L7 0 M0 0 L7 0 L7 7').lineWidth(0.8).strokeColor(BLUE).stroke().restore();
+      pdfDocument.link(end - 3, top, 14, 17, link);
     }
-    y = doc.y + after;
+    y = pdfDocument.y + after;
   }
   function rule() {
-    doc.moveTo(x, y).lineTo(x + width, y).lineWidth(0.6).strokeColor(LINE).stroke();
+    pdfDocument.moveTo(x, y).lineTo(x + width, y).lineWidth(0.6).strokeColor(LINE).stroke();
   }
   function mediaBlock(bytes, top, caption, missing) {
-    doc.font('regular').fontSize(9).fillColor(MUTED);
+    pdfDocument.font('regular').fontSize(9).fillColor(MUTED);
     if (!bytes) {
-      doc.text(missing, rightX, top, { width: rightWidth });
-      return doc.y + 12;
+      pdfDocument.text(missing, rightX, top, { width: rightWidth });
+      return pdfDocument.y + 12;
     }
-    const image = doc.openImage(bytes);
+    const image = pdfDocument.openImage(bytes);
     const scale = Math.min(rightWidth / image.width, 235 / image.height);
     const height = image.height * scale;
     // Independent right column; never crop evidence or map attribution.
-    doc.image(image, rightX, top, { fit: [rightWidth, 235], align: 'center', valign: 'top' });
-    doc.text(caption, rightX, top + height + 8, { width: rightWidth, lineGap: 2 });
-    return doc.y + 12;
+    pdfDocument.image(image, rightX, top, { fit: [rightWidth, 235], align: 'center', valign: 'top' });
+    pdfDocument.text(caption, rightX, top + height + 8, { width: rightWidth, lineGap: 2 });
+    return pdfDocument.y + 12;
   }
   function row(title, bytes, caption, missing, renderFacts) {
     // Reserve a complete media column and enough text to keep the heading attached.
@@ -86,11 +86,11 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     y = pages === startPage ? Math.max(y, mediaBottom, top + 255) : y;
   }
   try {
-    doc.image(logo, x, y, { width: 65 });
-    doc.font('bold').fontSize(17).fillColor(INK).text('RECOVERY & REDELIVERY', x + 85, y + 5, { width: width - 85 });
+    pdfDocument.image(logo, x, y, { width: 65 });
+    pdfDocument.font('bold').fontSize(17).fillColor(INK).text('RECOVERY & REDELIVERY', x + 85, y + 5, { width: width - 85 });
     y = 94;
-    doc.font('bold').fontSize(12).text(`Consignment: ${data.consNumber}  /  Parcel ${data.parcel}`, x, y, { width });
-    y = doc.y + 19; rule(); y += 28;
+    pdfDocument.font('bold').fontSize(12).text(`Consignment: ${data.consNumber}  /  Parcel ${data.parcel}`, x, y, { width });
+    y = pdfDocument.y + 19; rule(); y += 28;
     row(data.attempted ? 'ATTEMPTED DELIVERY' : 'RECORDED DELIVERY', pod, 'Delivery photo', 'Delivery photo unavailable', () => {
       text(data.date, { bold: true, size: 13, after: 5 });
       text(data.time, { bold: true, size: 13, after: 17 });
@@ -116,17 +116,17 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
       if (data.incomplete) text('Address incomplete; verify before redelivery.', { color: MUTED });
       text('Open delivery address', { color: BLUE, link: data.destinationUrl, external: true });
     });
-    const range = doc.bufferedPageRange();
+    const range = pdfDocument.bufferedPageRange();
     for (let index = range.start; index < range.start + range.count; index++) {
-      doc.switchToPage(index);
-      const footer = doc.page.height - 29;
-      doc.moveTo(x, footer - 9).lineTo(x + width, footer - 9).strokeColor(LINE).lineWidth(0.6).stroke();
-      doc.font('regular').fontSize(8).fillColor(MUTED).text(`Depot Assistant  ·  ${index + 1} / ${range.count}`, x, footer, { lineBreak: false });
+      pdfDocument.switchToPage(index);
+      const footer = pdfDocument.page.height - 29;
+      pdfDocument.moveTo(x, footer - 9).lineTo(x + width, footer - 9).strokeColor(LINE).lineWidth(0.6).stroke();
+      pdfDocument.font('regular').fontSize(8).fillColor(MUTED).text(`Depot Assistant  ·  ${index + 1} / ${range.count}`, x, footer, { lineBreak: false });
     }
-    doc.end();
+    pdfDocument.end();
     return await finished;
   } catch {
-    doc.destroy();
+    pdfDocument.destroy();
     throw new Error('PDF generation unavailable');
   }
 }

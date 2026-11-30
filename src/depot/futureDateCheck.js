@@ -33,24 +33,24 @@ export async function futureDateCheck(barcodes) {
 
   const STATUS = { PENDING: 'PENDING', GOODS_HELD: 'GOODS HELD', DELIVERED: 'DELIVERED', OFD: 'OFD' };
 
-  const text  = (el) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const text  = (element) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const toDoc = (html) => new DOMParser().parseFromString(html, 'text/html');
 
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = (value) => String(value).padStart(2, '0');
   const todayShort = () => {
-    const d = new Date();
-    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}`;
+    const today = new Date();
+    return `${pad(today.getDate())}/${pad(today.getMonth() + 1)}/${String(today.getFullYear()).slice(-2)}`;
   };
 
   function sessionParams() {
-    const p = new URLSearchParams(window.location.search);
-    return { session: p.get('session') ?? '', uid: p.get('UID') ?? '' };
+    const sessionParameters = new URLSearchParams(window.location.search);
+    return { session: sessionParameters.get('session') ?? '', uid: sessionParameters.get('UID') ?? '' };
   }
 
   async function fetchDoc(url) {
-    const res = await fetch(url, { credentials: 'include' });
-    if (!res.ok) throw new Error(`Depot page returned HTTP ${res.status}`);
-    return toDoc(await res.text());
+    const response = await fetch(url, { credentials: 'include' });
+    if (!response.ok) throw new Error(`Depot page returned HTTP ${response.status}`);
+    return toDoc(await response.text());
   }
 
   // ── Finding the consignment (same route as lookup.js) ────────────────────────
@@ -59,21 +59,21 @@ export async function futureDateCheck(barcodes) {
     const form = document.getElementById('ConQSearchForm');
     if (!form) throw new Error('Quick search form not found — is this a depot page?');
 
-    const res = await fetch(form.action, {
+    const response = await fetch(form.action, {
       method:      'POST',
       credentials: 'include',
       headers:     { 'Content-Type': 'application/x-www-form-urlencoded' },
       body:        new URLSearchParams({ 'con-quick-search': number }).toString(),
     });
-    if (!res.ok) throw new Error(`Quick search HTTP ${res.status}`);
-    return toDoc(await res.text());
+    if (!response.ok) throw new Error(`Quick search HTTP ${response.status}`);
+    return toDoc(await response.text());
   }
 
-  function parseHitList(doc) {
+  function parseHitList(searchDocument) {
     const hits = new Map();
-    for (const a of doc.querySelectorAll('#MAINTABLE a[href*="woConsignmentDetails.p"]')) {
-      const consId = new URLSearchParams(a.getAttribute('href').split('?')[1]).get('ConsId');
-      if (consId && !hits.has(consId)) hits.set(consId, { consId, consNumber: text(a) });
+    for (const consignmentLink of searchDocument.querySelectorAll('#MAINTABLE a[href*="woConsignmentDetails.p"]')) {
+      const consId = new URLSearchParams(consignmentLink.getAttribute('href').split('?')[1]).get('ConsId');
+      if (consId && !hits.has(consId)) hits.set(consId, { consId, consNumber: text(consignmentLink) });
     }
     return Array.from(hits.values());
   }
@@ -86,13 +86,13 @@ export async function futureDateCheck(barcodes) {
 
   // ── Notes (needed to tell a re-carded GOODS HELD apart) ──────────────────────
 
-  async function getNotes(consDoc) {
-    for (const s of consDoc.querySelectorAll('script')) {
-      const m = s.textContent.match(/ConsignmentsNotes['"]\s*\)\s*\.load\s*\(\s*['"]([^'"]+)['"]/);
-      if (!m) continue;
+  async function getNotes(consignmentDocument) {
+    for (const scriptElement of consignmentDocument.querySelectorAll('script')) {
+      const notesUrlMatch = scriptElement.textContent.match(/ConsignmentsNotes['"]\s*\)\s*\.load\s*\(\s*['"]([^'"]+)['"]/);
+      if (!notesUrlMatch) continue;
       try {
-        const doc = await fetchDoc(new URL(m[1], window.location.href).href);
-        return doc.body?.textContent?.trim() ?? '';
+        const notesDocument = await fetchDoc(new URL(notesUrlMatch[1], window.location.href).href);
+        return notesDocument.body?.textContent?.trim() ?? '';
       } catch { return ''; }
     }
     return '';
@@ -107,17 +107,17 @@ export async function futureDateCheck(barcodes) {
   }
 
   // CSS clips the visible cell, so the title attribute carries the full wording.
-  function scanTypes(doc) {
-    return Array.from(doc.querySelectorAll('#MAINTABLE tbody tr')).flatMap((tr) => {
-      const tds = tr.querySelectorAll('td');
-      if (tds.length < 12) return [];
-      return [tds[3].getAttribute('title')?.trim() || text(tds[3])];
+  function scanTypes(scanDocument) {
+    return Array.from(scanDocument.querySelectorAll('#MAINTABLE tbody tr')).flatMap((scanRow) => {
+      const cells = scanRow.querySelectorAll('td');
+      if (cells.length < 12) return [];
+      return [cells[3].getAttribute('title')?.trim() || text(cells[3])];
     });
   }
 
   const isCanceledOfd = (type) => {
-    const t = type.toLowerCase();
-    return /cancel/.test(t) && t.includes('ofd');
+    const normalizedType = type.toLowerCase();
+    return /cancel/.test(normalizedType) && normalizedType.includes('ofd');
   };
 
   async function hasCanceledOfdScan(consNumber) {
@@ -186,8 +186,8 @@ export async function futureDateCheck(barcodes) {
     // One failure must not cost us the rest of the batch.
     try {
       results.push(await checkOne(String(query)));
-    } catch (err) {
-      results.push({ query, ok: false, consNumber: String(query), consId: '', status: '', futureDate: 'no', reason: safeFailure(err, 'Future date check failed') });
+    } catch (caughtError) {
+      results.push({ query, ok: false, consNumber: String(query), consId: '', status: '', futureDate: 'no', reason: safeFailure(caughtError, 'Future date check failed') });
     }
   }
   return results;

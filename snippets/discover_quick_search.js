@@ -18,7 +18,7 @@
  */
 
 (() => {
-  const out = {};
+  const inspectionResult = {};
 
   // ── The input itself ────────────────────────────────────────────────────────
   const input = document.querySelector('#con-quick-search, [name="con-quick-search"]');
@@ -27,7 +27,7 @@
     return;
   }
 
-  out.input = {
+  inspectionResult.input = {
     id:          input.id,
     name:        input.name,
     type:        input.type,
@@ -40,38 +40,38 @@
 
   // ── The form it belongs to ──────────────────────────────────────────────────
   const form = input.closest('form');
-  out.form = form
+  inspectionResult.form = form
     ? {
         action:   form.getAttribute('action'),
         method:   form.getAttribute('method'),
         onsubmit: form.getAttribute('onsubmit'),
         fields:   Array.from(form.elements)
-          .filter((el) => el.name)
-          .map((el) => ({ name: el.name, type: el.type, value: el.value })),
+          .filter((field) => field.name)
+          .map((field) => ({ name: field.name, type: field.type, value: field.value })),
       }
     : '(input is not inside a <form> — likely submitted by JavaScript)';
 
   // ── Nearby buttons that might trigger the search ────────────────────────────
   const scope = form ?? input.parentElement?.parentElement ?? document;
-  out.buttons = Array.from(
+  inspectionResult.buttons = Array.from(
     scope.querySelectorAll('button, input[type=submit], input[type=button], a')
   )
-    .filter((el) => /search|find|go|submit/i.test(el.textContent + el.value + el.id + el.className))
-    .map((el) => ({
-      tag:     el.tagName,
-      id:      el.id,
-      text:    (el.textContent || el.value || '').trim().slice(0, 40),
-      href:    el.getAttribute('href'),
-      onclick: el.getAttribute('onclick'),
+    .filter((button) => /search|find|go|submit/i.test(button.textContent + button.value + button.id + button.className))
+    .map((button) => ({
+      tag:     button.tagName,
+      id:      button.id,
+      text:    (button.textContent || button.value || '').trim().slice(0, 40),
+      href:    button.getAttribute('href'),
+      onclick: button.getAttribute('onclick'),
     }));
 
   // ── Page scripts mentioning quick search ────────────────────────────────────
   // The endpoint is usually built inside a small inline handler function.
-  out.scriptHints = Array.from(document.querySelectorAll('script'))
-    .map((s) => s.textContent ?? '')
-    .filter((t) => /quick-?search|quickSearch/i.test(t))
-    .flatMap((t) =>
-      t
+  inspectionResult.scriptHints = Array.from(document.querySelectorAll('script'))
+    .map((scriptElement) => scriptElement.textContent ?? '')
+    .filter((scriptText) => /quick-?search|quickSearch/i.test(scriptText))
+    .flatMap((scriptText) =>
+      scriptText
         .split('\n')
         .filter((line) => /quick-?search|quickSearch|\.p\b|cgiip/i.test(line))
         .map((line) => line.trim())
@@ -80,7 +80,7 @@
 
   // ── Session context (values redacted — we only need to know they exist) ─────
   const params = new URLSearchParams(window.location.search);
-  out.session = {
+  inspectionResult.session = {
     hasSession: params.has('session'),
     hasUID:     params.has('UID'),
     path:       window.location.pathname,
@@ -90,6 +90,6 @@
   };
 
   console.log('=== QUICK SEARCH INSPECTION ===');
-  console.log(JSON.stringify(out, null, 2));
+  console.log(JSON.stringify(inspectionResult, null, 2));
   console.log('=== END — copy everything above ===');
 })();

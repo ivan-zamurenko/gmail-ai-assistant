@@ -12,7 +12,7 @@ const delivered = { route:'03', depot:'22', parcel: '1', type: 'Delivered', date
 const carded = { ...delivered, parcel: '2', type: 'Carded', eventId: '222', signature: '', coords: { lat: 54, lng: -7 } };
 const selection = ({ parcel, type, date, time }) => ({ parcel, type, date, time });
 
-test('report selects one exact parcel/event and never borrows later unrelated GPS or photo', async (t) => {
+test('report selects one exact parcel/event and never borrows later unrelated GPS or photo', async (testContext) => {
   const scans = [delivered, carded, { ...delivered, type: 'Goods Held', coords: { lat: 55, lng: -8 } }];
   const choices = reportSelection(scans);
   assert.equal(choices.candidates.length, 2);
@@ -26,7 +26,7 @@ test('report selects one exact parcel/event and never borrows later unrelated GP
   assert.ok(reportSelection([{ ...delivered, parcel: '' }]).error);
   assert.ok(reportSelection([{ ...delivered, type: 'Goods Held' }]).error);
   const original = globalThis.chrome;
-  t.after(() => { if (original === undefined) delete globalThis.chrome; else globalThis.chrome = original; });
+  testContext.after(() => { if (original === undefined) delete globalThis.chrome; else globalThis.chrome = original; });
   const fullLine = 'Synthetic address '.repeat(20);
   const source = { ok: true, consNumber: '123456789', scans, address: { lines: [fullLine], contact: 'Recipient', email: 'PRIVATE_EMAIL' },
     drop: { lat: 55, lng: -8 }, podEventId: 'PRIVATE_WRONG_EVENT', pod: { body: 'PRIVATE_WRONG_PHOTO' } };
@@ -47,7 +47,7 @@ test('report selects one exact parcel/event and never borrows later unrelated GP
 
 });
 
-test('driver report uses effective Eircode, current-location routes and optional map/POD without losing core', async t => {
+test('driver report uses effective Eircode, current-location routes and optional map/POD without losing core', async testContext => {
   const report = { version: 1, state: 'ready', consNumber: '123456789', event: { ...selection(delivered), signature: delivered.signature, coords: delivered.coords }, address: { contact: 'Synthetic recipient', lines: ['1 Example Street'], town: 'Dublin', postCode: 'D02AF30', mobile: '+353000000000', email: 'hidden@example.invalid' } };
   const output = await renderDriverReport({ report });
   assert.match(output.content, /Delivery recorded/);
@@ -91,7 +91,7 @@ test('driver report uses effective Eircode, current-location routes and optional
   const requests = [];
   const sharp = createRequire(new URL('../../bot/package.json', import.meta.url))('sharp');
   const png = await sharp({ create: { width: 60, height: 40, channels: 3, background: '#aaddcc' } }).png().toBuffer();
-  t.mock.method(globalThis, 'fetch', async url => {
+  testContext.mock.method(globalThis, 'fetch', async url => {
     requests.push(url);
     return url.includes('/geocode/')
       ? new globalThis.Response(JSON.stringify({ status: 'OK', results: [{ geometry: { location: { lat: 54, lng: -7 } } }] }), { headers: { 'content-type': 'application/json' } })
@@ -106,7 +106,7 @@ test('driver report uses effective Eircode, current-location routes and optional
   assert.match(withMap.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.jpg$/);
   assert.doesNotMatch(withMap.content, /PRIVATE_MAPS_KEY/);
   globalThis.fetch = async () => { throw new Error('PRIVATE_MAPS_KEY'); };
-  t.mock.method(globalThis.console, 'warn', () => {});
+  testContext.mock.method(globalThis.console, 'warn', () => {});
   const failed = await renderDriverReport({ report, pod: { body: png.toString('base64') } }, { apiKey: 'PRIVATE_MAPS_KEY' });
   assert.match(failed.content, /destination=D02AF30/);
   assert.match(failed.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.jpg$/);
@@ -126,7 +126,7 @@ test('report choices retain recovery state, check ownership, and acknowledge onl
     acknowledgeResult: async id => calls.ack.push(id),
   });
   const base = { guildId: 'guild', user: { id: 'actor' }, memberPermissions: { has: () => true },
-    deferReply: async () => order.push('defer'), reply: async p => calls.reply.push(p), editReply: async p => { if (failDelivery) throw new Error('synthetic delivery failure'); calls.edit.push(p); } };
+    deferReply: async () => order.push('defer'), reply: async requestPayload => calls.reply.push(requestPayload), editReply: async requestPayload => { if (failDelivery) throw new Error('synthetic delivery failure'); calls.edit.push(requestPayload); } };
   await handler({ ...base, commandName: 'report', isChatInputCommand: () => true, options: { getString: key => key === 'eircode' ? 'D01 A1F2' : '123456789' } });
   assert.equal(calls.queue[0].args.eircode, 'D01A1F2');
   assert.equal(calls.queue.length, 1);

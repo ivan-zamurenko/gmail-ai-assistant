@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { findParcelNumbers, findHistoryPages } from './render.js';
 
-const TTL = 14 * 60_000;
-const LIMIT = 16;
+const SESSION_TTL_MS = 14 * 60_000;
+const MAX_SESSIONS = 16;
 export function createFindViews({ buildParcelEmbed, apiKey = '', now = Date.now }) {
   const sessions = new Map();
   const drop = id => { clearTimeout(sessions.get(id)?.timer); sessions.delete(id); };
@@ -37,11 +37,11 @@ export function createFindViews({ buildParcelEmbed, apiKey = '', now = Date.now 
     async open(parcel, interaction) {
       if (!Array.isArray(parcel.scans) || parcel.scans.length > 1000) return buildParcelEmbed(parcel, apiKey);
       sweep();
-      while (sessions.size >= LIMIT) drop(sessions.keys().next().value);
+      while (sessions.size >= MAX_SESSIONS) drop(sessions.keys().next().value);
       const id = randomUUID();
       const created = Number.isFinite(interaction.createdTimestamp) ? interaction.createdTimestamp : now();
       const state = { parcel, numbers: findParcelNumbers(parcel), owner: interaction.user.id, guild: interaction.guildId,
-        channel: interaction.channelId, expires: Math.min(now(), created) + TTL, busy: false };
+        channel: interaction.channelId, expires: Math.min(now(), created) + SESSION_TTL_MS, busy: false };
       sessions.set(id, state);
       state.timer = setTimeout(() => drop(id), Math.max(0, state.expires - now()));
       state.timer.unref?.();

@@ -23,8 +23,8 @@ export function createReportControls({
     if (previous && previous.toolbar.parentNode === row && report?.caption === previous.caption && report?.url === previous.url) return;
     if (previous) { previous.toolbar.remove(); mounted.delete(row); }
     if (!report) return;
-    const doc = row.ownerDocument, toolbar = doc.createElement('div'), status = doc.createElement('span');
-    installCopyStyles(doc);
+    const documentContext = row.ownerDocument, toolbar = documentContext.createElement('div'), status = documentContext.createElement('span');
+    installCopyStyles(documentContext);
     toolbar.setAttribute('data-dpd-copy', 'true');
     owned.add(toolbar);
     status.setAttribute('role', 'status');
@@ -32,7 +32,7 @@ export function createReportControls({
       ['image', 'Копіювати картинку', () => copyImage(report.url), 'Картинку скопійовано — встав у WhatsApp.', 'Картинку скопійовано'],
       ['caption', 'Копіювати підпис', () => copyText(formatWhatsAppCaption(report.caption)), 'Підпис скопійовано — встав у поле під картинкою.', 'Підпис скопійовано'],
     ]) {
-      const button = doc.createElement('button'); button.type = 'button'; button.textContent = label;
+      const button = documentContext.createElement('button'); button.type = 'button'; button.textContent = label;
       button.className = 'dpd-copy-button';
       const setLabel = text => {
         button.textContent = text;
@@ -58,9 +58,9 @@ export function createReportControls({
   }
   // Discord can move message wrappers. Retire only our marked toolbars,
   // regardless of ancestry, while keeping this controller's controls alive.
-  mount.retireLegacyControls = doc => {
-    installCopyStyles(doc);
-    for (const toolbar of doc.querySelectorAll('[data-dpd-copy="true"]')) {
+  mount.retireLegacyControls = documentContext => {
+    installCopyStyles(documentContext);
+    for (const toolbar of documentContext.querySelectorAll('[data-dpd-copy="true"]')) {
       if (!owned.has(toolbar)) toolbar.setAttribute('data-dpd-copy-obsolete', 'true');
     }
   };

@@ -17,7 +17,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const LOCKS = ['package-lock.json', 'bot/package-lock.json'].map((p) => join(ROOT, p));
+const LOCKS = ['package-lock.json', 'bot/package-lock.json'].map((lockfilePath) => join(ROOT, lockfilePath));
 const SOURCE_MARKER = '(SOURCE — load dist/ instead)';
 const FIXED_ARTIFACTS = [
   'src/popup/popup.js',

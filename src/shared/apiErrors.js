@@ -18,7 +18,7 @@ const statusCode = status => status === 401 ? 'unauthenticated'
     : status === 429 ? 'resource-exhausted'
       : status >= 500 ? 'unavailable' : 'request-rejected';
 
-function wait(ms, signal, attempts) {
+function wait(delayMs, signal, attempts) {
   return new Promise((resolve, reject) => {
     const finish = (error) => {
       clearTimeout(timer);
@@ -26,7 +26,7 @@ function wait(ms, signal, attempts) {
       if (error) reject(error); else resolve();
     };
     const abort = () => finish(new ApiError('aborted', { attempts }));
-    const timer = setTimeout(() => finish(), ms);
+    const timer = setTimeout(() => finish(), delayMs);
     signal?.addEventListener('abort', abort, { once: true });
     if (signal?.aborted) abort();
   });

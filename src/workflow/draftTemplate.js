@@ -6,8 +6,8 @@
  * a missing fact is simply not mentioned. The operator edits and sends it.
  */
 const stamp = scan => {
-  const [d, m, y] = String(scan.date).split('/');
-  return `${y}-${m}-${d}T${scan.time}`;
+  const [day, month, year] = String(scan.date).split('/');
+  return `${year}-${month}-${day}T${scan.time}`;
 };
 
 /**
@@ -17,8 +17,8 @@ const stamp = scan => {
 export function buildDraftText({ consignments, signature = 'DPD' }) {
   const lines = ['Hello,', '', 'Thank you for your message.'];
   for (const item of consignments) {
-    const latest = [...(item.scans ?? [])].filter(s => s?.type && s.date && s.time)
-      .sort((a, b) => stamp(a).localeCompare(stamp(b))).at(-1);
+    const latest = [...(item.scans ?? [])].filter(scan => scan?.type && scan.date && scan.time)
+      .sort((leftScan, rightScan) => stamp(leftScan).localeCompare(stamp(rightScan))).at(-1);
     lines.push('', `Parcel ${item.consNumber}:`);
     if (latest) lines.push(`- Latest update: ${latest.type} on ${latest.date} at ${latest.time.slice(0, 5)}.`);
     if (item.plannedDate) lines.push(`- Scheduled delivery date: ${item.plannedDate}.`);

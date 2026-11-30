@@ -7,12 +7,12 @@ const parcel = () => ({ report: { version: 1, state: 'ready', consNumber: '12345
   event: { parcel: '1', type: 'Delivered', date: '29/11/2026', time: '10:42', coords: { lat: 53, lng: -6 } },
   address: { contact: 'Synthetic recipient', mobile: '+353000000000', lines: ['1 Example Street'], postCode: 'D02AF30' } } });
 const actor = { user: { id: 'owner' }, guildId: 'guild', channelId: 'channel', memberPermissions: { has: () => true } };
-const ids = payload => payload.components.flatMap(row => row.toJSON().components.map(b => b.custom_id));
+const ids = payload => payload.components.flatMap(row => row.toJSON().components.map(button => button.custom_id));
 
 test('report formats share one private snapshot and media, with fixed expiry, ownership and no stale output', async () => {
   let clock = 1000, prepared = 0, payload, denied = 0, rendered = 0, expireDuringRender = false;
   const views = createReportViews({ now: () => clock, prepareMedia: async () => { prepared++; return { map: null, pod: null }; },
-    renderImage: async (p, options) => { rendered++; assert.equal(p.report.address.contact, 'Synthetic recipient'); assert.equal(options.eircode, 'D01A1F2'); return { content: 'image' }; },
+    renderImage: async (parcelResult, options) => { rendered++; assert.equal(parcelResult.report.address.contact, 'Synthetic recipient'); assert.equal(options.eircode, 'D01A1F2'); return { content: 'image' }; },
     renderPdf: async () => { rendered++; if (expireDuringRender) clock += 14*60_000; return { content: 'pdf' }; } });
   const source = parcel();
   const card = await views.open(source, actor, { eircode: 'D01A1F2' });
@@ -20,7 +20,7 @@ test('report formats share one private snapshot and media, with fixed expiry, ow
   assert.match(JSON.stringify(card.embeds), /Synthetic recipient/);
   const [pdf, image] = ids(card);
   source.report.address.contact = 'changed source';
-  const click = { ...actor, customId: image, deferReply: async () => {}, editReply: async p => { payload = p; }, reply: async () => { denied++; } };
+  const click = { ...actor, customId: image, deferReply: async () => {}, editReply: async requestPayload => { payload = requestPayload; }, reply: async () => { denied++; } };
   for (const override of [{ user: { id: 'other' } }, { channelId: 'other' }, { guildId: 'other' }, { memberPermissions: { has: () => false } }]) await views.handle({ ...click, ...override });
   assert.equal(denied, 4); assert.equal(rendered, 0);
   await views.handle(click); assert.equal(payload.content, 'image');
@@ -39,7 +39,7 @@ test('report and recovered report show format picker; format clicks never enqueu
   const handler = createInteractionHandler({ cfg: { guildId: 'guild' }, enqueueAndWait: async () => { queues++; return result; },
     acknowledgeResult: async () => { ack++; }, listResults: async () => [result] });
   const base = { ...actor, commandName: 'report', isChatInputCommand: () => true, isButton: () => false,
-    options: { getString: key => key === 'con_id' ? '123456789' : null }, deferReply: async () => {}, editReply: async p => { payload = p; } };
+    options: { getString: key => key === 'con_id' ? '123456789' : null }, deferReply: async () => {}, editReply: async requestPayload => { payload = requestPayload; } };
   await handler(base);
   assert.equal(payload.files?.length ?? 0, 0); assert.equal(ids(payload).length, 2); assert.equal(ack, 1);
   const [pdf, image] = ids(payload);
@@ -54,7 +54,7 @@ test('report and recovered report show format picker; format clicks never enqueu
 
 test('private picker looks up driver using exact selected historic event and keeps exports unchanged', async () => {
   let event;
-  const views = createReportViews({ lookupDriver: async e => { event=e; return 'DEMO_DRIVER'; } });
+  const views = createReportViews({ lookupDriver: async deliveryEvent => { event=deliveryEvent; return 'DEMO_DRIVER'; } });
   const source=parcel(); source.report.event.route='03';source.report.event.depot='22';
   const payload=await views.open(source,actor);
   assert.equal(event.date,'29/11/2026'); assert.equal(event.route,'03'); assert.equal(event.depot,'22');

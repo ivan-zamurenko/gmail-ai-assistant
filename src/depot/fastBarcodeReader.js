@@ -25,15 +25,15 @@ function prepare() {
   prepared = true;
 }
 
-function imageDataOf(img) {
-  const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
-  const width = Math.round(img.width * scale);
-  const height = Math.round(img.height * scale);
+function imageDataOf(labelImage) {
+  const scale = Math.min(1, MAX_SIDE / Math.max(labelImage.width, labelImage.height));
+  const width = Math.round(labelImage.width * scale);
+  const height = Math.round(labelImage.height * scale);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(img, 0, 0, width, height);
+  context.drawImage(labelImage, 0, 0, width, height);
   return context.getImageData(0, 0, width, height);
 }
 
@@ -51,9 +51,9 @@ function normalize(results) {
   });
 }
 
-export async function readFastBarcodes(img) {
+export async function readFastBarcodes(labelImage) {
   prepare();
-  return normalize(await readWasmBarcodes(imageDataOf(img), {
+  return normalize(await readWasmBarcodes(imageDataOf(labelImage), {
     formats: ['Code128', 'PDF417'],
     tryHarder: true,
     tryRotate: true,
@@ -63,21 +63,21 @@ export async function readFastBarcodes(img) {
   }));
 }
 
-async function readLegacyBarcodes(img) {
+async function readLegacyBarcodes(labelImage) {
   const legacy = await import('./barcode.js');
-  return legacy.readBarcodes(img);
+  return legacy.readBarcodes(labelImage);
 }
 
-export async function readBarcodesFastFirst(img, ports = {}) {
+export async function readBarcodesFastFirst(labelImage, ports = {}) {
   const fast = ports.fast ?? readFastBarcodes;
   const fallback = ports.fallback ?? readLegacyBarcodes;
 
   try {
-    const codes = await fast(img);
+    const codes = await fast(labelImage);
     if (acceptExactConsignment(pickConsignment(codes))) return codes;
   } catch {
     // Unsupported WASM/runtime or an unreadable photo: retain the proven path.
   }
 
-  return fallback(img);
+  return fallback(labelImage);
 }

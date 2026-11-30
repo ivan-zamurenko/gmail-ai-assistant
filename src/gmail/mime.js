@@ -50,7 +50,7 @@ export function normalizeMessage(raw) {
     let value;
     try {
       const binary = globalThis.atob(data.replace(/-/g, '+').replace(/_/g, '/'));
-      value = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0)));
+      value = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, character => character.charCodeAt(0)));
     } catch { fail('invalid_encoding'); }
     if (charset === 'us-ascii' && Array.from(value).some(char => char.charCodeAt(0) > 127)) fail('invalid_encoding');
     value = value.replace(/\r\n?/g, '\n');

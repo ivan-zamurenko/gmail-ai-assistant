@@ -2,11 +2,11 @@
 // to dry-run the barcode-list reschedule check by hand — no snippet to drift.
 import { futureDateCheck } from './futureDateCheck.js';
 
-function show(r) {
-  const yes = r.futureDate === 'yes';
+function show(checkResult) {
+  const yes = checkResult.futureDate === 'yes';
   const mark = yes ? '✅' : '⛔';
   console.log(
-    `%c${mark} ${r.consNumber}%c  FutureDate: %c${r.futureDate.toUpperCase()}%c  ·  ${r.reason}`,
+    `%c${mark} ${checkResult.consNumber}%c  FutureDate: %c${checkResult.futureDate.toUpperCase()}%c  ·  ${checkResult.reason}`,
     'font-weight:bold',
     'color:#888',
     yes ? 'color:#0a0;font-weight:bold' : 'color:#e55;font-weight:bold',

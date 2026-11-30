@@ -50,14 +50,14 @@ function assertDenied(calls) {
 
 test('wrong guild and non-admin depot actors are denied before effects', async () => {
   for (const command of ['find', 'report', 'reschedule', 'todo', 'result']) {
-    const h = fixture({ command, guild: 'other-guild' });
-    await h.run();
-    assertDenied(h.calls);
+    const testHarness = fixture({ command, guild: 'other-guild' });
+    await testHarness.run();
+    assertDenied(testHarness.calls);
   }
   for (const command of ['find', 'report', 'reschedule', 'result']) {
-    const h = fixture({ command, admin: false });
-    await h.run();
-    assertDenied(h.calls);
+    const testHarness = fixture({ command, admin: false });
+    await testHarness.run();
+    assertDenied(testHarness.calls);
   }
 });
 
@@ -75,37 +75,37 @@ test('registered depot modes enqueue once with safe defaults and explicit false 
   for (const option of schema[0].options) {
     assert.ok(!option.options.some(value => value.name === 'confirm_live'));
     for (const dryRun of [undefined, true, false]) {
-      const h = fixture({ sub: option.name, values: { dry_run: dryRun, con_id: '123456789', new_date: future } });
-      await h.run();
+      const testHarness = fixture({ sub: option.name, values: { dry_run: dryRun, con_id: '123456789', new_date: future } });
+      await testHarness.run();
       await new Promise(resolve => setImmediate(resolve));
-      assert.equal(h.calls.queue.length, 1, option.name);
-      const [task] = h.calls.queue[0];
+      assert.equal(testHarness.calls.queue.length, 1, option.name);
+      const [task] = testHarness.calls.queue[0];
       assert.equal(task.args.mode, option.name);
       assert.equal(task.args.dryRun, dryRun ?? true);
       assert.equal(task.requestedBy, 'synthetic-actor');
-      assert.equal(h.calls.defer[0].flags, 64);
-      if (option.name === 'barcodes') { assert.equal(h.calls.channel.length, 1); assert.equal(h.calls.dm.length, 0); }
+      assert.equal(testHarness.calls.defer[0].flags, 64);
+      if (option.name === 'barcodes') { assert.equal(testHarness.calls.channel.length, 1); assert.equal(testHarness.calls.dm.length, 0); }
     }
   }
-  const h = fixture({ command: 'find', values: { con_id: '123456789' } });
-  await h.run();
-  assert.equal(h.calls.queue.length, 1);
-  assert.deepEqual(h.calls.queue[0][0], { command: 'find', args: { conId: '123456789' }, requestedBy: 'synthetic-actor' });
-  assert.equal(h.calls.defer[0].flags, 64);
+  const testHarness = fixture({ command: 'find', values: { con_id: '123456789' } });
+  await testHarness.run();
+  assert.equal(testHarness.calls.queue.length, 1);
+  assert.deepEqual(testHarness.calls.queue[0][0], { command: 'find', args: { conId: '123456789' }, requestedBy: 'synthetic-actor' });
+  assert.equal(testHarness.calls.defer[0].flags, 64);
 });
 
 test('todo schema routes without admin and uses only interaction user identity', async () => {
   const subs = commands.find(command => command.name === 'todo').toJSON().options;
   for (const { name } of subs) {
-    const h = fixture({ command: 'todo', sub: name, admin: false,
+    const testHarness = fixture({ command: 'todo', sub: name, admin: false,
       values: { text: 'Synthetic task', number: 1, userId: 'other-user' } });
-    await h.run();
-    assert.equal(h.calls.queue.length, 0);
-    assert.equal(h.calls.todo.length, 1);
-    assert.equal(h.calls.todo[0][0], name);
-    assert.equal(h.calls.todo[0][1], 'synthetic-actor');
-    assert.equal(h.calls.defer[0].flags, 64);
-    assert.equal(h.calls.edit.length, 1);
+    await testHarness.run();
+    assert.equal(testHarness.calls.queue.length, 0);
+    assert.equal(testHarness.calls.todo.length, 1);
+    assert.equal(testHarness.calls.todo[0][0], name);
+    assert.equal(testHarness.calls.todo[0][1], 'synthetic-actor');
+    assert.equal(testHarness.calls.defer[0].flags, 64);
+    assert.equal(testHarness.calls.edit.length, 1);
   }
 });
 
@@ -115,9 +115,9 @@ test('unknown commands and subcommands are rejected without enqueue or unfinishe
     { sub: 'SYNTHETIC_SECRET' },
     { command: 'todo', sub: 'SYNTHETIC_SECRET' },
   ]) {
-    const h = fixture(input);
-    await h.run();
-    assertDenied(h.calls);
+    const testHarness = fixture(input);
+    await testHarness.run();
+    assertDenied(testHarness.calls);
   }
 });
 
@@ -139,9 +139,9 @@ test('malformed options and actor return safe errors before side effects', async
     { command: 'todo', sub: 'done', values: { number: '1' } },
     { command: 'todo', sub: 'list', userId: '' },
   ]) {
-    const h = fixture(input);
-    await h.run();
-    assertDenied(h.calls);
+    const testHarness = fixture(input);
+    await testHarness.run();
+    assertDenied(testHarness.calls);
   }
 });
 

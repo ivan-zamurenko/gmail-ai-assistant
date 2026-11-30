@@ -10,15 +10,15 @@ export function createMailWatch({ enqueueAndWait, acknowledgeResult, getChannel,
   let problem = null;
 
   async function notify(text) {
-    try { await (await getChannel()).send(renderNotice(text)); } catch (err) { log.error('Mail notice failed:', safeErrorMessage(err, 'Discord send failed')); }
+    try { await (await getChannel()).send(renderNotice(text)); } catch (error) { log.error('Mail notice failed:', safeErrorMessage(error, 'Discord send failed')); }
   }
 
   async function run() {
     let result;
     try {
       result = await enqueueAndWait({ command: COMMANDS.MAIL_CHECK, args: {}, requestedBy: MAIL_ACTOR }, { timeoutMs: 90_000 });
-    } catch (err) {
-      result = { status: 'error', summary: safeErrorMessage(err, 'Робочий ПК не відповідає') };
+    } catch (error) {
+      result = { status: 'error', summary: safeErrorMessage(error, 'Робочий ПК не відповідає') };
     }
     if (result.id) await acknowledgeResult(result.id, { requestedBy: MAIL_ACTOR, guildId }).catch(() => {});
     if (result.status !== 'done') {
@@ -40,7 +40,7 @@ export function createMailWatch({ enqueueAndWait, acknowledgeResult, getChannel,
 
   /** Concurrent callers share one in-flight check. */
   function poll() {
-    running ??= run().catch(err => log.error('Mail poll failed:', safeErrorMessage(err, 'Mail poll failed'))).finally(() => { running = null; });
+    running ??= run().catch(error => log.error('Mail poll failed:', safeErrorMessage(error, 'Mail poll failed'))).finally(() => { running = null; });
     return running;
   }
 

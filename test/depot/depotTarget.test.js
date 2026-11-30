@@ -36,13 +36,13 @@ test('active tab check rejects missing, foreign and malformed tabs before inject
 
 // Runs an injected function as Chrome would: re-created from its source text, so
 // any reference to module scope throws instead of silently working in Node.
-function serialized(fn) {
-  return new Function(`return (${fn.toString()})`)();
+function serialized(injectedFunction) {
+  return new Function(`return (${injectedFunction.toString()})`)();
 }
 
 async function onPage(href, run, { formAction } = {}) {
   const keys = ['window', 'document', 'DOMParser', 'fetch'];
-  const saved = keys.map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  const saved = keys.map((globalKey) => [globalKey, Object.getOwnPropertyDescriptor(globalThis, globalKey)]);
   const requests = [];
   globalThis.window = { location: { href, search: new globalThis.URL(href).search } };
   globalThis.document = {
@@ -54,23 +54,23 @@ async function onPage(href, run, { formAction } = {}) {
     requests.push({ url: String(url), method: options.method ?? 'GET' });
     return { ok: true, status: 200, text: async () => '' };
   };
-  const quiet = ['log', 'warn', 'error', 'table'].map((k) => [k, globalThis.console[k]]);
-  for (const [k] of quiet) globalThis.console[k] = () => {};
+  const quiet = ['log', 'warn', 'error', 'table'].map((consoleMethod) => [consoleMethod, globalThis.console[consoleMethod]]);
+  for (const [consoleMethod] of quiet) globalThis.console[consoleMethod] = () => {};
   try {
     return { result: await run(), requests };
   } finally {
-    for (const [k, d] of saved) {
-      if (d) Object.defineProperty(globalThis, k, d);
-      else delete globalThis[k];
+    for (const [globalKey, descriptor] of saved) {
+      if (descriptor) Object.defineProperty(globalThis, globalKey, descriptor);
+      else delete globalThis[globalKey];
     }
-    for (const [k, v] of quiet) globalThis.console[k] = v;
+    for (const [globalKey, originalValue] of quiet) globalThis.console[globalKey] = originalValue;
   }
 }
 
 test('serialized depot scripts refuse a page that is not the depot', async () => {
   const main = serialized(depotMain);
   const lookup = serialized(depotLookup);
-  for (const [href, isDepot] of URLS.filter(([u]) => /^https?:/i.test(u ?? ''))) {
+  for (const [href, isDepot] of URLS.filter(([requestUrl]) => /^https?:/i.test(requestUrl ?? ''))) {
     const ran = await onPage(href, () => main({ dryRun: true, mode: 'cad' }));
     const looked = await onPage(href, () => lookup(['123456789']));
     if (isDepot) {

@@ -351,6 +351,11 @@ and a14min author/guild/channel-bound confirmation; intervening DB changes refus
 Driver codes appear only in the private report picker, based on selected scan event.
 DB: bot/data/drivers-<guild>.sqlite, one rolling .backup, ignored by Git. Keep an
 independent machine backup. Required runtime SQLite CLI at /usr/bin/sqlite3.
-Rollout: update extension to6.3.0.118, register current command set, restart bot;
+Rollout: update extension to6.3.0.120, register current command set, restart bot;
 then owner /drivers sync and /drivers list, verify exact-date report lookup.
 No automatic schedule or WhatsApp sending is introduced.
+
+Drivers Routes source is HTML ISO-8859-1 with a separate header table and one-row tables.
+Use the actual same-origin target link (or the open Drivers Routes URL), including its own UID.
+Route codes may contain letters; driver codes may contain dots. Menu count is not a roster total.
+If no unique direct link exists, open Drivers Routes on the work PC before sync.

@@ -13,8 +13,8 @@
 const EIRCODE = /^[AC-FHKNPRTV-Y][0-9][0-9W][0-9AC-FHKNPRTV-Y]{4}$/;
 
 export function normEircode(postCode) {
-  const s = (typeof postCode === 'string' ? postCode : '').replace(/\s+/g, '').toUpperCase();
-  return EIRCODE.test(s) ? s : null;
+  const normalizedPostCode = (typeof postCode === 'string' ? postCode : '').replace(/\s+/g, '').toUpperCase();
+  return EIRCODE.test(normalizedPostCode) ? normalizedPostCode : null;
 }
 
 const validPoint = point => point && Number.isFinite(point.lat) && Math.abs(point.lat) <= 90
@@ -92,12 +92,12 @@ export async function geocode(query, apiKey, options) {
     + `?components=country:IE&address=${encodeURIComponent(eircode)}&key=${encodeURIComponent(apiKey)}`;
   const data = await request(url, 'json', options);
   if (!data) return null;
-  const loc = data.results[0]?.geometry?.location;
-  if (!validPoint(loc)) {
+  const location = data.results[0]?.geometry?.location;
+  if (!validPoint(location)) {
     console.warn('[maps] UNAVAILABLE', 'NO_RESULT');
     return null;
   }
-  return { lat: loc.lat, lng: loc.lng };
+  return { lat: location.lat, lng: location.lng };
 }
 
 /** Nearest approximate Eircode; three query variants, never retry provider failure. */
@@ -124,13 +124,13 @@ export async function reverseGeocode(point, apiKey, options) {
       if (eircode && validPoint(location)) candidates.push({ eircode, distance: haversineKm(point, location) });
     }
   }
-  return candidates.sort((a, b) => a.distance - b.distance)[0]?.eircode ?? fallback;
+  return candidates.sort((firstCandidate, secondCandidate) => firstCandidate.distance - secondCandidate.distance)[0]?.eircode ?? fallback;
 }
 
 /** Great-circle distance in km — one formula, no library needed. */
 export function haversineKm(a, b) {
   const R = 6371;
-  const toRad = (d) => (d * Math.PI) / 180;
+  const toRad = (degrees) => (degrees * Math.PI) / 180;
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2

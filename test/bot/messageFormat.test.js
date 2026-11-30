@@ -40,7 +40,7 @@ test('result rows are readable text with a gap, not a sideways-scrolling code bl
 test('reschedule pages use the spaced format and stay within the Discord limit', () => {
   const views = createRescheduleViews({ now: () => 1000 });
   const actor = { user: { id: 'owner' }, guildId: 'guild', channelId: 'channel', createdTimestamp: 1000 };
-  const lines = Array.from({ length: 40 }, (_, i) => `${String(100000000 + i)}   ⏭️ SKIP (PENDING) — ${'reason '.repeat(12)}`);
+  const lines = Array.from({ length: 40 }, (_, rowIndex) => `${String(100000000 + rowIndex)}   ⏭️ SKIP (PENDING) — ${'reason '.repeat(12)}`);
   const payload = views.open({ summary: SUMMARY, parcel: { rescheduleResults: { version: 1, lines } } }, actor);
   assert.match(payload.content, /^🔎 \*\*Dry run/);
   assert.match(payload.content, /📄 Сторінка 1\/\d+/);
@@ -58,7 +58,7 @@ test('plain command replies are spaced, and fall back to the compact block when 
     buildParcelEmbed: () => assert.fail('not a find'), acknowledgeResult: async () => {}, getResult: async () => result });
   const base = { commandName: 'reschedule', user: { id: 'owner' }, guildId: 'guild', channelId: 'channel',
     memberPermissions: { has: () => true }, options: { getSubcommand: () => 'all', getBoolean: () => true },
-    isChatInputCommand: () => true, isButton: () => false, deferReply: async () => {}, editReply: async p => { payload = p; } };
+    isChatInputCommand: () => true, isButton: () => false, deferReply: async () => {}, editReply: async requestPayload => { payload = requestPayload; } };
 
   result = { id: 'r1', command: 'reschedule', status: 'done', summary: 'Готово — Змінено: 1 | Пропущено: 0 | Перевірка: 0 | Помилки: 0',
     details: '123456789   ✅ CHANGE_DATE (PENDING) — CAD today; parcel remains in depot' };
@@ -92,7 +92,7 @@ test('final report keeps only non-zero groups, with emoji and parcels grouped by
 });
 
 test('a long report is split at line breaks into Discord-sized messages', () => {
-  const text = Array.from({ length: 300 }, (_, i) => `**${100000000 + i}** · PENDING`).join('\n');
+  const text = Array.from({ length: 300 }, (_, rowIndex) => `**${100000000 + rowIndex}** · PENDING`).join('\n');
   const parts = messageFormat.splitMessage(text);
   assert.ok(parts.length > 1 && parts.every(part => part.length <= 2000));
   assert.equal(parts.join('\n'), text);

@@ -19,9 +19,9 @@ export async function processLabelBatch({
 }) {
   const results = [];
 
-  for (let i = 0; i < photos.length; i++) {
-    const photo = photos[i];
-    const step = (state, entry) => onProgress?.(i + 1, photos.length, state, entry);
+  for (let photoIndex = 0; photoIndex < photos.length; photoIndex++) {
+    const photo = photos[photoIndex];
+    const step = (state, entry) => onProgress?.(photoIndex + 1, photos.length, state, entry);
     const done = (entry) => { results.push(entry); step('done', entry); };
 
     try {
@@ -112,16 +112,16 @@ export async function processLabelBatch({
         contested: candidate?.contested ?? false,
         error: null,
       });
-    } catch (err) {
+    } catch (caughtError) {
       // A depot that stopped answering would rename every remaining photo to
       // unknown, so stop and keep what is already filed.
-      if (err.fatal) throw err;
-      const entry = { from: photo.name, to: null, number: null, contested: false, error: safeErrorMessage(err, 'Label processing failed') };
-      if (['uncertain-write', 'aborted', 'unauthenticated', 'permission-denied', 'resource-exhausted', 'unavailable', 'deadline-exceeded', 'request-rejected', 'stale-drive-item', 'name-collision'].includes(err.code)) entry.errorCode = err.code;
+      if (caughtError.fatal) throw caughtError;
+      const entry = { from: photo.name, to: null, number: null, contested: false, error: safeErrorMessage(caughtError, 'Label processing failed') };
+      if (['uncertain-write', 'aborted', 'unauthenticated', 'permission-denied', 'resource-exhausted', 'unavailable', 'deadline-exceeded', 'request-rejected', 'stale-drive-item', 'name-collision'].includes(caughtError.code)) entry.errorCode = caughtError.code;
       done(entry);
-      if (['uncertain-write', 'aborted', 'unauthenticated', 'permission-denied'].includes(err.code)) {
+      if (['uncertain-write', 'aborted', 'unauthenticated', 'permission-denied'].includes(caughtError.code)) {
         // Stop effects, retain confirmed entries, and account for untouched files.
-        for (const pending of photos.slice(i + 1)) results.push({
+        for (const pending of photos.slice(photoIndex + 1)) results.push({
           from: pending.name, to: null, number: null, contested: false,
           error: 'Not processed: batch stopped', errorCode: 'batch-stopped',
         });

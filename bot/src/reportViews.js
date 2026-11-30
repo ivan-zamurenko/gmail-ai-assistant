@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { renderDriverReport, prepareDriverReportMedia, reportDetails, reportFileStem } from './driverReport.js';
 
-const TTL = 14 * 60_000, LIMIT = 16;
+const SESSION_TTL_MS = 14 * 60_000, MAX_SESSIONS = 16;
 async function pdfPayload(parcel, options) {
   const { composeReportPdf } = await import('./reportPdf.js');
   const { AttachmentBuilder } = await import('discord.js');
@@ -20,12 +20,12 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       const data = reportDetails(parcel.report, options);
       if (Buffer.byteLength(JSON.stringify(parcel), 'utf8') > 1024 * 1024) throw new Error('Report too large');
       sweep();
-      while (sessions.size >= LIMIT) drop(sessions.keys().next().value);
+      while (sessions.size >= MAX_SESSIONS) drop(sessions.keys().next().value);
       const id = randomUUID();
       const created = Number.isFinite(interaction.createdTimestamp) ? interaction.createdTimestamp : now();
       const state = { parcel: globalThis.structuredClone(parcel), eircode: options.eircode,
         owner: interaction.user.id, guild: interaction.guildId, channel: interaction.channelId,
-        expires: Math.min(now(), created) + TTL, busy: false, media: null };
+        expires: Math.min(now(), created) + SESSION_TTL_MS, busy: false, media: null };
       sessions.set(id, state);
       state.timer = setTimeout(() => drop(id), Math.max(0, state.expires - now())); state.timer.unref?.();
       const clip = value => value.length > 900 ? `${value.slice(0, 897)}…` : value;

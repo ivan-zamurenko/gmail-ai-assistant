@@ -18,47 +18,47 @@
  */
 
 (() => {
-  const clean = (el) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-  const out = {};
+  const clean = (element) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const inspectionResult = {};
 
-  out.url = window.location.pathname + window.location.search.replace(/=[^&]*/g, '=***');
+  inspectionResult.url = window.location.pathname + window.location.search.replace(/=[^&]*/g, '=***');
 
   // ── Headline: this is where the status lives today ──────────────────────────
-  out.headings = Array.from(document.querySelectorAll('h1, h2, h3')).map((h) => ({
-    tag:  h.tagName,
-    text: clean(h),
+  inspectionResult.headings = Array.from(document.querySelectorAll('h1, h2, h3')).map((heading) => ({
+    tag:  heading.tagName,
+    text: clean(heading),
     // depotScript.js reads h1 b[1] — confirm that still holds.
-    bold: Array.from(h.querySelectorAll('b')).map(clean),
+    bold: Array.from(heading.querySelectorAll('b')).map(clean),
   }));
 
   // ── Two-column tables are how this system shows "Label: value" ──────────────
-  out.tableRows = Array.from(document.querySelectorAll('table tr'))
-    .map((tr) => Array.from(tr.querySelectorAll('th, td')).map(clean))
-    .filter((cells) => cells.some((c) => c))
+  inspectionResult.tableRows = Array.from(document.querySelectorAll('table tr'))
+    .map((tableRow) => Array.from(tableRow.querySelectorAll('th, td')).map(clean))
+    .filter((cells) => cells.some((cellText) => cellText))
     .slice(0, 120);
 
   // ── Definition lists and Bootstrap form rows, in case values live there ─────
-  out.labelled = Array.from(document.querySelectorAll('dt, label, .control-label'))
-    .map((el) => {
-      const holder = el.tagName === 'DT' ? el.nextElementSibling
-                                         : el.parentElement?.nextElementSibling ?? el.parentElement;
-      return { label: clean(el), value: clean(holder) };
+  inspectionResult.labelled = Array.from(document.querySelectorAll('dt, label, .control-label'))
+    .map((labelElement) => {
+      const holder = labelElement.tagName === 'DT' ? labelElement.nextElementSibling
+                                         : labelElement.parentElement?.nextElementSibling ?? labelElement.parentElement;
+      return { label: clean(labelElement), value: clean(holder) };
     })
-    .filter((p) => p.label && p.value)
+    .filter((labelValuePair) => labelValuePair.label && labelValuePair.value)
     .slice(0, 80);
 
   // ── Named inputs: the depot often renders read-only data as filled fields ───
-  out.fields = Array.from(document.querySelectorAll('input[name], select[name], textarea[name]'))
-    .filter((el) => el.type !== 'hidden')
-    .map((el) => ({ name: el.name, type: el.type, value: el.value }))
+  inspectionResult.fields = Array.from(document.querySelectorAll('input[name], select[name], textarea[name]'))
+    .filter((field) => field.type !== 'hidden')
+    .map((field) => ({ name: field.name, type: field.type, value: field.value }))
     .slice(0, 80);
 
   // ── Panels loaded over AJAX (notes work this way) hold the rest ─────────────
-  out.ajaxPanels = Array.from(document.querySelectorAll('script'))
-    .flatMap((s) => Array.from((s.textContent ?? '').matchAll(/\$\(\s*['"]#([\w-]+)['"]\s*\)\s*\.load\s*\(\s*['"]([^'"]+)['"]/g)))
-    .map((m) => ({ target: m[1], url: m[2].replace(/=[^&]*/g, '=***') }));
+  inspectionResult.ajaxPanels = Array.from(document.querySelectorAll('script'))
+    .flatMap((scriptElement) => Array.from((scriptElement.textContent ?? '').matchAll(/\$\(\s*['"]#([\w-]+)['"]\s*\)\s*\.load\s*\(\s*['"]([^'"]+)['"]/g)))
+    .map((loadCallMatch) => ({ target: loadCallMatch[1], url: loadCallMatch[2].replace(/=[^&]*/g, '=***') }));
 
   console.log('=== CONSIGNMENT DETAIL INSPECTION ===');
-  console.log(JSON.stringify(out, null, 2));
+  console.log(JSON.stringify(inspectionResult, null, 2));
   console.log('=== END — copy everything above ===');
 })();

@@ -25,7 +25,7 @@
     "S00-05": {
       "status": "blocked",
       "evidence": ".workflow/evidence/S00-05.json",
-      "block_reason": "\u041f\u043e\u0442\u0440\u0456\u0431\u0435\u043d \u0441\u043f\u0438\u0441\u043e\u043a \u0444\u0430\u0439\u043b\u0456\u0432 \u0456\u0437 Chat: Open Customizations \u2192 Instructions \u0430\u0431\u043e References \u0432\u0456\u0434\u043f\u043e\u0432\u0456\u0434\u0456; \u0432\u043b\u0430\u0441\u043d\u0438\u043a \u043f\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0432 \u043b\u0438\u0448\u0435 \u00ab\u0431\u0435\u0437 \u043f\u043e\u043c\u0438\u043b\u043e\u043a\u00bb, References \u043f\u043e\u0440\u043e\u0436\u043d\u0456, debug-\u043b\u043e\u0433\u0456\u0432 Copilot Chat \u0437\u0430 2026-10-23 \u043d\u0435\u043c\u0430\u0454."
+      "block_reason": "Потрібен список файлів із Chat: Open Customizations → Instructions або References відповіді; власник підтвердив лише «без помилок», References порожні, debug-логів Copilot Chat за 2026-10-23 немає."
     },
     "S01-01": {
       "status": "done",
@@ -120,7 +120,7 @@
     "S04-05": {
       "status": "blocked",
       "evidence": null,
-      "block_reason": "\u0427\u0435\u043a\u0430\u0454 \u0440\u0443\u0447\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0433\u043e\u043d\u0443 \u0432\u043b\u0430\u0441\u043d\u0438\u043a\u0430 \u0432 \u0440\u043e\u0431\u043e\u0447\u0456\u0439 \u043f\u0430\u043f\u0446\u0456 Drive: \u0441\u043f\u0435\u0440\u0448\u0443 Dry run (\u0441\u043a\u0440\u0456\u043d + \u0447\u0438 Drive \u043d\u0435 \u0437\u043c\u0456\u043d\u0438\u0432\u0441\u044f), \u043f\u043e\u0442\u0456\u043c Live \u0437 Cancel."
+      "block_reason": "Чекає ручного прогону власника в робочій папці Drive: спершу Dry run (скрін + чи Drive не змінився), потім Live з Cancel."
     },
     "S05-01": {
       "status": "done",
@@ -306,6 +306,11 @@
       "status": "done",
       "evidence": ".workflow/evidence/S09-20.json",
       "block_reason": null
+    },
+    "S08-05": {
+      "status": "done",
+      "evidence": ".workflow/evidence/S08-05.json",
+      "block_reason": null
     }
   },
   "gates": {
@@ -327,17 +332,17 @@
     "G_CALENDAR": {
       "status": "approved",
       "evidence": "docs/decisions.md#calendar-2026-11-03",
-      "note": "Owner: Europe/Dublin; next working day, no cutoff; exclude public/bank holidays and weekends. Bounded verified 2026\u20132027 calendar; no live authorization."
+      "note": "Owner: Europe/Dublin; next working day, no cutoff; exclude public/bank holidays and weekends. Bounded verified 2026–2027 calendar; no live authorization."
     },
     "G_DRIVE_POLICY": {
       "status": "approved",
       "evidence": "docs/decisions.md#g-drive-policy-2026-11-04--owner-approved",
-      "note": "Irish upload day; contested \u2192 unknown+review; already-named kept only on match; missing date \u2192 error"
+      "note": "Irish upload day; contested → unknown+review; already-named kept only on match; missing date → error"
     },
     "G_AI_PROVIDER": {
       "status": "approved",
       "evidence": "docs/decisions.md#g_ai_provider-2026-11-05--owner-approved",
-      "note": "Local Ollama on owner Mac, 7\u20138B model, $0, no cloud"
+      "note": "Local Ollama on owner Mac, 7–8B model, $0, no cloud"
     },
     "G_PRIVACY": {
       "status": "approved",
@@ -347,22 +352,22 @@
     "G_TEST_ACCOUNTS": {
       "status": "pending",
       "evidence": null,
-      "note": "\u041e\u0442\u0434\u0435\u043b\u044c\u043d\u044b\u0435 test accounts/folders \u0438 depot \u0441\u0442\u0435\u043d\u0434."
+      "note": "Отдельные test accounts/folders и depot стенд."
     },
     "G_RELEASE": {
       "status": "pending",
       "evidence": null,
-      "note": "\u041f\u0438\u043b\u043e\u0442, \u043a\u0430\u043d\u0430\u043b \u0432\u044b\u043f\u0443\u0441\u043a\u0430, \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u0438 rollback."
+      "note": "Пилот, канал выпуска, остановка и rollback."
     },
     "G_GIT": {
       "status": "approved",
       "evidence": "AGENTS.md; docs/decisions.md LOCAL-2026-10-23",
-      "note": "Commit/push \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0438\u0445 \u0437\u043c\u0456\u043d \u0443 codex; \u0431\u0435\u0437 merge main, \u0431\u0435\u0437 \u0447\u0443\u0436\u0438\u0445 \u043d\u0435\u0437\u0430\u043a\u043e\u043c\u0456\u0447\u0435\u043d\u0438\u0445 \u0437\u043c\u0456\u043d."
+      "note": "Commit/push погоджених змін у codex; без merge main, без чужих незакомічених змін."
     },
     "G_DISCORD_ACCESS": {
       "status": "pending",
       "evidence": null,
-      "note": "\u041a\u043e\u043d\u043a\u0440\u0435\u0442\u043d\u044b\u0439 test guild/Firebase project/executor, permissions register/start/rules, \u0440\u0430\u0437\u0440\u0435\u0448\u0451\u043d\u043d\u044b\u0435 \u043f\u043e\u043b\u044f Discord \u0438 operational scope."
+      "note": "Конкретный test guild/Firebase project/executor, permissions register/start/rules, разрешённые поля Discord и operational scope."
     },
     "G_DISCORD_MODES": {
       "status": "approved",

@@ -30,7 +30,7 @@ function scanFacts(scans) {
   if (!Array.isArray(scans) || !scans.length || scans.length > 1000 || scans.some(scan => !validScan(scan))) return null;
   const projected = scans.map(({ parcel, type, date, time }) => ({ parcel, type, date, time }));
   // Stable source references despite provider row order; no inferred latest status.
-  projected.sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : JSON.stringify(a) > JSON.stringify(b) ? 1 : 0);
+  projected.sort((leftFact, rightFact) => JSON.stringify(leftFact) < JSON.stringify(rightFact) ? -1 : JSON.stringify(leftFact) > JSON.stringify(rightFact) ? 1 : 0);
   return projected.map((scan, index) => ({ id: `scan-${index + 1}`, source: 'scanning_history', ...scan }));
 }
 

@@ -47,10 +47,10 @@ export function createTodoService({ db, serverTimestamp, randomId, now = Date.no
 
   async function listTodos(userId) {
     checkUser(userId);
-    const snap = await collection().where('userId', '==', userId).limit(MAX_ITEMS + 1).get();
-    const rows = snap.docs.slice(0, MAX_ITEMS).map(doc => project(doc, userId));
-    rows.sort((a, b) => (a.createdAt ?? Infinity) - (b.createdAt ?? Infinity) || a.id.localeCompare(b.id));
-    if (snap.docs.length > MAX_ITEMS) Object.defineProperty(rows, 'hasMore', { value: true });
+    const querySnapshot = await collection().where('userId', '==', userId).limit(MAX_ITEMS + 1).get();
+    const rows = querySnapshot.docs.slice(0, MAX_ITEMS).map(todoSnapshot => project(todoSnapshot, userId));
+    rows.sort((firstTodo, secondTodo) => (firstTodo.createdAt ?? Infinity) - (secondTodo.createdAt ?? Infinity) || firstTodo.id.localeCompare(secondTodo.id));
+    if (querySnapshot.docs.length > MAX_ITEMS) Object.defineProperty(rows, 'hasMore', { value: true });
     return rows;
   }
 
@@ -79,15 +79,15 @@ export function createTodoService({ db, serverTimestamp, randomId, now = Date.no
     if (!view || now() - view.at >= SNAPSHOT_MS) fail('todo-relist');
     const selected = view.rows[number - 1];
     if (!selected) return null;
-    const ref = collection().doc(selected.id);
-    return db.runTransaction(async tx => {
-      const current = await tx.get(ref);
+    const todoReference = collection().doc(selected.id);
+    return db.runTransaction(async transaction => {
+      const current = await transaction.get(todoReference);
       if (!current.exists) fail('todo-relist');
       const data = current.data();
       if (data.userId !== userId) fail('todo-relist');
       const todo = project(current, userId);
       if (fingerprint(todo) !== selected.fingerprint) fail('todo-relist');
-      if (!data.done) tx.update(ref, { done: true, doneAt: serverTimestamp() });
+      if (!data.done) transaction.update(todoReference, { done: true, doneAt: serverTimestamp() });
       return todo;
     });
   }
@@ -99,13 +99,13 @@ export function createTodoService({ db, serverTimestamp, randomId, now = Date.no
     let failed = 0;
     for (const todo of todos.filter(item => item.done)) {
       try {
-        const deleted = await db.runTransaction(async tx => {
-          const ref = collection().doc(todo.id);
-          const snap = await tx.get(ref);
-          if (!snap.exists) return false;
-          const current = snap.data();
+        const deleted = await db.runTransaction(async transaction => {
+          const todoReference = collection().doc(todo.id);
+          const todoSnapshot = await transaction.get(todoReference);
+          if (!todoSnapshot.exists) return false;
+          const current = todoSnapshot.data();
           if (current.userId !== userId || current.done !== true) return false;
-          tx.delete(ref);
+          transaction.delete(todoReference);
           return true;
         });
         if (deleted) removed++;

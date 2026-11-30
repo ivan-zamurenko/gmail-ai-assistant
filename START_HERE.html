@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 131 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 132 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">README.md<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-20 driver archive implemented/registered — 2026-11-30<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S08-05 complete — 2026-11-30<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -109,28 +109,29 @@
 <a class="nav" href="#doc-106" data-target="doc-106">S08-02 — Собирать чистый релизный артефакт<small>roadmap/tasks/S08-02.md</small></a>
 <a class="nav" href="#doc-107" data-target="doc-107">S08-03 — Провести ограниченный межсервисный пилот<small>roadmap/tasks/S08-03.md</small></a>
 <a class="nav" href="#doc-108" data-target="doc-108">S08-04 — Подготовить допуск, остановку и rollback релиза<small>roadmap/tasks/S08-04.md</small></a>
-<a class="nav" href="#doc-109" data-target="doc-109">S09-01 — Зафиксировать совместимость bot/extension queue контракта<small>roadmap/tasks/S09-01.md</small></a>
-<a class="nav" href="#doc-110" data-target="doc-110">S09-02 — Проверить доступ и параметры Discord-команд<small>roadmap/tasks/S09-02.md</small></a>
-<a class="nav" href="#doc-111" data-target="doc-111">S09-03 — Проверить Firestore rules на локальном Emulator<small>roadmap/tasks/S09-03.md</small></a>
-<a class="nav" href="#doc-112" data-target="doc-112">S09-04 — Сохранить результат при сбое доставки Discord reply<small>roadmap/tasks/S09-04.md</small></a>
-<a class="nav" href="#doc-113" data-target="doc-113">S09-05 — Проверить listener lifecycle и границу runtime messages<small>roadmap/tasks/S09-05.md</small></a>
-<a class="nav" href="#doc-114" data-target="doc-114">S09-06 — Проверить карточки find, историю и минимизацию данных<small>roadmap/tasks/S09-06.md</small></a>
-<a class="nav" href="#doc-115" data-target="doc-115">S09-07 — Изолировать optional Maps от основного ответа find<small>roadmap/tasks/S09-07.md</small></a>
-<a class="nav" href="#doc-116" data-target="doc-116">S09-08 — Проверить изоляцию и устойчивость личного todo<small>roadmap/tasks/S09-08.md</small></a>
-<a class="nav" href="#doc-117" data-target="doc-117">S09-09 — Связать Discord CAD с общей проверкой preview/apply<small>roadmap/tasks/S09-09.md</small></a>
-<a class="nav" href="#doc-118" data-target="doc-118">S09-10 — Перевірити й укріпити наявний режим parcel<small>roadmap/tasks/S09-10.md</small></a>
-<a class="nav" href="#doc-119" data-target="doc-119">S09-11 — Перевірити й укріпити наявний режим barcodes<small>roadmap/tasks/S09-11.md</small></a>
-<a class="nav" href="#doc-120" data-target="doc-120">S09-12 — Провести разрешённый пилот существующего бота<small>roadmap/tasks/S09-12.md</small></a>
-<a class="nav" href="#doc-121" data-target="doc-121">S09-13 — Короткий driver report для повторної доставки в Discord<small>roadmap/tasks/S09-13.md</small></a>
-<a class="nav" href="#doc-122" data-target="doc-122">S09-14 — Report: ручний Eircode, навігація та карта<small>roadmap/tasks/S09-14.md</small></a>
-<a class="nav" href="#doc-123" data-target="doc-123">S09-15 — WhatsApp-ready report<small>roadmap/tasks/S09-15.md</small></a>
-<a class="nav" href="#doc-124" data-target="doc-124">S09-16 — Auto-delete all bot replies<small>roadmap/tasks/S09-16.md</small></a>
-<a class="nav" href="#doc-125" data-target="doc-125">S09-17 — Two-button WhatsApp export<small>roadmap/tasks/S09-17.md</small></a>
-<a class="nav" href="#doc-126" data-target="doc-126">S09-18 — Discord Web copy buttons<small>roadmap/tasks/S09-18.md</small></a>
-<a class="nav" href="#doc-127" data-target="doc-127">S09-19 — Dual-format driver report<small>roadmap/tasks/S09-19.md</small></a>
-<a class="nav" href="#doc-128" data-target="doc-128">S09-20 — Daily driver assignments<small>roadmap/tasks/S09-20.md</small></a>
-<a class="nav" href="#doc-129" data-target="doc-129">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-130" data-target="doc-130">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-109" data-target="doc-109">S08-05 — Змістовні назви змінних<small>roadmap/tasks/S08-05.md</small></a>
+<a class="nav" href="#doc-110" data-target="doc-110">S09-01 — Зафиксировать совместимость bot/extension queue контракта<small>roadmap/tasks/S09-01.md</small></a>
+<a class="nav" href="#doc-111" data-target="doc-111">S09-02 — Проверить доступ и параметры Discord-команд<small>roadmap/tasks/S09-02.md</small></a>
+<a class="nav" href="#doc-112" data-target="doc-112">S09-03 — Проверить Firestore rules на локальном Emulator<small>roadmap/tasks/S09-03.md</small></a>
+<a class="nav" href="#doc-113" data-target="doc-113">S09-04 — Сохранить результат при сбое доставки Discord reply<small>roadmap/tasks/S09-04.md</small></a>
+<a class="nav" href="#doc-114" data-target="doc-114">S09-05 — Проверить listener lifecycle и границу runtime messages<small>roadmap/tasks/S09-05.md</small></a>
+<a class="nav" href="#doc-115" data-target="doc-115">S09-06 — Проверить карточки find, историю и минимизацию данных<small>roadmap/tasks/S09-06.md</small></a>
+<a class="nav" href="#doc-116" data-target="doc-116">S09-07 — Изолировать optional Maps от основного ответа find<small>roadmap/tasks/S09-07.md</small></a>
+<a class="nav" href="#doc-117" data-target="doc-117">S09-08 — Проверить изоляцию и устойчивость личного todo<small>roadmap/tasks/S09-08.md</small></a>
+<a class="nav" href="#doc-118" data-target="doc-118">S09-09 — Связать Discord CAD с общей проверкой preview/apply<small>roadmap/tasks/S09-09.md</small></a>
+<a class="nav" href="#doc-119" data-target="doc-119">S09-10 — Перевірити й укріпити наявний режим parcel<small>roadmap/tasks/S09-10.md</small></a>
+<a class="nav" href="#doc-120" data-target="doc-120">S09-11 — Перевірити й укріпити наявний режим barcodes<small>roadmap/tasks/S09-11.md</small></a>
+<a class="nav" href="#doc-121" data-target="doc-121">S09-12 — Провести разрешённый пилот существующего бота<small>roadmap/tasks/S09-12.md</small></a>
+<a class="nav" href="#doc-122" data-target="doc-122">S09-13 — Короткий driver report для повторної доставки в Discord<small>roadmap/tasks/S09-13.md</small></a>
+<a class="nav" href="#doc-123" data-target="doc-123">S09-14 — Report: ручний Eircode, навігація та карта<small>roadmap/tasks/S09-14.md</small></a>
+<a class="nav" href="#doc-124" data-target="doc-124">S09-15 — WhatsApp-ready report<small>roadmap/tasks/S09-15.md</small></a>
+<a class="nav" href="#doc-125" data-target="doc-125">S09-16 — Auto-delete all bot replies<small>roadmap/tasks/S09-16.md</small></a>
+<a class="nav" href="#doc-126" data-target="doc-126">S09-17 — Two-button WhatsApp export<small>roadmap/tasks/S09-17.md</small></a>
+<a class="nav" href="#doc-127" data-target="doc-127">S09-18 — Discord Web copy buttons<small>roadmap/tasks/S09-18.md</small></a>
+<a class="nav" href="#doc-128" data-target="doc-128">S09-19 — Dual-format driver report<small>roadmap/tasks/S09-19.md</small></a>
+<a class="nav" href="#doc-129" data-target="doc-129">S09-20 — Daily driver assignments<small>roadmap/tasks/S09-20.md</small></a>
+<a class="nav" href="#doc-130" data-target="doc-130">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-131" data-target="doc-131">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -1304,9 +1305,14 @@ and a14min author/guild/channel-bound confirmation; intervening DB changes refus
 Driver codes appear only in the private report picker, based on selected scan event.
 DB: bot/data/drivers-&lt;guild&gt;.sqlite, one rolling .backup, ignored by Git. Keep an
 independent machine backup. Required runtime SQLite CLI at /usr/bin/sqlite3.
-Rollout: update extension to6.3.0.118, register current command set, restart bot;
+Rollout: update extension to6.3.0.120, register current command set, restart bot;
 then owner /drivers sync and /drivers list, verify exact-date report lookup.
 No automatic schedule or WhatsApp sending is introduced.
+
+Drivers Routes source is HTML ISO-8859-1 with a separate header table and one-row tables.
+Use the actual same-origin target link (or the open Drivers Routes URL), including its own UID.
+Route codes may contain letters; driver codes may contain dots. Menu count is not a roster total.
+If no unique direct link exists, open Drivers Routes on the work PC before sync.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -2165,7 +2171,27 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-20 driver archive implemented/registered — 2026-11-30</h1><pre class="markdown"># S09-20 driver archive implemented/registered — 2026-11-30
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S08-05 complete — 2026-11-30</h1><pre class="markdown"># S08-05 complete — 2026-11-30
+
+root/integrator; no active writer. Root1.1.96/bot0.3.8/ext6.3.0.120.
+783 contextual variable renames in115 authored code files; binding/AST equivalence checked.
+304/304 tests, lint/build,38tooling,62tasks/132docs PASS. Independent reviewers accepted.
+S09-20 source fix committed separately84ac7cc; live import/PC rollout untested.
+Next: owner installs extension120 and checks /drivers sync; naming commit/push pending.
+Evidence .workflow/evidence/S08-05.json.
+
+---
+
+# S09-20 source correction verified — 2026-11-30
+
+root/integrator; source fix complete. Full304/304; versions root1.1.95/bot0.3.7/ext119.
+GET target URL, ISO decoding, separate tables, alphanumeric routes/dotted codes.
+All63 observed rows retained; menu51 is not a completeness count. Live import untested.
+Next owner-approved whole-code naming review; root sole writer.
+
+---
+
+# S09-20 driver archive implemented/registered — 2026-11-30
 
 root / integrator; no active writer. Root1.1.94/bot0.3.6/ext6.3.0.118.
 Same-origin bounded Drivers Routes GET, dated depot/route/code SQLite archive,
@@ -3497,6 +3523,11 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-11-30 root — S09-20 owner-approved driver archive/GET implementation: storage/source/views each RED0/1 before module, then focused22/22 and full303/303 lint/build PASS. Single SQLite table, conflict confirmation, backup, versioned queue snapshot, exact historical private report lookup. No live GET/registration performed yet; review and deployment next.
 - 2026-11-30 root — S09-20 completed/registered:303/303 lint/build and38tooling PASS; review ACCEPT, minor path/date fixes applied.8 guild commands registered, bot0.3.6 fresh ready. Ext118 and real source GET/import remain owner smoke; safe source errors prevent writes.
+
+- 2026-11-30 root — S09-20 raw source diagnosis: confirmed GET ISO-8859-1 and64 one-row tables including1header; menu count51 differs from63data rows. Implemented/tested target-link UID, charset and split-table handling (304/304 lint/build); awaiting safe occupancy counts before release. No customer/session data retained.
+- 2026-11-30 root — implemented/verified S09-20 source follow-up: exact GET link, charset, split tables; all63 observed routes including letters and dotted driver codes. Full304/304; live import pending. Next naming review.
+- 2026-11-30 root — S08-05 implemented:783 contextual binding renames across runtime/tests/tooling/snippets, AST/binding equality verified including reader inline script. Reviewers checked injected boundaries and naming. Full gates next.
+- 2026-11-30 root — S08-05 verified/done:783 renames/115files,304tests/lint/build/38tooling/62tasks/132docs PASS; external keys and34 injected boundaries preserved. Versions1.1.96/0.3.8/120. Next scoped commit/push, work-PC smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5061,6 +5092,12 @@ of unassignment, so rows are not deleted. Changed drivers require private confir
 no timeshift inference: one assignment per day, label Assigned driver, not Delivered by.
 Private /report picker only; forwarded PDF/image/text unchanged. Missing exact match
 stays unknown. First real source smoke is pending; screenshot is not a DOM fixture.
+
+## Meaningful variable names — 2026-11-30
+
+Owner requested a whole-code naming review. Use domain-specific names such as response, depotResult, scanRow and taskSnapshot, including diagnostic snippets. Preserve external field keys and established coordinate notation where clear. Rename bindings without business-rule changes.
+
+Drivers Routes source follow-up: owner diagnostics confirm63 unique rows, including9 alphanumeric route codes and3 dotted driver codes. Menu51 is not an assignment total. Decode ISO-8859-1, parse separate row tables and use the observed same-origin target URL; do not synthesize its UID.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7474,6 +7511,12 @@ fixture shape is synthetic, not captured live depot HTML. Handler tests protect 
 access, conflict author checks, save/deliver/ACK order, local-only recovery and private
 historical event lookup. Executor tests protect snapshot version and origin ambiguity.
 Live source DOM/count labels, deployment and work-PC update remain explicit boundaries.
+
+### Naming-only maintenance — S08-05
+Existing304 functional/tooling regressions characterize behavior before/after binding renames.
+A temporary espree/eslint-scope audit compared normalized ASTs and resolved binding identity,
+preserving external property keys; embedded reader JavaScript was checked separately.
+This is offline equivalence evidence, not a live browser/depot smoke test.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -11607,7 +11650,34 @@ Rollback включает совместимость bot/extension/schema/rules 
 
 Отчёты KIT и аудиты исходных ZIP сохраняются как исторические свидетельства. Новые фактические проверки этой карточки записывать в собственный evidence; не переписывать исторический VALIDATION.md результатами приложения.
 </pre></article>
-<article id="doc-109" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-01.md">roadmap/tasks/S09-01.md</a></p><h1>S09-01 — Зафиксировать совместимость bot/extension queue контракта</h1><pre class="markdown"># S09-01 — Зафиксировать совместимость bot/extension queue контракта
+<article id="doc-109" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S08-05.md">roadmap/tasks/S08-05.md</a></p><h1>S08-05 — Змістовні назви змінних</h1><pre class="markdown"># S08-05 — Змістовні назви змінних
+
+Власник доручив 2026-11-30 переглянути весь власний код і замінити неясні назви.
+Залежність: S09-20. Root — integrator/sole writer; reviewers read-only.
+
+## Обсяг
+
+src/, bot/src/, shared/, test/, tools/, snippets/, build.js, eslint.config.js.
+Dependencies, generated bundles and historical checks remain excluded; regenerate reader/build outputs.
+
+## Критерії приймання
+
+1. Переглянуто authored runtime, tests, tooling and manual snippets; terse semantic names replaced.
+2. Scope-aware rename preserves binding identity and object/JSON/API keys.
+3. No business-rule, permission, session, queue or storage contract changes.
+4. Existing regressions, lint/build, tooling/docs checks pass; injected code remains self-contained.
+5. Versions, evidence, scoped commit/push and remaining live boundaries recorded.
+
+## Перевірки
+
+Existing functional tests characterize behavior before/after. No artificial RED for pure rename.
+AST normalization compares syntax and resolved bindings, excluding renamed lexical identifiers.
+Run npm run lint, npm test, npm run build, git diff --check,
+node tools/roadmap.mjs validate, node tools/check-docs.mjs and rebuild offline reader.
+
+Evidence: `.workflow/evidence/S08-05.json`. No live service action implied by naming scope.
+</pre></article>
+<article id="doc-110" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-01.md">roadmap/tasks/S09-01.md</a></p><h1>S09-01 — Зафиксировать совместимость bot/extension queue контракта</h1><pre class="markdown"># S09-01 — Зафиксировать совместимость bot/extension queue контракта
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -11698,7 +11768,7 @@ test(queue): [S09-01] protect shared task vocabulary
 
 Evidence: `.workflow/evidence/S09-01.json`. Обновить существующие CURRENT/state. SHA собственного создаваемого коммита не вписывать в него же; показать после выполнения или в следующем checkpoint. Не начинать непорученный live/optional этап после GREEN.
 </pre></article>
-<article id="doc-110" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-02.md">roadmap/tasks/S09-02.md</a></p><h1>S09-02 — Проверить доступ и параметры Discord-команд</h1><pre class="markdown"># S09-02 — Проверить доступ и параметры Discord-команд
+<article id="doc-111" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-02.md">roadmap/tasks/S09-02.md</a></p><h1>S09-02 — Проверить доступ и параметры Discord-команд</h1><pre class="markdown"># S09-02 — Проверить доступ и параметры Discord-команд
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -11786,7 +11856,7 @@ test(discord): [S09-02] enforce command admission
 
 Evidence: `.workflow/evidence/S09-02.json`. Обновить существующие CURRENT/state. SHA собственного создаваемого коммита не вписывать в него же; показать после выполнения или в следующем checkpoint. Не начинать непорученный live/optional этап после GREEN.
 </pre></article>
-<article id="doc-111" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-03.md">roadmap/tasks/S09-03.md</a></p><h1>S09-03 — Проверить Firestore rules на локальном Emulator</h1><pre class="markdown"># S09-03 — Проверить Firestore rules на локальном Emulator
+<article id="doc-112" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-03.md">roadmap/tasks/S09-03.md</a></p><h1>S09-03 — Проверить Firestore rules на локальном Emulator</h1><pre class="markdown"># S09-03 — Проверить Firestore rules на локальном Emulator
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -11875,7 +11945,7 @@ test(firestore): [S09-03] verify executor access rules
 
 Evidence: `.workflow/evidence/S09-03.json`. Обновить существующие CURRENT/state. SHA собственного создаваемого коммита не вписывать в него же; показать после выполнения или в следующем checkpoint. Не начинать непорученный live/optional этап после GREEN.
 </pre></article>
-<article id="doc-112" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-04.md">roadmap/tasks/S09-04.md</a></p><h1>S09-04 — Сохранить результат при сбое доставки Discord reply</h1><pre class="markdown"># S09-04 — Сохранить результат при сбое доставки Discord reply
+<article id="doc-113" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-04.md">roadmap/tasks/S09-04.md</a></p><h1>S09-04 — Сохранить результат при сбое доставки Discord reply</h1><pre class="markdown"># S09-04 — Сохранить результат при сбое доставки Discord reply
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -11976,7 +12046,7 @@ tests. Runtime schema2/rules/extension не змінені, metadata additive bo
 cleanup після restart. Batch/multiple list buttons — озвучений engineering
 default після optional UX запиту, не окремий запис про згоду власника.
 </pre></article>
-<article id="doc-113" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-05.md">roadmap/tasks/S09-05.md</a></p><h1>S09-05 — Проверить listener lifecycle и границу runtime messages</h1><pre class="markdown"># S09-05 — Проверить listener lifecycle и границу runtime messages
+<article id="doc-114" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-05.md">roadmap/tasks/S09-05.md</a></p><h1>S09-05 — Проверить listener lifecycle и границу runtime messages</h1><pre class="markdown"># S09-05 — Проверить listener lifecycle и границу runtime messages
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12064,7 +12134,7 @@ fix(queue): [S09-05] guard listener lifecycle and sender
 
 Evidence: `.workflow/evidence/S09-05.json`. Обновить существующие CURRENT/state. SHA собственного создаваемого коммита не вписывать в него же; показать после выполнения или в следующем checkpoint. Не начинать непорученный live/optional этап после GREEN.
 </pre></article>
-<article id="doc-114" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-06.md">roadmap/tasks/S09-06.md</a></p><h1>S09-06 — Проверить карточки find, историю и минимизацию данных</h1><pre class="markdown"># S09-06 — Проверить карточки find, историю и минимизацию данных
+<article id="doc-115" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-06.md">roadmap/tasks/S09-06.md</a></p><h1>S09-06 — Проверить карточки find, историю и минимизацию данных</h1><pre class="markdown"># S09-06 — Проверить карточки find, историю и минимизацию данных
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12161,7 +12231,7 @@ fix(discord): [S09-06] validate parcel information cards
 
 Evidence: `.workflow/evidence/S09-06.json`. Обновить существующие CURRENT/state. SHA собственного создаваемого коммита не вписывать в него же; показать после выполнения или в следующем checkpoint. Не начинать непорученный live/optional этап после GREEN.
 </pre></article>
-<article id="doc-115" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-07.md">roadmap/tasks/S09-07.md</a></p><h1>S09-07 — Изолировать optional Maps от основного ответа find</h1><pre class="markdown"># S09-07 — Изолировать optional Maps от основного ответа find
+<article id="doc-116" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-07.md">roadmap/tasks/S09-07.md</a></p><h1>S09-07 — Изолировать optional Maps от основного ответа find</h1><pre class="markdown"># S09-07 — Изолировать optional Maps от основного ответа find
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12256,7 +12326,7 @@ request+body deadline, one attempt, максимум5 запитів на кар
 .workflow/evidence/S09-07.json. Оновлення візуального оформлення /find збережено.
 Реальні API/Discord/browser не запускалися; runtime activation pending.
 </pre></article>
-<article id="doc-116" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-08.md">roadmap/tasks/S09-08.md</a></p><h1>S09-08 — Проверить изоляцию и устойчивость личного todo</h1><pre class="markdown"># S09-08 — Проверить изоляцию и устойчивость личного todo
+<article id="doc-117" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-08.md">roadmap/tasks/S09-08.md</a></p><h1>S09-08 — Проверить изоляцию и устойчивость личного todo</h1><pre class="markdown"># S09-08 — Проверить изоляцию и устойчивость личного todo
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12341,7 +12411,7 @@ test(discord): [S09-08] protect personal todo operations
 
 Evidence: `.workflow/evidence/S09-08.json`. Обновить существующие CURRENT/state. SHA собственного создаваемого коммита не вписывать в него же; показать после выполнения или в следующем checkpoint. Не начинать непорученный live/optional этап после GREEN.
 </pre></article>
-<article id="doc-117" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-09.md">roadmap/tasks/S09-09.md</a></p><h1>S09-09 — Связать Discord CAD с общей проверкой preview/apply</h1><pre class="markdown"># S09-09 — Связать Discord CAD с общей проверкой preview/apply
+<article id="doc-118" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-09.md">roadmap/tasks/S09-09.md</a></p><h1>S09-09 — Связать Discord CAD с общей проверкой preview/apply</h1><pre class="markdown"># S09-09 — Связать Discord CAD с общей проверкой preview/apply
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12440,7 +12510,7 @@ Evidence: `.workflow/evidence/S09-09.json`. Обновить существую�
 а зайнята вкладка зупиняє live без переходу на іншу. Чутливість доведено контрольованою
 мутацією `WRONG_PAGE`. Відповідність критеріїв тестам — у `docs/discord-bot.md` (S09-09).
 </pre></article>
-<article id="doc-118" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-10.md">roadmap/tasks/S09-10.md</a></p><h1>S09-10 — Перевірити й укріпити наявний режим parcel</h1><pre class="markdown"># S09-10 — Перевірити й укріпити наявний режим parcel
+<article id="doc-119" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-10.md">roadmap/tasks/S09-10.md</a></p><h1>S09-10 — Перевірити й укріпити наявний режим parcel</h1><pre class="markdown"># S09-10 — Перевірити й укріпити наявний режим parcel
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12538,7 +12608,7 @@ G_DISCORD_MODES погоджено. Тест у `test/queue/executor.test.js` (�
 depotMain. Критерії 3 і 5 закрито раніше (S03-03…S03-05, S09-04); previewId не
 вводиться через рішення про єдине підтвердження `dry_run:false`.
 </pre></article>
-<article id="doc-119" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-11.md">roadmap/tasks/S09-11.md</a></p><h1>S09-11 — Перевірити й укріпити наявний режим barcodes</h1><pre class="markdown"># S09-11 — Перевірити й укріпити наявний режим barcodes
+<article id="doc-120" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-11.md">roadmap/tasks/S09-11.md</a></p><h1>S09-11 — Перевірити й укріпити наявний режим barcodes</h1><pre class="markdown"># S09-11 — Перевірити й укріпити наявний режим barcodes
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12633,7 +12703,7 @@ Evidence: `.workflow/evidence/S09-11.json`. Обновить существую�
 
 Критерії закриті попередніми картками; відповідність — `docs/discord-bot.md` (S09-11). Без змін коду й нових тестів (рішення власника економити тести).
 </pre></article>
-<article id="doc-120" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-12.md">roadmap/tasks/S09-12.md</a></p><h1>S09-12 — Провести разрешённый пилот существующего бота</h1><pre class="markdown"># S09-12 — Провести разрешённый пилот существующего бота
+<article id="doc-121" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-12.md">roadmap/tasks/S09-12.md</a></p><h1>S09-12 — Провести разрешённый пилот существующего бота</h1><pre class="markdown"># S09-12 — Провести разрешённый пилот существующего бота
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](../../docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -12719,7 +12789,7 @@ test(discord): [S09-12] record authorized bot pilot
 
 Evidence: `.workflow/evidence/S09-12.json`. Обновить существующие CURRENT/state. SHA собственного создаваемого коммита не вписывать в него же; показать после выполнения или в следующем checkpoint. Не начинать непорученный live/optional этап после GREEN.
 </pre></article>
-<article id="doc-121" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-13.md">roadmap/tasks/S09-13.md</a></p><h1>S09-13 — Короткий driver report для повторної доставки в Discord</h1><pre class="markdown"># S09-13 — Короткий driver report для повторної доставки в Discord
+<article id="doc-122" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-13.md">roadmap/tasks/S09-13.md</a></p><h1>S09-13 — Короткий driver report для повторної доставки в Discord</h1><pre class="markdown"># S09-13 — Короткий driver report для повторної доставки в Discord
 
 &gt; Канал відповіді уточнено власником 2026-10-26: чат групи Discord, не DM.
 &gt; Зберегти чинну приватну (ephemeral) видимість; це не дозвіл показувати PII
@@ -12879,7 +12949,7 @@ Callbacks/recovery preserve Admin/requester/guild/24h boundaries. `/find` stays
 full operational card. See queue-contract for wire shape and evidence/S09-13.json
 for exact test/live boundaries. Registration and runtime activation are separate.
 </pre></article>
-<article id="doc-122" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-14.md">roadmap/tasks/S09-14.md</a></p><h1>S09-14 — Report: ручний Eircode, навігація та карта</h1><pre class="markdown"># S09-14 — Report: ручний Eircode, навігація та карта
+<article id="doc-123" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-14.md">roadmap/tasks/S09-14.md</a></p><h1>S09-14 — Report: ручний Eircode, навігація та карта</h1><pre class="markdown"># S09-14 — Report: ручний Eircode, навігація та карта
 
 Owner approved REPORT-DESTINATION-2026-11-03. Role: discord_owner; root integrates.
 Depends on S09-13 and S09-07. Actual state: `.workflow/state.json`.
@@ -12902,7 +12972,7 @@ An invalid destination response is acknowledged after successful display; rerun 
 
 `.workflow/evidence/S09-14.json`; existing report/commands tests before implementation, then admission/recovery/Maps/todo regressions and full offline gates. Never use real parcel data in fixtures.
 </pre></article>
-<article id="doc-123" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-15.md">roadmap/tasks/S09-15.md</a></p><h1>S09-15 — WhatsApp-ready report</h1><pre class="markdown"># S09-15 — WhatsApp-ready report
+<article id="doc-124" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-15.md">roadmap/tasks/S09-15.md</a></p><h1>S09-15 — WhatsApp-ready report</h1><pre class="markdown"># S09-15 — WhatsApp-ready report
 
 Owner approved on 2026-11-03. discord_owner; root integrator, whatsapp_review read-only.
 Depends S09-14; current status in .workflow/state.json.
@@ -12915,7 +12985,7 @@ Depends S09-14; current status in .workflow/state.json.
 4. Existing selected-event, manual Eircode, access and recovery behavior stays; preserve full long-report export, no address clipping.
 5. Minimal test-first regression, visual synthetic preview, gates/docs/version/journal/commit/push. No WhatsApp API, direct send or clipboard claim. Existing authorized Mac bot restart after checks for owner trial; command schema unchanged.
 </pre></article>
-<article id="doc-124" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-16.md">roadmap/tasks/S09-16.md</a></p><h1>S09-16 — Auto-delete all bot replies</h1><pre class="markdown"># S09-16 — Auto-delete all bot replies
+<article id="doc-125" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-16.md">roadmap/tasks/S09-16.md</a></p><h1>S09-16 — Auto-delete all bot replies</h1><pre class="markdown"># S09-16 — Auto-delete all bot replies
 
 Owner explicitly approved14min from interaction for ephemeral,30min after send for ordinary/DM. discord_owner/root; cleanup_review read-only.
 
@@ -12927,7 +12997,7 @@ Owner explicitly approved14min from interaction for ephemeral,30min after send f
 4. No persisted interaction tokens/content, no historical purge; memory timers best-effort and lost on restart. Existing24h undelivered recovery unchanged; successful delivery is not restored by auto-deletion.
 5. Minimal test-first timers and existing long-job regression; gates, docs, versions, journal, commit/push and authorized Mac restart. No new command/extension/rules change.
 </pre></article>
-<article id="doc-125" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-17.md">roadmap/tasks/S09-17.md</a></p><h1>S09-17 — Two-button WhatsApp export</h1><pre class="markdown"># S09-17 — Two-button WhatsApp export
+<article id="doc-126" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-17.md">roadmap/tasks/S09-17.md</a></p><h1>S09-17 — Two-button WhatsApp export</h1><pre class="markdown"># S09-17 — Two-button WhatsApp export
 
 Owner tested synthetic page and confirmed it works on work-PC WhatsApp Web. discord_owner/root, share_export_review read-only. Depends S09-15.
 
@@ -12939,7 +13009,7 @@ Owner tested synthetic page and confirmed it works on work-PC WhatsApp Web. disc
 4. Export failure cannot remove core report; invalid destination/selection/access/recovery unaffected. Saved local file outlives Discord deletion, explicitly explained.
 5. Minimum regression first, independent review, full gates/version/docs/journal and commit/push; authorized Mac restart. Real report export transfer remains owner smoke check.
 </pre></article>
-<article id="doc-126" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-18.md">roadmap/tasks/S09-18.md</a></p><h1>S09-18 — Discord Web copy buttons</h1><pre class="markdown"># S09-18 — Discord Web copy buttons
+<article id="doc-127" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-18.md">roadmap/tasks/S09-18.md</a></p><h1>S09-18 — Discord Web copy buttons</h1><pre class="markdown"># S09-18 — Discord Web copy buttons
 
 Owner approved extension approach to avoid downloading HTML. extension_owner/root writer; discord_copy_review read-only. Depends S09-15.
 
@@ -12951,7 +13021,7 @@ Owner approved extension approach to avoid downloading HTML. extension_owner/roo
 4. Singleton observer handles current/new/removed/changed rendered rows without duplicate controls or retained history; safe status on failures. Existing depot/runtime guard unchanged.
 5. Minimal synthetic regressions first, IIFE artifact parse, full gates/docs/version/commit/push. Real Discord DOM/CORS/clipboard owner verification after installing updated dist; no claim live browser success.
 </pre></article>
-<article id="doc-127" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-19.md">roadmap/tasks/S09-19.md</a></p><h1>S09-19 — Dual-format driver report</h1><pre class="markdown"># S09-19 — Dual-format driver report
+<article id="doc-128" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-19.md">roadmap/tasks/S09-19.md</a></p><h1>S09-19 — Dual-format driver report</h1><pre class="markdown"># S09-19 — Dual-format driver report
 
 Owner approved 2026-11-29; discord_owner/root sole writer, report_review read-only.
 Depends on S09-15/S09-18; status only in .workflow/state.json.
@@ -12970,7 +13040,7 @@ Depends on S09-15/S09-18; status only in .workflow/state.json.
    full gates/docs/versions/evidence and scoped commit/push. No runtime activation,
    WhatsApp API, send, command registration or live depot operation in this assignment.
 </pre></article>
-<article id="doc-128" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-20.md">roadmap/tasks/S09-20.md</a></p><h1>S09-20 — Daily driver assignments</h1><pre class="markdown"># S09-20 — Daily driver assignments
+<article id="doc-129" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-20.md">roadmap/tasks/S09-20.md</a></p><h1>S09-20 — Daily driver assignments</h1><pre class="markdown"># S09-20 — Daily driver assignments
 Owner approved2026-11-30; root sole writer, report_review read-only.
 
 ## Acceptance
@@ -12984,7 +13054,7 @@ Owner approved2026-11-30; root sole writer, report_review read-only.
 5. Synthetic test-first, proportionate full gates, versions/docs/evidence, review;
    live source smoke and command registration are explicit deployment boundaries.
 </pre></article>
-<article id="doc-129" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-130" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -13053,7 +13123,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-130" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-131" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 
@@ -13064,7 +13134,7 @@ Drive probe також прив’язаний до старого module graph:
 </pre></article></main></div><script>
 'use strict';
 const links=[...document.querySelectorAll('.nav')],articles=[...document.querySelectorAll('article')];
-function select(){let id=location.hash.slice(1);if(!articles.some(x=>x.id===id))id=articles[0].id;for(const a of articles)a.hidden=a.id!==id;for(const a of links){const active=a.dataset.target===id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}}
-function search(){const q=document.getElementById('search').value.trim().toLocaleLowerCase();let count=0;for(const a of links){const article=document.getElementById(a.dataset.target);a.hidden=!!q&&!article.textContent.toLocaleLowerCase().includes(q);if(!a.hidden)count++;}document.getElementById('count').textContent=count+' / '+links.length;}
+function select(){let id=location.hash.slice(1);if(!articles.some(article=>article.id===id))id=articles[0].id;for(const article of articles)article.hidden=article.id!==id;for(const navigationLink of links){const active=navigationLink.dataset.target===id;navigationLink.classList.toggle('active',active);if(active)navigationLink.setAttribute('aria-current','page');else navigationLink.removeAttribute('aria-current');}}
+function search(){const searchQuery=document.getElementById('search').value.trim().toLocaleLowerCase();let count=0;for(const navigationLink of links){const article=document.getElementById(navigationLink.dataset.target);navigationLink.hidden=!!searchQuery&&!article.textContent.toLocaleLowerCase().includes(searchQuery);if(!navigationLink.hidden)count++;}document.getElementById('count').textContent=count+' / '+links.length;}
 window.addEventListener('hashchange',select);document.getElementById('search').addEventListener('input',search);document.getElementById('toggle').addEventListener('click',()=>document.body.classList.toggle('dark'));select();search();
 </script></body></html>

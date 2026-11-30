@@ -67,10 +67,10 @@ footerPhone.href = `tel:${contact.phone.replace(/\s/g, '')}`;
 // ── Accordion: one section open at a time ─────────────────────────────────────
 
 document.querySelectorAll('details.section').forEach(detail => {
-  detail.querySelector('.section__header').addEventListener('click', (e) => {
-    e.preventDefault();
+  detail.querySelector('.section__header').addEventListener('click', (clickEvent) => {
+    clickEvent.preventDefault();
     const isOpen = detail.open;
-    document.querySelectorAll('details.section').forEach(d => { d.open = false; });
+    document.querySelectorAll('details.section').forEach(section => { section.open = false; });
     if (!isOpen) detail.open = true;
   });
 });

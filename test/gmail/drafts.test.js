@@ -28,27 +28,27 @@ function fakeGmail({ createFails, threadHasDraft = false, modifyFails = false } 
 }
 
 test('reply draft: one create in the same thread, labels after success, never send', async () => {
-  const g = fakeGmail();
-  const [a, b] = await Promise.all([1, 2].map(() => createReplyDraft({ message, decision, body: 'Hello', token: 't', labels, fetchImpl: g.fetchImpl })));
-  assert.deepEqual([a, b], [{ status: 'created', draftId: 'd1' }, { status: 'created', draftId: 'd1' }]);
-  assert.deepEqual(g.calls.map(c => `${c.method} ${c.url.replace(API, '')}`), ['POST /drafts', 'POST /messages/m1/modify']);
-  const sent = JSON.parse(g.calls[0].body);
+  const gmailService = fakeGmail();
+  const [firstDraft, secondDraft] = await Promise.all([1, 2].map(() => createReplyDraft({ message, decision, body: 'Hello', token: 't', labels, fetchImpl: gmailService.fetchImpl })));
+  assert.deepEqual([firstDraft, secondDraft], [{ status: 'created', draftId: 'd1' }, { status: 'created', draftId: 'd1' }]);
+  assert.deepEqual(gmailService.calls.map(request => `${request.method} ${request.url.replace(API, '')}`), ['POST /drafts', 'POST /messages/m1/modify']);
+  const sent = JSON.parse(gmailService.calls[0].body);
   const raw = Buffer.from(sent.message.raw, 'base64url').toString();
   assert.equal(sent.message.threadId, 't1');
   assert.match(raw, /^To: jane@example.com\r\nSubject: Re: Where is my parcel\r\nIn-Reply-To: <orig@example.com>\r\nReferences: <orig@example.com>/);
-  assert.deepEqual(JSON.parse(g.calls[1].body), { addLabelIds: ['L_D'], removeLabelIds: ['L_Q'] });
+  assert.deepEqual(JSON.parse(gmailService.calls[1].body), { addLabelIds: ['L_D'], removeLabelIds: ['L_Q'] });
 
   const lost = fakeGmail({ createFails: 'network', threadHasDraft: true });
   assert.deepEqual(await createReplyDraft({ message, decision, body: 'Hi', token: 't', labels, fetchImpl: lost.fetchImpl }),
     { status: 'created', reconciled: true });
   const unknown = fakeGmail({ createFails: 'network' });
   assert.deepEqual(await createReplyDraft({ message, decision, body: 'Hi', token: 't', labels, fetchImpl: unknown.fetchImpl }), { status: 'uncertain' });
-  assert.equal(unknown.calls.some(c => c.url.includes('/modify')), false, 'labels stay while the result is uncertain');
+  assert.equal(unknown.calls.some(request => request.url.includes('/modify')), false, 'labels stay while the result is uncertain');
   const labelFails = fakeGmail({ modifyFails: true });
   assert.equal((await createReplyDraft({ message, decision, body: 'Hi', token: 't', labels, fetchImpl: labelFails.fetchImpl })).labelError,
     'Draft created; label not updated');
-  assert.deepEqual(await createReplyDraft({ message, decision: { decision: 'review' }, body: 'Hi', token: 't', fetchImpl: g.fetchImpl }), { status: 'refused' });
-  for (const fake of [g, lost, unknown, labelFails]) assert.equal(fake.calls.some(c => /\/send\b/.test(c.url)), false);
+  assert.deepEqual(await createReplyDraft({ message, decision: { decision: 'review' }, body: 'Hi', token: 't', fetchImpl: gmailService.fetchImpl }), { status: 'refused' });
+  for (const fake of [gmailService, lost, unknown, labelFails]) assert.equal(fake.calls.some(request => /\/send\b/.test(request.url)), false);
 });
 
 test('draft text states depot facts only', () => {

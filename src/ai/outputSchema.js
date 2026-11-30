@@ -45,11 +45,11 @@ export function validateProposal(output, context, options) {
       || typeof output.needs_human !== 'boolean' || !Array.isArray(output.reason_codes) || output.reason_codes.length > 10
       || output.reason_codes.some(code => !REASON_CODES.includes(code))
       || !Array.isArray(output.fact_refs) || output.fact_refs.length > 20
-      || output.fact_refs.some(ref => typeof ref !== 'string' || !/^scan-[1-9]\d{0,3}$/.test(ref))
+      || output.fact_refs.some(factReference => typeof factReference !== 'string' || !/^scan-[1-9]\d{0,3}$/.test(factReference))
       || new Set(output.fact_refs).size !== output.fact_refs.length) return blocked('invalid_output');
   const facts = new Map(trusted.facts.map(fact => [fact.id, fact]));
-  if (output.fact_refs.some(ref => !facts.has(ref))) return blocked('unknown_fact');
-  const citedDates = new Set(output.fact_refs.map(ref => facts.get(ref).date));
+  if (output.fact_refs.some(factReference => !facts.has(factReference))) return blocked('unknown_fact');
+  const citedDates = new Set(output.fact_refs.map(factReference => facts.get(factReference).date));
   for (const match of output.reply_text.matchAll(/\b(?:\d{9}|\d{14})\b/g)) {
     if (match[0] !== trusted.source.consNumber) return blocked('unsupported_claim');
   }

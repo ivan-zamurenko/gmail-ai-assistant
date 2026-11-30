@@ -92,7 +92,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Europe/Dublin', year: 'numeric', month: '2-digit', day: '2-digit',
     }).formatToParts(new Date());
-    const part = type => parts.find(p => p.type === type).value;
+    const part = type => parts.find(datePart => datePart.type === type).value;
     if (`${part('year')}-${part('month')}-${part('day')}` !== plan.today) {
       throw new Error('Calendar plan expired at Irish midnight; refresh the operation');
     }
@@ -206,14 +206,14 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   // ── Fetch helpers ──────────────────────────────────────────────────────────────
 
   function getSessionParams() {
-    const p = new URLSearchParams(window.location.search);
-    return { session: p.get('session'), uid: p.get('UID') };
+    const sessionParameters = new URLSearchParams(window.location.search);
+    return { session: sessionParameters.get('session'), uid: sessionParameters.get('UID') };
   }
 
   async function fetchDoc(url) {
-    const res = await fetch(sameOrigin(url), { credentials: 'include' });
-    if (!res.ok) throw new Error(`Depot page returned HTTP ${res.status}`);
-    return new DOMParser().parseFromString(await res.text(), 'text/html');
+    const response = await fetch(sameOrigin(url), { credentials: 'include' });
+    if (!response.ok) throw new Error(`Depot page returned HTTP ${response.status}`);
+    return new DOMParser().parseFromString(await response.text(), 'text/html');
   }
 
   // ── Pending list ───────────────────────────────────────────────────────────────
@@ -224,38 +224,38 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     const trigger = document.querySelector('thead th:nth-child(2) a.normal');
     if (!trigger) throw new Error('Pending trigger link not found — are you on the correct depot page?');
 
-    const m = (trigger.getAttribute('href') ?? '').match(/CL\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/);
-    if (!m) throw new Error('Unexpected trigger href');
+    const triggerMatch = (trigger.getAttribute('href') ?? '').match(/CL\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/);
+    if (!triggerMatch) throw new Error('Unexpected trigger href');
 
     const { session, uid } = getSessionParams();
-    const typeName = CONS_LIST_TYPE[m[2]] ?? m[2];
+    const typeName = CONS_LIST_TYPE[triggerMatch[2]] ?? triggerMatch[2];
 
     return `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p` +
       `?session=${encodeURIComponent(session)}&UID=${encodeURIComponent(uid)}` +
-      `&RowNo=${encodeURIComponent(m[1])}&Type=${encodeURIComponent(typeName)}&DashName=Customer`;
+      `&RowNo=${encodeURIComponent(triggerMatch[1])}&Type=${encodeURIComponent(typeName)}&DashName=Customer`;
   }
 
   // The Route column has moved between depot releases, so trust the header over a fixed index.
-  function findRouteIndex(doc) {
-    const headers = Array.from(doc.querySelectorAll('thead th, thead td'));
-    const idx = headers.findIndex(h => /route/i.test(h.textContent ?? ''));
-    if (idx === -1) {
+  function findRouteIndex(pendingDocument) {
+    const headers = Array.from(pendingDocument.querySelectorAll('thead th, thead td'));
+    const routeColumnIndex = headers.findIndex(headerCell => /route/i.test(headerCell.textContent ?? ''));
+    if (routeColumnIndex === -1) {
       console.warn('[pending list] ROUTE_HEADER_MISSING: falling back to column 6');
       return 5;
     }
-    return idx;
+    return routeColumnIndex;
   }
 
-  function parseRows(doc) {
-    const routeIdx = findRouteIndex(doc);
-    return Array.from(doc.querySelectorAll('tbody tr')).flatMap(tr => {
-      const tds  = tr.querySelectorAll('td');
-      const link = tds[1]?.querySelector('a');
+  function parseRows(pendingDocument) {
+    const routeColumnIndex = findRouteIndex(pendingDocument);
+    return Array.from(pendingDocument.querySelectorAll('tbody tr')).flatMap(pendingRow => {
+      const cells  = pendingRow.querySelectorAll('td');
+      const link = cells[1]?.querySelector('a');
       if (!link) return [];
-      const m = (link.getAttribute('href') ?? '').match(/chooseItem\('([^']+)'\s*,\s*'([^']+)'\)/);
-      if (!m) return [];
-      return [{ consNumber: link.textContent.trim(), consId: m[1], type: m[2],
-                route: tds[routeIdx]?.textContent.trim().toLowerCase() ?? '' }];
+      const selectionMatch = (link.getAttribute('href') ?? '').match(/chooseItem\('([^']+)'\s*,\s*'([^']+)'\)/);
+      if (!selectionMatch) return [];
+      return [{ consNumber: link.textContent.trim(), consId: selectionMatch[1], type: selectionMatch[2],
+                route: cells[routeColumnIndex]?.textContent.trim().toLowerCase() ?? '' }];
     });
   }
 
@@ -276,8 +276,8 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     );
   }
 
-  async function getNotes(consDoc) {
-    for (const script of consDoc.querySelectorAll('script')) {
+  async function getNotes(consignmentDocument) {
+    for (const script of consignmentDocument.querySelectorAll('script')) {
       const text = script.textContent ?? '';
       let url = text.match(/ConsignmentsNotes['"]\s*\)\s*\.load\s*\(\s*['"]([^'"]+)['"]/)?.[1];
       // Real page (2026-11-06): urlConNotes = '<base>ConsId=' + consReq + '&rnd=' + my_num + '&UID=…'.
@@ -287,48 +287,48 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
         if (parts && consReq) url = `${parts[1]}${consReq}${parts[2]}${Math.random()}${parts[3]}`;
       }
       if (!url) continue;
-      const doc = await fetchDoc(url);
+      const notesDocument = await fetchDoc(url);
       const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim();
       // Each note is a form row: date, time, author, depot, then the note text.
-      const rows = Array.from(doc.querySelectorAll('.form-row')).map(row => clean(row.textContent)).filter(Boolean);
+      const rows = Array.from(notesDocument.querySelectorAll('.form-row')).map(row => clean(row.textContent)).filter(Boolean);
       if (rows.length) return rows;
       // Match complete note cells, not a substring in arbitrary/negated prose.
-      const cells = Array.from(doc.querySelectorAll('td')).map(cell => clean(cell.textContent));
-      return cells.length ? cells : [clean(doc.body?.textContent)];
+      const cells = Array.from(notesDocument.querySelectorAll('td')).map(cell => clean(cell.textContent));
+      return cells.length ? cells : [clean(notesDocument.body?.textContent)];
     }
     return [];
   }
 
-  async function readEligibility(pkg) {
-    const consDoc = await fetchConsignment(pkg.consId, pkg.type);
+  async function readEligibility(consignment) {
+    const consignmentDocument = await fetchConsignment(consignment.consId, consignment.type);
     // The zero prefix is the existing explicit marker for a legacy 8-digit
     // number. No suffix/approximate match may join another series' scan history.
-    const expectedNumber = pkg.consNumber.replace(/^0(?=\d{8}$)/, '');
-    const actualNumber = consDoc.getElementById('hiddenConsBarcodeValue')?.value ?? '';
-    let actualId = consDoc.getElementById('hiddenConsIdValue')?.value
-      || consDoc.querySelector('input[name="ConsId" i]')?.value;
+    const expectedNumber = consignment.consNumber.replace(/^0(?=\d{8}$)/, '');
+    const actualNumber = consignmentDocument.getElementById('hiddenConsBarcodeValue')?.value ?? '';
+    let actualId = consignmentDocument.getElementById('hiddenConsIdValue')?.value
+      || consignmentDocument.querySelector('input[name="ConsId" i]')?.value;
     if (!actualId) {
       const ids = new Set();
-      for (const element of consDoc.querySelectorAll('[href*="ConsId="], [action*="ConsId="]')) {
+      for (const element of consignmentDocument.querySelectorAll('[href*="ConsId="], [action*="ConsId="]')) {
         const raw = element.getAttribute('href') || element.getAttribute('action') || '';
         const id = new URLSearchParams(raw.split('?')[1] ?? '').get('ConsId');
         if (id) ids.add(id);
       }
       if (ids.size === 1) actualId = [...ids][0];
     }
-    if (actualNumber !== expectedNumber || actualId !== pkg.consId) {
+    if (actualNumber !== expectedNumber || actualId !== consignment.consId) {
       throw new Error('Consignment identity mismatch; manual review required');
     }
-    const status = normalize(consDoc.querySelectorAll('h1 b')[1]?.textContent).toUpperCase();
+    const status = normalize(consignmentDocument.querySelectorAll('h1 b')[1]?.textContent).toUpperCase();
     if (!status) throw new Error('Status not found — depot page structure may have changed');
     let notes = [], scans = [];
-    if (status === STATUS.GOODS_HELD) notes = await getNotes(consDoc);
+    if (status === STATUS.GOODS_HELD) notes = await getNotes(consignmentDocument);
     else if ([STATUS.PENDING, STATUS.OFD, STATUS.DELIVERED].includes(status)) {
       const { session, uid } = getSessionParams();
-      const doc = await fetchDoc(`/scripts/cgiip.exe/WService=wsInterlink/woScanningHistoryList.p`
+      const scanDocument = await fetchDoc(`/scripts/cgiip.exe/WService=wsInterlink/woScanningHistoryList.p`
         + `?session=${encodeURIComponent(session)}&form=theForm&ConsBarcode=${encodeURIComponent(actualNumber)}&UID=${encodeURIComponent(uid)}`);
-      if (!doc.getElementById('MAINTABLE')) throw new Error('Scan history unavailable or malformed');
-      const rows = Array.from(doc.querySelectorAll('#MAINTABLE tbody tr'));
+      if (!scanDocument.getElementById('MAINTABLE')) throw new Error('Scan history unavailable or malformed');
+      const rows = Array.from(scanDocument.querySelectorAll('#MAINTABLE tbody tr'));
       if (rows.length > 1000) throw new Error('Scan history unavailable or malformed');
       scans = rows.flatMap(row => {
         const cells = row.querySelectorAll('td');
@@ -368,18 +368,18 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     // the target date. An untouched form shows today (owner-verified), and the
     // target is always a later day, so a default can never be mistaken for done.
     const currentDate = Array.from(form.elements ?? [])
-      .find(el => el?.name === 'arranged-date' && !el.disabled)?.value?.trim();
+      .find(formElement => formElement?.name === 'arranged-date' && !formElement.disabled)?.value?.trim();
     if (currentDate === tomorrowInput) return { already: true };
 
 
     // Echo every field back exactly as the server filled it — a field we omit
     // may be stored empty, and the date is the only thing we may change.
     const body = new URLSearchParams();
-    for (const el of form.elements) {
-      if (!el.name || el.disabled) continue;
-      if (el.type === 'submit' || el.type === 'button' || el.type === 'reset') continue;
-      if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
-      body.append(el.name, el.value);
+    for (const formElement of form.elements) {
+      if (!formElement.name || formElement.disabled) continue;
+      if (formElement.type === 'submit' || formElement.type === 'button' || formElement.type === 'reset') continue;
+      if ((formElement.type === 'radio' || formElement.type === 'checkbox') && !formElement.checked) continue;
+      body.append(formElement.name, formElement.value);
     }
     // Overrides mirror a real Save recorded from the depot UI: the hidden
     // `action` field carries the verb, and the page leaves arranged-cancel out
@@ -396,9 +396,9 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     await recheck();
     assertCalendarPlan();
     progress('SAVE', 'POST date form; waiting for server confirmation');
-    let res;
+    let response;
     try {
-      res = await fetch(actionUrl, {
+      response = await fetch(actionUrl, {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
@@ -407,21 +407,21 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       // The request may have reached the depot; never call this a failure or a rollback.
       throw new Error('Reschedule outcome uncertain; check the depot before retrying');
     }
-    if (!res.ok) throw new Error(`Reschedule POST returned HTTP ${res.status}`);
+    if (!response.ok) throw new Error(`Reschedule POST returned HTTP ${response.status}`);
 
-    const responseText = await res.text();
-    const resultDoc = new DOMParser().parseFromString(responseText, 'text/html');
+    const responseText = await response.text();
+    const resultDocument = new DOMParser().parseFromString(responseText, 'text/html');
 
-    const errEl = resultDoc.querySelector('.panel-danger p, #panel-error p, .alert-danger p, .alert-danger, .error p');
-    const errMsg = errEl?.textContent.trim();
-    if (errMsg) throw new Error('Reschedule rejected by server');
+    const errorElement = resultDocument.querySelector('.panel-danger p, #panel-error p, .alert-danger p, .alert-danger, .error p');
+    const errorMessage = errorElement?.textContent.trim();
+    if (errorMessage) throw new Error('Reschedule rejected by server');
 
-    const ok = resultDoc.querySelector('.panel-success p, #panel-success p, .alert-success p, .success p');
-    if (ok) return ok.textContent.trim();
+    const successElement = resultDocument.querySelector('.panel-success p, #panel-success p, .alert-success p, .success p');
+    if (successElement) return successElement.textContent.trim();
 
     // The depot answers with the form again, so the date it now holds is the
     // honest confirmation — this system may have no success banner at all.
-    const savedDate = resultDoc.querySelector('[name="arranged-date"]')?.getAttribute('value');
+    const savedDate = resultDocument.querySelector('[name="arranged-date"]')?.getAttribute('value');
     if (savedDate === tomorrowInput) return `arranged-date is now ${savedDate}`;
 
     throw new Error(`Reschedule: server did not confirm. See console for details.`);
@@ -432,11 +432,11 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   async function processPackages(packages, arrangedDate) {
     let changed = 0, skipped = 0, review = 0, errors = 0, eligible = 0;
     const results = [];
-    for (const [index, pkg] of packages.entries()) {
+    for (const [index, consignment] of packages.entries()) {
       // Owner-approved public con_id on outcomes only. Internal ConsId, raw status,
       // Notes, session URL and form/server bodies stay out of diagnostics.
       const prefix = `[DPD reschedule] [${index + 1}/${packages.length}]`;
-      const number = /^\d{8,9}$|^\d{14}$/.test(String(pkg.consNumber ?? '')) ? String(pkg.consNumber) : 'невідомий con_id';
+      const number = /^\d{8,9}$|^\d{14}$/.test(String(consignment.consNumber ?? '')) ? String(consignment.consNumber) : 'невідомий con_id';
       const outcome = label => `${number} → ${label}`;
       const progress = (phase, message) => {
         const label = { SAVED: '✅ Перенесено', WOULD_CHANGE: '🔎 Буде перенесено', SKIPPED: '⏭️ Пропущено' }[phase];
@@ -444,15 +444,15 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       };
       try {
         progress('CHECK', 'Reading current status and parcel evidence');
-        const initial = await readEligibility(pkg);
+        const initial = await readEligibility(consignment);
         const checkedAt = new Date().toISOString();
         const { status } = initial;
         let { reason, action } = initial;
         if (action === 'CHANGE_DATE') {
           if (!dryRun) {
             assertCalendarPlan();
-            const saved = await submitReschedule(pkg.consId, arrangedDate, async () => {
-              const fresh = await readEligibility(pkg);
+            const saved = await submitReschedule(consignment.consId, arrangedDate, async () => {
+              const fresh = await readEligibility(consignment);
               if (fresh.action !== 'CHANGE_DATE') throw new Error('Eligibility changed before save; manual review required');
             }, progress);
             if (saved?.already) {
@@ -475,11 +475,11 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
           skipped++;
           progress('SKIPPED', reason);
         }
-        results.push({ consNumber: pkg.consNumber, consId: pkg.consId, status, action, reason, checkedAt });
-      } catch (err) {
-        console.error(`${prefix} ERROR | ${outcome('❌ Помилка')} | ${safeFailure(err, 'Reschedule failed')}`);
+        results.push({ consNumber: consignment.consNumber, consId: consignment.consId, status, action, reason, checkedAt });
+      } catch (caughtError) {
+        console.error(`${prefix} ERROR | ${outcome('❌ Помилка')} | ${safeFailure(caughtError, 'Reschedule failed')}`);
         errors++;
-        results.push({ consNumber: pkg.consNumber, consId: pkg.consId, status: 'ERROR', action: 'ERROR', reason: safeFailure(err, 'Reschedule failed') });
+        results.push({ consNumber: consignment.consNumber, consId: consignment.consId, status: 'ERROR', action: 'ERROR', reason: safeFailure(caughtError, 'Reschedule failed') });
       }
     }
     return { changed, skipped, review, errors, results, ...(dryRun && { eligible }) };
@@ -523,7 +523,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       } else if (allRows.length === 0) {
         warning = 'Pending list came back empty — the list page did not load or its layout changed.';
       } else if (mode === 'cad') {
-        const routes = [...new Set(allRows.map(r => r.route))].filter(Boolean);
+        const routes = [...new Set(allRows.map(pendingRow => pendingRow.route))].filter(Boolean);
         warning = `No exact consignment targets among ${allRows.length} pending. Routes seen: ${routes.join(', ') || '(all blank)'}`;
       }
       console.warn('[DPD reschedule] NO_TARGETS | Nothing to process');
@@ -550,9 +550,9 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
 
     return result;
 
-  } catch (err) {
-    console.error('[DPD reschedule] FATAL |', safeFailure(err));
-    return { __error: safeFailure(err) };
+  } catch (caughtError) {
+    console.error('[DPD reschedule] FATAL |', safeFailure(caughtError));
+    return { __error: safeFailure(caughtError) };
   } finally {
     if (ownsLock) window.__dpdAssistanceRescheduleLock = false;
   }

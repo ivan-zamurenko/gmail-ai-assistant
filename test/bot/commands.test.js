@@ -8,13 +8,13 @@ test('Discord command schema includes depot, todo and retained-result recovery c
     'reschedule', 'find', 'todo', 'report', 'result', 'reply', 'mail', 'drivers',
   ]);
 
-  const drivers = commands.find(c => c.name === 'drivers').toJSON();
+  const drivers = commands.find(command => command.name === 'drivers').toJSON();
   assert.equal(drivers.default_member_permissions, '8');
-  assert.deepEqual(drivers.options.map(o => o.name), ['sync','list']);
-  const report = commands.find(c => c.name === 'report').toJSON();
+  assert.deepEqual(drivers.options.map(option => option.name), ['sync','list']);
+  const report = commands.find(command => command.name === 'report').toJSON();
   assert.deepEqual(report.options.map(option => option.name), ['con_id', 'eircode']);
   assert.equal(Boolean(report.options[1].required), false);
-  const recovery = commands.find(c => c.name === 'result').toJSON();
+  const recovery = commands.find(command => command.name === 'result').toJSON();
   assert.equal(recovery.default_member_permissions, '8');
   assert.equal(recovery.options[0].name, 'con_id');
   assert.equal(Boolean(recovery.options[0].required), false);

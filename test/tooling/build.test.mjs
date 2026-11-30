@@ -16,9 +16,9 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SOURCE_MARKER = ' (SOURCE — load dist/ instead)';
 const PRIVATE_CONFIG = join(REPO, 'src', 'config', 'local.js');
 
-async function makeWorkspace(t) {
+async function makeWorkspace(testContext) {
   const root = await mkdtemp(join(tmpdir(), 'dpd-build-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
+  testContext.after(() => rm(root, { recursive: true, force: true }));
   for (const path of ['build.js', 'manifest.json', 'package.json', 'assets', 'shared']) {
     await cp(join(REPO, path), join(root, path), { recursive: true });
   }
@@ -48,8 +48,8 @@ async function waitFor(check, what, timeoutMs = 20_000) {
   assert.fail(`timed out waiting for ${what}`);
 }
 
-test('one-off build emits every manifest entry point and console helpers', async (t) => {
-  const root = await makeWorkspace(t);
+test('one-off build emits every manifest entry point and console helpers', async (testContext) => {
+  const root = await makeWorkspace(testContext);
   await mkdir(join(root, 'bot/config'), { recursive: true });
   await writeFile(join(root, 'bot/config/local.js'), 'export const LOCAL = {discordToken: "BOT_PRIVATE_MARKER"};');
   await writeFile(join(root, 'bot/config/serviceAccount.json'), '{"private_key":"SERVICE_PRIVATE_MARKER"}');
@@ -101,16 +101,16 @@ test('one-off build emits every manifest entry point and console helpers', async
   assert.ok(lookupConsole.split('\n').length > 20, 'console helper looks minified');
 });
 
-test('watch rebuilds the same console artifact when lookup changes', async (t) => {
-  const root = await makeWorkspace(t);
+test('watch rebuilds the same console artifact when lookup changes', async (testContext) => {
+  const root = await makeWorkspace(testContext);
   const consoleFile = join(root, 'dist/console/lookupConsole.js');
   const child = spawn(process.execPath, [join(root, 'build.js'), '--watch'], {
     cwd: root, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';
-  child.stdout.on('data', (d) => { output += d; });
-  child.stderr.on('data', (d) => { output += d; });
-  t.after(() => child.kill());
+  child.stdout.on('data', (outputChunk) => { output += outputChunk; });
+  child.stderr.on('data', (outputChunk) => { output += outputChunk; });
+  testContext.after(() => child.kill());
 
   await waitFor(() => /watching/.test(output), 'watch to start');
   await waitFor(() => exists(consoleFile), 'initial console bundle in watch mode');
@@ -124,14 +124,14 @@ test('watch rebuilds the same console artifact when lookup changes', async (t) =
   assert.doesNotMatch(await readFile(consoleFile, 'utf8'), /^\s*export\s/m);
 });
 
-test('dist cleanup is anchored to the project, not the caller cwd', async (t) => {
-  const root = await makeWorkspace(t);
+test('dist cleanup is anchored to the project, not the caller cwd', async (testContext) => {
+  const root = await makeWorkspace(testContext);
   const stale = join(root, 'dist/stale.txt');
   await mkdir(dirname(stale), { recursive: true });
   await writeFile(stale, 'old build output');
 
   const caller = await mkdtemp(join(tmpdir(), 'dpd-caller-'));
-  t.after(() => rm(caller, { recursive: true, force: true }));
+  testContext.after(() => rm(caller, { recursive: true, force: true }));
   const foreign = join(caller, 'dist', 'keep.txt');
   await mkdir(dirname(foreign), { recursive: true });
   await writeFile(foreign, 'not ours');
@@ -146,8 +146,8 @@ test('dist cleanup is anchored to the project, not the caller cwd', async (t) =>
   }
 });
 
-test('a broken entry point fails the build with a non-zero exit code', async (t) => {
-  const root = await makeWorkspace(t);
+test('a broken entry point fails the build with a non-zero exit code', async (testContext) => {
+  const root = await makeWorkspace(testContext);
   await appendFile(join(root, 'src/popup/popup.js'), '\nconst = ;\n');
   const result = runBuild(root);
   assert.notEqual(result.status, 0);

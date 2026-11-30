@@ -28,10 +28,10 @@ export function preview(text, max = 220) {
     .join(' ').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
   if (!body) return '';
   const sentences = body.match(/[^.!?]+[.!?]+/g) ?? [body];
-  let out = '';
-  for (const sentence of sentences) { if ((out + sentence).length > max) break; out += sentence; }
-  out = (out || body.slice(0, max)).trim();
-  return out.length < body.length ? `${out.replace(/[.!?]*$/, '')}…` : out;
+  let summaryText = '';
+  for (const sentence of sentences) { if ((summaryText + sentence).length > max) break; summaryText += sentence; }
+  summaryText = (summaryText || body.slice(0, max)).trim();
+  return summaryText.length < body.length ? `${summaryText.replace(/[.!?]*$/, '')}…` : summaryText;
 }
 
 /** Removes the bot message from the channel only; Gmail is untouched. */
@@ -104,8 +104,8 @@ export function createMailViews({ store, enqueueAndWait, acknowledge, propose, r
         await interaction.message?.edit(renderMailCard(entry, { handled })).catch(() => {});
         await interaction.editReply('✅ Позначено міткою **AI-Read** у Gmail.');
       }
-    } catch (err) {
-      await interaction.editReply(`⚠️ ${safeErrorMessage(err, 'Операцію не виконано')}`).catch(() => {});
+    } catch (error) {
+      await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Операцію не виконано')}`).catch(() => {});
     }
   }
 

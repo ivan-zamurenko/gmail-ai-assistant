@@ -32,7 +32,7 @@ test('diagnostics expose only controlled reason, code and HTTP status', () => {
 test('popup displays a controlled error and restores its button after provider failure', async () => {
   const { initSettingsFlow } = await import('../../src/popup/settingsFlow.js');
   const previous = globalThis.chrome;
-  const element = () => ({ addEventListener(name, fn) { this[name] = fn; } });
+  const element = () => ({ addEventListener(name, handler) { this[name] = handler; } });
   const browseDriveBtn = element();
   const messages = [];
   globalThis.chrome = {

@@ -23,10 +23,10 @@ export async function renderDriverReport(parcel, { resultId, offset = 0, eircode
     const components = report.candidates.slice(offset, offset + 4).map((event, index) => new ActionRowBuilder().addComponents(
       button(`report:select:${resultId}:${offset + index}`, `Parcel ${clean(event.parcel)} · ${clean(event.type)} · ${clean(event.date)} ${clean(event.time)}`.slice(0, 80)),
     ));
-    const nav = new ActionRowBuilder();
-    if (offset > 0) nav.addComponents(button(`report:page:${resultId}:${offset - 4}`, 'Previous'));
-    if (offset + 4 < report.candidates.length) nav.addComponents(button(`report:page:${resultId}:${offset + 4}`, 'Next'));
-    if (nav.components.length) components.push(nav);
+    const navigationRow = new ActionRowBuilder();
+    if (offset > 0) navigationRow.addComponents(button(`report:page:${resultId}:${offset - 4}`, 'Previous'));
+    if (offset + 4 < report.candidates.length) navigationRow.addComponents(button(`report:page:${resultId}:${offset + 4}`, 'Next'));
+    if (navigationRow.components.length) components.push(navigationRow);
     return { ...common, content: 'Choose the parcel and recorded delivery event for the driver report.', components };
   }
   if (report.state !== 'ready') throw new Error('Driver report unavailable');
@@ -61,10 +61,10 @@ export function buildDriverReportText(report, { eircode } = {}) {
   if (!['Delivered', 'Carded'].includes(event.type)) throw new Error('Unsupported report event');
   const destination = effectiveEircode(report, eircode);
   if (!destination) throw new Error('Correct destination Eircode required');
-  const a = report.address ?? {};
+  const recipientAddress = report.address ?? {};
   const attempted = event.type === 'Carded';
   const gps = point(event.coords);
-  const address = [...(Array.isArray(a.lines) ? a.lines : []), a.town, a.county].filter(value => typeof value === 'string' && value.trim());
+  const address = [...(Array.isArray(recipientAddress.lines) ? recipientAddress.lines : []), recipientAddress.town, recipientAddress.county].filter(value => typeof value === 'string' && value.trim());
   const navigate = destination => maps('dir', { destination, travelmode: 'driving', dir_action: 'navigate' });
   const lines = [
     'Parcel recovery & redelivery',
@@ -75,10 +75,10 @@ export function buildDriverReportText(report, { eircode } = {}) {
     ...(attempted ? ['Parcel not confirmed at this location.'] : []),
     ...(gps ? ['', `👉 Navigate to ${attempted ? 'attempted delivery' : 'collection'} point:`, navigate(gps)] : ['Location unavailable']), '',
     '🏠 Deliver to',
-    ...[...new Set([a.contact, a.company].filter(Boolean)), ...address].filter(Boolean).map(clean),
+    ...[...new Set([recipientAddress.contact, recipientAddress.company].filter(Boolean)), ...address].filter(Boolean).map(clean),
     `Eircode: ${destination}`,
-    ...(a.mobile ? [`Phone: ${clean(a.mobile)}`] : []),
-    ...(a.truncated ? ['Address incomplete; verify before redelivery.'] : []),
+    ...(recipientAddress.mobile ? [`Phone: ${clean(recipientAddress.mobile)}`] : []),
+    ...(recipientAddress.truncated ? ['Address incomplete; verify before redelivery.'] : []),
     '', '👉 Navigate to delivery address:', navigate(destination),
   ];
   return lines.join('\n');
@@ -106,15 +106,15 @@ export function reportDetails(report, { eircode } = {}) {
   if (report?.version !== 1 || report.state !== 'ready' || !['Delivered', 'Carded'].includes(report.event?.type)) throw new Error('Report unavailable');
   const destination = effectiveEircode(report, eircode);
   if (!destination) throw new Error('Correct destination Eircode required');
-  const a = report.address ?? {}, event = report.event;
+  const recipientAddress = report.address ?? {}, event = report.event;
   const navigate = target => maps('dir', { destination: target, travelmode: 'driving', dir_action: 'navigate' });
   const gps = point(event.coords);
   return {
     consNumber: clean(report.consNumber), parcel: clean(event.parcel), attempted: event.type === 'Carded',
     date: clean(event.date), time: clean(event.time), signature: clean(event.signature),
-    contact: clean(a.contact), company: clean(a.company), mobile: clean(a.mobile),
-    address: [...(Array.isArray(a.lines) ? a.lines : []), a.town, a.county].map(clean).filter(Boolean),
-    incomplete: a.truncated === true, destination,
+    contact: clean(recipientAddress.contact), company: clean(recipientAddress.company), mobile: clean(recipientAddress.mobile),
+    address: [...(Array.isArray(recipientAddress.lines) ? recipientAddress.lines : []), recipientAddress.town, recipientAddress.county].map(clean).filter(Boolean),
+    incomplete: recipientAddress.truncated === true, destination,
     pointUrl: gps ? navigate(gps) : null, destinationUrl: navigate(destination),
   };
 }

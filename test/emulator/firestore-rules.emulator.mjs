@@ -25,11 +25,11 @@ test('Firestore rules enforce assigned identity, immutable fields and claim/expi
   }
   const env = await createRulesEnvironment({ suffix: '-access' });
   try {
-    const ref = await seed(env, 'identity');
+    const documentReference = await seed(env, 'identity');
     const aDb = env.authenticatedContext(alice).firestore();
     const bDb = env.authenticatedContext(bob, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
     const noAuth = env.unauthenticatedContext().firestore();
-    await assertSucceeds(getDoc(ref));
+    await assertSucceeds(getDoc(documentReference));
     for (const deniedDb of [bDb, noAuth]) {
       const deniedRef = doc(deniedDb, 'tasks', 'identity');
       await assertFails(getDoc(deniedRef));
@@ -38,24 +38,24 @@ test('Firestore rules enforce assigned identity, immutable fields and claim/expi
     await assertSucceeds(getDocs(query(collection(aDb, 'tasks'), where('executorUid', '==', alice))));
     await assertFails(getDocs(collection(aDb, 'tasks')));
     await assertFails(setDoc(doc(aDb, 'tasks', 'browser-created'), pending()));
-    await assertFails(deleteDoc(ref));
+    await assertFails(deleteDoc(documentReference));
     await seed(env, 'private-todo', {}, 'todos');
     const todo = doc(aDb, 'todos', 'private-todo');
     await assertFails(getDoc(todo));
     await assertFails(setDoc(todo, { text: 'synthetic' }));
     await assertFails(deleteDoc(todo));
     for (const patch of [{ command: 'reschedule' }, { args: { mode: 'all', dryRun: false } }, { requestedBy: bob }, { executorUid: bob }]) {
-      await assertFails(updateDoc(ref, { status: 'claimed', claimedAt: serverTimestamp(), ...patch }));
+      await assertFails(updateDoc(documentReference, { status: 'claimed', claimedAt: serverTimestamp(), ...patch }));
     }
-    await assertFails(updateDoc(ref, { status: 'cancelled', summary: 'too early', completedAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(ref, { status: 'claimed', claimedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { status: 'claimed', claimedAt: serverTimestamp() }));
+    await assertFails(updateDoc(documentReference, { status: 'cancelled', summary: 'too early', completedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(documentReference, { status: 'claimed', claimedAt: serverTimestamp() }));
+    await assertFails(updateDoc(documentReference, { status: 'claimed', claimedAt: serverTimestamp() }));
     for (const patch of [{ command: 'reschedule' }, { args: {} }, { requestedBy: bob }, { executorUid: bob }]) {
-      await assertFails(updateDoc(ref, { status: 'done', summary: '', completedAt: serverTimestamp(), ...patch }));
+      await assertFails(updateDoc(documentReference, { status: 'done', summary: '', completedAt: serverTimestamp(), ...patch }));
     }
-    await assertSucceeds(updateDoc(ref, { status: 'done', summary: 'complete', completedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { status: 'error', summary: 'rewrite', completedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { status: 'pending' }));
+    await assertSucceeds(updateDoc(documentReference, { status: 'done', summary: 'complete', completedAt: serverTimestamp() }));
+    await assertFails(updateDoc(documentReference, { status: 'error', summary: 'rewrite', completedAt: serverTimestamp() }));
+    await assertFails(updateDoc(documentReference, { status: 'pending' }));
 
     // Server-generated deadline has been reached by the following request; no sleeps/client-clock boundary guess.
     const reached = await seed(env, 'reached-deadline', { expiresAt: serverTimestamp() });
@@ -79,19 +79,19 @@ test('Firestore terminal payload bounds reject malformed results and cancellatio
   try {
     for (const patch of [{ summary: 'x'.repeat(501) }, { summary: 1 }, { details: 'x'.repeat(2001) }, { details: [] },
       { execMs: -1 }, { execMs: 0.5 }, { execMs: 7200001 }, { execMs: '10' }, { parcel: [] }, { parcel: 'not-map' }, { parcel: null }]) {
-      const ref = await seed(env, `invalid-${index++}`, { status: 'claimed', claimedAt: serverTimestamp() });
-      await assertFails(updateDoc(ref, complete(patch)));
+      const documentReference = await seed(env, `invalid-${index++}`, { status: 'claimed', claimedAt: serverTimestamp() });
+      await assertFails(updateDoc(documentReference, complete(patch)));
     }
     for (const execMs of [0, 7200000]) {
-      const ref = await seed(env, `valid-${index++}`, { status: 'claimed', claimedAt: serverTimestamp() });
-      await assertSucceeds(updateDoc(ref, complete({ summary: 'x'.repeat(500), details: 'x'.repeat(2000), execMs, parcel: {} })));
+      const documentReference = await seed(env, `valid-${index++}`, { status: 'claimed', claimedAt: serverTimestamp() });
+      await assertSucceeds(updateDoc(documentReference, complete({ summary: 'x'.repeat(500), details: 'x'.repeat(2000), execMs, parcel: {} })));
     }
     // Document the current boundary honestly: nested parcel fields are not a rules schema.
     const nested = await seed(env, 'nested-map', { status: 'claimed', claimedAt: serverTimestamp() });
     await assertSucceeds(updateDoc(nested, complete({ parcel: { syntheticUnknownField: true } })));
     for (const summary of ['x'.repeat(501), 1]) {
-      const ref = await seed(env, `cancel-${index++}`, { expiresAt: serverTimestamp() });
-      await assertFails(updateDoc(ref, { status: 'cancelled', summary, completedAt: serverTimestamp() }));
+      const documentReference = await seed(env, `cancel-${index++}`, { expiresAt: serverTimestamp() });
+      await assertFails(updateDoc(documentReference, { status: 'cancelled', summary, completedAt: serverTimestamp() }));
     }
   } finally { await cleanup(env); }
 });

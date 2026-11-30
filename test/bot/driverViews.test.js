@@ -8,7 +8,7 @@ test('driver sync confirms conflicting snapshot privately, denies other actor an
   const view = createDriverViews({ store: { sync: async (_s, options) => { events.push('save'); return options?.expected ? {saved:1,conflicts:[]} : {saved:0,conflicts:[{route:'03',driver:'DEMO_B'}],current:[{route:'03',driver:'DEMO_A'}]}; } },
     enqueueAndWait: async () => result, acknowledge: async () => events.push('ack') });
   const actor = { user:{id:'owner'},guildId:'guild',channelId:'channel',memberPermissions:{has:()=>true},
-    options:{getSubcommand:()=> 'sync'},deferReply:async()=>{},editReply:async p=>{payload=p;events.push('deliver');},reply:async()=>events.push('deny') };
+    options:{getSubcommand:()=> 'sync'},deferReply:async()=>{},editReply:async requestPayload=>{payload=requestPayload;events.push('deliver');},reply:async()=>events.push('deny') };
   await view.command(actor); assert.deepEqual(events,['save','deliver']);
   const customId=payload.components[0].toJSON().components[0].custom_id;
   await view.handle({...actor,customId,user:{id:'other'}}); assert.equal(events.at(-1),'deny');

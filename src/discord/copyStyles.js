@@ -28,10 +28,10 @@ export const COPY_STYLES = `
 @media (prefers-reduced-motion:reduce) { [data-dpd-copy] .dpd-copy-button { transition:none; transform:none!important; } }
 `;
 
-export function installCopyStyles(doc) {
-  const existing = doc.getElementById?.('dpd-report-copy-style');
+export function installCopyStyles(documentContext) {
+  const existing = documentContext.getElementById?.('dpd-report-copy-style');
   if (existing) { if (existing.textContent !== COPY_STYLES) existing.textContent = COPY_STYLES; return; }
-  const style = doc.createElement('style');
+  const style = documentContext.createElement('style');
   style.id = 'dpd-report-copy-style'; style.textContent = COPY_STYLES;
-  doc.head?.append(style);
+  documentContext.head?.append(style);
 }

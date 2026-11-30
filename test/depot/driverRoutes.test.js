@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-test('driver GET is same-origin, bounded and exports only complete dated route/driver pairs', async t => {
+test('driver GET is same-origin, bounded and exports only complete dated route/driver pairs', async testContext => {
   const { depotDriverRoutes } = await import('../../src/depot/driverRoutes.js');
-  const keys = ['window','document','DOMParser','fetch']; const saved = keys.map(k => globalThis[k]);
-  t.after(() => keys.forEach((k,i) => { if (saved[i] === undefined) delete globalThis[k]; else globalThis[k] = saved[i]; }));
+  const keys = ['window','document','DOMParser','fetch']; const saved = keys.map(globalKey => globalThis[globalKey]);
+  testContext.after(() => keys.forEach((globalKey,globalIndex) => { if (saved[globalIndex] === undefined) delete globalThis[globalKey]; else globalThis[globalKey] = saved[globalIndex]; }));
   const row = values => ({ cells: values.map(textContent => ({ textContent })) });
   let count = 2;
   const table = { rows: [row(['Route','Driver','Customer']),row(['03','DEMO_A','private']),row(['103','DEMO_B','private'])] };
@@ -29,10 +29,10 @@ test('driver GET is same-origin, bounded and exports only complete dated route/d
   const before = calls; assert.equal((await depotDriverRoutes()).ok, false); assert.equal(calls,before);
 });
 
-test('roster uses actual target URL and charset, combines separate seven-column row tables', async t => {
+test('roster uses actual target URL and charset, combines separate seven-column row tables', async testContext => {
   const { depotDriverRoutes } = await import('../../src/depot/driverRoutes.js');
-  const keys=['window','document','DOMParser','fetch']; const saved=keys.map(k=>globalThis[k]);
-  t.after(()=>keys.forEach((k,i)=>{if(saved[i]===undefined)delete globalThis[k];else globalThis[k]=saved[i];}));
+  const keys=['window','document','DOMParser','fetch']; const saved=keys.map(globalKey=>globalThis[globalKey]);
+  testContext.after(()=>keys.forEach((globalKey,globalIndex)=>{if(saved[globalIndex]===undefined)delete globalThis[globalKey];else globalThis[globalKey]=saved[globalIndex];}));
   const endpoint='http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woDashboardMonitorRoutes.p';
   globalThis.window={location:{href:'http://demo.interlink.local/start?session=synthetic&UID=referrer'}};
   let links=[{href:endpoint+'?session=synthetic&UID=target'}];

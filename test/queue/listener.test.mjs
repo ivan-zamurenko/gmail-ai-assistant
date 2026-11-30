@@ -17,9 +17,9 @@ const exportsByModule = {
 };
 async function bundle(entry) {
   const built = await build({ entryPoints: [entry], bundle: true, write: false, format: 'iife', platform: 'browser',
-    plugins: [{ name: 'synthetic-runtime-adapters', setup(b) {
-      b.onResolve({ filter: /.*/ }, args => exportsByModule[args.path] ? { path: args.path, namespace: 'ports' } : null);
-      b.onLoad({ filter: /.*/, namespace: 'ports' }, args => ({ contents: exportsByModule[args.path]
+    plugins: [{ name: 'synthetic-runtime-adapters', setup(buildContext) {
+      buildContext.onResolve({ filter: /.*/ }, args => exportsByModule[args.path] ? { path: args.path, namespace: 'ports' } : null);
+      buildContext.onLoad({ filter: /.*/, namespace: 'ports' }, args => ({ contents: exportsByModule[args.path]
         .map(name => `export const ${name} = (...args) => globalThis.__ports.${name}(...args);`).join('\n') }));
     } }],
   });
@@ -27,15 +27,15 @@ async function bundle(entry) {
 }
 const backgroundCode = await bundle('src/background/background.js');
 const offscreenCode = await bundle('src/offscreen/offscreen.js');
-const flush = async () => { for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve)); };
-function deferred() { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; }
+const flush = async () => { for (let flushIndex = 0; flushIndex < 6; flushIndex++) await new Promise(resolve => setImmediate(resolve)); };
+function deferred() { let resolve; const promise = new Promise(resolvePromise => { resolve = resolvePromise; }); return { promise, resolve }; }
 function context(code, chrome, ports) {
   const intervals = new Map();
   const logs = [];
   let counter = 0;
   vm.runInNewContext(code, {
     chrome, __ports: ports, URL, setTimeout, clearTimeout, AbortController,
-    setInterval: (fn, ms) => { const id = ++counter; intervals.set(id, { fn, ms }); return id; },
+    setInterval: (intervalCallback, ms) => { const id = ++counter; intervals.set(id, { fn: intervalCallback, ms }); return id; },
     clearInterval: id => intervals.delete(id),
     console: Object.fromEntries(['log', 'info', 'warn', 'error'].map(key => [key, (...args) => logs.push(args.join(' '))])),
   });
@@ -60,8 +60,8 @@ function background() {
   };
   const ports = Object.fromEntries(['executeTask', 'lookupLabelTarget', 'rescheduleLabelTargets', 'mailAuth', 'getAuthToken', 'removeCachedAuthToken']
     .map(name => [name, async () => { calls.effects++; return { status: 'done' }; }]));
-  const ctx = context(backgroundCode, chrome, ports);
-  return { ...ctx, listeners, calls, chrome, blockCreate: promise => { createGate = promise; }, setFailure: value => { fail = value; } };
+  const runtimeContext = context(backgroundCode, chrome, ports);
+  return { ...runtimeContext, listeners, calls, chrome, blockCreate: promise => { createGate = promise; }, setFailure: value => { fail = value; } };
 }
 function database() {
   const records = new Map();
@@ -74,7 +74,7 @@ function database() {
     transaction: operation => {
       const result = serial.then(async () => {
         const pendingUpdates = [];
-        const value = await operation({ get: async ref => ({ exists: () => records.has(ref.id), data: () => records.get(ref.id) }), update: (ref, fields) => pendingUpdates.push([ref.id, fields]) });
+        const value = await operation({ get: async documentReference => ({ exists: () => records.has(documentReference.id), data: () => records.get(documentReference.id) }), update: (documentReference, fields) => pendingUpdates.push([documentReference.id, fields]) });
         for (const [id, fields] of pendingUpdates) { records.set(id, { ...records.get(id), ...fields }); updates.push([id, fields]); }
         return value;
       });
@@ -115,9 +115,9 @@ async function offscreen(db, { uid = 'executor-a', execute, heartbeat, signInErr
       return execute ? execute(message.task) : { status: 'done', summary: 'synthetic done' };
     },
   } };
-  const ctx = context(offscreenCode, chrome, ports);
+  const runtimeContext = context(offscreenCode, chrome, ports);
   await flush();
-  return { ...ctx, effects, filters, auth, sent, chrome, runtimeMessage: (...args) => runtimeListener?.(...args),
+  return { ...runtimeContext, effects, filters, auth, sent, chrome, runtimeMessage: (...args) => runtimeListener?.(...args),
     get unsubscribed() { return unsubscribed; },
     snapshot: (...ids) => snapshot?.({ forEach: callback => ids.forEach(id => callback({ id, data: () => db.records.get(id) })) }),
     failSnapshot: () => snapshotError?.(new Error('PRIVATE_MARKER')),
@@ -126,45 +126,45 @@ async function offscreen(db, { uid = 'executor-a', execute, heartbeat, signInErr
 }
 
 test('worker admits only offscreen sender and bounds document/timer creation with safe recovery', async () => {
-  const h = background();
-  const valid = { id: h.chrome.runtime.id, url: h.chrome.runtime.getURL('src/offscreen/offscreen.html') };
+  const testHarness = background();
+  const valid = { id: testHarness.chrome.runtime.id, url: testHarness.chrome.runtime.getURL('src/offscreen/offscreen.html') };
   const messages = [{ type: 'execute', task: {} }, { type: 'label-lookup', number: '123456789' },
     { type: 'label-reschedule', options: {} }, { type: 'drive-auth-token' }, { type: 'drive-remove-token', token: 'synthetic' },
     { type: 'label-recovery-get', key: LABEL_RESCHEDULE_RECOVERY_KEY }, { type: 'label-recovery-set', entries: { [LABEL_RESCHEDULE_RECOVERY_KEY]: {} } }, { type: 'label-recovery-remove', key: LABEL_RESCHEDULE_RECOVERY_KEY }];
   for (const sender of [undefined, {}, { ...valid, id: 'other' }, { ...valid, url: 'https://example.invalid/' },
-    { ...valid, url: h.chrome.runtime.getURL('src/popup/popup.html') }, { ...valid, tab: { id: 7 } }]) {
-    for (const message of messages) h.listeners.message(message, sender, () => {});
+    { ...valid, url: testHarness.chrome.runtime.getURL('src/popup/popup.html') }, { ...valid, tab: { id: 7 } }]) {
+    for (const message of messages) testHarness.listeners.message(message, sender, () => {});
   }
   await flush();
-  assert.equal(h.calls.effects, 0, 'untrusted messages must not reach any privileged adapter');
-  for (const message of messages) h.listeners.message(message, valid, () => {});
+  assert.equal(testHarness.calls.effects, 0, 'untrusted messages must not reach any privileged adapter');
+  for (const message of messages) testHarness.listeners.message(message, valid, () => {});
   await flush();
-  assert.equal(h.calls.effects, messages.length);
+  assert.equal(testHarness.calls.effects, messages.length);
 
-  const gate = deferred(); h.blockCreate(gate.promise);
-  h.listeners.installed(); h.listeners.startup(); h.listeners.alarm({ name: 'offscreen-keepalive' });
+  const gate = deferred(); testHarness.blockCreate(gate.promise);
+  testHarness.listeners.installed(); testHarness.listeners.startup(); testHarness.listeners.alarm({ name: 'offscreen-keepalive' });
   await flush();
-  assert.equal(h.calls.create, 1, 'one in-flight offscreen creation');
-  assert.equal(h.intervals.size, 1, 'one health timer per worker');
+  assert.equal(testHarness.calls.create, 1, 'one in-flight offscreen creation');
+  assert.equal(testHarness.intervals.size, 1, 'one health timer per worker');
   gate.resolve(); await flush();
-  h.blockCreate(null); h.setFailure(true);
-  const tick = [...h.intervals.values()][0].fn;
+  testHarness.blockCreate(null); testHarness.setFailure(true);
+  const tick = [...testHarness.intervals.values()][0].fn;
   await tick(); await flush();
-  const failedLogCount = h.logs.length;
+  const failedLogCount = testHarness.logs.length;
   await tick(); await flush();
-  assert.equal(h.logs.length, failedLogCount, 'one diagnostic per failure episode');
-  assert.ok(h.logs.some(line => line.includes('OFFSCREEN_UNAVAILABLE')));
-  assert.ok(!h.logs.join('\n').includes('PRIVATE_MARKER'));
-  h.setFailure(false); await tick(); await flush();
-  h.setFailure(true); await tick(); await flush();
-  assert.ok(h.logs.length > failedLogCount, 'success resets failed episode');
+  assert.equal(testHarness.logs.length, failedLogCount, 'one diagnostic per failure episode');
+  assert.ok(testHarness.logs.some(line => line.includes('OFFSCREEN_UNAVAILABLE')));
+  assert.ok(!testHarness.logs.join('\n').includes('PRIVATE_MARKER'));
+  testHarness.setFailure(false); await tick(); await flush();
+  testHarness.setFailure(true); await tick(); await flush();
+  assert.ok(testHarness.logs.length > failedLogCount, 'success resets failed episode');
   const broken = background(); broken.setFailure(true); broken.listeners.startup(); await flush();
   assert.ok(broken.logs.some(line => line.includes('KEEPALIVE_ALARM_UNAVAILABLE')));
   assert.ok(broken.logs.some(line => line.includes('DEPOT_WARMUP_UNAVAILABLE')));
   assert.ok(!broken.logs.join('\n').includes('PRIVATE_MARKER'));
   const responded = [];
-  h.listeners.message({ type: 'keepalive' }, valid, response => responded.push(response.ok));
-  h.listeners.message({ type: 'keepalive' }, { ...valid, tab: { id: 1 } }, response => responded.push(response.ok));
+  testHarness.listeners.message({ type: 'keepalive' }, valid, response => responded.push(response.ok));
+  testHarness.listeners.message({ type: 'keepalive' }, { ...valid, tab: { id: 1 } }, response => responded.push(response.ok));
   assert.deepEqual(responded, [true, undefined]);
 });
 
@@ -174,22 +174,22 @@ test('actual listener serializes local duplicates, transaction winners, restart 
   db.seed('expired', { expiresAt: db.timestamp(0) });
   db.seed('claimed-before-restart', { status: 'claimed' });
   const gate = deferred();
-  const h = await offscreen(db, { execute: async task => { if (task.args.conId === '123456789') await gate.promise; return { status: 'done', summary: '' }; } });
+  const testHarness = await offscreen(db, { execute: async task => { if (task.args.conId === '123456789') await gate.promise; return { status: 'done', summary: '' }; } });
   const peer = await offscreen(db);
-  h.snapshot('first', 'first', 'second', 'expired', 'claimed-before-restart');
+  testHarness.snapshot('first', 'first', 'second', 'expired', 'claimed-before-restart');
   peer.snapshot('first');
   await flush();
-  assert.equal(h.effects.length + peer.effects.length, 1, 'two listeners share one transaction winner');
-  assert.equal(h.effects.length, 1, 'second task waits for first');
+  assert.equal(testHarness.effects.length + peer.effects.length, 1, 'two listeners share one transaction winner');
+  assert.equal(testHarness.effects.length, 1, 'second task waits for first');
   gate.resolve(); await flush();
-  assert.deepEqual(h.effects, ['123456789', '234567890']);
+  assert.deepEqual(testHarness.effects, ['123456789', '234567890']);
   assert.equal(db.records.get('expired').status, 'cancelled');
   assert.equal(db.records.get('claimed-before-restart').status, 'claimed');
   assert.equal(db.updates.filter(([id, fields]) => id === 'first' && fields.status === 'claimed').length, 1);
   const restarted = await offscreen(db);
   restarted.snapshot('first', 'second', 'expired', 'claimed-before-restart'); await flush();
   assert.equal(restarted.effects.length, 0, 'restart never replays completed/claimed');
-  assert.deepEqual(h.filters, [['executorUid', '==', 'executor-a']]);
+  assert.deepEqual(testHarness.filters, [['executorUid', '==', 'executor-a']]);
 });
 
 test('listener rejects foreign identity, stops on UID change, and reports worker failures without replay', async () => {
@@ -197,27 +197,27 @@ test('listener rejects foreign identity, stops on UID change, and reports worker
   db.seed('foreign', { executorUid: 'executor-b' });
   let heartbeatFails = true;
   let heartbeats = 0;
-  const h = await offscreen(db, { heartbeat: async () => { heartbeats++; if (heartbeatFails) throw new Error('PRIVATE_MARKER'); return { ok: true }; } });
-  h.snapshot('foreign'); await flush();
-  assert.equal(h.effects.length, 0);
+  const testHarness = await offscreen(db, { heartbeat: async () => { heartbeats++; if (heartbeatFails) throw new Error('PRIVATE_MARKER'); return { ok: true }; } });
+  testHarness.snapshot('foreign'); await flush();
+  assert.equal(testHarness.effects.length, 0);
   assert.equal(db.records.get('foreign').status, 'pending');
-  const tick = [...h.intervals.values()][0].fn;
+  const tick = [...testHarness.intervals.values()][0].fn;
   await tick(); await flush();
-  const warnings = h.logs.filter(line => line.includes('WORKER_UNAVAILABLE')).length;
+  const warnings = testHarness.logs.filter(line => line.includes('WORKER_UNAVAILABLE')).length;
   assert.equal(warnings, 1);
   await tick(); await flush();
-  assert.equal(h.logs.filter(line => line.includes('WORKER_UNAVAILABLE')).length, 1);
+  assert.equal(testHarness.logs.filter(line => line.includes('WORKER_UNAVAILABLE')).length, 1);
   heartbeatFails = false; await tick(); await flush();
   heartbeatFails = true; await tick(); await flush();
-  assert.equal(h.logs.filter(line => line.includes('WORKER_UNAVAILABLE')).length, 2);
+  assert.equal(testHarness.logs.filter(line => line.includes('WORKER_UNAVAILABLE')).length, 2);
   assert.equal(heartbeats, 4, 'only scheduled health checks, no immediate retry burst');
-  h.changeIdentity('executor-b'); await flush();
-  assert.equal(h.unsubscribed, 1);
-  assert.equal(h.intervals.size, 0);
-  assert.ok(h.logs.some(line => line.includes('IDENTITY_CHANGED')));
-  db.seed('after-change'); h.snapshot('after-change'); await flush();
-  assert.equal(h.effects.length, 0);
-  assert.ok(!h.logs.join('\n').includes('PRIVATE_MARKER'));
+  testHarness.changeIdentity('executor-b'); await flush();
+  assert.equal(testHarness.unsubscribed, 1);
+  assert.equal(testHarness.intervals.size, 0);
+  assert.ok(testHarness.logs.some(line => line.includes('IDENTITY_CHANGED')));
+  db.seed('after-change'); testHarness.snapshot('after-change'); await flush();
+  assert.equal(testHarness.effects.length, 0);
+  assert.ok(!testHarness.logs.join('\n').includes('PRIVATE_MARKER'));
 
   const failingDb = database(); failingDb.seed('worker-failure');
   const fail = await offscreen(failingDb, { execute: async () => { throw new Error('PRIVATE_MARKER'); } });
@@ -249,24 +249,24 @@ test('listener rejects foreign identity, stops on UID change, and reports worker
 
 test('offscreen runs a popup label scan only for background, in the shared serial queue', async () => {
   const db = database();
-  const h = await offscreen(db);
-  const worker = { id: h.chrome.runtime.id, url: h.chrome.runtime.getURL('src/background/background.js') };
-  assert.deepEqual(JSON.parse(JSON.stringify(h.sent.map(m => m.type))), ['label-scan-boot'], 'a fresh runner reports itself once');
+  const testHarness = await offscreen(db);
+  const worker = { id: testHarness.chrome.runtime.id, url: testHarness.chrome.runtime.getURL('src/background/background.js') };
+  assert.deepEqual(JSON.parse(JSON.stringify(testHarness.sent.map(message => message.type))), ['label-scan-boot'], 'a fresh runner reports itself once');
 
   const responses = [];
-  for (const sender of [{ ...worker, url: h.chrome.runtime.getURL('src/popup/popup.html') }, { ...worker, tab: { id: 7 } }, { ...worker, id: 'other' }]) {
-    h.runtimeMessage({ type: 'label-scan-run', jobId: 'job-1', dryRun: true }, sender, r => responses.push(r));
+  for (const sender of [{ ...worker, url: testHarness.chrome.runtime.getURL('src/popup/popup.html') }, { ...worker, tab: { id: 7 } }, { ...worker, id: 'other' }]) {
+    testHarness.runtimeMessage({ type: 'label-scan-run', jobId: 'job-1', dryRun: true }, sender, response => responses.push(response));
   }
-  h.runtimeMessage({ type: 'label-scan-run', jobId: 'bad id!', dryRun: true }, worker, r => responses.push(r));
-  h.runtimeMessage({ type: 'label-scan-run', jobId: 'job-1', dryRun: 'yes' }, worker, r => responses.push(r));
+  testHarness.runtimeMessage({ type: 'label-scan-run', jobId: 'bad id!', dryRun: true }, worker, response => responses.push(response));
+  testHarness.runtimeMessage({ type: 'label-scan-run', jobId: 'job-1', dryRun: 'yes' }, worker, response => responses.push(response));
   await flush();
   assert.deepEqual(JSON.parse(JSON.stringify(responses)), Array(5).fill({ accepted: false }));
-  assert.equal(h.sent.length, 1, 'rejected requests never run');
+  assert.equal(testHarness.sent.length, 1, 'rejected requests never run');
 
-  h.runtimeMessage({ type: 'label-scan-run', jobId: 'job-1', dryRun: true }, worker, r => responses.push(r));
+  testHarness.runtimeMessage({ type: 'label-scan-run', jobId: 'job-1', dryRun: true }, worker, response => responses.push(response));
   assert.deepEqual(JSON.parse(JSON.stringify(responses.at(-1))), { accepted: true }, 'accepted before the long scan finishes');
   await flush();
-  const finish = h.sent.find(m => m.type === 'label-scan-finish');
+  const finish = testHarness.sent.find(message => message.type === 'label-scan-finish');
   assert.deepEqual(JSON.parse(JSON.stringify([finish?.jobId, finish?.status])), ['job-1', 'done']);
 });
 
@@ -274,14 +274,14 @@ test('a popup label scan waits behind a running Discord task', async () => {
   const db = database();
   db.seed('discord-task');
   const gate = deferred();
-  const h = await offscreen(db, { execute: async () => { await gate.promise; return { status: 'done', summary: '' }; } });
-  const worker = { id: h.chrome.runtime.id, url: h.chrome.runtime.getURL('src/background/background.js') };
-  h.snapshot('discord-task');
+  const testHarness = await offscreen(db, { execute: async () => { await gate.promise; return { status: 'done', summary: '' }; } });
+  const worker = { id: testHarness.chrome.runtime.id, url: testHarness.chrome.runtime.getURL('src/background/background.js') };
+  testHarness.snapshot('discord-task');
   await flush();
-  h.runtimeMessage({ type: 'label-scan-run', jobId: 'job-2', dryRun: true }, worker, () => {});
+  testHarness.runtimeMessage({ type: 'label-scan-run', jobId: 'job-2', dryRun: true }, worker, () => {});
   await flush();
-  assert.equal(h.sent.some(m => m.type === 'label-scan-finish'), false, 'scan must not run beside the Discord task');
+  assert.equal(testHarness.sent.some(message => message.type === 'label-scan-finish'), false, 'scan must not run beside the Discord task');
   gate.resolve();
   await flush();
-  assert.equal(h.sent.some(m => m.type === 'label-scan-finish' && m.jobId === 'job-2'), true);
+  assert.equal(testHarness.sent.some(message => message.type === 'label-scan-finish' && message.jobId === 'job-2'), true);
 });

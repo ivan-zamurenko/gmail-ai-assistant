@@ -11,7 +11,7 @@ import { blockedFetch } from './networkGuard.js';
  * @param {import('node:test').TestContext} t
  * @param {{ method?: string, url: string, status?: number, json?: unknown }[]} routes
  */
-export function useFetch(t, routes) {
+export function useFetch(testContext, routes) {
   const pending = routes.map((route) => ({ method: 'GET', status: 200, ...route }));
   const calls = [];
   const unexpected = [];
@@ -19,7 +19,7 @@ export function useFetch(t, routes) {
 
   globalThis.fetch = async (url, init = {}) => {
     const method = (init.method ?? 'GET').toUpperCase();
-    const index = pending.findIndex((r) => r.url === url && r.method === method);
+    const index = pending.findIndex((route) => route.url === url && route.method === method);
     if (index === -1) {
       unexpected.push({ method, url });
       return blockedFetch(url, init);
@@ -38,7 +38,7 @@ export function useFetch(t, routes) {
       json: async () => globalThis.structuredClone(route.json ?? {}),
     };
   };
-  t.after(() => { globalThis.fetch = previous; });
+  testContext.after(() => { globalThis.fetch = previous; });
 
   return { calls, unexpected, unused: () => pending.map(({ method, url }) => ({ method, url })) };
 }
@@ -49,7 +49,7 @@ export function useFetch(t, routes) {
  * @param {import('node:test').TestContext} t
  * @param {{ storage?: Record<string, unknown>, token?: string, tokenError?: string }} [options]
  */
-export function useChrome(t, { storage = {}, token = 'synthetic-token', tokenError } = {}) {
+export function useChrome(testContext, { storage = {}, token = 'synthetic-token', tokenError } = {}) {
   const data = globalThis.structuredClone(storage);
   const tokenRequests = [];
   const runtime = { lastError: undefined, getManifest: () => ({ permissions: ['identity'], oauth2: { scopes: ['https://www.googleapis.com/auth/gmail.readonly'] } }) };
@@ -62,10 +62,10 @@ export function useChrome(t, { storage = {}, token = 'synthetic-token', tokenErr
         async get(keys) {
           if (keys == null) return globalThis.structuredClone(data);
           const list = Array.isArray(keys) ? keys : [keys];
-          return Object.fromEntries(list.filter((k) => k in data).map((k) => [k, globalThis.structuredClone(data[k])]));
+          return Object.fromEntries(list.filter((storageKey) => storageKey in data).map((storageKey) => [storageKey, globalThis.structuredClone(data[storageKey])]));
         },
         async set(items) { Object.assign(data, globalThis.structuredClone(items)); },
-        async remove(keys) { for (const k of [].concat(keys)) delete data[k]; },
+        async remove(keys) { for (const storageKey of [].concat(keys)) delete data[storageKey]; },
       },
       onChanged: { addListener() {}, removeListener() {} },
     },
@@ -78,7 +78,7 @@ export function useChrome(t, { storage = {}, token = 'synthetic-token', tokenErr
       },
     },
   };
-  t.after(() => {
+  testContext.after(() => {
     if (previous) Object.defineProperty(globalThis, 'chrome', previous);
     else delete globalThis.chrome;
   });

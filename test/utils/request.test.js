@@ -12,10 +12,10 @@ async function bounded(promise) {
     })]);
   } finally { globalThis.clearTimeout(timer); }
 }
-test('API reads distinguish auth/permissions and bound transient retry attempts', async (t) => {
+test('API reads distinguish auth/permissions and bound transient retry attempts', async (testContext) => {
   for (const [status, code, attempts] of [[401, 'unauthenticated', 1], [403, 'permission-denied', 1], [429, 'resource-exhausted', 3], [503, 'unavailable', 3]]) {
     let calls = 0;
-    t.mock.method(globalThis, 'fetch', async () => { calls++; return { ok: false, status }; });
+    testContext.mock.method(globalThis, 'fetch', async () => { calls++; return { ok: false, status }; });
     await assert.rejects(request.get(URL, { retryDelayMs: 0 }), error => {
       assert.equal(error.code, code);
       assert.equal(error.attempts, attempts);
@@ -28,14 +28,14 @@ test('API reads distinguish auth/permissions and bound transient retry attempts'
   }
 });
 
-test('read timeout covers response body and cancellation interrupts backoff', async (t) => {
+test('read timeout covers response body and cancellation interrupts backoff', async (testContext) => {
   let calls = 0;
-  t.mock.method(globalThis, 'fetch', async () => { calls++; return { ok: true, json: () => new Promise(() => {}) }; });
+  testContext.mock.method(globalThis, 'fetch', async () => { calls++; return { ok: true, json: () => new Promise(() => {}) }; });
   await assert.rejects(bounded(request.get(URL, { timeoutMs: 5, retryDelayMs: 0 })), { code: 'deadline-exceeded', attempts: 3, exhausted: true });
   assert.equal(calls, 3);
   const controller = new globalThis.AbortController();
   calls = 0;
-  t.mock.method(globalThis, 'fetch', async () => {
+  testContext.mock.method(globalThis, 'fetch', async () => {
     calls++;
     globalThis.setTimeout(() => controller.abort(), 5);
     return { ok: false, status: 429 };
@@ -44,11 +44,11 @@ test('read timeout covers response body and cancellation interrupts backoff', as
   assert.equal(calls, 1);
 });
 
-test('dispatched mutations never retry and timeout/abort remain uncertain', async (t) => {
+test('dispatched mutations never retry and timeout/abort remain uncertain', async (testContext) => {
   for (const kind of ['network', 'timeout', 'abort', 'body']) {
     let calls = 0;
     const controller = new globalThis.AbortController();
-    t.mock.method(globalThis, 'fetch', async () => {
+    testContext.mock.method(globalThis, 'fetch', async () => {
       calls++;
       if (kind === 'network') throw new Error('synthetic-private-body');
       if (kind === 'body') return { ok: true, json: async () => { throw new Error('synthetic-private-body'); } };
@@ -65,6 +65,6 @@ test('dispatched mutations never retry and timeout/abort remain uncertain', asyn
   }
   const controller = new globalThis.AbortController();
   controller.abort();
-  t.mock.method(globalThis, 'fetch', async () => assert.fail('pre-aborted request dispatched'));
+  testContext.mock.method(globalThis, 'fetch', async () => assert.fail('pre-aborted request dispatched'));
   await assert.rejects(request.post(URL, { signal: controller.signal }), { code: 'aborted', attempts: 0 });
 });

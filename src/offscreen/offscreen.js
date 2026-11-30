@@ -78,26 +78,26 @@ async function writeResult(db, id, { status, summary, details, parcel, execMs })
   if (details) fields.details = details;
   if (parcel)  fields.parcel  = parcel;
   if (execMs != null) fields.execMs = execMs; // depot work only — lets the bot split total time
-  await runTransaction(db, async (tx) => {
-    const ref = doc(db, TASKS_COLLECTION, id);
-    const snap = await tx.get(ref);
-    if (!currentExecutor() || !snap.exists() || snap.data().executorUid !== executorUid
-        || snap.data().status !== STATUS.CLAIMED) return;
-    tx.update(ref, fields);
+  await runTransaction(db, async (transaction) => {
+    const taskReference = doc(db, TASKS_COLLECTION, id);
+    const taskSnapshot = await transaction.get(taskReference);
+    if (!currentExecutor() || !taskSnapshot.exists() || taskSnapshot.data().executorUid !== executorUid
+        || taskSnapshot.data().status !== STATUS.CLAIMED) return;
+    transaction.update(taskReference, fields);
   });
 }
 
 async function claimTask(db, id) {
-  return runTransaction(db, async (tx) => {
-    const ref = doc(db, TASKS_COLLECTION, id);
-    const snap = await tx.get(ref);
-    if (!currentExecutor() || !snap.exists()) return null;
+  return runTransaction(db, async (transaction) => {
+    const taskReference = doc(db, TASKS_COLLECTION, id);
+    const taskSnapshot = await transaction.get(taskReference);
+    if (!currentExecutor() || !taskSnapshot.exists()) return null;
 
-    const task = snap.data();
+    const task = taskSnapshot.data();
     if (task.executorUid !== executorUid || task.status !== STATUS.PENDING) return null;
     const expiresAt = task.expiresAt?.toMillis?.() ?? 0;
     if (!expiresAt || expiresAt <= Date.now()) {
-      tx.update(ref, {
+      transaction.update(taskReference, {
         status:      STATUS.CANCELLED,
         summary:     'Задача прострочена до початку виконання',
         completedAt: serverTimestamp(),
@@ -105,7 +105,7 @@ async function claimTask(db, id) {
       return null;
     }
 
-    tx.update(ref, { status: STATUS.CLAIMED, claimedAt: serverTimestamp() });
+    transaction.update(taskReference, { status: STATUS.CLAIMED, claimedAt: serverTimestamp() });
     return task;
   });
 }
@@ -155,10 +155,10 @@ async function handle(db, id) {
       : await chrome.runtime.sendMessage({ type: 'execute', task });
     if (isBarcodeTask) await progress.flush();
     await writeResult(db, id, { ...result, execMs: Date.now() - started });
-  } catch (err) {
+  } catch (caughtError) {
     await writeResult(db, id, {
       status: STATUS.ERROR,
-      summary: safeErrorMessage(err),
+      summary: safeErrorMessage(caughtError),
     }).catch(() => {});
   } finally {
     scheduled.delete(id);
@@ -189,36 +189,36 @@ async function runLabelScan(jobId, dryRun) {
     });
     await progress.flush();
     await send({ type: 'label-scan-finish', status: result.status, summary: result.summary, details: result.details });
-  } catch (err) {
+  } catch (caughtError) {
     await progress.flush().catch(() => {});
-    await send({ type: 'label-scan-finish', status: STATUS.ERROR, summary: safeErrorMessage(err, 'Label scan failed') });
+    await send({ type: 'label-scan-finish', status: STATUS.ERROR, summary: safeErrorMessage(caughtError, 'Label scan failed') });
   } finally {
     labelScanControllers.delete(jobId);
   }
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg?.type !== 'label-scan-run' && msg?.type !== 'label-scan-cancel-run') return;
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type !== 'label-scan-run' && message?.type !== 'label-scan-cancel-run') return;
   const context = {
     runtimeId: chrome.runtime.id,
     workerUrl: chrome.runtime.getURL('src/background/background.js'),
   };
-  if (msg.type === 'label-scan-cancel-run') {
-    if (!authorizeSender(msg.type, sender, context)) { sendResponse({ ok: false }); return; }
+  if (message.type === 'label-scan-cancel-run') {
+    if (!authorizeSender(message.type, sender, context)) { sendResponse({ ok: false }); return; }
     // A queued job is aborted before it starts; a running one before its next photo.
-    const controller = labelScanControllers.get(msg.jobId) ?? new globalThis.AbortController();
-    labelScanControllers.set(msg.jobId, controller);
+    const controller = labelScanControllers.get(message.jobId) ?? new globalThis.AbortController();
+    labelScanControllers.set(message.jobId, controller);
     controller.abort();
     sendResponse({ ok: true });
     return;
   }
-  if (!authorizeSender(msg.type, sender, context) || typeof msg.jobId !== 'string'
-      || !/^[A-Za-z0-9-]{1,64}$/.test(msg.jobId) || typeof msg.dryRun !== 'boolean') {
+  if (!authorizeSender(message.type, sender, context) || typeof message.jobId !== 'string'
+      || !/^[A-Za-z0-9-]{1,64}$/.test(message.jobId) || typeof message.dryRun !== 'boolean') {
     sendResponse({ accepted: false });
     return;
   }
-  serial = serial.then(() => runLabelScan(msg.jobId, msg.dryRun)).catch((err) => {
-    console.error('[offscreen] label scan error:', safeErrorMessage(err));
+  serial = serial.then(() => runLabelScan(message.jobId, message.dryRun)).catch((caughtError) => {
+    console.error('[offscreen] label scan error:', safeErrorMessage(caughtError));
   });
   sendResponse({ accepted: true });
 });
@@ -229,9 +229,9 @@ chrome.runtime.sendMessage({ type: 'label-scan-boot' }).catch(() => {});
 function schedule(db, id) {
   if (!currentExecutor() || scheduled.has(id)) return;
   scheduled.add(id);
-  serial = serial.then(() => handle(db, id)).catch((err) => {
+  serial = serial.then(() => handle(db, id)).catch((caughtError) => {
     scheduled.delete(id);
-    console.error('[offscreen] queue error:', safeErrorMessage(err));
+    console.error('[offscreen] queue error:', safeErrorMessage(caughtError));
   });
 }
 
@@ -254,12 +254,12 @@ async function main() {
   );
   unsubscribeSnapshot = onSnapshot(
     assigned,
-    (snap) => snap.forEach((d) => {
-      if (currentExecutor() && d.data().executorUid === executorUid
-          && d.data().status === STATUS.PENDING) schedule(db, d.id);
+    (querySnapshot) => querySnapshot.forEach((taskDocument) => {
+      if (currentExecutor() && taskDocument.data().executorUid === executorUid
+          && taskDocument.data().status === STATUS.PENDING) schedule(db, taskDocument.id);
     }),
-    (err) => {
-      console.error('[offscreen] snapshot error:', safeErrorMessage(err));
+    (caughtError) => {
+      console.error('[offscreen] snapshot error:', safeErrorMessage(caughtError));
       stopListener('LISTENER_UNAVAILABLE');
     },
   );
@@ -274,7 +274,7 @@ async function main() {
   if (!currentExecutor()) stopListener('IDENTITY_CHANGED');
 }
 
-main().catch((err) => {
+main().catch((caughtError) => {
   stopListener('LISTENER_UNAVAILABLE');
-  console.error('[offscreen] fatal:', safeErrorMessage(err));
+  console.error('[offscreen] fatal:', safeErrorMessage(caughtError));
 });

@@ -8,8 +8,8 @@ const AUTHORIZE = 'https://api2.dpd.ie/common/api/authorize';
 const IMAGE = 'https://papi.dpd.ie/pw/rs/mwcon/webresources/consignment/event/image/';
 const AUTH = { user: 'synthetic-user', password: 'synthetic-pass', type: 'HO' };
 
-test('POD image is fetched from the extension with exact authorize and image requests', async (t) => {
-  const net = useFetch(t, [
+test('POD image is fetched from the extension with exact authorize and image requests', async (testContext) => {
+  const net = useFetch(testContext, [
     { method: 'POST', url: AUTHORIZE, json: { AccessToken: 'synthetic-access', TokenType: 'bearer' } },
     { method: 'POST', url: IMAGE, json: { Image: [{ ImgType: 'POD', ImgBody: '/9j/synthetic' }] } },
   ]);
@@ -18,7 +18,7 @@ test('POD image is fetched from the extension with exact authorize and image req
   const result = await fetchPodImage('123456', { ...AUTH, basicAuthorization });
 
   assert.deepEqual(result, { image: { mime: 'image/jpeg', body: '/9j/synthetic' } });
-  assert.deepEqual(net.calls.map((c) => [c.method, c.url]), [['POST', AUTHORIZE], ['POST', IMAGE]]);
+  assert.deepEqual(net.calls.map((request) => [request.method, request.url]), [['POST', AUTHORIZE], ['POST', IMAGE]]);
   assert.equal(net.calls[0].headers.Authorization, basicAuthorization);
   assert.deepEqual(net.calls[0].body, { User: 'synthetic-user', Password: 'synthetic-pass', Type: 'HO' });
   assert.equal(net.calls[1].headers.Authorization, 'Bearer synthetic-access');
@@ -26,8 +26,8 @@ test('POD image is fetched from the extension with exact authorize and image req
   assert.deepEqual(net.unexpected, []);
 });
 
-test('missing configuration or a malformed event id stops before any request', async (t) => {
-  const net = useFetch(t, []);
+test('missing configuration or a malformed event id stops before any request', async (testContext) => {
+  const net = useFetch(testContext, []);
 
   assert.deepEqual(await fetchPodImage('', AUTH), { error: 'POD event ID is missing' });
   assert.deepEqual(await fetchPodImage('12a', AUTH), { error: 'POD event ID is invalid' });
@@ -37,8 +37,8 @@ test('missing configuration or a malformed event id stops before any request', a
   assert.deepEqual(net.unexpected, []);
 });
 
-test('POD failures return safe errors without credentials or tokens', async (t) => {
-  useFetch(t, [
+test('POD failures return safe errors without credentials or tokens', async (testContext) => {
+  useFetch(testContext, [
     { method: 'POST', url: AUTHORIZE, status: 401, json: {} },
     { method: 'POST', url: AUTHORIZE, json: {} },
     { method: 'POST', url: AUTHORIZE, json: { AccessToken: 'synthetic-access' } },
@@ -52,7 +52,7 @@ test('POD failures return safe errors without credentials or tokens', async (t) 
     await fetchPodImage('2', AUTH),
     await fetchPodImage('3', AUTH),
     await fetchPodImage('5', AUTH),
-  ].map((r) => r.error);
+  ].map((result) => result.error);
 
   assert.deepEqual(errors, [
     'POD authorize HTTP 401',
@@ -72,8 +72,8 @@ test('POD failures return safe errors without credentials or tokens', async (t) 
   }
 });
 
-test('a network failure becomes a generic POD error', async (t) => {
-  const net = useFetch(t, []);
+test('a network failure becomes a generic POD error', async (testContext) => {
+  const net = useFetch(testContext, []);
   const result = await fetchPodImage('4', AUTH);
   assert.deepEqual(result, { error: 'POD request failed' });
   assert.deepEqual(net.unexpected, [{ method: 'POST', url: AUTHORIZE }]);

@@ -39,18 +39,18 @@ export async function depotDriverRoutes() {
         html += decoder.decode(value, { stream: true });
       }
       html += decoder.decode();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      if (doc.querySelector('input[type="password"]')) throw new Error('Unavailable');
+      const rosterDocument = new DOMParser().parseFromString(html, 'text/html');
+      if (rosterDocument.querySelector('input[type="password"]')) throw new Error('Unavailable');
       const text = node => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
       stage = 'METADATA';
-      const body = text(doc.body);
+      const body = text(rosterDocument.body);
       const dates = [...body.matchAll(/Drivers? Routes\s*[-–]\s*(\d{2})\/(\d{2})\/(\d{4})/gi)];
-      const depots = [...new Set([...body.matchAll(/\bDepot\s+(\d{1,4})\b/g)].map(m => m[1]))];
+      const depots = [...new Set([...body.matchAll(/\bDepot\s+(\d{1,4})\b/g)].map(depotMatch => depotMatch[1]))];
       if (dates.length !== 1 || depots.length !== 1) throw new Error('Unavailable');
       const [, day, month, year] = dates[0]; const date = `${year}-${month}-${day}`;
       if (new Date(`${date}T00:00:00Z`).toISOString().slice(0,10) !== date) throw new Error('Unavailable');
       stage = 'TABLE';
-      const tables = [...doc.querySelectorAll('table')];
+      const tables = [...rosterDocument.querySelectorAll('table')];
       const matches = tables.flatMap((table, tableIndex) => {
         const rows = [...table.rows];
         const index = rows.findIndex(row => { const labels = [...row.cells].map(text); return labels.includes('Route') && labels.includes('Driver'); });

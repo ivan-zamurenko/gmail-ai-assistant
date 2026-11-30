@@ -108,7 +108,7 @@ test('find never includes POD images or placeholders', async () => {
 const plainText = output => output.embeds.map(embed => JSON.stringify(embed.toJSON())).join('\n').replaceAll('\\u001b', '').replace(/\[[0-9;]*m/g, '');
 
 test('overview separates parcel summaries from individual paged histories', async () => {
- const scans=Array.from({length:14},(_,i)=>({parcel:i===13?'2':'1',type:i===13?'Delivered':'Goods Held',date:`${String(i+1).padStart(2,'0')}/10/2026`,time:'10:00:00'}));
+ const scans=Array.from({length:14},(_,scanIndex)=>({parcel:scanIndex===13?'2':'1',type:scanIndex===13?'Delivered':'Goods Held',date:`${String(scanIndex+1).padStart(2,'0')}/10/2026`,time:'10:00:00'}));
  const parcel={consNumber:'123456789',address:{},scans};
  const overview=await buildParcelEmbed(parcel,'');
  assert.doesNotMatch(plainText(overview),/SCAN HISTORY|14 Oct|13 Oct/);
@@ -140,7 +140,7 @@ test('malformed and oversized card values remain honest, bounded and cannot inje
   const output = await buildParcelEmbed({ consNumber: hostile, query: hostile,
     address: { contact: hostile, company: hostile, lines: Array(20).fill(hostile), mobile: hostile, email: hostile, depot: hostile, postCode: hostile },
     arrangedDate: hostile,
-    scans: Array.from({ length: 40 }, (_, i) => ({ parcel: String(i + 1), type: hostile, signature: hostile, date: '01/11/2026', time: '12:00:00', route: hostile, bay: hostile, sequence: hostile, onwardBc: hostile })),
+    scans: Array.from({ length: 40 }, (_, scanIndex) => ({ parcel: String(scanIndex + 1), type: hostile, signature: hostile, date: '01/11/2026', time: '12:00:00', route: hostile, bay: hostile, sequence: hostile, onwardBc: hostile })),
   }, '');
   assert.deepEqual(output.allowedMentions, { parse: [] });
   let total = 0;
@@ -161,7 +161,7 @@ test('malformed and oversized card values remain honest, bounded and cannot inje
   assert.match(plainText(emailCard), /a_b@example\.test/);
   const unicode = '𠮷'.repeat(100);
   const unicodeCard = await buildParcelEmbed({ address: { lines: Array(5).fill(unicode), town: unicode, county: unicode },
-    scans: Array.from({ length: 6 }, (_, i) => ({ parcel: String(i + 1), type: unicode, date: '01/11/2026', time: '12:00:00' })),
+    scans: Array.from({ length: 6 }, (_, scanIndex) => ({ parcel: String(scanIndex + 1), type: unicode, date: '01/11/2026', time: '12:00:00' })),
   }, '');
   assert.ok(unicodeCard.embeds.every(embed => (embed.toJSON().fields ?? []).every(field => field.value.length <= 1024)));
   const undelivered = await buildParcelEmbed({ address: {}, scans: [{ parcel: '1', type: 'Undelivered', date: '01/11/2026', time: '12:00:00' }] }, '');
@@ -198,10 +198,10 @@ test('status colors and badges distinguish every depot status group without chan
  }
 });
 
-test('scan Maps fail independently and never geocode or expose a key', async t => {
+test('scan Maps fail independently and never geocode or expose a key', async testContext => {
  const key='SYNTHETIC_MAP_SECRET';
- const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
- t.mock.method(globalThis.console,'warn',()=>{});
+ const original=globalThis.fetch;testContext.after(()=>{globalThis.fetch=original;});
+ testContext.mock.method(globalThis.console,'warn',()=>{});
  const parcel={consNumber:'123456789',address:{contact:'Synthetic recipient'},scans:[{parcel:'1',type:'Delivered',date:'03/11/2026',time:'10:00:00',coords:{lat:53,lng:-6}}],pod:{body:'/9j/4AAQ'}};
  let calls=0;
  globalThis.fetch=async()=>{calls++;throw new Error(key);};
@@ -228,7 +228,7 @@ test('scan Maps fail independently and never geocode or expose a key', async t =
 });
 
 test('operator find pages history, isolates selected parcels and never carries an old bay forward', async () => {
- const scans=Array.from({length:15},(_,i)=>({parcel:'1',type:i===14?'Goods Held':'CAD scan',date:'03/11/2026',time:`10:${String(i).padStart(2,'0')}:00`,...(i===0?{bay:'7',sequence:'2'}:{})}));
+ const scans=Array.from({length:15},(_,scanIndex)=>({parcel:'1',type:scanIndex===14?'Goods Held':'CAD scan',date:'03/11/2026',time:`10:${String(scanIndex).padStart(2,'0')}:00`,...(scanIndex===0?{bay:'7',sequence:'2'}:{})}));
  scans.push({parcel:'2',type:'Delivered',date:'03/11/2026',time:'11:00:00'});
  const parcel={consNumber:'123456789',address:{depot:'22'},scans,drop:{type:'Delivered',lat:53,lng:-6},pod:{body:'/9j/4AAQ'}};
  const selected=await buildParcelEmbed(parcel,'',{parcelNumber:'1',page:1});
@@ -248,7 +248,7 @@ test('operator find pages history, isolates selected parcels and never carries a
 
  assert.doesNotMatch(plainText(selected),/maps\/|attachment:\/\//);
  const overview=await buildParcelEmbed(parcel,'');
- assert.match(overview.embeds[0].toJSON().fields.find(f=>f.name==='📋 Parcel details').value,/Delivery depot: 22/);
+ assert.match(overview.embeds[0].toJSON().fields.find(field=>field.name==='📋 Parcel details').value,/Delivery depot: 22/);
 });
 
 test('find card uses spaced, labelled sections that read well on a phone', async () => {
@@ -261,12 +261,12 @@ test('find card uses spaced, labelled sections that read well on a phone', async
     ],
   }, '');
   const [main, history, recipient] = output.embeds.map(embed => embed.toJSON());
-  const field = (embed, name) => embed.fields.find(f => f.name === name)?.value ?? '';
+  const field = (embed, name) => embed.fields.find(field => field.name === name)?.value ?? '';
 
-  assert.deepEqual(main.fields.map(f => f.name), ['🕒 Latest event', '📋 Parcel details']);
+  assert.deepEqual(main.fields.map(field => field.name), ['🕒 Latest event', '📋 Parcel details']);
   assert.match(field(main, '🕒 Latest event'), /^📅 04 Nov 11:26:06\n🚚 Route D22\n📍 Depot position: not recorded in latest scan/);
   assert.match(field(main, '📋 Parcel details'), /🔢 Selected parcel: 1\n🗓️ Planned delivery: 03\/11\/2026\n🏢 Delivery depot: SYNTHETIC - 22/);
-  for (const f of [...main.fields, ...recipient.fields]) assert.ok(f.value.endsWith('\n\u200b'), `${f.name} needs breathing space`);
-  assert.deepEqual(recipient.fields.map(f => f.name), ['🏠 Delivery address', '📞 Contact']);
+  for (const field of [...main.fields, ...recipient.fields]) assert.ok(field.value.endsWith('\n\u200b'), `${field.name} needs breathing space`);
+  assert.deepEqual(recipient.fields.map(field => field.name), ['🏠 Delivery address', '📞 Contact']);
   assert.match(history.description, /\*\*04 Nov 11:26:06\*\* · 🟨 \*\*Goods Held\*\*\n🚚 Route D22\n\u200b\n\*\*03 Nov 07:28:38\*\* · 🟪 \*\*CAD scan\*\*\n🚚 Route cad · 📍 Bay:4 Seq:68/);
 });

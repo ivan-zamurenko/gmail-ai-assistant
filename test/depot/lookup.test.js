@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { depotLookup } from '../../src/depot/lookup.js';
 
-async function withLookupDocument(doc, run) {
+async function withLookupDocument(lookupDocument, run) {
   const original = new Map();
   for (const key of ['window', 'document', 'DOMParser', 'fetch']) {
     original.set(key, { exists: Object.hasOwn(globalThis, key), value: globalThis[key] });
@@ -20,7 +20,7 @@ async function withLookupDocument(doc, run) {
       ? { action: 'http://synthetic.interlink.local/search' }
       : null,
   };
-  globalThis.DOMParser = class { parseFromString() { return doc; } };
+  globalThis.DOMParser = class { parseFromString() { return lookupDocument; } };
   globalThis.fetch = async (url, options) => {
     requests.push({ url, options });
     return { ok: true, status: 200, text: async () => 'synthetic-result' };
@@ -225,7 +225,7 @@ async function lookupFixtures(docs, options = {}) {
 
 test('serialized lookup separates login, unsupported, empty and ambiguous search responses', async () => {
   for (const identityOnly of [false, true]) {
-    for (const [doc, reason] of [
+    for (const [lookupDocument, reason] of [
       [fixtureDoc({ login: true }), 'Depot login required'],
       [fixtureDoc(), 'Unsupported depot response'],
       [fixtureDoc({ table: true, rows: [{}] }), 'Unsupported depot response'],
@@ -233,7 +233,7 @@ test('serialized lookup separates login, unsupported, empty and ambiguous search
       [fixtureDoc({ table: true, links: [['123456789', '1'], ['123456789', '2']], refs: ['1', '2'] }), '2 matches'],
       [fixtureDoc({ table: true, links: [['123456789', 'invalid']] }), 'Unsupported depot response'],
     ]) {
-      const { result, count } = await lookupFixtures([doc], { identityOnly });
+      const { result, count } = await lookupFixtures([lookupDocument], { identityOnly });
       assert.equal(result.ok, false);
       assert.equal(result.reason, reason);
       assert.equal(result.consNumber, undefined);

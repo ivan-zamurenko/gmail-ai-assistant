@@ -102,7 +102,7 @@ if (watch) {
     ...config,
     plugins: [{
       name: 'copy-static',
-      setup: (b) => b.onEnd(copyStatic),
+      setup: (buildContext) => buildContext.onEnd(copyStatic),
     }],
   });
   const consoleHelpers = await esbuild.context(consoleConfig);

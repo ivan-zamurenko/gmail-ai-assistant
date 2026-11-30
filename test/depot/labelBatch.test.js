@@ -298,7 +298,7 @@ test('uncertain folder creation, cancellation and auth stop new effects while pr
     let loaded = 0;
     let folders = 0;
     const results = await processLabelBatch({
-      photos: [1, 2, 3].map(n => ({ id: n, name: `${n}.jpg`, createdTime: '2026-10-28T10:00:00Z' })),
+      photos: [1, 2, 3].map(photoId => ({ id: photoId, name: `${photoId}.jpg`, createdTime: '2026-10-28T10:00:00Z' })),
       dryRun: false,
       loadPhoto: async () => { loaded++; return {}; },
       readCodes: async () => [], verify: async () => false,
@@ -428,7 +428,7 @@ test('the same snapshot always produces the same names (known, parcel, unknown, 
     });
   };
   const first = await run();
-  assert.deepEqual(first.map(r => r.to), [
+  assert.deepEqual(first.map(result => result.to), [
     '2026/09/123456789_p02_2026-09-01-2.jpg',
     '2026/09/123456789_p02_2026-09-01-3.jpg',
     '2026/08/unknown-003_2026-08-31.png',

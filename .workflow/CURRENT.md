@@ -1,3 +1,15 @@
+# S09-19 copy helper upgrade repaired — 2026-11-30
+
+root / extension_owner; no active writer. Root1.1.93/ext6.3.0.117; bot unchanged.
+Reproduced version4 stale matcher reuse, fixed by controller5 replacement.
+RED1/2, GREEN297/297 lint/build; report_review ACCEPT2/2.
+User browser diagnostic proves styles and valid report fields, not active controller
+or full attachment URL acceptance. Exact live symptom cause remains unverified.
+Next owner installs117, refreshes Discord and checks copy controls; if still absent,
+collect only full URL-validation booleans/accepted URL count, never URLs/PII.
+Evidence .workflow/evidence/S09-19.json. No bot restart required/performed.
+
+---
 # S09-19 report filenames activated — 2026-11-30
 
 root / discord_owner; no active writer. Bot0.3.5/root1.1.92/ext6.3.0.116.

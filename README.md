@@ -205,3 +205,6 @@ Existing Geocoding and Maps Static services remain in use.
 Report files use `conId_YYYY-MM-DD_HHmmss` with generation time in Europe/Dublin.
 Discord Web copy support for these names requires extension6.3.0.116 or later;
 older report filenames remain supported.
+
+Extension6.3.0.117 replaces the previous copy controller on reinjection instead of
+reusing its stale filename matcher. Refresh Discord after updating the extension.

@@ -455,3 +455,11 @@ Owner requests conId_date_timestamp. Implemented as consignment_YYYY-MM-DD_HHmms
 with generation time in Europe/Dublin (including DST), not scan time. PDF/JPG/TXT
 and unavailable-image PNG share the naming policy. Discord copy helper accepts old
 and new JPG names with existing CDN/privacy bounds unchanged.
+
+## 2026-11-30 — Copy helper upgrade repair
+User reports missing controls with extension6.3.0.116. Safe browser diagnostics show
+styles and passing header/text/navigation/filename checks; full attachment URL and
+active isolated-world controller remain unverified. Reproduced stale version4 reuse:
+filename matcher changed without a controller version change. Version5 now replaces
+version4 on reinjection and keeps current-version startup idempotent. This fixes the
+reproduced upgrade path; the exact live cause still requires owner verification.

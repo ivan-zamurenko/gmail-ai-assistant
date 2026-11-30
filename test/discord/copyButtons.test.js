@@ -75,8 +75,14 @@ test('controls are unique, copy fresh paired data and reject recycled or removed
    ? [orphan,...live.row.children.filter(child=>child.parentNode===live.row)] : [live.row];
   globalThis.document=doc;globalThis.location={origin:'https://discord.com',pathname:'/channels/test'};
   globalThis.MutationObserver=class { observe() {} disconnect() {} };
-  delete globalThis.__dpdReportCopy;
+  let staleStopped = 0, staleScans = 0;
+  globalThis.__dpdReportCopy = { version: 4, scan: () => { staleScans++; }, stop: () => { staleStopped++; } };
   startDiscordCopy();const first=globalThis.__dpdReportCopy;
+  assert.equal(staleStopped, 1, 'replace pre-filename helper rather than reuse its old matcher');
+  assert.equal(staleScans, 0);
+  assert.equal(first.version, 5);
+  startDiscordCopy();
+  assert.equal(globalThis.__dpdReportCopy, first, 'same current version remains singleton');
   assert.equal(orphan.getAttribute('data-dpd-copy-obsolete'),'true','legacy controls outside recognized rows must be retired');
   const current=live.row.children[0];first.scan();
   assert.equal(current.getAttribute('data-dpd-copy-obsolete'),null,'current toolbar remains visible');

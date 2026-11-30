@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-19 report filenames activated — 2026-11-30<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-19 copy helper upgrade repaired — 2026-11-30<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -377,6 +377,9 @@ Existing Geocoding and Maps Static services remain in use.
 Report files use `conId_YYYY-MM-DD_HHmmss` with generation time in Europe/Dublin.
 Discord Web copy support for these names requires extension6.3.0.116 or later;
 older report filenames remain supported.
+
+Extension6.3.0.117 replaces the previous copy controller on reinjection instead of
+reusing its stale filename matcher. Refresh Discord after updating the extension.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -2130,7 +2133,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 report filenames activated — 2026-11-30</h1><pre class="markdown"># S09-19 report filenames activated — 2026-11-30
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 copy helper upgrade repaired — 2026-11-30</h1><pre class="markdown"># S09-19 copy helper upgrade repaired — 2026-11-30
+
+root / extension_owner; no active writer. Root1.1.93/ext6.3.0.117; bot unchanged.
+Reproduced version4 stale matcher reuse, fixed by controller5 replacement.
+RED1/2, GREEN297/297 lint/build; report_review ACCEPT2/2.
+User browser diagnostic proves styles and valid report fields, not active controller
+or full attachment URL acceptance. Exact live symptom cause remains unverified.
+Next owner installs117, refreshes Discord and checks copy controls; if still absent,
+collect only full URL-validation booleans/accepted URL count, never URLs/PII.
+Evidence .workflow/evidence/S09-19.json. No bot restart required/performed.
+
+---
+# S09-19 report filenames activated — 2026-11-30
 
 root / discord_owner; no active writer. Bot0.3.5/root1.1.92/ext6.3.0.116.
 Owner requested conId_date_timestamp: generation time Europe/Dublin, YYYY-MM-DD_HHmmss.
@@ -3429,6 +3444,9 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-11-30 root — S09-19 filenames: owner requested conId_date_timestamp; RED3/6 then implementation. Found copy helper exact-name dependency; RED1/2 then backward-compatible allowlist update. Versions root1.1.92/bot0.3.5/ext6.3.0.116; next verification/activation.
 - 2026-11-30 root — S09-19 filename completed/activated:297/297 lint/build PASS; bot0.3.5 fresh ready after exact authorized restart. Extension6.3.0.116 supports renamed JPEGs; owner must reload updated work-PC client for copy controls. Next fresh report smoke.
+
+- 2026-11-30 root — Copy controls diagnostic: user ext116 and header/text/navigation/filename pass; missing toolbar. Reproduced same-version stale helper retention (RED1/2), bumped internal controller5/ext117/root1.1.93; full297/297 lint/build PASS. Live cause remains unverified; next review and owner update/smoke.
+- 2026-11-30 root — Copy helper upgrade repair reviewed ACCEPT2/2; full297/297 lint/build PASS. Prepared ext117/root1.1.93; no bot change. Next owner update and refresh; live symptom resolution not yet confirmed.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -4969,6 +4987,14 @@ Owner requests conId_date_timestamp. Implemented as consignment_YYYY-MM-DD_HHmms
 with generation time in Europe/Dublin (including DST), not scan time. PDF/JPG/TXT
 and unavailable-image PNG share the naming policy. Discord copy helper accepts old
 and new JPG names with existing CDN/privacy bounds unchanged.
+
+## 2026-11-30 — Copy helper upgrade repair
+User reports missing controls with extension6.3.0.116. Safe browser diagnostics show
+styles and passing header/text/navigation/filename checks; full attachment URL and
+active isolated-world controller remain unverified. Reproduced stale version4 reuse:
+filename matcher changed without a controller version change. Version5 now replaces
+version4 on reinjection and keeps current-version startup idempotent. This fixes the
+reproduced upgrade path; the exact live cause still requires owner verification.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7368,6 +7394,11 @@ Report filenames: fixed winter/summer-midnight tests protect Irish generation ti
 safe identifier fallback and identical JPG/TXT stems. Real format handler tests cover
 PDF/JPG names. Discord copy regression accepts old/new JPG patterns and rejects malformed
 names while retaining existing host/content/size restrictions.
+
+Copy controller upgrade regression: a pre-filename version4 controller must be stopped
+and replaced (not rescanned); repeated current-version startup remains singleton.
+Existing toolbar lifecycle and private attachment checks remain covered. This synthetic
+upgrade reproduction does not prove the cause of a particular live Discord failure.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

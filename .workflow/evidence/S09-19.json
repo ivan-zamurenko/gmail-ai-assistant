@@ -175,5 +175,27 @@
       "Work-PC extension update and Discord copy DOM smoke",
       "Owner fresh report smoke"
     ]
+  },
+  "copy_upgrade_followup": {
+    "date": "2026-11-30",
+    "versions": {
+      "root": "1.1.93",
+      "extension": "6.3.0.117"
+    },
+    "finding": "Confirmed stale version4 reuse after filename matcher update; exact user live symptom cause unverified",
+    "checks": [
+      "RED1/2: stale controller was rescanned, not stopped",
+      "npm run lint PASS",
+      "npm test297/297 PASS",
+      "npm run build PASS",
+      "git diff --check PASS",
+      "report_review ACCEPT;2/2 focused",
+      "roadmap/docs/tooling/reader checks"
+    ],
+    "untested": [
+      "Work-PC extension installation and fresh Discord page verification",
+      "Complete live attachment URL validator outcome"
+    ],
+    "next": "Owner update117 and refresh Discord; no bot change"
   }
 }

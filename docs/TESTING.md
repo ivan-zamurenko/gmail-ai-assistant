@@ -1343,3 +1343,8 @@ Report filenames: fixed winter/summer-midnight tests protect Irish generation ti
 safe identifier fallback and identical JPG/TXT stems. Real format handler tests cover
 PDF/JPG names. Discord copy regression accepts old/new JPG patterns and rejects malformed
 names while retaining existing host/content/size restrictions.
+
+Copy controller upgrade regression: a pre-filename version4 controller must be stopped
+and replaced (not rescanned); repeated current-version startup remains singleton.
+Existing toolbar lifecycle and private attachment checks remain covered. This synthetic
+upgrade reproduction does not prove the cause of a particular live Discord failure.

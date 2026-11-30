@@ -51,7 +51,7 @@ export function createDriverAssignments({ path, binary = '/usr/bin/sqlite3', now
     list(date) { return serial(async () => { if (!assignmentDay(date)) throw new Error('Invalid date'); await ready(); return read(assignmentDay(date)); }); },
     lookup(event) { return serial(async () => {
       const date = assignmentDay(event?.date);
-      if (!date || !/^\d{1,4}$/.test(event?.depot ?? '') || !/^\d{1,6}$/.test(event?.route ?? '')) return null;
+      if (!date || !/^\d{1,4}$/.test(event?.depot ?? '') || !/^[A-Za-z0-9]{1,6}$/.test(event?.route ?? '')) return null;
       await ready(); const rows = await read(date, event.depot);
       return rows.find(row => row.route === event.route)?.driver ?? null;
     }); },

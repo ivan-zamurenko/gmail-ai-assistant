@@ -11,7 +11,8 @@ export function createDriverViews({ store, enqueueAndWait, acknowledge, now = Da
   const file = (text, name) => new AttachmentBuilder(Buffer.from(text), { name });
   async function deliver(result, interaction) {
     if (result.status !== 'done') { await interaction.editReply({ ...common, content:'Не вдалося зчитати повну таблицю водіїв. Перевір авторизовану вкладку depot.'
-      + (/^ROSTER_(REQUEST|METADATA|TABLE|ROWS|COUNT)$/.test(result.summary ?? '') ? ` Код: ${result.summary}` : '') }); return; }
+      + (/^ROSTER_(REQUEST|LINK|METADATA|TABLE|ROWS|COUNT)$/.test(result.summary ?? '') ? ` Код: ${result.summary}` : '')
+      + (result.summary === 'ROSTER_LINK' ? ' Відкрий Drivers Routes у depot: цільове посилання не знайдено або неоднозначне.' : '') }); return; }
     const snapshot = validateDriverSnapshot(result.parcel?.driverAssignments);
     const saved = await store.sync(snapshot);
     if (!saved.conflicts.length) {

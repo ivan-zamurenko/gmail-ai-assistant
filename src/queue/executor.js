@@ -299,7 +299,7 @@ async function runReport(args) {
     report: { version: 1, state: 'ready', consNumber: args.conId,
       address,
       event: { parcel: String(Number(event.parcel)), type: event.type, date: event.date, time: event.time,
-        route: /^\d{1,6}$/.test(event.route ?? '') ? event.route : '',
+        route: /^[A-Za-z0-9]{1,6}$/.test(event.route ?? '') ? event.route : '',
         depot: /^\d{1,4}$/.test(event.depot ?? '') ? event.depot : '',
         signature: event.type === 'Delivered' ? event.signature ?? '' : '',
         coords: validCoords ? { lat: coords.lat, lng: coords.lng } : null },
@@ -333,7 +333,7 @@ export function projectFindResult(res, podBody = '') {
     const sequence = operationalValue(scan.sequence);
     const onwardBc = operationalValue(scan.onwardBc);
     return {
-      parcel: typeof scan.parcel === 'string' && /^\d{1,6}$/.test(scan.parcel) ? scan.parcel : '',
+      parcel: typeof scan.parcel === 'string' && /^[A-Za-z0-9]{1,6}$/.test(scan.parcel) ? scan.parcel : '',
       type:   textValue(scan.type, 48),
       date:   typeof scan.date === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(scan.date) ? scan.date : '',
       time:   typeof scan.time === 'string' && /^\d{2}:\d{2}(?::\d{2})?$/.test(scan.time) ? scan.time : '',
@@ -343,7 +343,7 @@ export function projectFindResult(res, podBody = '') {
       ...(sequence && { sequence }),
       ...(onwardBc && { onwardBc }),
       ...(['Delivered', 'Carded', 'Failed Delivery', 'Incorrect Address'].includes(scan.type)
-        && typeof scan.parcel === 'string' && /^\d{1,6}$/.test(scan.parcel) && Number(scan.parcel) > 0
+        && typeof scan.parcel === 'string' && /^[A-Za-z0-9]{1,6}$/.test(scan.parcel) && Number(scan.parcel) > 0
         && Number.isFinite(scan.coords?.lat) && Math.abs(scan.coords.lat) <= 90
         && Number.isFinite(scan.coords?.lng) && Math.abs(scan.coords.lng) <= 180
         && { coords: { lat: scan.coords.lat, lng: scan.coords.lng } }),
@@ -397,10 +397,11 @@ export async function executeTask(task) {
     if (task.args?.snapshotVersion !== 1) return error('Unsupported driver snapshot request');
     const tabs = await findDepotTabs();
     if (!tabs.length || new Set(tabs.map(tab => new URL(tab.url).origin)).size !== 1) return error('Open depot tabs for one depot only');
-    const tab = tabs.find(tab => tab.active) ?? tabs[0];
+    const tab = tabs.find(tab => new URL(tab.url).pathname.toLowerCase().endsWith('/wodashboardmonitorroutes.p'))
+      ?? tabs.find(tab => tab.active) ?? tabs[0];
     try {
       const [read] = await chrome.scripting.executeScript({ target:{tabId:tab.id}, func:depotDriverRoutes, args:[], world:'MAIN' });
-      if (!read?.result?.ok) return error(/^ROSTER_(REQUEST|METADATA|TABLE|ROWS|COUNT)$/.test(read?.result?.code ?? '')
+      if (!read?.result?.ok) return error(/^ROSTER_(REQUEST|LINK|METADATA|TABLE|ROWS|COUNT)$/.test(read?.result?.code ?? '')
         ? read.result.code : 'Driver routes unavailable or incomplete');
       const snapshot = validateDriverSnapshot(read.result.snapshot);
       return done('Driver assignments read', { parcel:{driverAssignments:snapshot} });

@@ -11,8 +11,8 @@ export function validateDriverSnapshot(value) {
       || !Array.isArray(value.rows) || !value.rows.length || value.rows.length > 500) throw new Error('Driver snapshot invalid');
   const routes = new Set();
   const rows = value.rows.map(row => {
-    if (typeof row?.route !== 'string' || !/^\d{1,6}$/.test(row.route)
-        || typeof row.driver !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(row.driver)
+    if (typeof row?.route !== 'string' || !/^[A-Za-z0-9]{1,6}$/.test(row.route)
+        || typeof row.driver !== 'string' || !/^[A-Za-z0-9_.-]{1,64}$/.test(row.driver)
         || routes.has(row.route)) throw new Error('Driver snapshot invalid');
     routes.add(row.route); return { route: row.route, driver: row.driver };
   });

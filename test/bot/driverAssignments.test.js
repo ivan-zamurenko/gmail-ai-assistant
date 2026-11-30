@@ -28,4 +28,6 @@ test('driver snapshots persist exact dated routes, reject conflicts until confir
   await assert.rejects(store.sync({ ...snapshot, rows: [{ route: '03', driver: 'DEMO_A' }, { route: '03', driver: 'DEMO_C' }] }));
   await assert.rejects(store.sync({ ...snapshot, date: '2026-02-30' }));
   assert.equal((await store.list('2026-11-30')).length, 2);
+  await store.sync({ ...snapshot, rows:[{route:'Q01',driver:'DEMO.A'}] });
+  assert.equal(await store.lookup({depot:'22',route:'Q01',date:'30/11/2026'}),'DEMO.A');
 });

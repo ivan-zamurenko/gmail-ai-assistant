@@ -39,7 +39,7 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       if (lookupDriver) {
         let driver = null, unavailable = false;
         try { driver = await lookupDriver(parcel.report.event); } catch { unavailable = true; }
-        const route = /^\d{1,6}$/.test(parcel.report.event?.route ?? '') ? parcel.report.event.route : 'Not recorded';
+        const route = /^[A-Za-z0-9]{1,6}$/.test(parcel.report.event?.route ?? '') ? parcel.report.event.route : 'Not recorded';
         embed.addFields({ name:'Route / assigned driver', value:`Route: ${route}\n${unavailable ? 'Driver lookup unavailable' : driver ? `Assigned driver: ${driver}` : 'Driver not recorded'}` });
       }
       const button = (format, label, style) => new ButtonBuilder().setCustomId(`report:format:${id}:${format}`).setLabel(label).setStyle(style);

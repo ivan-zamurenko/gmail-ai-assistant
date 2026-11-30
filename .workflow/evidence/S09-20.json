@@ -7,9 +7,9 @@
   "completed_on": "2026-11-30",
   "scope": "Owner-approved daily Route/Driver archive via same-origin GET; SQLite, private sync/list/conflict confirmation and historical report lookup",
   "versions": {
-    "root": "1.1.94",
-    "bot": "0.3.6",
-    "extension": "6.3.0.118"
+    "root": "1.1.95",
+    "bot": "0.3.7",
+    "extension": "6.3.0.119"
   },
   "checks": [
     {
@@ -53,9 +53,39 @@
     "data": "No real source GET/import or depot mutation performed"
   },
   "untested": [
-    "Real Drivers Routes DOM/header/footer count",
-    "Work-PC extension118 installation",
-    "Owner sync/list and exact historical route smoke"
+    "Live GET-to-SQLite import and work-PC extension installation",
+    "Exact historical scan-route mapping"
   ],
-  "next": "Update extension118, /drivers sync, inspect /drivers list; diagnose safe ROSTER_* codes if source shape differs"
+  "next": "Install extension119 and run /drivers sync",
+  "source_followup": {
+    "date": "2026-11-30",
+    "observed": {
+      "request": "GET",
+      "charset": "ISO-8859-1",
+      "tables": 64,
+      "headerRows": 1,
+      "sevenCellRows": 64,
+      "dateMatches": 1,
+      "depotMatches": 1,
+      "menuCounts": [
+        51
+      ],
+      "rows": 63,
+      "numericRoutes": 54,
+      "uniqueRoutes": 63,
+      "validDrivers": 60,
+      "otherDriverFormat": 3,
+      "emptyDrivers": 0,
+      "emptyTimes": 0
+    },
+    "checks": "RED0/3 then focused GREEN3/3; full304/304, lint/build",
+    "activation": "Not released/restarted",
+    "implemented": [
+      "Observed target URL instead of referrer UID",
+      "Charset-aware decoding",
+      "Separate one-row tables",
+      "Alphanumeric routes and dotted driver codes preserved",
+      "Menu count is not treated as roster total"
+    ]
+  }
 }

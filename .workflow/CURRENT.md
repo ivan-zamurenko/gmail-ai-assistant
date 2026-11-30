@@ -1,3 +1,12 @@
+# S09-20 source correction verified — 2026-11-30
+
+root/integrator; source fix complete. Full304/304; versions root1.1.95/bot0.3.7/ext119.
+GET target URL, ISO decoding, separate tables, alphanumeric routes/dotted codes.
+All63 observed rows retained; menu51 is not a completeness count. Live import untested.
+Next owner-approved whole-code naming review; root sole writer.
+
+---
+
 # S09-20 driver archive implemented/registered — 2026-11-30
 
 root / integrator; no active writer. Root1.1.94/bot0.3.6/ext6.3.0.118.

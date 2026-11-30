@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S08-05 complete — 2026-11-30<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Pending review policy agreed — 2026-11-30<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2171,7 +2171,15 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S08-05 complete — 2026-11-30</h1><pre class="markdown"># S08-05 complete — 2026-11-30
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Pending review policy agreed — 2026-11-30</h1><pre class="markdown"># Pending review policy agreed — 2026-11-30
+
+root/integrator; documentation-only owner decision captured in docs/decisions.md.
+Four parcel-level rules confirmed; no product code, release, or runtime changes.
+Pending review and delivery task workflow remain unimplemented; no active product writer.
+
+---
+
+# S08-05 complete — 2026-11-30
 
 root/integrator; no active writer. Root1.1.96/bot0.3.8/ext6.3.0.120.
 783 contextual variable renames in115 authored code files; binding/AST equivalence checked.
@@ -3531,6 +3539,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-11-30 root — S08-05 verified/done:783 renames/115files,304tests/lint/build/38tooling/62tasks/132docs PASS; external keys and34 injected boundaries preserved. Versions1.1.96/0.3.8/120. Next scoped commit/push, work-PC smoke.
 
 - 2026-11-30 root — S08-05 delivered:84ac7cc/594c521 pushed codex. Existing authorized LaunchAgent restarted; exact target/fresh ready/running verified. Work-PC extension120 and live import smoke remain owner action.
+
+- 2026-11-30 root — approved decision recorded: four Pending review rules (second-day Pending, current OFD separation, future-date/hold exceptions, parcel identity). Documentation only; review/tasks not implemented. Next implement against synthetic scan scenarios.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5101,6 +5111,41 @@ stays unknown. First real source smoke is pending; screenshot is not a DOM fixtu
 Owner requested a whole-code naming review. Use domain-specific names such as response, depotResult, scanRow and taskSnapshot, including diagnostic snippets. Preserve external field keys and established coordinate notation where clear. Rename bindings without business-rule changes.
 
 Drivers Routes source follow-up: owner diagnostics confirm63 unique rows, including9 alphanumeric route codes and3 dotted driver codes. Menu51 is not an assignment total. Decode ISO-8859-1, parse separate row tables and use the observed same-origin target URL; do not synthesize its UID.
+
+## Pending review — підтверджені правила, 2026-11-30
+
+Статус: рішення власника, ще не реалізовано. Власник підтвердив усі чотири
+уточнення; поріг уваги — вже другий день, а не понад48 годин.
+
+1. Pending з CAD лише сьогодні — нова звичайна посилка. Один CAD за минулу
+   дату і досі Pending — кандидат на увагу навіть без нових сканів.
+   Кілька CAD в один день не рахуються як кілька днів; CAD у різні дні
+   без подальшої доставки — повторне очікування. Три дні вище за два.
+2. Враховувати послідовність сканів і актуальний стан: CAD попереднього дня,
+   далі недоставлена і знову в депо — кандидат незалежно від конкретної
+   причини невдалої спроби. Поточний OFD відокремлювати як «Повторно на
+   доставці», а не «Треба відправити з депо». Відсутність Delivered сама
+   по собі не є доказом фізичної присутності в депо.
+3. Узгоджену майбутню дату та утримання показувати як причини очікування,
+   не вимагати доставки всупереч домовленості. Невідомий або суперечливий
+   стан передавати на перевірку, не вгадувати.
+4. Класифікувати кожну фізичну посилку окремо. Підтверджена подальша
+   доставка цієї посилки закриває підставу «недоставлена»; доставка іншої
+   посилки того самого consignment не закриває її.
+
+Кожен кандидат має містити зрозумілу причину, дати релевантних сканів,
+останній стан і час перевірки. Розрахунок днів використовує Europe/Dublin;
+окреме правило виключення вихідних у цій домовленості не затверджено.
+Не змінювати наявну reschedule policy цим правилом: review — окрема
+операція читання без перенесення дат.
+
+Контекст обговореного процесу: один оператор керує задачами та реакціями,
+водії користуються WhatsApp. Повторну доставку додають із /report незалежно
+від Pending; відповідального обирає оператор, окремо від попереднього водія.
+Цільовий канал — delivery-tasks-‼️. Повний щоденний список Pending не потрібно
+архівувати; у БД зберігаються обрані задачі, мінімальні факти та історія станів.
+Команда review, картки задач і реакції ще не реалізовані; цей запис не є
+доказом їх доступності або дозволом на непогоджені зовнішні повідомлення.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 

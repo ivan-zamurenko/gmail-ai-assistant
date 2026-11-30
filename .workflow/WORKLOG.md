@@ -308,3 +308,5 @@
 - 2026-11-30 root — S08-05 verified/done:783 renames/115files,304tests/lint/build/38tooling/62tasks/132docs PASS; external keys and34 injected boundaries preserved. Versions1.1.96/0.3.8/120. Next scoped commit/push, work-PC smoke.
 
 - 2026-11-30 root — S08-05 delivered:84ac7cc/594c521 pushed codex. Existing authorized LaunchAgent restarted; exact target/fresh ready/running verified. Work-PC extension120 and live import smoke remain owner action.
+
+- 2026-11-30 root — approved decision recorded: four Pending review rules (second-day Pending, current OFD separation, future-date/hold exceptions, parcel identity). Documentation only; review/tasks not implemented. Next implement against synthetic scan scenarios.

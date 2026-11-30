@@ -1,3 +1,11 @@
+# Pending review policy agreed — 2026-11-30
+
+root/integrator; documentation-only owner decision captured in docs/decisions.md.
+Four parcel-level rules confirmed; no product code, release, or runtime changes.
+Pending review and delivery task workflow remain unimplemented; no active product writer.
+
+---
+
 # S08-05 complete — 2026-11-30
 
 root/integrator; no active writer. Root1.1.96/bot0.3.8/ext6.3.0.120.

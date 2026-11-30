@@ -306,3 +306,5 @@
 - 2026-11-30 root — implemented/verified S09-20 source follow-up: exact GET link, charset, split tables; all63 observed routes including letters and dotted driver codes. Full304/304; live import pending. Next naming review.
 - 2026-11-30 root — S08-05 implemented:783 contextual binding renames across runtime/tests/tooling/snippets, AST/binding equality verified including reader inline script. Reviewers checked injected boundaries and naming. Full gates next.
 - 2026-11-30 root — S08-05 verified/done:783 renames/115files,304tests/lint/build/38tooling/62tasks/132docs PASS; external keys and34 injected boundaries preserved. Versions1.1.96/0.3.8/120. Next scoped commit/push, work-PC smoke.
+
+- 2026-11-30 root — S08-05 delivered:84ac7cc/594c521 pushed codex. Existing authorized LaunchAgent restarted; exact target/fresh ready/running verified. Work-PC extension120 and live import smoke remain owner action.

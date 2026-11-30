@@ -43,6 +43,11 @@
     "Work-PC installation and live Drivers Routes import",
     "Live Discord interaction after extension rollout"
   ],
-  "activation": "No live action performed by naming refactor",
-  "next": "Install extension120; /drivers sync and report smoke"
+  "activation": "Existing authorized LaunchAgent restarted; exact directory/program verified; running and fresh Discord ready, no startup error markers",
+  "next": "Install extension120; /drivers sync and report smoke",
+  "commits": [
+    "84ac7cc",
+    "594c521"
+  ],
+  "push": "origin/codex updated"
 }

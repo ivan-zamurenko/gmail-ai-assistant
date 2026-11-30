@@ -4,7 +4,8 @@ root/integrator; no active writer. Root1.1.96/bot0.3.8/ext6.3.0.120.
 783 contextual variable renames in115 authored code files; binding/AST equivalence checked.
 304/304 tests, lint/build,38tooling,62tasks/132docs PASS. Independent reviewers accepted.
 S09-20 source fix committed separately84ac7cc; live import/PC rollout untested.
-Next: owner installs extension120 and checks /drivers sync; naming commit/push pending.
+Commits84ac7cc/594c521 pushed to origin/codex; bot restarted, fresh ready/running.
+Next: owner installs extension120 and checks /drivers sync.
 Evidence .workflow/evidence/S08-05.json.
 
 ---

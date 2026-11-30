@@ -153,5 +153,27 @@
     "untested": [
       "Owner fresh report smoke; no live customer/Google API request made"
     ]
+  },
+  "filename_followup": {
+    "date": "2026-11-30",
+    "decision": "conId_YYYY-MM-DD_HHmmss using generation time in Europe/Dublin",
+    "versions": {
+      "root": "1.1.92",
+      "bot": "0.3.5",
+      "extension": "6.3.0.116"
+    },
+    "red": "bot3/6 passed; copy1/2 passed before implementation",
+    "checks": [
+      "npm run lint PASS",
+      "npm test297/297 PASS",
+      "npm run build PASS",
+      "git diff --check PASS",
+      "roadmap/docs validators, tooling38 tests and offline reader rebuild"
+    ],
+    "activation": "Exact authorized LaunchAgent restart; fresh ready/running/no errors",
+    "untested": [
+      "Work-PC extension update and Discord copy DOM smoke",
+      "Owner fresh report smoke"
+    ]
   }
 }

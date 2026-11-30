@@ -292,3 +292,6 @@
 
 - 2026-11-30 root — S09-19 owner-approved straight connector restoration: RED9/11 proves wrong path/extra provider call; restored original map/media/PDF code and removed Routes adapter. Root1.1.91/bot0.3.4; verification in progress.
 - 2026-11-30 root — S09-19 straight connector completed/activated: lint296/296/build PASS; bot0.3.4 fresh ready/running after exact authorized restart. Routes removed, original layout/navigation retained. Next owner fresh report.
+
+- 2026-11-30 root — S09-19 filenames: owner requested conId_date_timestamp; RED3/6 then implementation. Found copy helper exact-name dependency; RED1/2 then backward-compatible allowlist update. Versions root1.1.92/bot0.3.5/ext6.3.0.116; next verification/activation.
+- 2026-11-30 root — S09-19 filename completed/activated:297/297 lint/build PASS; bot0.3.5 fresh ready after exact authorized restart. Extension6.3.0.116 supports renamed JPEGs; owner must reload updated work-PC client for copy controls. Next fresh report smoke.

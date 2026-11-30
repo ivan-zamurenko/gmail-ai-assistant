@@ -1,13 +1,13 @@
 /** Private, short-lived presentation snapshots. Format clicks never enqueue depot work. */
 import { randomUUID } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
-import { renderDriverReport, prepareDriverReportMedia, reportDetails } from './driverReport.js';
+import { renderDriverReport, prepareDriverReportMedia, reportDetails, reportFileStem } from './driverReport.js';
 
 const TTL = 14 * 60_000, LIMIT = 16;
 async function pdfPayload(parcel, options) {
   const { composeReportPdf } = await import('./reportPdf.js');
   const { AttachmentBuilder } = await import('discord.js');
-  return { content: '📄 Driver report · PDF', files: [new AttachmentBuilder(await composeReportPdf(parcel.report, options), { name: 'driver-report.pdf' })], allowedMentions: { parse: [] } };
+  return { content: '📄 Driver report · PDF', files: [new AttachmentBuilder(await composeReportPdf(parcel.report, options), { name: `${reportFileStem(parcel.report, options.generatedAt)}.pdf` })], allowedMentions: { parse: [] } };
 }
 export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = prepareDriverReportMedia,
   renderImage = renderDriverReport, renderPdf = pdfPayload } = {}) {
@@ -54,7 +54,7 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       state.busy = true;
       try {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-        const options = { eircode: state.eircode, apiKey };
+        const options = { eircode: state.eircode, apiKey, generatedAt: new Date(now()) };
         if (!state.media) state.media = await prepareMedia(state.parcel, options);
         const payload = await (match[2] === 'pdf' ? renderPdf : renderImage)(state.parcel, { ...options, media: state.media });
         if (now() >= state.expires || sessions.get(match[1]) !== state) throw new Error('Report expired');

@@ -665,3 +665,6 @@ only, free prose remains unverified; no external AI data transmission.
 
 - 2026-11-30 root — S09-19 owner requests original straight connector: removed Routes outbound calls and geometry processing; existing Geocoding/Static Maps unchanged, synthetic regression only. No key/config or cloud billing changes.
 - 2026-11-30 root — S09-19 straight connector activation: exact authorized LaunchAgent restart verified fresh ready/running; only readiness/error booleans inspected, no PII/raw logs or live API/depot request.
+
+- 2026-11-30 root — Report names now include existing report consignment identifier and generation time. Unsafe IDs fall back to unknown; no path separators accepted. Private attachment handling unchanged. Copy helper only widens filename pattern on existing allowed Discord hosts; no new outbound provider.
+- 2026-11-30 root — S09-19 filename activation: exact authorized LaunchAgent restarted; readiness/error booleans only, no raw logs/customer data or live depot request. Client filename allowlist retains host and bounded image checks.

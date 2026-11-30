@@ -64,8 +64,9 @@ test('driver report uses effective Eircode, current-location routes and optional
     assert.equal(url.searchParams.get('dir_action'), 'navigate');
   }
   assert.deepEqual(output.allowedMentions, { parse: [] });
-  assert.equal(output.files[0].name, 'driver-report.jpg');
-  assert.deepEqual(output.files.map(file => file.name), ['driver-report.jpg']);
+  assert.match(output.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.jpg$/);
+  assert.equal(output.files.length, 1);
+  assert.match(output.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.jpg$/);
   const manual = await renderDriverReport({ report }, { eircode: 'd01 a1f2' });
   assert.match(manual.content, /D01A1F2/);
   assert.doesNotMatch(manual.content, /D02AF30/);
@@ -99,13 +100,14 @@ test('driver report uses effective Eircode, current-location routes and optional
   assert.match(requests[0], /address=D01A1F2/);
   assert.match(requests[1], /53,-6/);
   assert.match(requests[1], /54,-7/);
-  assert.deepEqual(withMap.files.map(file => file.name), ['driver-report.jpg']);
+  assert.equal(withMap.files.length, 1);
+  assert.match(withMap.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.jpg$/);
   assert.doesNotMatch(withMap.content, /PRIVATE_MAPS_KEY/);
   globalThis.fetch = async () => { throw new Error('PRIVATE_MAPS_KEY'); };
   t.mock.method(globalThis.console, 'warn', () => {});
   const failed = await renderDriverReport({ report, pod: { body: png.toString('base64') } }, { apiKey: 'PRIVATE_MAPS_KEY' });
   assert.match(failed.content, /destination=D02AF30/);
-  assert.equal(failed.files[0].name, 'driver-report.jpg');
+  assert.match(failed.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.jpg$/);
   assert.doesNotMatch(failed.content, /Map preview unavailable|Operator note/);
   assert.doesNotMatch(failed.content, /PRIVATE_MAPS_KEY/);
 });
@@ -156,4 +158,16 @@ test('report choices retain recovery state, check ownership, and acknowledge onl
   await handler({ ...base, commandName: 'report', isChatInputCommand: () => true, options: { getString: key => key === 'eircode' ? 'zz0000' : '123456789' } });
   assert.equal(calls.queue.length, queued);
   assert.match(calls.reply.at(-1).content, /Eircode/);
+});
+
+
+test('report filenames use safe consignment and Irish generation time, including summer rollover', async () => {
+  const { reportFileStem } = await import('../../bot/src/driverReport.js');
+  assert.equal(reportFileStem({ consNumber: '123456789' }, new Date('2026-11-30T14:30:52Z')), '123456789_2026-11-30_143052');
+  assert.equal(reportFileStem({ consNumber: '123456789' }, new Date('2026-06-30T23:30:52Z')), '123456789_2026-07-01_003052');
+  assert.equal(reportFileStem({ consNumber: '../../unsafe\nname' }, new Date('2026-11-30T14:30:52Z')), 'unknown_2026-11-30_143052');
+  const payload = await renderDriverReport({ report: { version: 1, state: 'ready', consNumber: '123456789',
+    event: { type: 'Delivered', parcel: '1' }, address: { postCode: 'D02AF30', lines: ['Synthetic long address '.repeat(100)] } } },
+  { generatedAt: new Date('2026-11-30T14:30:52Z'), media: {} });
+  assert.deepEqual(payload.files.map(file => file.name), ['123456789_2026-11-30_143052.jpg', '123456789_2026-11-30_143052.txt']);
 });

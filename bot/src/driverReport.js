@@ -12,7 +12,7 @@ const point = value => value && Number.isFinite(value.lat) && Math.abs(value.lat
 const maps = (path, args) => `https://www.google.com/maps/${path}/?${new URLSearchParams({ api: '1', ...args })}`;
 const button = (id, label) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(ButtonStyle.Secondary);
 
-export async function renderDriverReport(parcel, { resultId, offset = 0, eircode, apiKey, media } = {}) {
+export async function renderDriverReport(parcel, { resultId, offset = 0, eircode, apiKey, media, generatedAt = new Date() } = {}) {
   const report = parcel?.report;
   if (report?.version !== 1) throw new Error('Unsupported driver report');
   const common = { allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds };
@@ -33,17 +33,18 @@ export async function renderDriverReport(parcel, { resultId, offset = 0, eircode
   const destination = effectiveEircode(report, eircode);
   if (!destination) return { ...common,
     content: `Destination Eircode is missing or invalid. Run /report con_id:${clean(report.consNumber)} eircode:<correct Eircode>.`, components: [] };
+  const stem = reportFileStem(report, generatedAt);
   const text = buildDriverReportText(report, { eircode });
   const { map, pod } = media ?? await prepareDriverReportMedia(parcel, { eircode, apiKey });
   let image;
   try {
-    image = new AttachmentBuilder(await composeReportImage({ map, pod }), { name: 'driver-report.jpg' });
+    image = new AttachmentBuilder(await composeReportImage({ map, pod }), { name: `${stem}.jpg` });
   } catch {
     console.warn('[report] IMAGE_COMPOSITION_UNAVAILABLE');
-    image = new AttachmentBuilder(PLACEHOLDER, { name: 'images-unavailable.png' });
+    image = new AttachmentBuilder(PLACEHOLDER, { name: `${stem}.png` });
   }
   const files = [image];
-  if (text.length > 1900) files.push(new AttachmentBuilder(Buffer.from(text), { name: 'driver-report.txt' }));
+  if (text.length > 1900) files.push(new AttachmentBuilder(Buffer.from(text), { name: `${stem}.txt` }));
   return { ...common, content: text.length <= 1900 ? text : 'Driver report attached as text to preserve the complete address and links.', files, components: [] };
 
 }
@@ -116,4 +117,16 @@ export function reportDetails(report, { eircode } = {}) {
     incomplete: a.truncated === true, destination,
     pointUrl: gps ? navigate(gps) : null, destinationUrl: navigate(destination),
   };
+}
+
+
+/** Filesystem-safe identifier and generation time, independent of the host timezone. */
+export function reportFileStem(report, generatedAt = new Date()) {
+  const id = String(report?.consNumber ?? '').trim();
+  const safeId = /^[A-Za-z0-9-]{1,80}$/.test(id) ? id : 'unknown';
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Dublin', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(generatedAt).map(({ type, value }) => [type, value]));
+  return `${safeId}_${parts.year}-${parts.month}-${parts.day}_${parts.hour}${parts.minute}${parts.second}`;
 }

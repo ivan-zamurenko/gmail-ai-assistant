@@ -44,9 +44,9 @@ test('report and recovered report show format picker; format clicks never enqueu
   assert.equal(payload.files?.length ?? 0, 0); assert.equal(ids(payload).length, 2); assert.equal(ack, 1);
   const [pdf, image] = ids(payload);
   await handler({ ...base, isChatInputCommand: () => false, isButton: () => true, customId: image });
-  assert.equal(payload.files[0].name, 'driver-report.jpg'); assert.match(payload.content, /Synthetic recipient/);
+  assert.match(payload.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.jpg$/); assert.match(payload.content, /Synthetic recipient/);
   await handler({ ...base, isChatInputCommand: () => false, isButton: () => true, customId: pdf });
-  assert.equal(payload.files[0].name, 'driver-report.pdf'); assert.equal(payload.files.length, 1);
+  assert.match(payload.files[0].name, /^123456789_\d{4}-\d{2}-\d{2}_\d{6}\.pdf$/); assert.equal(payload.files.length, 1);
   assert.equal(queues, 1); assert.equal(ack, 1);
   await handler({ ...base, commandName: 'result' });
   assert.equal(ids(payload).length, 2); assert.equal(queues, 1); assert.equal(ack, 2);

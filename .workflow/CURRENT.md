@@ -1,3 +1,15 @@
+# S09-19 report filenames activated — 2026-11-30
+
+root / discord_owner; no active writer. Bot0.3.5/root1.1.92/ext6.3.0.116.
+Owner requested conId_date_timestamp: generation time Europe/Dublin, YYYY-MM-DD_HHmmss.
+PDF/JPG/TXT/placeholder PNG named consistently. Copy helper supports old/new JPGs.
+RED3/6 bot and1/2 copy; GREEN297/297, lint/build PASS.
+Authorized exact LaunchAgent restart: fresh ready/running/no startup errors.
+Next owner fresh /report; reload updated extension6.3.0.116 and Discord page for
+copy-button compatibility. Live Discord DOM/client update remains owner smoke.
+Evidence: .workflow/evidence/S09-19.json.
+
+---
 # S09-19 straight connector activated — 2026-11-30
 
 root / discord_owner; no active writer. Bot0.3.4/root1.1.91.

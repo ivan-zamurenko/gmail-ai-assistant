@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-19 straight connector activated — 2026-11-30<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-19 report filenames activated — 2026-11-30<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -366,13 +366,17 @@ PDF is one document with clickable navigation, optional recipient name/phone, so
 and POD. Long addresses flow onto extra pages. Image + text retains the existing caption,
 JPEG and Discord Web copy controls. Both formats use the same selected parcel/event snapshot;
 format buttons expire after14minutes and never rerun depot work. Forward files manually in
-WhatsApp. Bot0.3.4 uses the owner-selected two-column PDF: event facts beside POD, recipient/contact
+WhatsApp. Bot0.3.5 uses the owner-selected two-column PDF: event facts beside POD, recipient/contact
 beside the map, small header logo and plain clickable navigation. No watermark or image
 frames; extension/commands/rules unchanged.
 
 Report maps draw a straight connector between scan and destination markers.
 This is a visual connection, not a driving route. Routes API is not used.
 Existing Geocoding and Maps Static services remain in use.
+
+Report files use `conId_YYYY-MM-DD_HHmmss` with generation time in Europe/Dublin.
+Discord Web copy support for these names requires extension6.3.0.116 or later;
+older report filenames remain supported.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -2126,7 +2130,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 straight connector activated — 2026-11-30</h1><pre class="markdown"># S09-19 straight connector activated — 2026-11-30
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 report filenames activated — 2026-11-30</h1><pre class="markdown"># S09-19 report filenames activated — 2026-11-30
+
+root / discord_owner; no active writer. Bot0.3.5/root1.1.92/ext6.3.0.116.
+Owner requested conId_date_timestamp: generation time Europe/Dublin, YYYY-MM-DD_HHmmss.
+PDF/JPG/TXT/placeholder PNG named consistently. Copy helper supports old/new JPGs.
+RED3/6 bot and1/2 copy; GREEN297/297, lint/build PASS.
+Authorized exact LaunchAgent restart: fresh ready/running/no startup errors.
+Next owner fresh /report; reload updated extension6.3.0.116 and Discord page for
+copy-button compatibility. Live Discord DOM/client update remains owner smoke.
+Evidence: .workflow/evidence/S09-19.json.
+
+---
+# S09-19 straight connector activated — 2026-11-30
 
 root / discord_owner; no active writer. Bot0.3.4/root1.1.91.
 Owner restored original straight scan-to-destination line; Routes API removed.
@@ -3410,6 +3426,9 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-11-30 root — S09-19 owner-approved straight connector restoration: RED9/11 proves wrong path/extra provider call; restored original map/media/PDF code and removed Routes adapter. Root1.1.91/bot0.3.4; verification in progress.
 - 2026-11-30 root — S09-19 straight connector completed/activated: lint296/296/build PASS; bot0.3.4 fresh ready/running after exact authorized restart. Routes removed, original layout/navigation retained. Next owner fresh report.
+
+- 2026-11-30 root — S09-19 filenames: owner requested conId_date_timestamp; RED3/6 then implementation. Found copy helper exact-name dependency; RED1/2 then backward-compatible allowlist update. Versions root1.1.92/bot0.3.5/ext6.3.0.116; next verification/activation.
+- 2026-11-30 root — S09-19 filename completed/activated:297/297 lint/build PASS; bot0.3.5 fresh ready after exact authorized restart. Extension6.3.0.116 supports renamed JPEGs; owner must reload updated work-PC client for copy controls. Next fresh report smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -4944,6 +4963,12 @@ Owner explicitly reverted the road-route feature to the original straight line b
 scan and destination. This supersedes the 2026-11-29 road-route decision. Routes API
 is removed from code and no longer required. Geocoding/Static Maps remain. Variant4
 layout, navigation links, private snapshot and both formats are retained.
+
+## 2026-11-30 — Report attachment names (approved)
+Owner requests conId_date_timestamp. Implemented as consignment_YYYY-MM-DD_HHmmss
+with generation time in Europe/Dublin (including DST), not scan time. PDF/JPG/TXT
+and unavailable-image PNG share the naming policy. Discord copy helper accepts old
+and new JPG names with existing CDN/privacy bounds unchanged.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7338,6 +7363,11 @@ S09-19 update2026-11-30: owner restored the straight connector. Replaced obsolet
 road-routing test with exact Static Maps path/one-request assertion; existing driver
 regression enforces exactly two enrichment calls (Geocoding/Static Maps). No Routes
 request. Removed obsolete unavailable-route PDF assertion; all prior layout tests retained.
+
+Report filenames: fixed winter/summer-midnight tests protect Irish generation time,
+safe identifier fallback and identical JPG/TXT stems. Real format handler tests cover
+PDF/JPG names. Discord copy regression accepts old/new JPG patterns and rejects malformed
+names while retaining existing host/content/size restrictions.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

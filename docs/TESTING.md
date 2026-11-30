@@ -1338,3 +1338,8 @@ S09-19 update2026-11-30: owner restored the straight connector. Replaced obsolet
 road-routing test with exact Static Maps path/one-request assertion; existing driver
 regression enforces exactly two enrichment calls (Geocoding/Static Maps). No Routes
 request. Removed obsolete unavailable-route PDF assertion; all prior layout tests retained.
+
+Report filenames: fixed winter/summer-midnight tests protect Irish generation time,
+safe identifier fallback and identical JPG/TXT stems. Real format handler tests cover
+PDF/JPG names. Discord copy regression accepts old/new JPG patterns and rejects malformed
+names while retaining existing host/content/size restrictions.

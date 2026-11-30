@@ -17,6 +17,10 @@ function rowFixture() {
 
 test('report copy binds one row and bounds trusted image reads before decoding', async () => {
   assert.equal(attachmentUrl(url), url);
+  const named = url.replace('driver-report.jpg', '123456789_2026-11-30_143052.jpg');
+  assert.equal(attachmentUrl(named), named);
+  assert.equal(attachmentUrl(named.replace('_143052.jpg', '_bad.jpg')), null);
+
   for (const bad of ['https://evil.invalid/driver-report.jpg',url.replace('https:', 'http:'),url.replace('cdn.discordapp.com','cdn.discordapp.com.evil.invalid'),url+'#fragment',url.replace('/driver-report.jpg','/other.jpg')]) assert.equal(attachmentUrl(bad), null);
   const f=rowFixture();assert.equal(readReport(f.row).caption,caption);
   const nav = {tagName:'A',href:caption.split('\n').at(-1),innerText:'https://www.google.com/maps/dir/'};

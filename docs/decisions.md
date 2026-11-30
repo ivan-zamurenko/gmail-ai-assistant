@@ -449,3 +449,9 @@ Owner explicitly reverted the road-route feature to the original straight line b
 scan and destination. This supersedes the 2026-11-29 road-route decision. Routes API
 is removed from code and no longer required. Geocoding/Static Maps remain. Variant4
 layout, navigation links, private snapshot and both formats are retained.
+
+## 2026-11-30 — Report attachment names (approved)
+Owner requests conId_date_timestamp. Implemented as consignment_YYYY-MM-DD_HHmmss
+with generation time in Europe/Dublin (including DST), not scan time. PDF/JPG/TXT
+and unavailable-image PNG share the naming policy. Discord copy helper accepts old
+and new JPG names with existing CDN/privacy bounds unchanged.

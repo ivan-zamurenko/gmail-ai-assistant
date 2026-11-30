@@ -1,3 +1,15 @@
+# S09-21 pure Pending policy complete — 2026-11-30
+
+root/integrator; no active writer. Root1.1.97/ext6.3.0.121; bot unchanged0.3.8.
+Pure parcel classifier with explicit constraints, Irish calendar age and minimal evidence.
+313/313 tests,9 targeted, lint/build,38tooling and63tasks/133docs PASS.
+Review found stale pre-attempt CAD reuse; regression and fix verified. DST ambiguity rejects.
+Not yet wired to /pending or task cards; no live activation or source data read.
+Next read-only source/command integration, then persistent delivery tasks and operator reactions.
+Evidence .workflow/evidence/S09-21.json; scoped commit/push next.
+
+---
+
 # Pending review policy agreed — 2026-11-30
 
 root/integrator; documentation-only owner decision captured in docs/decisions.md.

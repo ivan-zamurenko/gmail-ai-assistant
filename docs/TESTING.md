@@ -1363,3 +1363,13 @@ Existing304 functional/tooling regressions characterize behavior before/after bi
 A temporary espree/eslint-scope audit compared normalized ASTs and resolved binding identity,
 preserving external property keys; embedded reader JavaScript was checked separately.
 This is offline equivalence evidence, not a live browser/depot smoke test.
+
+### S09-21 Pending classifier
+
+`test/depot/pendingReview.test.js` protects parcel-specific aging by distinct Irish
+calendar dates, old single CAD, current vs stale OFD, confirmed returns, delivery
+isolation, verified holds/scheduled dates, malformed/conflicting evidence, transfer
+between depots, input immutability and minimal evidence without customer fields.
+Synthetic scan objects match lookup's parcel/date/time/type/route/depot fields.
+A pure classifier has no HTML/queue/Discord integration coverage; source adapters
+must supply confirmed constraint evidence, never infer consent from arrangedDate.

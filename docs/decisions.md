@@ -515,3 +515,21 @@ Drivers Routes source follow-up: owner diagnostics confirm63 unique rows, includ
 архівувати; у БД зберігаються обрані задачі, мінімальні факти та історія станів.
 Команда review, картки задач і реакції ще не реалізовані; цей запис не є
 доказом їх доступності або дозволом на непогоджені зовнішні повідомлення.
+
+## Pending classifier implementation boundary — S09-21
+
+Implemented pure `classifyPendingParcel` under src/depot/pendingReview.js. Explicit
+UTC checkedAt is converted to Irish civil date/time; calendar days, not elapsed24h.
+Each result includes category/reason, exact parcel, relevant CAD dates, calendar age,
+latest selected event and verification time. Verified future date is projected.
+The caller must supply verified deliveryConstraint (none/held/scheduled/unknown).
+Missing constraint evidence is review, never assumed consent or absence of holds.
+Current OFD is separate; old OFD and failures without a verified return are review.
+CAD age refers to the current depot segment, not time at another depot. A scan after
+Delivered is a new-cycle/conflict review, not silently closed or reopened. Parcel0
+administrative scans are ignored; unidentified events prevent reliable classification.
+
+This module performs no IO, changes no reschedule rules, and is not yet called by
+an operator command. Next integration needs the read-only Pending adapter, queue
+progress/results, task persistence and Discord controls. No command activation,
+channel posts, new driver data or live depot operation occurred in this step.

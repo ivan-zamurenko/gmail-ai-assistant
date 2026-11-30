@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-21",
+  "outcome": "passed",
+  "base_sha": "190c9bb",
+  "branch": "codex",
+  "completed_on": "2026-11-30",
+  "scope": "Pure parcel-specific Pending classifier only; no operator-command integration",
+  "versions": {
+    "root": "1.1.97",
+    "extension": "6.3.0.121",
+    "bot": "unchanged0.3.8"
+  },
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/depot/pendingReview.test.js",
+      "exit_code": 1,
+      "result": "Missing module; follow-up RED6/7 status/constraint evidence, RED7/8 stale location, RED8/9 DST ambiguity"
+    },
+    {
+      "phase": "green",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/depot/pendingReview.test.js",
+      "exit_code": 0,
+      "result": "9/9 PASS synthetic cases"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint && npm test && npm run build && git diff --check",
+      "exit_code": 0,
+      "result": "313/313 PASS; lint/build/diff PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs",
+      "exit_code": 0,
+      "result": "63tasks/133docs/38tooling tests PASS"
+    }
+  ],
+  "review": {
+    "agent": "product_review",
+    "result": "ACCEPT independent9/9 PASS; stale-location and DST regressions verified; no further blocker"
+  },
+  "untested": [
+    "No live source adapter or command integration",
+    "Real depot-column identity compatibility and verified delivery-constraint extraction",
+    "No task store/card/reaction workflow in this release"
+  ],
+  "activation": "None: new policy module not yet wired to runtime; no restart, command registration or live calls",
+  "next": "Integrate read-only Pending source and /pending review with exact source facts; then delivery-task workflow"
+}

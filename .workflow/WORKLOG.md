@@ -310,3 +310,6 @@
 - 2026-11-30 root — S08-05 delivered:84ac7cc/594c521 pushed codex. Existing authorized LaunchAgent restarted; exact target/fresh ready/running verified. Work-PC extension120 and live import smoke remain owner action.
 
 - 2026-11-30 root — approved decision recorded: four Pending review rules (second-day Pending, current OFD separation, future-date/hold exceptions, parcel identity). Documentation only; review/tasks not implemented. Next implement against synthetic scan scenarios.
+
+- 2026-11-30 root — S09-21 test-first classifier implemented: missing-module RED, constraint/status regression RED6/7 then GREEN7/7. Separate per-parcel policy with explicit constraints, Irish dates and exact evidence. No IO/Discord integration; review/full gates pending.
+- 2026-11-30 root — S09-21 verified:9focused/313full tests,lint/build/38tooling/63tasks/133docs PASS. Reviewer stale-location finding and ambiguous Irish DST hour protected test-first. Pure policy only, no command/source activation. Next integrate source and operator workflow.

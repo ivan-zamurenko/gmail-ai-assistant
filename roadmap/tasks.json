@@ -1254,6 +1254,23 @@
         "docs/SECURITY.md"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-21",
+      "title": "Parcel-level Pending review policy",
+      "stage": "S09",
+      "depends_on": [
+        "S09-20"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-21.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/TESTING.md",
+        "src/depot/lookup.js",
+        "src/depot/depotScript.js"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

@@ -289,3 +289,6 @@
 
 - 2026-11-29 root — S09-19 road route implemented: owner chose roads line on embedded map; regression RED7/8 (missing adapter), GREEN14/14 focused, full296/296, lint/build PASS. Bounded Routes geometry, shared media, pins-only fallback; synthetic PDF inspected. Next independent review and authorized activation.
 - 2026-11-29 root — S09-19 route complete/activated: report_review ACCEPT; full296/296 and tooling38/38 PASS; exact authorized LaunchAgent restart verified fresh ready/running. Routes enablement and owner live smoke unverified; next fresh /report.
+
+- 2026-11-30 root — S09-19 owner-approved straight connector restoration: RED9/11 proves wrong path/extra provider call; restored original map/media/PDF code and removed Routes adapter. Root1.1.91/bot0.3.4; verification in progress.
+- 2026-11-30 root — S09-19 straight connector completed/activated: lint296/296/build PASS; bot0.3.4 fresh ready/running after exact authorized restart. Routes removed, original layout/navigation retained. Next owner fresh report.

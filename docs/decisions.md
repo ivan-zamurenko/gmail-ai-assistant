@@ -443,3 +443,9 @@ coordinates and geocoded destination, then renders it on the existing Google Sta
 No route means pins only with a short unavailable caption; never a straight-line substitute.
 Both formats reuse snapshot media. No route steps, traffic or ETA; navigation links unchanged.
 Routes API enablement/key restrictions/billing remain an external prerequisite, not assumed.
+
+## 2026-11-30 — S09-19 straight connector restored (approved)
+Owner explicitly reverted the road-route feature to the original straight line between
+scan and destination. This supersedes the 2026-11-29 road-route decision. Routes API
+is removed from code and no longer required. Geocoding/Static Maps remain. Variant4
+layout, navigation links, private snapshot and both formats are retained.

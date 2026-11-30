@@ -1333,3 +1333,8 @@ fallback, no straight-line substitute and no secrets in logs. Driver/PDF tests p
 route-unavailable wording and actual report integration. Existing view tests protect
 one media preparation across formats. Synthetic only; API enablement, billing and
 live road geometry remain external smoke boundaries.
+
+S09-19 update2026-11-30: owner restored the straight connector. Replaced obsolete
+road-routing test with exact Static Maps path/one-request assertion; existing driver
+regression enforces exactly two enrichment calls (Geocoding/Static Maps). No Routes
+request. Removed obsolete unavailable-route PDF assertion; all prior layout tests retained.

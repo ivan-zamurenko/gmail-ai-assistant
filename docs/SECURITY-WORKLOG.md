@@ -662,3 +662,6 @@ only, free prose remains unverified; no external AI data transmission.
 
 - 2026-11-29 root — S09-19 approved Routes enrichment sends only two coordinate pairs to Google Routes, key in header; bounded one attempt/no raw logs/no persistent data. Tests use synthetic mocked requests, no real customer data or billed API request.
 - 2026-11-29 root — S09-19 route activation: exact project LaunchAgent verified and restarted under existing owner authorization; fresh log inspected only for readiness/error booleans, no raw log or PII output. No live route or depot operation triggered.
+
+- 2026-11-30 root — S09-19 owner requests original straight connector: removed Routes outbound calls and geometry processing; existing Geocoding/Static Maps unchanged, synthetic regression only. No key/config or cloud billing changes.
+- 2026-11-30 root — S09-19 straight connector activation: exact authorized LaunchAgent restart verified fresh ready/running; only readiness/error booleans inspected, no PII/raw logs or live API/depot request.

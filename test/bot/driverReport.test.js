@@ -92,20 +92,13 @@ test('driver report uses effective Eircode, current-location routes and optional
     requests.push(url);
     return url.includes('/geocode/')
       ? new globalThis.Response(JSON.stringify({ status: 'OK', results: [{ geometry: { location: { lat: 54, lng: -7 } } }] }), { headers: { 'content-type': 'application/json' } })
-      : url.includes('routes.googleapis.com')
-        ? new globalThis.Response(JSON.stringify({ routes: [{ polyline: { encodedPolyline: '_p~iF~ps|U_ulLnnqC_mqNvxq`@' } }] }), { headers: { 'content-type': 'application/json' } })
-        : new globalThis.Response(png, { headers: { 'content-type': 'image/png' } });
+      : new globalThis.Response(png, { headers: { 'content-type': 'image/png' } });
   });
   const withMap = await renderDriverReport({ report, pod: { body: png.toString('base64') } }, { eircode: 'D01A1F2', apiKey: 'PRIVATE_MAPS_KEY' });
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 2);
   assert.match(requests[0], /address=D01A1F2/);
-  assert.match(requests[1], /routes.googleapis.com/);
-  assert.match(requests[2], /53,-6/);
-  assert.match(requests[2], /54,-7/);
-  assert.ok(new URL(requests[2]).searchParams.get('path').includes('enc:'));
-  assert.doesNotMatch(withMap.content, /Road route unavailable/);
-  const noRoute = await renderDriverReport({ report }, { media: { map: png, routeAvailable: false } });
-  assert.match(noRoute.content, /Road route unavailable/);
+  assert.match(requests[1], /53,-6/);
+  assert.match(requests[1], /54,-7/);
   assert.deepEqual(withMap.files.map(file => file.name), ['driver-report.jpg']);
   assert.doesNotMatch(withMap.content, /PRIVATE_MAPS_KEY/);
   globalThis.fetch = async () => { throw new Error('PRIVATE_MAPS_KEY'); };

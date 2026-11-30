@@ -194,10 +194,10 @@ PDF is one document with clickable navigation, optional recipient name/phone, so
 and POD. Long addresses flow onto extra pages. Image + text retains the existing caption,
 JPEG and Discord Web copy controls. Both formats use the same selected parcel/event snapshot;
 format buttons expire after14minutes and never rerun depot work. Forward files manually in
-WhatsApp. Bot0.3.3 uses the owner-selected two-column PDF: event facts beside POD, recipient/contact
+WhatsApp. Bot0.3.4 uses the owner-selected two-column PDF: event facts beside POD, recipient/contact
 beside the map, small header logo and plain clickable navigation. No watermark or image
 frames; extension/commands/rules unchanged.
 
-Report maps draw a Google Routes driving polyline when available (Routes API must be
-enabled for the existing Maps key); otherwise two markers and an unavailable caption.
-The route joins the scan point to the destination; it does not track the driver.
+Report maps draw a straight connector between scan and destination markers.
+This is a visual connection, not a driving route. Routes API is not used.
+Existing Geocoding and Maps Static services remain in use.

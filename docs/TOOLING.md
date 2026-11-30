@@ -371,3 +371,8 @@ Official references: https://developers.google.com/maps/documentation/routes/com
 and https://developers.google.com/maps/documentation/maps-static/start.
 EEA guidance restricts descriptions/steps with maps; neither is requested or displayed:
 https://developers.google.com/maps/comms/eea/routes.
+
+## S09-19 connector restoration — 2026-11-30
+Supersedes the road-geometry section above: Routes API integration removed at owner
+request. mapImage sends the two coordinate pairs as the Static Maps path. No Routes
+API enablement/billing required; existing Geocoding and Static Maps usage still applies.

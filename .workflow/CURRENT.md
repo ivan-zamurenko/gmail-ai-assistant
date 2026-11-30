@@ -1,3 +1,14 @@
+# S09-19 straight connector activated — 2026-11-30
+
+root / discord_owner; no active writer. Bot0.3.4/root1.1.91.
+Owner restored original straight scan-to-destination line; Routes API removed.
+Variant4/PDF/image/navigation/private snapshot retained.
+Regression RED9/11, full GREEN296/296; lint/build PASS.
+Authorized exact LaunchAgent restart: running, fresh Discord ready, no startup errors.
+Next owner fresh /report smoke; no extension update required.
+Evidence: .workflow/evidence/S09-19.json.
+
+---
 # S09-19 road route activated — 2026-11-29
 
 root / discord_owner; implementation complete, no active writer. report_review ACCEPT.

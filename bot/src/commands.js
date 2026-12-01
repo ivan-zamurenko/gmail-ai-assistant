@@ -102,4 +102,9 @@ export const commands = [
   new SlashCommandBuilder().setName('pending').setDescription('Read-only review of undelivered parcels')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand(subcommand => subcommand.setName('review').setDescription('Check Pending scan history without changing delivery dates')),
+  new SlashCommandBuilder().setName('delivery').setDescription('Обов’язкові доставки та повторні доставки')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand(subcommand => subcommand.setName('list').setDescription('Збережені активні задачі та посилання на картки'))
+    .addSubcommand(subcommand => subcommand.setName('close').setDescription('Закрити задачу вручну, навіть якщо картка недоступна')
+      .addStringOption(option => option.setName('task_id').setDescription('ID задачі з /delivery list').setRequired(true).setMaxLength(36))),
 ];

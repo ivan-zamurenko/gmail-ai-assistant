@@ -183,3 +183,6 @@ Owner approved PDF and image+text picker, recipient/phone and spaced layout. dis
 Owner approved dated route/driver storage and authenticated GET sync. Root/integrator
 owns source/queue/bot integration; report_review read-only.61tasks. One SQLite table,
 private exact historical lookup; real source DOM and work-PC rollout need verification.
+
+### S09-23 — persistent delivery task board, 2026-12-01
+Owner approved report-to-task workflow, assignment and operator✅. Root sole writer/integrator; product_review read-only.65tasks. Bot-only feature; channel privacy and live operator smoke remain deployment boundaries.

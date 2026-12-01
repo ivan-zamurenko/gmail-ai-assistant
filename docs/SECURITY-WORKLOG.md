@@ -679,3 +679,6 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-22 recheck adds shared retained-result consistency validation before Discord delivery/ACK; malformed counts/dates do not acknowledge results. Read-only bounds retained; synthetic tests only, no raw source/log data inspected.
 
 - 2026-12-01 root — S09-16/S09-18 follow-up: Discord-origin bootstrap expanded for SPA; scanning remains channels-only, strict original JPEG allowlist and credential-free bounded fetch retained. Five-minute best-effort cleanup includes direct channel/mail sends. No live depot data read or persisted; browser verification pending.
+
+- 2026-12-01 root — S09-23: task projection excludes recipient/photo/contact; local SQLite0600, owner/admin/message-bound controls and reactions, no depot mutation. Read-only Discord channel/role inspection printed booleans only; unique named board is everyone-visible, new resolver refuses publication. No task messages or permission changes.
+- 2026-12-01 root — S09-23 activation:10guild command definitions registered and exact local bot restarted after gates. No customer/task posts, channel permission changes, WhatsApp sends or depot actions. Private-board configuration awaits explicit owner decision because it changes existing participant access.

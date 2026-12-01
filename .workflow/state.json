@@ -321,6 +321,11 @@
       "status": "done",
       "evidence": ".workflow/evidence/S09-22.json",
       "block_reason": null
+    },
+    "S09-23": {
+      "status": "blocked",
+      "evidence": ".workflow/evidence/S09-23.json",
+      "block_reason": "Implementation and bot activation verified; owner approval to change existing everyone-visible board access is pending. No channel permissions or task posts changed."
     }
   },
   "gates": {

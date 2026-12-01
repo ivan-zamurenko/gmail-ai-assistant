@@ -10,7 +10,7 @@ async function pdfPayload(parcel, options) {
   return { content: '📄 Driver report · PDF', files: [new AttachmentBuilder(await composeReportPdf(parcel.report, options), { name: `${reportFileStem(parcel.report, options.generatedAt)}.pdf` })], allowedMentions: { parse: [] } };
 }
 export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = prepareDriverReportMedia,
-  renderImage = renderDriverReport, renderPdf = pdfPayload, lookupDriver } = {}) {
+  renderImage = renderDriverReport, renderPdf = pdfPayload, lookupDriver, addTask } = {}) {
   const sessions = new Map();
   const drop = id => { clearTimeout(sessions.get(id)?.timer); sessions.delete(id); };
   const sweep = () => { for (const [id, state] of sessions) if (now() >= state.expires) drop(id); };
@@ -44,11 +44,12 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       }
       const button = (format, label, style) => new ButtonBuilder().setCustomId(`report:format:${id}:${format}`).setLabel(label).setStyle(style);
       return { content: '', embeds: [embed], files: [], attachments: [], allowedMentions: { parse: [] }, components: [new ActionRowBuilder().addComponents(
-        button('pdf', '📄 PDF report', ButtonStyle.Primary), button('image', '📷 Image + text', ButtonStyle.Secondary))] };
+        button('pdf', '📄 PDF report', ButtonStyle.Primary), button('image', '📷 Image + text', ButtonStyle.Secondary),
+        ...(addTask ? [button('task', '‼️ Додати задачу', ButtonStyle.Success)] : []))] };
     },
     async handle(interaction) {
       sweep();
-      const match = /^report:format:([a-f0-9-]{36}):(pdf|image)$/.exec(interaction.customId ?? '');
+      const match = /^report:format:([a-f0-9-]{36}):(pdf|image|task)$/.exec(interaction.customId ?? '');
       const state = match && sessions.get(match[1]);
       if (!state || state.owner !== interaction.user?.id || state.guild !== interaction.guildId || state.channel !== interaction.channelId
           || !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
@@ -59,6 +60,7 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       }
       state.busy = true;
       try {
+        if (match[2] === 'task' && addTask) { await addTask(state.parcel, interaction, { eircode: state.eircode }); return; }
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const options = { eircode: state.eircode, apiKey, generatedAt: new Date(now()) };
         if (!state.media) state.media = await prepareMedia(state.parcel, options);

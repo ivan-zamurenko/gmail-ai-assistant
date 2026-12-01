@@ -1290,6 +1290,24 @@
         "bot/src/interactions.js"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-23",
+      "title": "Persistent delivery task board from reports",
+      "stage": "S09",
+      "depends_on": [
+        "S09-20",
+        "S09-22"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-23.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md",
+        "bot/src/reportViews.js"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

@@ -1,9 +1,12 @@
+import { createDeliveryTasks } from './deliveryTasks.js';
+import { createDeliveryBoard } from './deliveryBoard.js';
+import { resolveDeliveryChannel } from './deliveryChannel.js';
 import { fileURLToPath } from 'node:url';
 import { createDriverAssignments } from './driverAssignments.js';
 import { createResponseLifecycle } from './responseLifecycle.js';
 import { safeErrorMessage } from './errors.js';
 /** Running bot: configuration and adapters are wired here, outside the testable handler. */
-import { Client, Events, GatewayIntentBits } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Partials } from 'discord.js';
 import { loadConfig } from '../config/config.js';
 import { enqueueAndWait, acknowledgeResult, sweepResults, listResults, getResult } from './queue.js';
 import { buildParcelEmbed } from './render.js';
@@ -14,7 +17,7 @@ import { createMailWatch } from './mailWatch.js';
 
 const withCleanup = createResponseLifecycle();
 const config = loadConfig();
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessageReactions], partials: [Partials.Message, Partials.Channel, Partials.Reaction] });
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`✅ Bot online as ${readyClient.user.tag}`);
@@ -38,8 +41,14 @@ client.once(Events.ClientReady, () => {
 });
 
 const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${config.guildId}.sqlite`, import.meta.url)) });
+const deliveryStore = createDeliveryTasks({ path:fileURLToPath(new globalThis.URL(`../data/delivery-${config.guildId}.sqlite`, import.meta.url)) });
+const deliveryBoard = createDeliveryBoard({ store:deliveryStore, driverStore, guildId:config.guildId,
+  resolveChannel:() => resolveDeliveryChannel(client,config.guildId) });
+client.on(Events.MessageReactionAdd, (reaction,user) => {
+  void deliveryBoard.reaction(reaction,user).catch(() => console.warn('[delivery] REACTION_FAILED'));
+});
 const handleInteraction = createInteractionHandler({
-  driverStore,
+  driverStore, deliveryBoard,
   cfg: config, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,

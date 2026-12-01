@@ -324,3 +324,6 @@
 
 - 2026-12-01 root — S09-16/S09-18 follow-up implemented: five-minute reply/channel/DM/mail cleanup; SPA/image-only copy fixes, strict JPEG guards retained. RED4/5 then7/9; GREEN327/327 lint/build. Next scoped release and bot restart; PC smoke pending.
 - 2026-12-01 root — S09-16/S09-18 follow-up verified: independent9/9 ACCEPT; full327/327,38tooling,64tasks/134docs PASS. Exact authorized bot restart fresh ready/running; no startup errors. Next extension124 reload and real browser smoke.
+
+- 2026-12-01 root — S09-23 implemented: SQLite minimal task archive, report add/assignment/exact-report/status/✅, private channel resolver, manual list/close recovery. Test-first missing modules and event retention; full335PASS before added recovery case. Independent review/gates pending; live read-only channel found everyone-visible, no messages or permissions changed.
+- 2026-12-01 root — S09-23 verified/activated:337full/38tooling/lint/build/65tasks/135docs PASS; independent ACCEPT after history-cap regression.10commands registered, bot fresh ready/running. Channel remains everyone-visible; access-change approval pending, no task posts. Next approved channel configuration and owner smoke.

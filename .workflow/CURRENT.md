@@ -1,3 +1,18 @@
+# S09-23 implementation verified; channel access pending — 2026-12-01
+
+root/integrator; no active product writer. Owner-approved task board implemented.
+Root1.1.101/bot0.3.12/ext unchanged124;337full/38tooling/lint/build PASS.
+Independent product_review ACCEPT; history cap cannot block completion.
+10guild commands registered; exact bot restart fresh ready/running/no startup errors.
+Read-only Discord check: unique delivery-tasks channel is visible to everyone.
+No task posts or permission changes; resolver refuses public board. Owner approval
+question pending for @everyone ViewChannel restriction with admin/bot access preserved.
+State blocked only on channel access, not code. Next apply approved access change
+and owner /report → Add task / driver / ✅ smoke. No auto Pending import.
+Evidence .workflow/evidence/S09-23.json; scoped commit/push next.
+
+---
+
 # S09-16/S09-18 follow-up verified — 2026-12-01
 
 root/integrator; no active product writer. Implementation and bot activation verified. Owner five-minute cleanup and missing copy controls.

@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 134 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 135 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">README.md<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-16/S09-18 follow-up verified — 2026-12-01<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-23 implementation verified; channel access pending — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -132,8 +132,9 @@
 <a class="nav" href="#doc-129" data-target="doc-129">S09-20 — Daily driver assignments<small>roadmap/tasks/S09-20.md</small></a>
 <a class="nav" href="#doc-130" data-target="doc-130">S09-21 — Parcel-level Pending review classifier<small>roadmap/tasks/S09-21.md</small></a>
 <a class="nav" href="#doc-131" data-target="doc-131">S09-22 — /pending review<small>roadmap/tasks/S09-22.md</small></a>
-<a class="nav" href="#doc-132" data-target="doc-132">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-133" data-target="doc-133">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-132" data-target="doc-132">S09-23 — Delivery task board<small>roadmap/tasks/S09-23.md</small></a>
+<a class="nav" href="#doc-133" data-target="doc-133">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-134" data-target="doc-134">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -393,6 +394,27 @@ SQLite CLI `/usr/bin/sqlite3` required; data/rolling backup stay in ignored bot/
 Real Drivers Routes HTML is still awaiting owner smoke; incomplete responses fail closed.
 
 Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chrome and refresh Discord Web. The helper survives login-to-channel navigation and recognizes image-only JPEG previews. Select **Image + text** for copy controls; PDF is a separate format. Real browser DOM/CORS still requires a work-PC smoke check.
+
+## Обов’язкові доставки — S09-23
+
+`/report` → вибери точну посилку/подію → **‼️ Додати задачу**. Картка у приватному
+`delivery-tasks-‼️` зберігається до завершення (виняток із5хв очищення відповідей).
+**Водій** показує сьогоднішній архів `/drivers sync`, окремо від попереднього водія.
+**Взяти в роботу / Проблема / Виконано** змінюють лише локальну задачу.
+Реакція **✅ від автора задачі з поточними Administrator правами** також закриває її.
+Це не Delivered scan і не повідомлення водієві. **Звіт** повторно читає точну подію
+через чинну queue, зберігаючи виправлений Eircode; відповідь залишається приватною.
+
+`/delivery list` повертає приватний TXT зі всіма активними задачами та посиланнями.
+`/delivery close task_id:&lt;ID&gt;` дозволяє явно закрити задачу з недоступною карткою.
+Невизначена публікація ніколи не повторюється автоматично: перевір канал перед
+закриттям/повторним додаванням. Закриті задачі лишаються в локальній історії.
+Архів: `bot/data/delivery-&lt;guild&gt;.sqlite` на Mac (0600), без фото, адреси чи телефону;
+лише ідентифікація посилки/події, необов’язковий Eircode override, водії та історія.
+Реєстрація команд і рестарт бота потрібні; розширення для цієї функції не змінюється.
+Канал має бути єдиним текстовим каналом із цією назвою, прихованим для `@everyone`;
+боту потрібні View Channel, Send Messages, Read Message History. Права каналу
+автоматично не змінюються. Імпорт із `/pending review` у задачі ще не реалізований.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -2200,7 +2222,22 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-16/S09-18 follow-up verified — 2026-12-01</h1><pre class="markdown"># S09-16/S09-18 follow-up verified — 2026-12-01
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 implementation verified; channel access pending — 2026-12-01</h1><pre class="markdown"># S09-23 implementation verified; channel access pending — 2026-12-01
+
+root/integrator; no active product writer. Owner-approved task board implemented.
+Root1.1.101/bot0.3.12/ext unchanged124;337full/38tooling/lint/build PASS.
+Independent product_review ACCEPT; history cap cannot block completion.
+10guild commands registered; exact bot restart fresh ready/running/no startup errors.
+Read-only Discord check: unique delivery-tasks channel is visible to everyone.
+No task posts or permission changes; resolver refuses public board. Owner approval
+question pending for @everyone ViewChannel restriction with admin/bot access preserved.
+State blocked only on channel access, not code. Next apply approved access change
+and owner /report → Add task / driver / ✅ smoke. No auto Pending import.
+Evidence .workflow/evidence/S09-23.json; scoped commit/push next.
+
+---
+
+# S09-16/S09-18 follow-up verified — 2026-12-01
 
 root/integrator; no active product writer. Implementation and bot activation verified. Owner five-minute cleanup and missing copy controls.
 Scope bot lifecycle/mail wiring, Discord extension helper, regressions, versions/docs.
@@ -3631,6 +3668,9 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-12-01 root — S09-16/S09-18 follow-up implemented: five-minute reply/channel/DM/mail cleanup; SPA/image-only copy fixes, strict JPEG guards retained. RED4/5 then7/9; GREEN327/327 lint/build. Next scoped release and bot restart; PC smoke pending.
 - 2026-12-01 root — S09-16/S09-18 follow-up verified: independent9/9 ACCEPT; full327/327,38tooling,64tasks/134docs PASS. Exact authorized bot restart fresh ready/running; no startup errors. Next extension124 reload and real browser smoke.
+
+- 2026-12-01 root — S09-23 implemented: SQLite minimal task archive, report add/assignment/exact-report/status/✅, private channel resolver, manual list/close recovery. Test-first missing modules and event retention; full335PASS before added recovery case. Independent review/gates pending; live read-only channel found everyone-visible, no messages or permissions changed.
+- 2026-12-01 root — S09-23 verified/activated:337full/38tooling/lint/build/65tasks/135docs PASS; independent ACCEPT after history-cap regression.10commands registered, bot fresh ready/running. Channel remains everyone-visible; access-change approval pending, no task posts. Next approved channel configuration and owner smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -3961,6 +4001,9 @@ Owner approved PDF and image+text picker, recipient/phone and spaced layout. dis
 Owner approved dated route/driver storage and authenticated GET sync. Root/integrator
 owns source/queue/bot integration; report_review read-only.61tasks. One SQLite table,
 private exact historical lookup; real source DOM and work-PC rollout need verification.
+
+### S09-23 — persistent delivery task board, 2026-12-01
+Owner approved report-to-task workflow, assignment and operator✅. Root sole writer/integrator; product_review read-only.65tasks. Bot-only feature; channel privacy and live operator smoke remain deployment boundaries.
 </pre></article>
 <article id="doc-29" tabindex="-1" hidden><p class="path"><a href="docs/ai-boundary.md">docs/ai-boundary.md</a></p><h1>AI-подсистема: отделить планы от работающей интеграции</h1><pre class="markdown"># AI-подсистема: отделить планы от работающей интеграции
 
@@ -5274,6 +5317,20 @@ No new source facts inferred; unknown customer constraints remain manual review.
 
 ## 2026-12-01 — five-minute Discord cleanup and copy controls
 Owner requests new bot messages disappear after5min and missing image/text buttons restored. Successful send/defer starts5min; edits do not renew; private followups capped by token lifetime. No historical purge, depot replay or durable deletion guarantee. Channel results, DMs and mail notices included; mail remains unhandled in local list after card deletion. Discord Web helper bootstraps across SPA navigation, scans only channels and resolves original JPEG from image previews. Work-PC extension124 update/Discord refresh required.
+
+## 2026-12-01 — S09-23 delivery task board
+Owner approved next step: add exact report parcel, choose responsible driver, close with operator✅.
+Active task cards remain until closed, an explicit functional exception to5min response cleanup.
+Local separate SQLite archive on always-on Mac; minimal exact event descriptor and optional
+validated destination override retained for future exact report generation. No full snapshot/PII photos.
+Active uniqueness is guild+consignment+canonical physical parcel, independent of changed route/depot.
+Assignee chosen from today&#39;s Irish roster for source depot where recorded; historical driver stays separate.
+Owner+current Administrator and exact guild/channel/message bind card actions; roster menus expire5min,
+check revision/date and revalidate selected assignment. Completed task is manual closure, not delivery proof.
+Publication intent persisted first; interrupted/uncertain sends never blindly replay. Private TXT list plus
+explicit manual close provide recovery. No automatic Pending import, depot mutation, WhatsApp send or
+channel permission changes. Existing named channel found through read-only API check; currently visible
+to @everyone, so the new resolver will refuse publication until private access is configured.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7719,6 +7776,18 @@ consistency, and malformed retained-count/date/identity rejection before ACK.
 
 ### S09-16/S09-18 follow-up — 2026-12-01
 Injected-clock regressions now assert5min from successful reply/defer, no renewal on edits, channel/DM/followup cleanup and unsolicited mail tracking without marking handled. Clipboard fixtures cover login bootstrap with channel-only scanning, controller5 replacement by6, image-only/thumbnail-to-original JPEG, signing query retention, ambiguity and foreign-host rejection. RED4/5 then follow-up RED7/9; full327/327 PASS. Live browser clipboard/CORS and real timed Discord deletion remain unverified.
+
+## S09-23 delivery task board
+Synthetic real SQLite tests protect persistence, active physical-parcel dedupe, owner binding, terminal
+idempotence, exact event/override retention and minimal data projection/file permissions. Fake Discord
+adapters cover one-shot uncertain publication, private-channel resolution, message identity, current admin
+reaction after controller/store restart, roster paging/revalidation and explicit list/close recovery.
+Report snapshot and handler tests protect exact selected parcel/descriptor, destination override and
+select-menu admission. No real depot data, messages, reactions or permission mutations in regressions.
+Read-only live channel check found one matching channel with everyone visibility; publication is blocked
+by resolver until configured private. Real PC/Discord interactions remain owner smoke boundaries.
+
+S09-23 final:337/337 full,38tooling,lint/build PASS. Review regression first failed2/3: duplicate status must be idempotent and terminal done remains possible after200 history entries. Fixed and independent3/3 ACCEPT. Existing command/admission assertions now explicitly include admin-only delivery list/close.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -13298,7 +13367,17 @@ No daily automation, permanent snapshot, delivery-task persistence/cards/reactio
 Existing transient queue result retention applies. Live data not used in tests.
 Evidence .workflow/evidence/S09-22.json.
 </pre></article>
-<article id="doc-132" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-132" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-23.md">roadmap/tasks/S09-23.md</a></p><h1>S09-23 — Delivery task board</h1><pre class="markdown"># S09-23 — Delivery task board
+Owner approved next step2026-12-01; root sole writer, independent read-only review.
+
+## Acceptance
+1. Ready private report can add its exact physical parcel to persistent operator task list without Pending lookup.
+2. Local durable minimal facts/history, active duplicate prevention and safe uncertain-publication handling.
+3. Private named channel cards remain until completion; driver choice uses dated roster, separately from historical driver.
+4. Owner/admin-only buttons and ✅ completion survive restart; completion is manual task closure, never a depot Delivered scan.
+5. Regression tests, release/docs and clear live boundaries; no automatic Pending import or WhatsApp send.
+</pre></article>
+<article id="doc-133" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -13367,7 +13446,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-133" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-134" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

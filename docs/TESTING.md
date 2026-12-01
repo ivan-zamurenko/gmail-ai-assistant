@@ -1389,3 +1389,15 @@ consistency, and malformed retained-count/date/identity rejection before ACK.
 
 ### S09-16/S09-18 follow-up — 2026-12-01
 Injected-clock regressions now assert5min from successful reply/defer, no renewal on edits, channel/DM/followup cleanup and unsolicited mail tracking without marking handled. Clipboard fixtures cover login bootstrap with channel-only scanning, controller5 replacement by6, image-only/thumbnail-to-original JPEG, signing query retention, ambiguity and foreign-host rejection. RED4/5 then follow-up RED7/9; full327/327 PASS. Live browser clipboard/CORS and real timed Discord deletion remain unverified.
+
+## S09-23 delivery task board
+Synthetic real SQLite tests protect persistence, active physical-parcel dedupe, owner binding, terminal
+idempotence, exact event/override retention and minimal data projection/file permissions. Fake Discord
+adapters cover one-shot uncertain publication, private-channel resolution, message identity, current admin
+reaction after controller/store restart, roster paging/revalidation and explicit list/close recovery.
+Report snapshot and handler tests protect exact selected parcel/descriptor, destination override and
+select-menu admission. No real depot data, messages, reactions or permission mutations in regressions.
+Read-only live channel check found one matching channel with everyone visibility; publication is blocked
+by resolver until configured private. Real PC/Discord interactions remain owner smoke boundaries.
+
+S09-23 final:337/337 full,38tooling,lint/build PASS. Review regression first failed2/3: duplicate status must be idempotent and terminal done remains possible after200 history entries. Fixed and independent3/3 ACCEPT. Existing command/admission assertions now explicitly include admin-only delivery list/close.

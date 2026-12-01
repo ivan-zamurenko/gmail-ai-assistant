@@ -217,3 +217,24 @@ SQLite CLI `/usr/bin/sqlite3` required; data/rolling backup stay in ignored bot/
 Real Drivers Routes HTML is still awaiting owner smoke; incomplete responses fail closed.
 
 Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chrome and refresh Discord Web. The helper survives login-to-channel navigation and recognizes image-only JPEG previews. Select **Image + text** for copy controls; PDF is a separate format. Real browser DOM/CORS still requires a work-PC smoke check.
+
+## Обов’язкові доставки — S09-23
+
+`/report` → вибери точну посилку/подію → **‼️ Додати задачу**. Картка у приватному
+`delivery-tasks-‼️` зберігається до завершення (виняток із5хв очищення відповідей).
+**Водій** показує сьогоднішній архів `/drivers sync`, окремо від попереднього водія.
+**Взяти в роботу / Проблема / Виконано** змінюють лише локальну задачу.
+Реакція **✅ від автора задачі з поточними Administrator правами** також закриває її.
+Це не Delivered scan і не повідомлення водієві. **Звіт** повторно читає точну подію
+через чинну queue, зберігаючи виправлений Eircode; відповідь залишається приватною.
+
+`/delivery list` повертає приватний TXT зі всіма активними задачами та посиланнями.
+`/delivery close task_id:<ID>` дозволяє явно закрити задачу з недоступною карткою.
+Невизначена публікація ніколи не повторюється автоматично: перевір канал перед
+закриттям/повторним додаванням. Закриті задачі лишаються в локальній історії.
+Архів: `bot/data/delivery-<guild>.sqlite` на Mac (0600), без фото, адреси чи телефону;
+лише ідентифікація посилки/події, необов’язковий Eircode override, водії та історія.
+Реєстрація команд і рестарт бота потрібні; розширення для цієї функції не змінюється.
+Канал має бути єдиним текстовим каналом із цією назвою, прихованим для `@everyone`;
+боту потрібні View Channel, Send Messages, Read Message History. Права каналу
+автоматично не змінюються. Імпорт із `/pending review` у задачі ще не реалізований.

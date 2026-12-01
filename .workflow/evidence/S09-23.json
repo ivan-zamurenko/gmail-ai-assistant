@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-23",
+  "outcome": "implemented-awaiting-channel-access",
+  "base_sha": "b063d68",
+  "branch": "codex",
+  "completed_on": "2026-12-01",
+  "versions": {
+    "root": "1.1.101",
+    "bot": "0.3.12",
+    "extension": "unchanged6.3.0.124"
+  },
+  "scope": "Exact report-to-task SQLite archive, persistent private card, dated driver assignment, owner/admin controls and completion reaction, list/close recovery. No depot mutation or automatic Pending import.",
+  "checks": [
+    {
+      "phase": "red",
+      "result": "Missing archive/board/channel modules; report add integration3/5; exact event1/2; history cap2/3."
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint",
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "result": "337/337 PASS"
+    },
+    {
+      "phase": "green",
+      "command": "npm run build",
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node --test tools/tests/*.test.mjs",
+      "result": "38/38 PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; git diff --check",
+      "result": "65 tasks/135 docs PASS; diff PASS"
+    }
+  ],
+  "review": "product_review bounded ACCEPT;7 delivery tests then independent3/3 archive cap fix; exact selection and reaction access reviewed",
+  "external_effects": [
+    "Read-only live channel/role inspection: one target channel, everyone can view; only booleans printed",
+    "10 guild slash commands registered",
+    "Authorized exact LaunchAgent restart: running/fresh ready/no startup error indicators"
+  ],
+  "untested": [
+    "Live button/select/reaction behavior and actual persistent-card posting",
+    "Private board permission update requires owner decision; current public channel refused by resolver",
+    "No actual depot/customer data used in regressions or smoke"
+  ],
+  "next_step": "Owner confirms private channel access change; apply only confirmed overwrites then fresh /report task smoke."
+}

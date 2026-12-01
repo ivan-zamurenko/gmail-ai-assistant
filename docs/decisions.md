@@ -553,3 +553,17 @@ No new source facts inferred; unknown customer constraints remain manual review.
 
 ## 2026-12-01 — five-minute Discord cleanup and copy controls
 Owner requests new bot messages disappear after5min and missing image/text buttons restored. Successful send/defer starts5min; edits do not renew; private followups capped by token lifetime. No historical purge, depot replay or durable deletion guarantee. Channel results, DMs and mail notices included; mail remains unhandled in local list after card deletion. Discord Web helper bootstraps across SPA navigation, scans only channels and resolves original JPEG from image previews. Work-PC extension124 update/Discord refresh required.
+
+## 2026-12-01 — S09-23 delivery task board
+Owner approved next step: add exact report parcel, choose responsible driver, close with operator✅.
+Active task cards remain until closed, an explicit functional exception to5min response cleanup.
+Local separate SQLite archive on always-on Mac; minimal exact event descriptor and optional
+validated destination override retained for future exact report generation. No full snapshot/PII photos.
+Active uniqueness is guild+consignment+canonical physical parcel, independent of changed route/depot.
+Assignee chosen from today's Irish roster for source depot where recorded; historical driver stays separate.
+Owner+current Administrator and exact guild/channel/message bind card actions; roster menus expire5min,
+check revision/date and revalidate selected assignment. Completed task is manual closure, not delivery proof.
+Publication intent persisted first; interrupted/uncertain sends never blindly replay. Private TXT list plus
+explicit manual close provide recovery. No automatic Pending import, depot mutation, WhatsApp send or
+channel permission changes. Existing named channel found through read-only API check; currently visible
+to @everyone, so the new resolver will refuse publication until private access is configured.

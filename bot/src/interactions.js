@@ -20,7 +20,7 @@ import { createMailViews } from './mailViews.js';
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null, driverStore = null,
+  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null,
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -37,18 +37,19 @@ export function createInteractionHandler({
   const rescheduleViews = createRescheduleViews();
   const pendingViews = createPendingViews({enqueueAndWait,acknowledge});
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge });
-  const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined });
+  const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined, addTask: deliveryBoard?.addFromReport });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey });
   const recoverResult = createResultRecovery({ recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
 
   async function handleInteraction(interaction) {
+    const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('delivery:');
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
     const findButton = interaction.isButton?.() && interaction.customId?.startsWith('find:');
     const reportButton = interaction.isButton?.() && interaction.customId?.startsWith('report:');
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
     const mailButton = interaction.isButton?.() && interaction.customId?.startsWith('mail:');
-    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton) return;
+    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl) return;
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it
     // protects us if registration changes or an interaction is ever misrouted.
@@ -63,6 +64,12 @@ export function createInteractionHandler({
       return;
     }
 
+    if (deliveryControl || interaction.commandName === 'delivery') {
+      if (!deliveryBoard) { await interaction.reply({ content: 'Delivery board unavailable.', flags: MessageFlags.Ephemeral }); return; }
+      if (deliveryControl) await deliveryBoard.handle(interaction, (task, response) => handleReport(response, { conId: task.consignment, selection: task.event, ...(task.eircode ? { eircode: task.eircode } : {}) }, undefined, true));
+      else await deliveryBoard.command(interaction);
+      return;
+    }
     if (interaction.commandName === 'pending') { await pendingViews.command(interaction); return; }
     if (driversButton || interaction.commandName === 'drivers') {
       await (driversButton ? driverViews.handle(interaction) : driverViews.command(interaction)); return;

@@ -68,15 +68,15 @@ export function createReportControls({
 }
 
 export function startDiscordCopy() {
-  if (globalThis.location.origin !== 'https://discord.com' || !globalThis.location.pathname.startsWith('/channels/')) return;
-  if (globalThis.__dpdReportCopy?.version === 5) { globalThis.__dpdReportCopy.scan(); return; }
+  if (globalThis.location.origin !== 'https://discord.com') return;
+  if (globalThis.__dpdReportCopy?.version === 6) { globalThis.__dpdReportCopy.scan(); return; }
   globalThis.__dpdReportCopy?.stop?.();
   // DOM event also retires helpers surviving in an older isolated context.
   document.dispatchEvent(new globalThis.Event('dpd-report-copy-stop'));
   const mount = createReportControls();
   let timer, stopped = false;
   const scan = () => {
-    if (stopped) return;
+    if (stopped || !globalThis.location.pathname.startsWith('/channels/')) return;
     for (const row of document.querySelectorAll('[id^="chat-messages-"]')) mount(row);
     mount.retireLegacyControls(document);
   };
@@ -90,7 +90,7 @@ export function startDiscordCopy() {
     if (globalThis.__dpdReportCopy?.stop === stop) delete globalThis.__dpdReportCopy;
   };
   document.addEventListener('dpd-report-copy-stop', stop);
-  globalThis.__dpdReportCopy = { version: 5, scan, stop };
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'id'] });
+  globalThis.__dpdReportCopy = { version: 6, scan, stop };
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'id', 'src', 'srcset'] });
   scan();
 }

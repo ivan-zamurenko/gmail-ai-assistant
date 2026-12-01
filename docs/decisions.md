@@ -550,3 +550,6 @@ Irish midnight is rejected, never presented as a fresh complete day. Retained
 results must have consistent consignment/parcel counts and real timestamps before
 delivery/ACK. Shared validator protects both producer and Discord recovery.
 No new source facts inferred; unknown customer constraints remain manual review.
+
+## 2026-12-01 — five-minute Discord cleanup and copy controls
+Owner requests new bot messages disappear after5min and missing image/text buttons restored. Successful send/defer starts5min; edits do not renew; private followups capped by token lifetime. No historical purge, depot replay or durable deletion guarantee. Channel results, DMs and mail notices included; mail remains unhandled in local list after card deletion. Discord Web helper bootstraps across SPA navigation, scans only channels and resolves original JPEG from image previews. Work-PC extension124 update/Discord refresh required.

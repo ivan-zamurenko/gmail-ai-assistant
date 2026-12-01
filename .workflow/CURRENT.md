@@ -1,3 +1,13 @@
+# S09-16/S09-18 follow-up verified — 2026-12-01
+
+root/integrator; no active product writer. Implementation and bot activation verified. Owner five-minute cleanup and missing copy controls.
+Scope bot lifecycle/mail wiring, Discord extension helper, regressions, versions/docs.
+Test-first RED4/5 then7/9; GREEN327/327, lint/build PASS. Root1.1.100/ext124/bot0.3.11.
+Independent9/9 ACCEPT;38tooling,64tasks/134docs PASS. Bot restarted, fresh ready/running.
+Next scoped commit/push and owner extension124 reload + Discord Web smoke; DOM/CORS unverified.
+
+---
+
 # S09-22 recheck fixed and verified — 2026-12-01
 
 root/integrator; no active writer. Root1.1.99/ext123/bot0.3.10.

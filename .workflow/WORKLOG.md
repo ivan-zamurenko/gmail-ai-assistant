@@ -321,3 +321,6 @@
 - 2026-12-01 root — S09-22 recheck fixed4edge risks: first CAD after intake, midnight consistency, scan-budget overshoot and malformed retained ACK. Test-first325full/38tooling/lint/build PASS; independent source/bot reviews. Versions1.1.99/0.3.10/123. No live depot read; rollout next.
 
 - 2026-12-01 root — S09-22 recheck delivered:bf476e9 pushed; exact LaunchAgent restarted, fresh ready/running verified. No command schema change/re-registration or live depot read. Owner extension123/main-tab smoke remains.
+
+- 2026-12-01 root — S09-16/S09-18 follow-up implemented: five-minute reply/channel/DM/mail cleanup; SPA/image-only copy fixes, strict JPEG guards retained. RED4/5 then7/9; GREEN327/327 lint/build. Next scoped release and bot restart; PC smoke pending.
+- 2026-12-01 root — S09-16/S09-18 follow-up verified: independent9/9 ACCEPT; full327/327,38tooling,64tasks/134docs PASS. Exact authorized bot restart fresh ready/running; no startup errors. Next extension124 reload and real browser smoke.

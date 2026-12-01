@@ -11,7 +11,7 @@ function fixture() {
   return { wrap, timers, warnings, advance: ms => { time += ms; } };
 }
 
-test('private replies expire from interaction creation without extending edits or losing late results silently', async () => {
+test('private replies expire from successful send without extending edits or losing late results silently', async () => {
   const lifecycleHarness = fixture(); let deleted = 0, edited = 0;
   const raw = { createdTimestamp: 1000, user: {}, deferReply: async () => {},
     editReply: async () => { edited++; }, deleteReply: async () => { deleted++; } };
@@ -19,10 +19,10 @@ test('private replies expire from interaction creation without extending edits o
   lifecycleHarness.advance(2000);
   await interaction.deferReply({ flags: 64 });
   assert.equal(lifecycleHarness.timers.length, 1);
-  assert.equal(lifecycleHarness.timers[0].delay, 838000);
+  assert.equal(lifecycleHarness.timers[0].delay, 300000);
   await interaction.editReply('progress');
   assert.equal(lifecycleHarness.timers.length, 1);
-  lifecycleHarness.advance(838000);
+  lifecycleHarness.advance(300000);
   await lifecycleHarness.timers[0].fn();
   assert.equal(deleted, 1);
   assert.equal(interaction.autoCleanupExpired, true);
@@ -33,7 +33,7 @@ test('private replies expire from interaction creation without extending edits o
   assert.equal(lifecycleHarness.timers.length, 1, 'failed replies do not schedule deletion');
 });
 
-test('normal messages and DMs use30min; private followups use token deadline; cleanup failure stays contained', async () => {
+test('normal messages and DMs use5min; private followups use5min; cleanup failure stays contained', async () => {
   const lifecycleHarness = fixture(); let removed = 0;
   const message = { flags: { bitfield: 0 }, delete: async () => { removed++; } };
   const interaction = lifecycleHarness.wrap({ createdTimestamp: 1000, user: { send: async () => message }, reply: async () => {},
@@ -42,12 +42,26 @@ test('normal messages and DMs use30min; private followups use token deadline; cl
     webhook: { deleteMessage: async () => { throw new Error('PRIVATE_TOKEN'); } } });
   await interaction.reply('normal');
   await interaction.user.send('DM');
-  assert.deepEqual(lifecycleHarness.timers.map(timer => timer.delay), [1800000, 1800000]);
+  assert.deepEqual(lifecycleHarness.timers.map(timer => timer.delay), [300000, 300000]);
   await lifecycleHarness.timers[0].fn(); await lifecycleHarness.timers[1].fn();
   assert.equal(removed, 2);
   lifecycleHarness.advance(60000);
   await interaction.followUp({ content: 'private' });
-  assert.equal(lifecycleHarness.timers[2].delay, 780000);
+  assert.equal(lifecycleHarness.timers[2].delay, 300000);
   await lifecycleHarness.timers[2].fn();
   assert.deepEqual(lifecycleHarness.warnings, ['[cleanup] DELETE_FAILED']);
+});
+
+
+test('channel sends and unsolicited cards expire without marking mail handled', async () => {
+  const harness = fixture();
+  let deleted = 0, cleared = 0;
+  const message = { delete: async () => { deleted++; } };
+  const interaction = harness.wrap({ channel: { send: async () => message } });
+  await interaction.channel.send('result');
+  harness.wrap.trackMessage(message, () => { cleared++; });
+  assert.deepEqual(harness.timers.map(timer => timer.delay), [300000, 300000]);
+  for (const timer of harness.timers) await timer.fn();
+  assert.equal(deleted, 2);
+  assert.equal(cleared, 1);
 });

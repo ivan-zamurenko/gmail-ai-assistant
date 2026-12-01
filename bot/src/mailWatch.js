@@ -5,12 +5,12 @@ import { renderMailCard, renderNotice } from './mailViews.js';
 
 export const MAIL_ACTOR = 'mail-watch';
 
-export function createMailWatch({ enqueueAndWait, acknowledgeResult, getChannel, store, guildId, now = Date.now, log = console }) {
+export function createMailWatch({ enqueueAndWait, acknowledgeResult, getChannel, store, guildId, trackMessage = () => {}, now = Date.now, log = console }) {
   let running = null;
   let problem = null;
 
   async function notify(text) {
-    try { await (await getChannel()).send(renderNotice(text)); } catch (error) { log.error('Mail notice failed:', safeErrorMessage(error, 'Discord send failed')); }
+    try { trackMessage(await (await getChannel()).send(renderNotice(text))); } catch (error) { log.error('Mail notice failed:', safeErrorMessage(error, 'Discord send failed')); }
   }
 
   async function run() {
@@ -34,6 +34,7 @@ export function createMailWatch({ enqueueAndWait, acknowledgeResult, getChannel,
       const entry = { ...item, seenAt: now() };
       const posted = await channel.send(renderMailCard(entry));
       store.put({ ...entry, postedId: posted.id });
+      trackMessage(posted, () => store.update(item.id, { postedId: null }));
     }
     store.prune();
   }

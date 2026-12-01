@@ -677,3 +677,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-22 activation: existing guild command set registered (9), exact bot target verified/restarted. Only readiness booleans inspected, no logs/secrets/PII emitted; no live depot read or task-channel post.
 
 - 2026-12-01 root — S09-22 recheck adds shared retained-result consistency validation before Discord delivery/ACK; malformed counts/dates do not acknowledge results. Read-only bounds retained; synthetic tests only, no raw source/log data inspected.
+
+- 2026-12-01 root — S09-16/S09-18 follow-up: Discord-origin bootstrap expanded for SPA; scanning remains channels-only, strict original JPEG allowlist and credential-free bounded fetch retained. Five-minute best-effort cleanup includes direct channel/mail sends. No live depot data read or persisted; browser verification pending.

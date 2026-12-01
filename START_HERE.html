@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-22 recheck fixed and verified — 2026-12-01<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-16/S09-18 follow-up verified — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -355,7 +355,7 @@ I work at a DPD Ireland depot. The management system has no batch tooling, so I 
 
 WhatsApp forwarding: `/report` now returns one combined map/POD JPEG and a clean caption. Save the image, copy the report text and paste it as the WhatsApp image caption. Navigation URLs stay clickable text; no automatic WhatsApp send.
 
-New bot replies are automatically removed on a best-effort basis: private replies14min from command/button invocation, normal messages and DMs30min after sending. Timers require the Mac bot to stay running and reset on restart. Existing messages are not purged.
+New bot replies are automatically removed on a best-effort basis: private replies (including deferred progress), normal/channel messages and DMs5min after successful sending. Edits do not extend the timer; private followups have their own5min timer capped by the interaction token window. Mail notifications also expire; unfinished mail stays in the local list. Timers require the Mac bot to stay running and reset on restart. Existing messages are not purged.
 
 For easier WhatsApp Web transfer, open the report attachment `open-for-whatsapp.html` locally in Chrome. Copy/paste the image first, then copy/paste the caption using the two buttons. No WhatsApp API or automatic sending; saved report files remain after Discord cleanup.
 
@@ -391,6 +391,8 @@ via authenticated depot GET and archives dated assignments in local SQLite;
 assigned driver for the exact historical scan depot/date/route. No driver in exports.
 SQLite CLI `/usr/bin/sqlite3` required; data/rolling backup stay in ignored bot/data.
 Real Drivers Routes HTML is still awaiting owner smoke; incomplete responses fail closed.
+
+Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chrome and refresh Discord Web. The helper survives login-to-channel navigation and recognizes image-only JPEG previews. Select **Image + text** for copy controls; PDF is a separate format. Real browser DOM/CORS still requires a work-PC smoke check.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -2198,7 +2200,17 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-22 recheck fixed and verified — 2026-12-01</h1><pre class="markdown"># S09-22 recheck fixed and verified — 2026-12-01
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-16/S09-18 follow-up verified — 2026-12-01</h1><pre class="markdown"># S09-16/S09-18 follow-up verified — 2026-12-01
+
+root/integrator; no active product writer. Implementation and bot activation verified. Owner five-minute cleanup and missing copy controls.
+Scope bot lifecycle/mail wiring, Discord extension helper, regressions, versions/docs.
+Test-first RED4/5 then7/9; GREEN327/327, lint/build PASS. Root1.1.100/ext124/bot0.3.11.
+Independent9/9 ACCEPT;38tooling,64tasks/134docs PASS. Bot restarted, fresh ready/running.
+Next scoped commit/push and owner extension124 reload + Discord Web smoke; DOM/CORS unverified.
+
+---
+
+# S09-22 recheck fixed and verified — 2026-12-01
 
 root/integrator; no active writer. Root1.1.99/ext123/bot0.3.10.
 Fixed first CAD after prior intake, midnight consistency, scan budget and retained
@@ -3616,6 +3628,9 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-01 root — S09-22 recheck fixed4edge risks: first CAD after intake, midnight consistency, scan-budget overshoot and malformed retained ACK. Test-first325full/38tooling/lint/build PASS; independent source/bot reviews. Versions1.1.99/0.3.10/123. No live depot read; rollout next.
 
 - 2026-12-01 root — S09-22 recheck delivered:bf476e9 pushed; exact LaunchAgent restarted, fresh ready/running verified. No command schema change/re-registration or live depot read. Owner extension123/main-tab smoke remains.
+
+- 2026-12-01 root — S09-16/S09-18 follow-up implemented: five-minute reply/channel/DM/mail cleanup; SPA/image-only copy fixes, strict JPEG guards retained. RED4/5 then7/9; GREEN327/327 lint/build. Next scoped release and bot restart; PC smoke pending.
+- 2026-12-01 root — S09-16/S09-18 follow-up verified: independent9/9 ACCEPT; full327/327,38tooling,64tasks/134docs PASS. Exact authorized bot restart fresh ready/running; no startup errors. Next extension124 reload and real browser smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5256,6 +5271,9 @@ Irish midnight is rejected, never presented as a fresh complete day. Retained
 results must have consistent consignment/parcel counts and real timestamps before
 delivery/ACK. Shared validator protects both producer and Discord recovery.
 No new source facts inferred; unknown customer constraints remain manual review.
+
+## 2026-12-01 — five-minute Discord cleanup and copy controls
+Owner requests new bot messages disappear after5min and missing image/text buttons restored. Successful send/defer starts5min; edits do not renew; private followups capped by token lifetime. No historical purge, depot replay or durable deletion guarantee. Channel results, DMs and mail notices included; mail remains unhandled in local list after card deletion. Discord Web helper bootstraps across SPA navigation, scans only channels and resolves original JPEG from image previews. Work-PC extension124 update/Discord refresh required.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7698,6 +7716,9 @@ unverified; Notes constraints intentionally unknown, not inferred from blank HTM
 S09-22 recheck adds first-CAD after older intake, Irish-midnight batch/source
 consistency, and malformed retained-count/date/identity rejection before ACK.
 325/325 offline tests pass; live source smoke remains outside this evidence.
+
+### S09-16/S09-18 follow-up — 2026-12-01
+Injected-clock regressions now assert5min from successful reply/defer, no renewal on edits, channel/DM/followup cleanup and unsolicited mail tracking without marking handled. Clipboard fixtures cover login bootstrap with channel-only scanning, controller5 replacement by6, image-only/thumbnail-to-original JPEG, signing query retention, ambiguity and foreign-host rejection. RED4/5 then follow-up RED7/9; full327/327 PASS. Live browser clipboard/CORS and real timed Discord deletion remain unverified.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

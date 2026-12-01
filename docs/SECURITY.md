@@ -131,3 +131,5 @@ Private admin-only sync/list/conflict confirmation; retained result reimports lo
 never automatically repeats depot work. Guild-scoped SQLite in ignored bot/data;
 0700 directory/0600 DB and one rolling pre-change backup. No external driver service.
 No driver phone. Report lookup uses exact scan depot/date/route; no current-day fallback.
+
+2026-12-01 owner follow-up: content-script bootstrap matches `https://discord.com/*` so SPA login/home navigation can reach channels without missing injection. Message scanning runs only under `/channels/`; isolated world, click-only clipboard writes, strict attachment host/path, credential-free fetch and bounded JPEG decode remain. No Discord API, token reading or persistence added. Cleanup is5min for newly sent bot messages, best-effort while process runs.

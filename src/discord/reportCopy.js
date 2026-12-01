@@ -9,6 +9,16 @@ export function attachmentUrl(value) {
   } catch { return null; }
 }
 
+// Request the original JPEG, not Discord's potentially WebP thumbnail.
+function originalAttachmentUrl(value) {
+  const accepted = attachmentUrl(value);
+  if (!accepted) return null;
+  const original = new URL(accepted);
+  original.hostname = 'cdn.discordapp.com';
+  for (const parameter of ['format', 'width', 'height', 'quality']) original.searchParams.delete(parameter);
+  return original.href;
+}
+
 // Discord renders Unicode emoji as images; innerText alone drops their alt text.
 function reportText(node) {
   if (node.nodeType === 3) return node.nodeValue ?? '';
@@ -33,7 +43,13 @@ export function readReport(row) {
   caption = caption.trim();
   if (caption.length > 1900 || !/^Parcel recovery & redelivery\s+Consignment: (?:\d{14}|\d{9}) · Parcel \S+/.test(caption)
       || !caption.includes('https://www.google.com/maps/dir/')) return null;
-  const urls = [...new Set([...row.querySelectorAll('a[href]')].map(link => attachmentUrl(link.href)).filter(Boolean))];
+  const urls = [...new Set([...row.querySelectorAll('a[href]')].map(link => originalAttachmentUrl(link.href)).filter(Boolean))];
+  if (!urls.length) {
+    for (const image of row.querySelectorAll('img')) {
+      const original = originalAttachmentUrl(image.currentSrc || image.src);
+      if (original && !urls.includes(original)) urls.push(original);
+    }
+  }
   return urls.length === 1 ? { caption, url: urls[0] } : null;
 }
 

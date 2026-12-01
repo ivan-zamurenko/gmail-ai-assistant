@@ -8,14 +8,19 @@ import { renderMailCard } from '../../bot/src/mailViews.js';
 const mail = [{ id: 'm1', from: 'Jane', subject: 'Parcel 123456789', text: 'Where is it?', date: 1793900000000 }];
 
 test('each mail is posted once; a problem is announced once and its recovery once', async () => {
-  const sent = [];
+  const sent = [], tracked = [];
+  const store = createMailStore();
   const replies = [{ status: 'done', id: 'a', parcel: { mail } }, { status: 'done', id: 'b', parcel: { mail } },
     { status: 'error', id: 'c', summary: 'Gmail не авторизовано' }, { status: 'error', id: 'd', summary: 'Gmail не авторизовано' },
     { status: 'done', id: 'e', parcel: { mail: [] } }];
   const watch = createMailWatch({ enqueueAndWait: async () => replies.shift(), acknowledgeResult: async () => true,
     getChannel: async () => ({ send: async message => { sent.push(message.content); return { id: `p${sent.length}` }; } }),
-    store: createMailStore(), guildId: 'g' });
+    store, guildId: 'g', trackMessage: (message, onDeleted) => tracked.push({ message, onDeleted }) });
   for (let pollIndex = 0; pollIndex < 5; pollIndex++) await watch.poll();
+  assert.equal(tracked.length, 3);
+  await tracked[0].onDeleted();
+  assert.equal(store.get('m1').postedId, null);
+  assert.equal(store.open().length, 1, 'cleanup preserves unfinished mail');
   assert.equal(sent.filter(text => text.startsWith('📨')).length, 1);
   assert.equal(sent.filter(text => text.includes('не перевіряється')).length, 1);
   assert.equal(sent.filter(text => text.includes('знову перевіряється')).length, 1);

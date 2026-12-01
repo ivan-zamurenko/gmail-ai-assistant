@@ -179,7 +179,7 @@ I work at a DPD Ireland depot. The management system has no batch tooling, so I 
 
 WhatsApp forwarding: `/report` now returns one combined map/POD JPEG and a clean caption. Save the image, copy the report text and paste it as the WhatsApp image caption. Navigation URLs stay clickable text; no automatic WhatsApp send.
 
-New bot replies are automatically removed on a best-effort basis: private replies14min from command/button invocation, normal messages and DMs30min after sending. Timers require the Mac bot to stay running and reset on restart. Existing messages are not purged.
+New bot replies are automatically removed on a best-effort basis: private replies (including deferred progress), normal/channel messages and DMs5min after successful sending. Edits do not extend the timer; private followups have their own5min timer capped by the interaction token window. Mail notifications also expire; unfinished mail stays in the local list. Timers require the Mac bot to stay running and reset on restart. Existing messages are not purged.
 
 For easier WhatsApp Web transfer, open the report attachment `open-for-whatsapp.html` locally in Chrome. Copy/paste the image first, then copy/paste the caption using the two buttons. No WhatsApp API or automatic sending; saved report files remain after Discord cleanup.
 
@@ -215,3 +215,5 @@ via authenticated depot GET and archives dated assignments in local SQLite;
 assigned driver for the exact historical scan depot/date/route. No driver in exports.
 SQLite CLI `/usr/bin/sqlite3` required; data/rolling backup stay in ignored bot/data.
 Real Drivers Routes HTML is still awaiting owner smoke; incomplete responses fail closed.
+
+Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chrome and refresh Discord Web. The helper survives login-to-channel navigation and recognizes image-only JPEG previews. Select **Image + text** for copy controls; PDF is a separate format. Real browser DOM/CORS still requires a work-PC smoke check.

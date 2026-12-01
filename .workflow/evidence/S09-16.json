@@ -34,5 +34,29 @@
     "Authorized Mac bot restart after full checks; Discord ready; no history purge or depot action"
   ],
   "next_step": "Owner observe deletion of fresh command reply while Mac bot stays running",
-  "review": "cleanup_review ACCEPT; independent focused7/7"
+  "review": "cleanup_review ACCEPT; independent focused7/7",
+  "followup_2026_12_01": {
+    "scope": "Owner five-minute cleanup and restored Discord Web copy controls",
+    "versions": {
+      "root": "1.1.100",
+      "extension": "6.3.0.124",
+      "bot": "0.3.11"
+    },
+    "red": "4/5 failing before fixes; channel/thumbnail followup7/9",
+    "checks": {
+      "lint": "PASS",
+      "tests": "327/327 PASS",
+      "build": "PASS",
+      "tooling": "38/38 PASS",
+      "roadmap": "64 tasks PASS",
+      "docs": "134 files PASS",
+      "diff": "PASS"
+    },
+    "untested": [
+      "Live Discord DOM/CORS/clipboard on work PC",
+      "Actual timed deletion; process restart loses timers"
+    ],
+    "activation": "Authorized exact local LaunchAgent restart; running/fresh Discord ready, no startup error indicators",
+    "review": "product_review ACCEPT; independent9/9 focused"
+  }
 }

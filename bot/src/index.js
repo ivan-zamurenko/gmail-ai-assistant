@@ -12,6 +12,7 @@ import { createInteractionHandler } from './interactions.js';
 import { createMailStore } from './mailStore.js';
 import { createMailWatch } from './mailWatch.js';
 
+const withCleanup = createResponseLifecycle();
 const config = loadConfig();
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
@@ -26,6 +27,7 @@ const mailChannelId = /^\d{17,20}$/.test(config.mailChannelId ?? '') ? config.ma
 const mailStore = mailChannelId ? createMailStore({ path: new globalThis.URL('../data/mail.json', import.meta.url).pathname }) : null;
 const mailWatch = mailChannelId ? createMailWatch({
   enqueueAndWait, acknowledgeResult, store: mailStore, guildId: config.guildId,
+  trackMessage: withCleanup.trackMessage,
   getChannel: () => client.channels.fetch(mailChannelId),
 }) : null;
 client.once(Events.ClientReady, () => {
@@ -42,7 +44,6 @@ const handleInteraction = createInteractionHandler({
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,
 });
-const withCleanup = createResponseLifecycle();
 client.on(Events.InteractionCreate, interaction => {
   handleInteraction(withCleanup(interaction)).catch(error => console.error('Interaction failed:', safeErrorMessage(error, 'Discord operation failed')));
 });

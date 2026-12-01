@@ -1,6 +1,6 @@
 /** Best-effort UI cleanup. No tokens/content persisted and no domain actions retried. */
-const PRIVATE_MS = 14 * 60_000;
-const MESSAGE_MS = 30 * 60_000;
+const TOKEN_WINDOW_MS = 14 * 60_000;
+const MESSAGE_MS = 5 * 60_000;
 const isPrivate = value => Boolean(Number(value?.flags?.bitfield ?? value?.flags ?? 0) & 64) || value?.ephemeral === true;
 
 export function createResponseLifecycle({ now = Date.now, schedule = setTimeout,
@@ -12,13 +12,14 @@ export function createResponseLifecycle({ now = Date.now, schedule = setTimeout,
     }, Math.max(0, deadline - now()));
     timer?.unref?.();
   }
-  function normalMessage(message, sentAt) {
+  function normalMessage(message, sentAt = now(), onDeleted = () => {}) {
     if (typeof message?.delete !== 'function') { warn('[cleanup] MESSAGE_UNAVAILABLE'); return; }
-    removeLater(() => message.delete(), sentAt + MESSAGE_MS);
+    removeLater(async () => { await message.delete(); await onDeleted(); }, sentAt + MESSAGE_MS);
   }
-  return function wrap(interaction) {
+  function wrap(interaction) {
     const created = Number.isFinite(interaction.createdTimestamp) ? interaction.createdTimestamp : now();
-    const deadline = created + PRIVATE_MS;
+    const tokenDeadline = created + TOKEN_WINDOW_MS;
+    let deadline = tokenDeadline;
     let originalScheduled = false;
     let privateOriginal = false;
     let expired = false;
@@ -29,6 +30,7 @@ export function createResponseLifecycle({ now = Date.now, schedule = setTimeout,
       originalScheduled = true;
       privateOriginal = interaction.ephemeral === true || isPrivate(options);
       if (privateOriginal) {
+        deadline = Math.min(now() + MESSAGE_MS, tokenDeadline);
         removeLater(async () => { expired = true; await interaction.deleteReply(); }, deadline);
       } else {
         const sentAt = now();
@@ -36,7 +38,7 @@ export function createResponseLifecycle({ now = Date.now, schedule = setTimeout,
         catch { warn('[cleanup] MESSAGE_UNAVAILABLE'); }
       }
     }
-    const user = interaction.user && new Proxy(interaction.user, {
+    const wrapSender = sender => sender && new Proxy(sender, {
       get(target, key) {
         if (key === 'send') return async (...args) => {
           const message = await target.send(...args);
@@ -47,9 +49,12 @@ export function createResponseLifecycle({ now = Date.now, schedule = setTimeout,
         return typeof value === 'function' ? value.bind(target) : value;
       },
     });
+    const user = wrapSender(interaction.user);
+    const channel = wrapSender(interaction.channel);
     return new Proxy(interaction, {
       get(target, key) {
         if (key === 'user') return user;
+        if (key === 'channel') return channel;
         if (key === 'autoCleanupExpired') return privateOriginal && windowExpired();
         if (key === 'reply' || key === 'deferReply') return async (...args) => {
           const response = await target[key](...args);
@@ -64,7 +69,7 @@ export function createResponseLifecycle({ now = Date.now, schedule = setTimeout,
           guard();
           const message = await target.followUp(...args);
           // Returned flags reflect Discord's deferred-response inheritance rules.
-          if (isPrivate(message)) removeLater(() => target.webhook.deleteMessage(message.id), deadline);
+          if (isPrivate(message)) removeLater(() => target.webhook.deleteMessage(message.id), Math.min(now() + MESSAGE_MS, tokenDeadline));
           else normalMessage(message, now());
           return message;
         };
@@ -72,5 +77,7 @@ export function createResponseLifecycle({ now = Date.now, schedule = setTimeout,
         return typeof value === 'function' ? value.bind(target) : value;
       },
     });
-  };
+  }
+  wrap.trackMessage = (message, onDeleted) => normalMessage(message, now(), onDeleted);
+  return wrap;
 }

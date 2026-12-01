@@ -1386,3 +1386,6 @@ unverified; Notes constraints intentionally unknown, not inferred from blank HTM
 S09-22 recheck adds first-CAD after older intake, Irish-midnight batch/source
 consistency, and malformed retained-count/date/identity rejection before ACK.
 325/325 offline tests pass; live source smoke remains outside this evidence.
+
+### S09-16/S09-18 follow-up — 2026-12-01
+Injected-clock regressions now assert5min from successful reply/defer, no renewal on edits, channel/DM/followup cleanup and unsolicited mail tracking without marking handled. Clipboard fixtures cover login bootstrap with channel-only scanning, controller5 replacement by6, image-only/thumbnail-to-original JPEG, signing query retention, ambiguity and foreign-host rejection. RED4/5 then follow-up RED7/9; full327/327 PASS. Live browser clipboard/CORS and real timed Discord deletion remain unverified.

@@ -44,7 +44,7 @@ test('report copy binds one row and bounds trusted image reads before decoding',
 
 test('controls are unique, copy fresh paired data and reject recycled or removed messages', async () => {
  const manifest=JSON.parse(readFileSync(new globalThis.URL('../../manifest.json',import.meta.url)));
- assert.deepEqual(manifest.content_scripts,[{matches:['https://discord.com/channels/*'],js:['src/discord/entry.js'],run_at:'document_idle'}],'automatic injection limited to Discord channels');
+ assert.deepEqual(manifest.content_scripts,[{matches:['https://discord.com/*'],js:['src/discord/entry.js'],run_at:'document_idle'}],'bootstrap covers Discord SPA entry pages');
  assert.equal(manifest.permissions.includes('clipboardRead'),false);
  assert.equal(manifest.permissions.includes('activeTab'),false);
  assert.equal(manifest.permissions.includes('clipboardWrite'),true);
@@ -73,14 +73,17 @@ test('controls are unique, copy fresh paired data and reject recycled or removed
   const documentContext=new globalThis.EventTarget();documentContext.body={};documentContext.createElement=live.row.ownerDocument.createElement;
   documentContext.querySelectorAll=selector=>selector==='[data-dpd-copy="true"]'
    ? [orphan,...live.row.children.filter(child=>child.parentNode===live.row)] : [live.row];
-  globalThis.document=documentContext;globalThis.location={origin:'https://discord.com',pathname:'/channels/test'};
+  globalThis.document=documentContext;globalThis.location={origin:'https://discord.com',pathname:'/login'};
   globalThis.MutationObserver=class { observe() {} disconnect() {} };
   let staleStopped = 0, staleScans = 0;
-  globalThis.__dpdReportCopy = { version: 4, scan: () => { staleScans++; }, stop: () => { staleStopped++; } };
+  globalThis.__dpdReportCopy = { version: 5, scan: () => { staleScans++; }, stop: () => { staleStopped++; } };
   startDiscordCopy();const first=globalThis.__dpdReportCopy;
+  assert.ok(first, 'bootstrap survives SPA entry outside channels');
+  assert.equal(live.row.children.length, 0, 'no messages inspected outside channels');
+  globalThis.location.pathname='/channels/test'; first.scan();
   assert.equal(staleStopped, 1, 'replace pre-filename helper rather than reuse its old matcher');
   assert.equal(staleScans, 0);
-  assert.equal(first.version, 5);
+  assert.equal(first.version, 6);
   startDiscordCopy();
   assert.equal(globalThis.__dpdReportCopy, first, 'same current version remains singleton');
   assert.equal(orphan.getAttribute('data-dpd-copy-obsolete'),'true','legacy controls outside recognized rows must be retired');
@@ -95,4 +98,23 @@ test('controls are unique, copy fresh paired data and reject recycled or removed
   keys.forEach((key,globalIndex)=>{if(saved[globalIndex]===undefined)delete globalThis[key];else globalThis[key]=saved[globalIndex];});
  }
 
+});
+
+
+test('image-only previews resolve original JPEG and preserve signing parameters', () => {
+  const fixture = rowFixture();
+  const preview = url.replace('cdn.discordapp.com', 'media.discordapp.net') + '&format=webp&width=800';
+  let images = [{ src: preview }];
+  let anchors = [];
+  fixture.row.querySelectorAll = selector => selector.startsWith('[id') ? [fixture.content] : selector === 'a[href]' ? anchors : images;
+  assert.equal(readReport(fixture.row)?.url, url);
+  anchors = [{ href: preview }];
+  assert.equal(readReport(fixture.row)?.url, url, 'transformed anchor also resolves original JPEG');
+  anchors = [{ href: url }];
+  assert.equal(readReport(fixture.row)?.url, url);
+  anchors = [];
+  images = [{ src: preview }, { src: preview.replace('/456/', '/789/') }];
+  assert.equal(readReport(fixture.row), null);
+  images = [{ src: preview.replace('media.discordapp.net', 'evil.invalid') }];
+  assert.equal(readReport(fixture.row), null);
 });

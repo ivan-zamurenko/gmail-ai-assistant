@@ -1,3 +1,16 @@
+# S09-24 problem parcels from /find delivered — 2026-12-01
+
+root/integrator; no active writer. Exact parcel selection + owner/admin reason modal,
+attention task without delivery event, shared task board/dedupe/legacy record compatibility.
+Task card opens exact private find; source customer/Notes excluded, manual reason escaped/no mentions.
+Root1.1.104/bot0.3.15/ext unchanged125.342full/38tooling/lint/build and66tasks/136docs PASS.
+Independent product_review14/14 ACCEPT; exact bot restart fresh ready/running/no startup errors.
+No command registration, task posting, permission changes or live depot lookup performed.
+Next owner fresh /find → select Parcel → mark problem → enter reason → task card smoke.
+Evidence .workflow/evidence/S09-24.json. Scoped commit/push next.
+
+---
+
 # S09-23 visible-channel approval delivered — 2026-12-01
 
 root/integrator; no active writer. Owner explicitly allows everyone-visible named board.

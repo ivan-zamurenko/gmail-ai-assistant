@@ -44,3 +44,60 @@ test('find and recovered find both expose private navigation without re-enqueue 
  assert.equal(denied,true);
  await handler({...base,commandName:'result'});assert.ok(payload.components.length);assert.equal(acked,2);assert.equal(enqueued,1);
 });
+
+test('problem form binds exact selected parcel, owner/admin and expiry without needing Delivered',async()=>{
+ let clock=1000,modal,payload;const added=[];let denied=0;
+ const source={consNumber:'123456789',address:{contact:'PRIVATE'},scans:[{parcel:'1',type:'CAD',date:'01/12/2026',time:'09:00'},{parcel:'2',type:'Pending',date:'01/12/2026',time:'09:01'}]};
+ const views=createFindViews({buildParcelEmbed,now:()=>clock,addProblemTask:async(...args)=>added.push(args)});
+ const actor={user:{id:'owner'},guildId:'guild',channelId:'channel',memberPermissions:{has:()=>true},createdTimestamp:clock};
+ const buttons=value=>value.components.flatMap(row=>row.toJSON().components);
+ const overview=await views.open(source,actor);
+ assert.equal(buttons(overview).find(button=>button.label.includes('проблемною')).disabled,true,'multi-parcel overview must not guess');
+ const selected=buttons(overview).find(button=>button.custom_id.endsWith(':2:0'))
+   ?? buttons(overview).find(button=>button.custom_id.endsWith(':1:0'));
+ const click={...actor,deferUpdate:async()=>{},editReply:async value=>{payload=value;},reply:async()=>{denied++;},showModal:async value=>{modal=value.toJSON();}};
+ await views.handle({...click,customId:selected.custom_id});
+ const mark=buttons(payload).find(button=>button.label.includes('проблемною'));
+ assert.equal(mark.disabled,false);
+ source.scans=[];
+ await views.handle({...click,customId:mark.custom_id});
+ assert.ok(modal.custom_id.startsWith('find:problem:'));
+ const submit={...click,customId:modal.custom_id,isModalSubmit:()=>true,fields:{getTextInputValue:()=> 'Знайти в депо'}};
+ for(const override of [{user:{id:'other'}},{memberPermissions:{has:()=>false}},{guildId:'other'},{channelId:'other'}])await views.handle({...submit,...override});
+ assert.equal(added.length,0);assert.equal(denied,4);
+ await views.handle(submit);
+ assert.equal(added.length,1);assert.equal(added[0][0].scans.length,2,'form uses immutable snapshot');
+ assert.equal(added[0][1],selected.custom_id.split(':').at(-2));assert.equal(added[0][2],'Знайти в депо');
+ await views.handle(submit);assert.equal(added.length,1,'form submission is single-use');
+ await views.handle({...click,customId:mark.custom_id});clock+=14*60_000;
+ await views.handle({...submit,customId:modal.custom_id});assert.equal(added.length,1);
+ views.close();
+});
+
+test('handler admits problem modal and task-card lookup selects only the saved physical parcel',async()=>{
+ const {createInteractionHandler}=await import('../../bot/src/interactions.js');
+ const source={consNumber:'123456789',address:{},scans:[{parcel:'1',type:'CAD',date:'01/12/2026',time:'09:00'},{parcel:'2',type:'Pending',date:'01/12/2026',time:'09:01'}]};
+ let payload,modal,added=0,enqueued=0,acknowledged=0;
+ const task={kind:'attention',consignment:'123456789',parcel:'2',event:null};
+ const handler=createInteractionHandler({cfg:{guildId:'guild'},buildParcelEmbed,
+  enqueueAndWait:async request=>{enqueued++;assert.equal(request.command,'find');return {id:'result',parcel:source};},
+  acknowledgeResult:async()=>{acknowledged++;},
+  deliveryBoard:{addFromFind:async(_snapshot,parcelNumber,reason)=>{added++;assert.equal(parcelNumber,'1');assert.equal(reason,'Знайти в депо');},handle:async(interaction,lookup)=>lookup(task,interaction)}});
+ const actor={user:{id:'owner'},guildId:'guild',channelId:'channel',memberPermissions:{has:()=>true},
+  isChatInputCommand:()=>true,isButton:()=>false,commandName:'find',options:{getString:()=> '123456789'},
+  deferReply:async()=>{},deferUpdate:async()=>{},reply:async()=>{},editReply:async value=>{payload=value;},showModal:async value=>{modal=value.toJSON();}};
+ const buttons=value=>value.components.flatMap(row=>row.toJSON().components);
+ await handler(actor);
+ const click={...actor,isChatInputCommand:()=>false,isButton:()=>true};
+ await handler({...click,customId:buttons(payload).find(button=>button.custom_id.endsWith(':1:0')).custom_id});
+ await handler({...click,customId:buttons(payload).find(button=>button.label.includes('проблемною')).custom_id});
+ await handler({...click,isButton:()=>false,isModalSubmit:()=>true,customId:modal.custom_id,fields:{getTextInputValue:()=> 'Знайти в депо'}});
+ assert.equal(added,1);assert.equal(enqueued,1);
+ await handler({...click,customId:'delivery:report:demo'});
+ assert.equal(enqueued,2);assert.match(payload.embeds[0].toJSON().title,/Parcel 2/);
+ source.scans=source.scans.filter(scan=>scan.parcel==='1');
+ const beforeAck=acknowledged;
+ await handler({...click,customId:'delivery:report:demo'});
+ assert.equal(acknowledged,beforeAck,'missing saved parcel is not delivered/ACKed as sibling');
+ assert.equal(typeof payload,'string');assert.match(payload,/result/);
+});

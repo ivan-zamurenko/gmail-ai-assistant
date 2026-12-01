@@ -86,3 +86,18 @@ test('list exposes uncertain work without reposting; explicit owner close can re
  assert.equal((await fixtureData.store.list(owner)).length,0);
  assert.equal(fixtureData.sent.length,1);
 });
+
+test('undelivered find parcel becomes a minimal problem card and shares report-task dedupe',async context=>{
+ const fixtureData=await fixture(context);
+ const source={consNumber:'123456789',address:{contact:'PRIVATE CUSTOMER'},scans:[{parcel:'1',type:'CAD',notes:'PRIVATE NOTE'},{parcel:'2',type:'Pending'}]};
+ await fixtureData.board.addFromFind(source,'1','Перевірити **адресу** @everyone',fixtureData.interaction);
+ const task=(await fixtureData.store.list(owner))[0];
+ assert.equal(task.kind,'attention');assert.equal(task.event,null);assert.equal(task.previousDriver,null);
+ const card=fixtureData.sent[0];
+ assert.match(card.content,/Проблемна посилка/);assert.doesNotMatch(card.content,/Повторна доставка|Попередній водій|PRIVATE/);
+ assert.ok(card.content.includes('\\*\\*адресу\\*\\*'));
+ assert.deepEqual(card.allowedMentions,{parse:[]});
+ assert.ok(card.components[0].toJSON().components.some(button=>button.label==='Картка посилки'));
+ await fixtureData.board.addFromReport(parcel,fixtureData.interaction);assert.equal(fixtureData.sent.length,1);
+ await fixtureData.board.addFromFind(source,'3','Знайти в депо',fixtureData.interaction);assert.equal(fixtureData.sent.length,1,'unobserved physical parcel cannot create a task');
+});

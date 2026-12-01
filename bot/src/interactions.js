@@ -38,13 +38,13 @@ export function createInteractionHandler({
   const pendingViews = createPendingViews({enqueueAndWait,acknowledge});
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge });
   const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined, addTask: deliveryBoard?.addFromReport });
-  const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey });
+  const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey, addProblemTask: deliveryBoard?.addFromFind });
   const recoverResult = createResultRecovery({ recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
 
   async function handleInteraction(interaction) {
     const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('delivery:');
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
-    const findButton = interaction.isButton?.() && interaction.customId?.startsWith('find:');
+    const findButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('find:');
     const reportButton = interaction.isButton?.() && interaction.customId?.startsWith('report:');
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
@@ -66,7 +66,9 @@ export function createInteractionHandler({
 
     if (deliveryControl || interaction.commandName === 'delivery') {
       if (!deliveryBoard) { await interaction.reply({ content: 'Delivery board unavailable.', flags: MessageFlags.Ephemeral }); return; }
-      if (deliveryControl) await deliveryBoard.handle(interaction, (task, response) => handleReport(response, { conId: task.consignment, selection: task.event, ...(task.eircode ? { eircode: task.eircode } : {}) }, undefined, true));
+      if (deliveryControl) await deliveryBoard.handle(interaction, (task, response) => task.kind === 'attention'
+        ? handleFind(response, task.consignment, { deferred:true, parcelNumber:task.parcel })
+        : handleReport(response, { conId: task.consignment, selection: task.event, ...(task.eircode ? { eircode: task.eircode } : {}) }, undefined, true));
       else await deliveryBoard.command(interaction);
       return;
     }
@@ -353,8 +355,8 @@ export function createInteractionHandler({
     }
   }
 
-  async function handleFind(interaction, conId) {
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  async function handleFind(interaction, conId, { deferred = false, parcelNumber } = {}) {
+    if (!deferred) await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const findStartedAt = Date.now();
     let retained = false;
@@ -377,7 +379,8 @@ export function createInteractionHandler({
       if (result.parcel) {
         const timing = result.parcel.timing;
         if (timing) console.log(`[find] depot phases: search ${duration(timing.search)}ms + detail ${duration(timing.detail)}ms + scans ${duration(timing.scans)}ms`);
-        const payload = await findViews.open(result.parcel, interaction);
+        if (parcelNumber && result.parcel.consNumber !== conId) throw new Error('Task parcel lookup mismatch');
+        const payload = await findViews.open(result.parcel, interaction, { parcelNumber });
         console.log(`[find] geo+map+render: ${((Date.now() - resultReceivedAt) / 1000).toFixed(1)}s`);
         await interaction.editReply(payload);
       } else {

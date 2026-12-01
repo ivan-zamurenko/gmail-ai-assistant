@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -60,4 +61,22 @@ test('repeated status clicks are idempotent and a full history never prevents ma
   await assert.rejects(store.change(task.id,input.owner,'problem'),/history limit/);
   assert.equal((await store.change(task.id,input.owner,'done')).status,'done');
   assert.equal((await store.list(input.owner)).length,0);
+});
+
+test('attention tasks persist without delivery events and share active identity with legacy redelivery tasks',async context=>{
+  const {store,path}=await fixture(context);
+  const attention={...input,kind:'attention',reason:'Перевірити адресу',event:null,previousDriver:null,sourceDate:null,sourceRoute:null,eircode:null};
+  const {task}=await store.add(attention);
+  assert.equal(task.kind,'attention');assert.equal(task.event,null);assert.equal(task.reason,attention.reason);
+  const reopened=createDeliveryTasks({path});
+  assert.equal((await reopened.get(task.id)).kind,'attention');
+  assert.equal((await reopened.add(input)).created,false,'report cannot duplicate an active problem task');
+  await reopened.change(task.id,input.owner,'done');
+  const legacy=await reopened.add(input);
+  execFileSync('/usr/bin/sqlite3',['-init','/dev/null','-batch','-bail',path,"UPDATE delivery_tasks SET data=json_remove(data,'$.kind','$.reason') WHERE status!='done';"]);
+  assert.equal((await reopened.get(legacy.task.id)).kind,undefined,'old rows need no migration');
+  assert.equal((await reopened.add(attention)).task.id,legacy.task.id,'problem task cannot duplicate an active redelivery');
+  await assert.rejects(store.add({...attention,parcel:'2',reason:' '.repeat(5)}));
+  await assert.rejects(store.add({...attention,parcel:'2',reason:'x'.repeat(241)}));
+  await assert.rejects(store.add({...attention,parcel:'2',kind:'unknown'}));
 });

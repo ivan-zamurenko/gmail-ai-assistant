@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-24",
+  "outcome": "passed",
+  "base_sha": "c324fc177c334940bbc244461489cdfec93b882e",
+  "branch": "codex",
+  "completed_on": "2026-12-01",
+  "versions": {
+    "root": "1.1.104",
+    "bot": "0.3.15",
+    "extension": "unchanged6.3.0.125"
+  },
+  "scope": "Exact private find snapshot → owner/admin reason modal → minimal attention task without delivery event, shared board/persistence/dedupe and exact private lookup",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/findViews.test.js test/bot/deliveryTasks.test.js",
+      "exit_code": 1,
+      "result": "5/7 PASS before attention/form implementation"
+    },
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/deliveryBoard.test.js",
+      "exit_code": 1,
+      "result": "4/5 PASS before attention board integration"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "342/342 PASS"
+    },
+    {
+      "phase": "green",
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node --test tools/tests/*.test.mjs",
+      "exit_code": 0,
+      "result": "38/38 PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate",
+      "exit_code": 0,
+      "result": "66 tasks PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/check-docs.mjs",
+      "exit_code": 0,
+      "result": "136 files PASS"
+    },
+    {
+      "phase": "green",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "review": "product_review ACCEPT; independent14/14 focused, modal limits and legacy dedupe checked",
+  "untested": [
+    "Real Discord form/button/task publishing smoke",
+    "Real work-PC lookup after task click"
+  ],
+  "external_effects": [
+    "Authorized exact existing LaunchAgent restart: running/fresh Discord ready/no startup errors",
+    "No registration needed; no actual task posts, permission changes or live depot lookup"
+  ],
+  "next_step": "Owner new /find → select exact parcel if multiple → mark problem → enter reason → verify task card."
+}

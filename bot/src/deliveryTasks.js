@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, open, chmod, lstat } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { problemReason } from './problemParcel.js';
 import { normEircode } from './geo.js';
 import { assignmentDay } from '../../shared/driverAssignments.js';
 const literal = value => `CAST(X'${Buffer.from(String(value)).toString('hex')}' AS TEXT)`;
@@ -42,17 +43,22 @@ export function createDeliveryTasks({ path, now = () => new Date() }) {
   const read = async id => (await rows(`id=${literal(id)}`))[0] ?? null;
   return {
     add(input) { return serial(async () => {
+      const kind = input.kind ?? 'redelivery';
+      if (!['redelivery','attention'].includes(kind)) throw unavailable();
+      const attention = kind === 'attention';
+      const reason = attention ? problemReason(input.reason) : null;
       if ((input.eircode && !normEircode(input.eircode)) || ![input.guild,input.owner,input.channel].every(snowflake)
-          || !/^(?:\d{9}|\d{14})$/.test(input.consignment ?? '') || !validParcel(input.parcel) || !validEvent(input.event,input.parcel)
+          || !/^(?:\d{9}|\d{14})$/.test(input.consignment ?? '') || !validParcel(input.parcel) || (attention ? input.event != null : !validEvent(input.event,input.parcel))
           || !assignmentDay(input.dueDate) || (input.previousDriver && !code(input.previousDriver))
           || (input.sourceDate && !assignmentDay(input.sourceDate)) || (input.sourceRoute && !route(input.sourceRoute))
           || (input.sourceDepot && !/^\d{1,4}$/.test(input.sourceDepot))) throw unavailable();
       const task = { id:randomUUID(),guild:input.guild,owner:input.owner,channel:input.channel,
         consignment:input.consignment,parcel:String(Number(input.parcel)),dueDate:input.dueDate,
-        event:{parcel:String(Number(input.parcel)),type:input.event.type,date:input.event.date,time:input.event.time},
-        previousDriver:input.previousDriver || null,sourceDate:input.sourceDate || null,
-        sourceRoute:input.sourceRoute || null,sourceDepot:input.sourceDepot || null,
-        eircode:input.eircode ? normEircode(input.eircode) : null,
+        kind, reason,
+        event:attention ? null : {parcel:String(Number(input.parcel)),type:input.event.type,date:input.event.date,time:input.event.time},
+        previousDriver:attention ? null : input.previousDriver || null,sourceDate:attention ? null : input.sourceDate || null,
+        sourceRoute:attention ? null : input.sourceRoute || null,sourceDepot:attention ? null : input.sourceDepot || null,
+        eircode:!attention && input.eircode ? normEircode(input.eircode) : null,
         status:'waiting',assignee:null,publication:'pending',messageId:null,revision:0,
         history:[{action:'created',at:now().toISOString()}] };
       await query(`INSERT OR IGNORE INTO delivery_tasks VALUES(${literal(task.id)},${literal(task.guild)},${literal(task.owner)},${literal(task.consignment)},${literal(task.parcel)},'waiting',0,${literal(JSON.stringify(task))});`);

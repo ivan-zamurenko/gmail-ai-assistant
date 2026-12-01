@@ -686,3 +686,6 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-20 blank-driver fix uses sanitized counts only; strict same-origin GET/route/duplicate bounds preserved, no archive deletion or live depot read. Exact bot restart verified after gates; channel permissions remain unchanged.
 
 - 2026-12-01 root — S09-23 visible-board approval: explicit owner instruction supersedes private-channel prerequisite for minimal task cards. Removed only everyone visibility check; bot access and owner/admin/message checks retained, full reports remain private. No permission mutation or task posting; authorized bot restart verified after tests.
+
+- 2026-12-01 root — S09-24: owner-approved short manual reason added to minimal task projection; no automatic customer/Notes transfer. Owner/admin/issued-form/expiry checks, Markdown escaping and no mentions protected by synthetic regressions. No live task posts or depot mutations.
+- 2026-12-01 root — S09-24 activation verified after342tests and independent review: existing bot restarted, fresh ready/running. No real task/customer posting, depot request or permission changes; exact selection and full-report privacy retained.

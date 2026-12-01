@@ -1409,3 +1409,11 @@ Queue regression has both active Routes and Dashboard and refuses navigation. Fu
 independent19/19 ACCEPT. Real authenticated Dashboard link/GET result remains owner smoke.
 
 S09-23 visible-board follow-up: owner-authorized everyone-visible exact channel must resolve, while missing bot permissions and ambiguous channels still reject. Existing regression RED0/1 then full337/337/lint/build PASS. Owner/admin/message and reaction tests retained. No real task posting performed.
+
+## S09-24 problem parcel tasks
+Existing SQLite group covers attention persistence without delivery, shared active dedupe and actual legacy JSON
+rows without kind/reason. Find regression covers explicit parcel selection, immutable snapshot, owner/admin/
+guild/channel denial, one-use modal and expiry; handler test covers modal dispatch and exact fresh lookup,
+including missing-target no-ACK. Pure projection rejects unknown physical IDs and excessive/empty/control reasons.
+Board regression confirms reason Markdown escaping/no mentions, no source customer/Notes projection and no
+invented previous driver. RED5/7 initial and4/5 board, then342/342 full PASS; real Discord modal/post smoke remains.

@@ -1,23 +1,24 @@
 /** Operator task workflow. Cards contain minimal facts; full reports remain private. */
 import { randomUUID } from 'node:crypto';
-import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits, StringSelectMenuBuilder } from 'discord.js';
+import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits, StringSelectMenuBuilder, escapeMarkdown } from 'discord.js';
 import { irishDay } from '../../shared/depotCalendar.js';
+import { problemTaskFromFind } from './problemParcel.js';
 import { assignmentDay } from '../../shared/driverAssignments.js';
 const states = {waiting:'Очікує роботи',working:'У роботі',problem:'Проблема',done:'Закрито оператором'};
 const button = (id,label,style=ButtonStyle.Secondary) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
 const notice = content => ({content,allowedMentions:{parse:[]},components:[]});
 export function taskCard(task) {
   return {...notice([
-    `‼️ **Повторна доставка · до ${task.dueDate}**`,
+    `‼️ **${task.kind === 'attention' ? 'Проблемна посилка' : 'Повторна доставка'} · до ${task.dueDate}**`,
     `Посилка: **${task.consignment} · Parcel ${task.parcel}**`,
-    'Причина: повторну доставку додано оператором',
-    `Попередній водій: ${task.previousDriver || 'не записаний'}${task.sourceRoute ? ` · route ${task.sourceRoute}` : ''}${task.sourceDate ? ` · ${task.sourceDate}` : ''}`,
+    task.kind === 'attention' ? `Причина: ${escapeMarkdown(task.reason)}` : 'Причина: повторну доставку додано оператором',
+    task.kind === 'attention' ? null : `Попередній водій: ${task.previousDriver || 'не записаний'}${task.sourceRoute ? ` · route ${task.sourceRoute}` : ''}${task.sourceDate ? ` · ${task.sourceDate}` : ''}`,
     `Відповідальний: ${task.assignee ? `${task.assignee.driver} · route ${task.assignee.route} · ${task.assignee.date}` : 'ще не призначений'}`,
     `Стан: **${states[task.status]}**`,
     '✅ від оператора закриває задачу, а не змінює статус у depot.',
-  ].join('\n')),components:[new ActionRowBuilder().addComponents(
+  ].filter(Boolean).join('\n')),components:[new ActionRowBuilder().addComponents(
     button(`delivery:assign:${task.id}`,'Водій'),button(`delivery:start:${task.id}`,'Взяти в роботу'),
-    button(`delivery:report:${task.id}`,'Звіт'),button(`delivery:problem:${task.id}`,'Проблема'),
+    button(`delivery:report:${task.id}`,task.kind === 'attention' ? 'Картка посилки' : 'Звіт'),button(`delivery:problem:${task.id}`,'Проблема'),
     button(`delivery:done:${task.id}`,'Виконано',ButtonStyle.Success))]};
 }
 export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,now=()=>new Date()}) {
@@ -48,30 +49,46 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,no
     return {...notice(`Водій для ${task.consignment} · Parcel ${task.parcel}\nПризначення за ${picker.date} · сторінка ${page+1}/${Math.ceil(picker.rows.length/25)}`),
       components:[new ActionRowBuilder().addComponents(menu),...(controls.length?[new ActionRowBuilder().addComponents(controls)]:[])]};
   }
-  async function addFromReport(parcel,interaction,options = {}) {
-    if(!authorized(interaction))return deny(interaction);
-    await interaction.deferReply({flags:MessageFlags.Ephemeral});
-    return serial(async()=>{
+  async function publishTask(fields, channel, interaction) {
+    const { task, created } = await store.add({ ...fields, guild:guildId, owner:interaction.user.id,
+      channel:channel.id, dueDate:irishDay(now()) });
+    if (!created) {
+      await interaction.editReply(notice(task.publication === 'posted'
+        ? 'Ця посилка вже є у списку задач.'
+        : 'Задача вже збережена; публікація не підтверджена. Перевір канал та /delivery list.'));
+      return;
+    }
+    try {
+      // Persistent task cards intentionally bypass five-minute response cleanup.
+      const posted = await channel.send(taskCard(task));
+      await store.change(task.id, task.owner, 'posted', { messageId:posted.id });
+    } catch {
+      await store.change(task.id, task.owner, 'uncertain').catch(() => {});
+      throw new Error('Publication uncertain');
+    }
+    await interaction.editReply(notice('Додано до delivery-tasks-‼️. Обери відповідального кнопкою «Водій».'));
+  }
+  async function addFromReport(parcel, interaction, options = {}) {
+    if (!authorized(interaction)) return deny(interaction);
+    await interaction.deferReply({ flags:MessageFlags.Ephemeral });
+    return serial(async () => {
       try {
-        if(parcel.report?.state!=='ready')throw new Error('Exact report required');
-        const channel=await resolveChannel(),report=parcel.report,event=report.event;
-        let previousDriver=null;
-        try { previousDriver=await driverStore?.lookup(event); } catch { /* Missing archive never invents a driver. */ }
-        const {task,created}=await store.add({guild:guildId,owner:interaction.user.id,channel:channel.id,
-          consignment:report.consNumber,parcel:event.parcel,dueDate:irishDay(now()),previousDriver,
-          event,eircode:options.eircode,sourceDate:assignmentDay(event.date),sourceRoute:event.route,sourceDepot:event.depot});
-        if(!created) {
-          await interaction.editReply(notice(task.publication==='posted'?'Ця посилка вже є у списку задач.':'Задача вже збережена; публікація не підтверджена. Перевір канал та /delivery list.'));return;
-        }
-        try {
-          // Intentionally bypass response cleanup: active work must remain visible.
-          const posted=await channel.send(taskCard(task));
-          await store.change(task.id,task.owner,'posted',{messageId:posted.id});
-        } catch {
-          await store.change(task.id,task.owner,'uncertain').catch(()=>{});
-          throw new Error('Publication uncertain');
-        }
-        await interaction.editReply(notice('Додано до delivery-tasks-‼️. Обери відповідального кнопкою «Водій».'));
+        if (parcel.report?.state !== 'ready') throw new Error('Exact report required');
+        const channel = await resolveChannel(), report = parcel.report, event = report.event;
+        let previousDriver = null;
+        try { previousDriver = await driverStore?.lookup(event); } catch { /* Missing archive never invents a driver. */ }
+        await publishTask({ consignment:report.consNumber, parcel:event.parcel, previousDriver, event,
+          eircode:options.eircode, sourceDate:assignmentDay(event.date), sourceRoute:event.route, sourceDepot:event.depot }, channel, interaction);
+      } catch { await fail(interaction); }
+    });
+  }
+  async function addFromFind(snapshot, parcelNumber, reason, interaction) {
+    if (!authorized(interaction)) return deny(interaction);
+    await interaction.deferReply({ flags:MessageFlags.Ephemeral });
+    return serial(async () => {
+      try {
+        const fields = problemTaskFromFind(snapshot, parcelNumber, reason);
+        await publishTask(fields, await resolveChannel(), interaction);
       } catch { await fail(interaction); }
     });
   }
@@ -150,5 +167,5 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,no
       } catch {await fail(interaction);}
     });
   }
-  return {addFromReport,handle,reaction,command};
+  return {addFromReport,addFromFind,handle,reaction,command};
 }

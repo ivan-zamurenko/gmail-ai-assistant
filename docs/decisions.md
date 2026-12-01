@@ -579,3 +579,14 @@ only diagnostic, never a workflow requirement. Work-PC extension125 update is ne
 
 ## 2026-12-01 — Owner allows visible delivery-task board
 Owner explicitly says everyone may see delivery-tasks-‼️ and requests removal of the privacy check. This supersedes the earlier private-channel prerequisite for minimal task cards. Remove that prerequisite only; retain unique named channel, bot View/Send/History and operator owner/admin/message gates. No channel permission changes, additional data fields or unsolicited task posts. S09-23 access blocker is resolved.
+
+## 2026-12-01 — S09-24 problem parcel from /find
+Owner approved an attention task for any exactly identified found physical parcel, including one never delivered.
+Private /find offers mark-problem; multi-parcel overview requires explicit existing navigation selection.
+Owner/admin-bound short-lived modal captures manual1–240-character reason, visibly labelled for task-channel publication.
+Single-use submission uses immutable find snapshot; no need to re-read depot to mark operator attention.
+New attention kind has no delivery event or invented previous driver. Existing records without kind remain redelivery;
+SQLite schema and unique active guild+consignment+parcel index are unchanged, dedupe crosses both sources.
+Attention card opens a fresh private exact-parcel /find, not delivery report; missing sibling target is refused without ACK.
+All shared assignment/status/reaction/recovery behavior retained. No automatic Pending import, depot mutation,
+customer notification or source Notes extraction. Channel visibility remains explicitly owner-approved.

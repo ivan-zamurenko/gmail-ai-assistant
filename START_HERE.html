@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 135 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 136 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">README.md<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-23 visible-channel approval delivered — 2026-12-01<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-24 problem parcels from /find delivered — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -133,8 +133,9 @@
 <a class="nav" href="#doc-130" data-target="doc-130">S09-21 — Parcel-level Pending review classifier<small>roadmap/tasks/S09-21.md</small></a>
 <a class="nav" href="#doc-131" data-target="doc-131">S09-22 — /pending review<small>roadmap/tasks/S09-22.md</small></a>
 <a class="nav" href="#doc-132" data-target="doc-132">S09-23 — Delivery task board<small>roadmap/tasks/S09-23.md</small></a>
-<a class="nav" href="#doc-133" data-target="doc-133">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-134" data-target="doc-134">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-133" data-target="doc-133">S09-24 — Problem parcel tasks from /find<small>roadmap/tasks/S09-24.md</small></a>
+<a class="nav" href="#doc-134" data-target="doc-134">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-135" data-target="doc-135">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -419,6 +420,22 @@ Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chr
 Drivers sync update6.3.0.125: keep the authenticated **Dashboard** open and run `/drivers sync`.
 The extension reads Drivers Routes through GET without opening that view. Rows with an empty Driver
 are omitted; saved assignments are never cleared by omission. Invalid nonempty rows still stop import.
+
+## Проблемна посилка без доставки — S09-24
+
+`/find con_id:...` → вибери конкретний **Parcel**, якщо їх кілька →
+**‼️ Позначити проблемною** → введи коротку причину (1–240 символів).
+Наприклад: «Затримка доставки», «Перевірити адресу», «Знайти в депо» або власний текст.
+Причина буде видима в погодженому каналі `delivery-tasks-‼️`.
+Картка має назву **Проблемна посилка**; попередня доставка або CAD-класифікація не потрібні.
+Кнопка **Картка посилки** робить приватний точний `/find` для цієї фізичної посилки.
+Якщо її немає у свіжому результаті, інша посилка замість неї не показується.
+Вибір водія, стани, ✅ і `/delivery list` спільні з повторними доставками.
+Активний дубль для тієї самої посилки не створюється навіть між двома типами задач.
+За відсутності підтвердженого номера фізичної посилки з історії сканів додавання недоступне;
+невідомий номер не вгадується. Статус у depot не змінюється. Фото/контакти/адреси/Notes
+зі знайденої картки не копіюються в задачу; зберігається лише введена оператором причина.
+Оновлення розширення й реєстрація нових slash-команд для цієї функції не потрібні.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -2226,7 +2243,20 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 visible-channel approval delivered — 2026-12-01</h1><pre class="markdown"># S09-23 visible-channel approval delivered — 2026-12-01
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-24 problem parcels from /find delivered — 2026-12-01</h1><pre class="markdown"># S09-24 problem parcels from /find delivered — 2026-12-01
+
+root/integrator; no active writer. Exact parcel selection + owner/admin reason modal,
+attention task without delivery event, shared task board/dedupe/legacy record compatibility.
+Task card opens exact private find; source customer/Notes excluded, manual reason escaped/no mentions.
+Root1.1.104/bot0.3.15/ext unchanged125.342full/38tooling/lint/build and66tasks/136docs PASS.
+Independent product_review14/14 ACCEPT; exact bot restart fresh ready/running/no startup errors.
+No command registration, task posting, permission changes or live depot lookup performed.
+Next owner fresh /find → select Parcel → mark problem → enter reason → task card smoke.
+Evidence .workflow/evidence/S09-24.json. Scoped commit/push next.
+
+---
+
+# S09-23 visible-channel approval delivered — 2026-12-01
 
 root/integrator; no active writer. Owner explicitly allows everyone-visible named board.
 Removed only visibility prerequisite; exact channel, bot permissions, owner/admin/message gates retained.
@@ -3703,6 +3733,9 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-01 root — S09-20 blank-driver fix: owner55rows/one empty Driver; skip blanks safely, preserve archive, prioritize Dashboard/no navigation. RED16/18;337full/lint/build and independent19/19 PASS. Versions1.1.102/125/0.3.13; bot fresh ready/running. Next work-PC125 reload and /drivers sync from Dashboard.
 
 - 2026-12-01 root — S09-23 visible-board approval implemented: owner explicitly allows everyone visibility. Only visibility gate removed; bot/operator guards retained. RED0/1;337full/lint/build PASS; root1.1.103/bot0.3.14. Exact bot restart fresh ready/running. No permission changes/task posts; next owner smoke.
+
+- 2026-12-01 root — S09-24 implemented test-first: /find exact-parcel reason modal, attention tasks without Delivered, legacy/cross-source dedupe and exact private task lookup. RED5/7 and4/5;342full/lint PASS. No live posts/depot changes; review/build/release next.
+- 2026-12-01 root — S09-24 verified/activated:342full/38tooling/lint/build/66tasks136docs PASS; independent14/14 ACCEPT. Root1.1.104/bot0.3.15/ext unchanged125. Exact bot restart fresh ready/running; no registration or live task/depot posts. Next owner fresh /find problem-task smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -4036,6 +4069,9 @@ private exact historical lookup; real source DOM and work-PC rollout need verifi
 
 ### S09-23 — persistent delivery task board, 2026-12-01
 Owner approved report-to-task workflow, assignment and operator✅. Root sole writer/integrator; product_review read-only.65tasks. Bot-only feature; channel privacy and live operator smoke remain deployment boundaries.
+
+### S09-24 — problem tasks from /find, 2026-12-01
+Owner approved; root sole writer/integrator, product_review read-only.66tasks. Bot-only attention type/modal on exact find snapshot, shared task board and dedupe.
 </pre></article>
 <article id="doc-29" tabindex="-1" hidden><p class="path"><a href="docs/ai-boundary.md">docs/ai-boundary.md</a></p><h1>AI-подсистема: отделить планы от работающей интеграции</h1><pre class="markdown"># AI-подсистема: отделить планы от работающей интеграции
 
@@ -5375,6 +5411,17 @@ only diagnostic, never a workflow requirement. Work-PC extension125 update is ne
 
 ## 2026-12-01 — Owner allows visible delivery-task board
 Owner explicitly says everyone may see delivery-tasks-‼️ and requests removal of the privacy check. This supersedes the earlier private-channel prerequisite for minimal task cards. Remove that prerequisite only; retain unique named channel, bot View/Send/History and operator owner/admin/message gates. No channel permission changes, additional data fields or unsolicited task posts. S09-23 access blocker is resolved.
+
+## 2026-12-01 — S09-24 problem parcel from /find
+Owner approved an attention task for any exactly identified found physical parcel, including one never delivered.
+Private /find offers mark-problem; multi-parcel overview requires explicit existing navigation selection.
+Owner/admin-bound short-lived modal captures manual1–240-character reason, visibly labelled for task-channel publication.
+Single-use submission uses immutable find snapshot; no need to re-read depot to mark operator attention.
+New attention kind has no delivery event or invented previous driver. Existing records without kind remain redelivery;
+SQLite schema and unique active guild+consignment+parcel index are unchanged, dedupe crosses both sources.
+Attention card opens a fresh private exact-parcel /find, not delivery report; missing sibling target is refused without ACK.
+All shared assignment/status/reaction/recovery behavior retained. No automatic Pending import, depot mutation,
+customer notification or source Notes extraction. Channel visibility remains explicitly owner-approved.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7840,6 +7887,14 @@ Queue regression has both active Routes and Dashboard and refuses navigation. Fu
 independent19/19 ACCEPT. Real authenticated Dashboard link/GET result remains owner smoke.
 
 S09-23 visible-board follow-up: owner-authorized everyone-visible exact channel must resolve, while missing bot permissions and ambiguous channels still reject. Existing regression RED0/1 then full337/337/lint/build PASS. Owner/admin/message and reaction tests retained. No real task posting performed.
+
+## S09-24 problem parcel tasks
+Existing SQLite group covers attention persistence without delivery, shared active dedupe and actual legacy JSON
+rows without kind/reason. Find regression covers explicit parcel selection, immutable snapshot, owner/admin/
+guild/channel denial, one-use modal and expiry; handler test covers modal dispatch and exact fresh lookup,
+including missing-target no-ACK. Pure projection rejects unknown physical IDs and excessive/empty/control reasons.
+Board regression confirms reason Markdown escaping/no mentions, no source customer/Notes projection and no
+invented previous driver. RED5/7 initial and4/5 board, then342/342 full PASS; real Discord modal/post smoke remains.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -13429,7 +13484,17 @@ Owner approved next step2026-12-01; root sole writer, independent read-only revi
 4. Owner/admin-only buttons and ✅ completion survive restart; completion is manual task closure, never a depot Delivered scan.
 5. Regression tests, release/docs and clear live boundaries; no automatic Pending import or WhatsApp send.
 </pre></article>
-<article id="doc-133" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-133" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-24.md">roadmap/tasks/S09-24.md</a></p><h1>S09-24 — Problem parcel tasks from /find</h1><pre class="markdown"># S09-24 — Problem parcel tasks from /find
+Owner approved2026-12-01; root sole writer, independent read-only review.
+
+## Acceptance
+1. Private /find offers mark-problem action for an exact physical parcel, including undelivered parcels.
+2. Owner/admin-bound expiring form captures a short reason; multi-parcel overview requires explicit selection.
+3. Attention tasks need no delivery event; minimal persistence, shared active dedupe and existing redelivery compatibility.
+4. Cards say Problem parcel, support existing assignment/status/✅ and exact private lookup without requesting a nonexistent delivery report.
+5. Regression/release/docs verified; no depot status mutation, unsolicited posting or automated Pending import.
+</pre></article>
+<article id="doc-134" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -13498,7 +13563,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-134" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-135" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

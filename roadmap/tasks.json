@@ -1308,6 +1308,23 @@
         "bot/src/reportViews.js"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-24",
+      "title": "Problem parcel tasks from private find",
+      "stage": "S09",
+      "depends_on": [
+        "S09-23"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-24.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md",
+        "bot/src/findViews.js"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

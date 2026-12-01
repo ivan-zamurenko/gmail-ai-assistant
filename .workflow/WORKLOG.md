@@ -331,3 +331,6 @@
 - 2026-12-01 root — S09-20 blank-driver fix: owner55rows/one empty Driver; skip blanks safely, preserve archive, prioritize Dashboard/no navigation. RED16/18;337full/lint/build and independent19/19 PASS. Versions1.1.102/125/0.3.13; bot fresh ready/running. Next work-PC125 reload and /drivers sync from Dashboard.
 
 - 2026-12-01 root — S09-23 visible-board approval implemented: owner explicitly allows everyone visibility. Only visibility gate removed; bot/operator guards retained. RED0/1;337full/lint/build PASS; root1.1.103/bot0.3.14. Exact bot restart fresh ready/running. No permission changes/task posts; next owner smoke.
+
+- 2026-12-01 root — S09-24 implemented test-first: /find exact-parcel reason modal, attention tasks without Delivered, legacy/cross-source dedupe and exact private task lookup. RED5/7 and4/5;342full/lint PASS. No live posts/depot changes; review/build/release next.
+- 2026-12-01 root — S09-24 verified/activated:342full/38tooling/lint/build/66tasks136docs PASS; independent14/14 ACCEPT. Root1.1.104/bot0.3.15/ext unchanged125. Exact bot restart fresh ready/running; no registration or live task/depot posts. Next owner fresh /find problem-task smoke.

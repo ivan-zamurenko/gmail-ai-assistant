@@ -186,3 +186,6 @@ private exact historical lookup; real source DOM and work-PC rollout need verifi
 
 ### S09-23 — persistent delivery task board, 2026-12-01
 Owner approved report-to-task workflow, assignment and operator✅. Root sole writer/integrator; product_review read-only.65tasks. Bot-only feature; channel privacy and live operator smoke remain deployment boundaries.
+
+### S09-24 — problem tasks from /find, 2026-12-01
+Owner approved; root sole writer/integrator, product_review read-only.66tasks. Bot-only attention type/modal on exact find snapshot, shared task board and dedupe.

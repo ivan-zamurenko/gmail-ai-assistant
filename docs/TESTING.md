@@ -1382,3 +1382,7 @@ main-tab targeting and honest partial counts. Discord tests protect admin/privat
 entry, delivery-before-ACK, reason rendering and recovery without replay.
 Full321 tests PASS. Live source completeness, depot-column and command smoke remain
 unverified; Notes constraints intentionally unknown, not inferred from blank HTML.
+
+S09-22 recheck adds first-CAD after older intake, Irish-midnight batch/source
+consistency, and malformed retained-count/date/identity rejection before ACK.
+325/325 offline tests pass; live source smoke remains outside this evidence.

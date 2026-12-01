@@ -103,3 +103,9 @@ test('unknown agreements do not hide factual current OFD or create urgency for t
   assert.equal(review([scan('CAD','29/11/2026'),scan('Out for Delivery')],unknown).category,'on_delivery');
   assert.equal(review([scan('CAD','29/11/2026')],unknown).category,'review');
 });
+
+test('today first CAD remains new despite earlier non-CAD intake events', () => {
+  const history=[scan('Received into depot','29/11/2026'),scan('CAD')];
+  assert.equal(review(history,{deliveryConstraint:{kind:'unknown'}}).category,'ordinary');
+  assert.equal(review([...history,scan('CAD','29/11/2026',{time:'10:00'})],{deliveryConstraint:{kind:'unknown'}}).category,'review');
+});

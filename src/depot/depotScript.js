@@ -540,6 +540,8 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     if (!isDepotPage()) throw new Error('Not the correct depot page (unexpected origin)');
     if (!['cad', 'labels', 'manual', 'pending_review'].includes(mode)) throw new Error('Unsupported depot mode');
     if (mode === 'pending_review') {
+      const currentReviewDay = () => new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin'}).format(new Date());
+      const startedDay = currentReviewDay();
       if (window.__dpdAssistanceRescheduleLock) throw new Error('Another reschedule is already running in this tab');
       const depots = [...new Set([...(document.body?.textContent ?? '').matchAll(/\bDepot\s+(\d{1,4})\b/g)].map(match => match[1]))];
       if (depots.length !== 1) throw new Error('Review depot identity unavailable');
@@ -555,14 +557,16 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       const reviewRows = [];
       let scanCount = 0;
       for (const target of targetsById.values()) {
-        if (window.__dpdAssistanceRescheduleLock) break;
+        if (window.__dpdAssistanceRescheduleLock || currentReviewDay() !== startedDay) break;
         if (reviewRows.length >= 500 || scanCount >= 10000 || Date.now() >= reviewDeadline) break;
         try {
           const evidence = await readEligibility(target);
+          if (scanCount + evidence.scans.length > 10000) break;
           scanCount += evidence.scans.length;
           reviewRows.push({consNumber:target.consNumber,...evidence});
         } catch { reviewRows.push({consNumber:target.consNumber,error:'SOURCE_UNAVAILABLE'}); }
       }
+      if (currentReviewDay() !== startedDay) throw new Error('Review crossed Irish midnight; repeat the read-only review');
       return {pendingReviewSource:{version:1,depot:depots[0],total:targetsById.size,rows:reviewRows,checkedAt:new Date().toISOString()}};
     }
     // One live writer per tab: popup and Discord can inject into the same page.

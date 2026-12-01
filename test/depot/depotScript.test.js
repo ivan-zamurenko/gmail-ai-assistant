@@ -162,7 +162,10 @@ async function runReschedule(mode, {
     let body;
     let responseStatus = 200;
     if (String(url).endsWith('/log')) { logWrites++; body = 'saved'; }
-    else if (String(url).includes('woScanningHistoryList.p')) { scanReads++; body = 'scans'; }
+    else if (String(url).includes('woScanningHistoryList.p')) {
+      scanReads++; body = 'scans';
+      if (mode === 'pending_review' && crossMidnight) now = '2026-11-04T00:00:00Z';
+    }
     else if (options.method === 'POST' && String(url).endsWith('/save')) {
       saveWrites += 1;
       saveBody = options.body;
@@ -719,4 +722,11 @@ test('review never reports a partially parsed Pending table as a complete list',
   const outcome=await runReschedule('pending_review',{malformedPendingRow:true});
   assert.equal(outcome.result.pendingReviewSource,undefined);
   assert.equal(outcome.scanReads,0);assert.equal(outcome.saveWrites,0);
+});
+
+
+test('review crossing Irish midnight never returns a mixed-day success snapshot', async () => {
+  const outcome=await runReschedule('pending_review',{crossMidnight:true});
+  assert.equal(outcome.result.pendingReviewSource,undefined);
+  assert.ok(outcome.result.__error);assert.equal(outcome.saveWrites,0);
 });

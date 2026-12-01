@@ -543,3 +543,10 @@ source sends unknown (except Goods Held). No extra Notes request is made just to
 infer consent from arbitrary text. Aged unresolved parcels remain manual-review
 candidates; current OFD and today-only CAD do not need an agreement assumption.
 Policy IE-pending-review-2026-12-01.1 records that distinction.
+
+### S09-22 recheck — 2026-12-01
+First CAD today is ordinary despite earlier non-CAD intake. Batch review crossing
+Irish midnight is rejected, never presented as a fresh complete day. Retained
+results must have consistent consignment/parcel counts and real timestamps before
+delivery/ACK. Shared validator protects both producer and Discord recovery.
+No new source facts inferred; unknown customer constraints remain manual review.

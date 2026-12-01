@@ -675,3 +675,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-22 read-only main-tab GET path with exact identities, same-origin redirects denied, request/time/result bounds. Raw notes/history/session stay local; minimal parcel findings in assigned transient queue and ephemeral admin response. No new OAuth/rules, no SQLite snapshots or channel posts. Synthetic tests only.
 
 - 2026-12-01 root — S09-22 activation: existing guild command set registered (9), exact bot target verified/restarted. Only readiness booleans inspected, no logs/secrets/PII emitted; no live depot read or task-channel post.
+
+- 2026-12-01 root — S09-22 recheck adds shared retained-result consistency validation before Discord delivery/ACK; malformed counts/dates do not acknowledge results. Read-only bounds retained; synthetic tests only, no raw source/log data inspected.

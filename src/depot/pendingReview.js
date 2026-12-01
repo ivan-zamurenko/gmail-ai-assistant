@@ -1,5 +1,5 @@
 /** Read-only parcel policy. No depot IO, customer notes, persistence or rescheduling. */
-export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-12-01.1';
+export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-12-01.2';
 const normalize = value => String(value ?? '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
 const parcelIdentity = value => typeof value === 'string' && /^[1-9]\d{0,5}$/.test(value);
 const depotIdentity = value => typeof value === 'string' && /^\d{1,4}$/.test(value);
@@ -110,8 +110,7 @@ export function classifyPendingParcel(input = {}) {
   if (deferred) return result('waiting',deliveryConstraint.kind === 'held' ? 'confirmed-hold' : 'agreed-future-date');
   // Neither factual current OFD nor a new CAD-only day demands dispatch. Unknown
   // agreements need review only before promoting an aged parcel to attention.
-  if (normalize(status) === 'pending' && latest.kind === 'cad' && evidence.waitingDays === 1
-      && localScans.every(scan => scan.kind === 'cad' && scan.date === reviewDate)) return result('ordinary','first-day');
+  if (normalize(status) === 'pending' && latest.kind === 'cad' && evidence.waitingDays === 1) return result('ordinary','first-day');
   if (!constraintKnown) return result('review','unverified-delivery-constraint');
   if (!['cad','returned','pending','nearroute'].includes(latest.kind)) return result('review','depot-return-unconfirmed');
   if (['nearroute','pending'].includes(latest.kind)) {

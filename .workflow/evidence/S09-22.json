@@ -43,5 +43,42 @@
   "activation": "9 guild commands registered; exact existing LaunchAgent restarted; fresh Discord ready/running/no startup error markers. No live depot command executed.",
   "next": "Run /pending review from main depot tab after extension122 update; inspect safe source results",
   "product_commit": "67d3761",
-  "push": "origin/codex"
+  "push": "origin/codex",
+  "recheck": {
+    "date": "2026-12-01",
+    "base_sha": "5a210fd",
+    "versions": {
+      "root": "1.1.99",
+      "extension": "6.3.0.123",
+      "bot": "0.3.10"
+    },
+    "fixes": [
+      "First CAD today after prior intake remains ordinary",
+      "Reject mixed Irish-day snapshots and future row checks",
+      "Strict scan budget before accepting final batch",
+      "Shared retained-result count/date/identity validation prevents false complete delivery and ACK"
+    ],
+    "checks": [
+      {
+        "phase": "red",
+        "command": "node --test --import ./test/helpers/noNetwork.js test/depot/pendingReview.test.js test/depot/pendingReviewResult.test.js test/bot/pendingViews.test.js",
+        "exit_code": 1,
+        "result": "Reproduced three new edge cases; separate midnight source and lost-count regressions also RED"
+      },
+      {
+        "phase": "green",
+        "command": "npm run lint && npm test && npm run build && git diff --check",
+        "exit_code": 0,
+        "result": "325/325 PASS, lint/build/diff PASS"
+      },
+      {
+        "phase": "green",
+        "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs",
+        "exit_code": 0,
+        "result": "64tasks/134docs/38tooling PASS"
+      }
+    ],
+    "review": "product_review ACCEPT39focused; report_review count/date invariants independently checked5focused, final lost-count followup addressed",
+    "live": "No work-PC/depot request. Existing bot status running; updated restart pending."
+  }
 }

@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-22 /pending review complete — 2026-12-01<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-22 recheck fixed and verified — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2198,7 +2198,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-22 /pending review complete — 2026-12-01</h1><pre class="markdown"># S09-22 /pending review complete — 2026-12-01
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-22 recheck fixed and verified — 2026-12-01</h1><pre class="markdown"># S09-22 recheck fixed and verified — 2026-12-01
+
+root/integrator; no active writer. Root1.1.99/ext123/bot0.3.10.
+Fixed first CAD after prior intake, midnight consistency, scan budget and retained
+count/date/identity validation. Test-first regressions;325full/38tooling,lint/build PASS.
+Independent source39focused ACCEPT and bot5focused review; lost-count followup fixed.
+Notes constraints still unknown; live depot/main-tab compatibility unverified.
+Next scoped commit/push/restart; owner extension123 and /pending review smoke.
+Evidence .workflow/evidence/S09-22.json recheck.
+
+---
+
+# S09-22 /pending review complete — 2026-12-01
 
 root/integrator; no active writer. Root1.1.98/ext122/bot0.3.9.
 Bounded read-only main-tab Pending/detail/history, minimal findings/private TXT, /result recovery.
@@ -3599,6 +3611,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-01 root — S09-22 implemented/verified: read-only /pending review, bounded source, minimal projection, private result/TXT and recovery. Test-first source/UI/policy and review fixes;321full/38tooling PASS, independent38focused ACCEPT. Notes constraints remain unknown; no live source run. Next commit/register/restart and owner extension122 smoke.
 
 - 2026-12-01 root — S09-22 activated:67d3761 pushed;9 guild commands registered; exact LaunchAgent restart fresh ready/running verified. No live review; owner extension122 update/main-tab smoke next.
+
+- 2026-12-01 root — S09-22 recheck fixed4edge risks: first CAD after intake, midnight consistency, scan-budget overshoot and malformed retained ACK. Test-first325full/38tooling/lint/build PASS; independent source/bot reviews. Versions1.1.99/0.3.10/123. No live depot read; rollout next.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5232,6 +5246,13 @@ source sends unknown (except Goods Held). No extra Notes request is made just to
 infer consent from arbitrary text. Aged unresolved parcels remain manual-review
 candidates; current OFD and today-only CAD do not need an agreement assumption.
 Policy IE-pending-review-2026-12-01.1 records that distinction.
+
+### S09-22 recheck — 2026-12-01
+First CAD today is ordinary despite earlier non-CAD intake. Batch review crossing
+Irish midnight is rejected, never presented as a fresh complete day. Retained
+results must have consistent consignment/parcel counts and real timestamps before
+delivery/ACK. Shared validator protects both producer and Discord recovery.
+No new source facts inferred; unknown customer constraints remain manual review.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7670,6 +7691,10 @@ main-tab targeting and honest partial counts. Discord tests protect admin/privat
 entry, delivery-before-ACK, reason rendering and recovery without replay.
 Full321 tests PASS. Live source completeness, depot-column and command smoke remain
 unverified; Notes constraints intentionally unknown, not inferred from blank HTML.
+
+S09-22 recheck adds first-CAD after older intake, Irish-midnight batch/source
+consistency, and malformed retained-count/date/identity rejection before ACK.
+325/325 offline tests pass; live source smoke remains outside this evidence.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

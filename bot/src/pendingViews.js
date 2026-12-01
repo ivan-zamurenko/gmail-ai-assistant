@@ -1,3 +1,4 @@
+import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapshot.js';
 import { AttachmentBuilder, MessageFlags } from 'discord.js';
 
 const reasons = {
@@ -28,16 +29,10 @@ const reasons = {
 };
 const labels = {attention:'🔴 Важлива',review:'⚠️ Перевірити',on_delivery:'🚚 На доставці',waiting:'⏳ Очікує'};
 const safeText = value => String(value ?? '').replace(/[\r\n\t]/g,' ').replace(/([\\`*_~|>])/g,'\\$1').slice(0,100);
-const integer = value => Number.isSafeInteger(value) && value >= 0 && value <= 100000;
 
 export function pendingReviewPayload(result) {
   if (result?.status !== 'done') return {content:'⚠️ Pending review не виконано. Відкрий головну сторінку депо й перевір оновлення розширення.',allowedMentions:{parse:[]}};
-  const review = result.parcel?.pendingReview;
-  if (review?.version !== 1 || !Array.isArray(review.rows) || review.rows.length > 1000
-      || !['total','processed','unchecked','failed','omitted'].every(key => integer(review[key]))
-      || !['attention','review','on_delivery','waiting','ordinary','delivered'].every(key => integer(review.counts?.[key]))) {
-    throw new Error('Pending review result unavailable');
-  }
+  const review = validatePendingReviewSnapshot(result.parcel?.pendingReview);
   const lines = review.rows.map(row => {
     if (!/^\d{9}$/.test(row.consNumber ?? '') || !(row.parcel === null || /^[1-9]\d{0,5}$/.test(row.parcel ?? ''))
         || !Object.hasOwn(labels,row.category) || !Object.hasOwn(reasons,row.reason)) throw new Error('Pending review result unavailable');

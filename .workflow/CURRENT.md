@@ -1,3 +1,15 @@
+# S09-22 recheck fixed and verified — 2026-12-01
+
+root/integrator; no active writer. Root1.1.99/ext123/bot0.3.10.
+Fixed first CAD after prior intake, midnight consistency, scan budget and retained
+count/date/identity validation. Test-first regressions;325full/38tooling,lint/build PASS.
+Independent source39focused ACCEPT and bot5focused review; lost-count followup fixed.
+Notes constraints still unknown; live depot/main-tab compatibility unverified.
+Next scoped commit/push/restart; owner extension123 and /pending review smoke.
+Evidence .workflow/evidence/S09-22.json recheck.
+
+---
+
 # S09-22 /pending review complete — 2026-12-01
 
 root/integrator; no active writer. Root1.1.98/ext122/bot0.3.9.

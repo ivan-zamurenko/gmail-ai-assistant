@@ -1,3 +1,5 @@
+import { irishDay } from '../../shared/depotCalendar.js';
+import { validReviewInstant, validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapshot.js';
 import { classifyPendingParcel } from './pendingReview.js';
 
 /** Project only operational findings; raw notes/history stay inside the extension. */
@@ -6,11 +8,16 @@ export function projectPendingReview(source) {
       || source.rows.length > 500 || !Number.isInteger(source.total) || source.total < source.rows.length || source.total > 5000) {
     throw new Error('Pending review source unavailable');
   }
+  if (!validReviewInstant(source.checkedAt)) throw new Error('Pending review snapshot time unavailable');
+  const snapshotDay = irishDay(new Date(source.checkedAt));
   const counts = {attention:0,review:0,on_delivery:0,waiting:0,ordinary:0,delivered:0};
   const rows = [];
   let failed = 0;
   for (const consignment of source.rows) {
     if (!/^\d{9}$/.test(consignment.consNumber ?? '')) throw new Error('Pending review identity unavailable');
+    if (!consignment.error && (!validReviewInstant(consignment.checkedAt)
+        || Date.parse(consignment.checkedAt) > Date.parse(source.checkedAt)
+        || irishDay(new Date(consignment.checkedAt)) !== snapshotDay)) throw new Error('Pending review snapshot crossed day boundary');
     const scans = consignment.scans;
     const parcels = Array.isArray(scans) ? [...new Set(scans.map(scan => scan?.parcel).filter(parcel => /^[1-9]\d{0,5}$/.test(parcel ?? '')))] : [];
     if (consignment.error || !parcels.length) {
@@ -32,6 +39,6 @@ export function projectPendingReview(source) {
   // The result is a temporary queue snapshot, not a daily history archive.
   const limitedRows = rows.slice(0,1000);
   while (new TextEncoder().encode(JSON.stringify(limitedRows)).byteLength > 650000) limitedRows.pop();
-  return {version:1,depot:source.depot,checkedAt:source.checkedAt,total:source.total,processed:source.rows.length,
-    unchecked:source.total-source.rows.length,failed,counts,rows:limitedRows,omitted:rows.length-limitedRows.length};
+  return validatePendingReviewSnapshot({version:1,depot:source.depot,checkedAt:source.checkedAt,total:source.total,processed:source.rows.length,
+    unchecked:source.total-source.rows.length,failed,counts,rows:limitedRows,omitted:rows.length-limitedRows.length});
 }

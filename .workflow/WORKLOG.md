@@ -317,3 +317,5 @@
 - 2026-12-01 root — S09-22 implemented/verified: read-only /pending review, bounded source, minimal projection, private result/TXT and recovery. Test-first source/UI/policy and review fixes;321full/38tooling PASS, independent38focused ACCEPT. Notes constraints remain unknown; no live source run. Next commit/register/restart and owner extension122 smoke.
 
 - 2026-12-01 root — S09-22 activated:67d3761 pushed;9 guild commands registered; exact LaunchAgent restart fresh ready/running verified. No live review; owner extension122 update/main-tab smoke next.
+
+- 2026-12-01 root — S09-22 recheck fixed4edge risks: first CAD after intake, midnight consistency, scan-budget overshoot and malformed retained ACK. Test-first325full/38tooling/lint/build PASS; independent source/bot reviews. Versions1.1.99/0.3.10/123. No live depot read; rollout next.

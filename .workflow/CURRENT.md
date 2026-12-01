@@ -5,7 +5,8 @@ Fixed first CAD after prior intake, midnight consistency, scan budget and retain
 count/date/identity validation. Test-first regressions;325full/38tooling,lint/build PASS.
 Independent source39focused ACCEPT and bot5focused review; lost-count followup fixed.
 Notes constraints still unknown; live depot/main-tab compatibility unverified.
-Next scoped commit/push/restart; owner extension123 and /pending review smoke.
+Commitbf476e9 pushed codex; updated bot fresh ready/running after restart.
+Next owner extension123 and /pending review smoke.
 Evidence .workflow/evidence/S09-22.json recheck.
 
 ---

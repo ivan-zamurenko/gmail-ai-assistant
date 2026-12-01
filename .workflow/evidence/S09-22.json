@@ -79,6 +79,8 @@
       }
     ],
     "review": "product_review ACCEPT39focused; report_review count/date invariants independently checked5focused, final lost-count followup addressed",
-    "live": "No work-PC/depot request. Existing bot status running; updated restart pending."
+    "live": "No work-PC/depot request. Updated bot restarted via verified existing LaunchAgent; fresh ready/running/no startup error markers.",
+    "commit": "bf476e9",
+    "push": "origin/codex"
   }
 }

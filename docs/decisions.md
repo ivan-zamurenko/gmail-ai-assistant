@@ -576,3 +576,6 @@ more than500 total rows still fail closed. Archive merge behavior is unchanged.
 Owner requires Dashboard operation: executor prioritizes woIndex; injected read-only GET follows
 one observed same-origin Drivers Routes link without tab navigation. Manual Routes opening was
 only diagnostic, never a workflow requirement. Work-PC extension125 update is needed.
+
+## 2026-12-01 — Owner allows visible delivery-task board
+Owner explicitly says everyone may see delivery-tasks-‼️ and requests removal of the privacy check. This supersedes the earlier private-channel prerequisite for minimal task cards. Remove that prerequisite only; retain unique named channel, bot View/Send/History and operator owner/admin/message gates. No channel permission changes, additional data fields or unsolicited task posts. S09-23 access blocker is resolved.

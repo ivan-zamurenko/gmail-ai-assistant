@@ -26,7 +26,7 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,no
   const serial = operation => {const result=pending.then(operation);pending=result.catch(()=>{});return result;};
   const authorized = interaction => interaction.guildId === guildId && interaction.user?.id && interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
   const deny = interaction => interaction.reply({...notice('Задача недоступна: перевір права або відкрий /delivery list.'),flags:MessageFlags.Ephemeral});
-  const fail = interaction => interaction.editReply(notice('Не вдалося виконати дію. Перевір приватний канал delivery-tasks-‼️ та /delivery list. Повторної публікації автоматично не буде.'));
+  const fail = interaction => interaction.editReply(notice('Не вдалося виконати дію. Перевір канал delivery-tasks-‼️ та /delivery list. Повторної публікації автоматично не буде.'));
   async function refresh(task, channel) {
     if (!task.messageId) return;
     try {

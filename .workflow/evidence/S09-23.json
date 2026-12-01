@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task_id": "S09-23",
-  "outcome": "implemented-awaiting-channel-access",
+  "outcome": "passed",
   "base_sha": "b063d68",
   "branch": "codex",
   "completed_on": "2026-12-01",
@@ -19,27 +19,32 @@
     {
       "phase": "green",
       "command": "npm run lint",
-      "result": "PASS"
+      "result": "PASS",
+      "exit_code": 0
     },
     {
       "phase": "green",
       "command": "npm test",
-      "result": "337/337 PASS"
+      "result": "337/337 PASS",
+      "exit_code": 0
     },
     {
       "phase": "green",
       "command": "npm run build",
-      "result": "PASS"
+      "result": "PASS",
+      "exit_code": 0
     },
     {
       "phase": "green",
       "command": "node --test tools/tests/*.test.mjs",
-      "result": "38/38 PASS"
+      "result": "38/38 PASS",
+      "exit_code": 0
     },
     {
       "phase": "green",
       "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; git diff --check",
-      "result": "65 tasks/135 docs PASS; diff PASS"
+      "result": "65 tasks/135 docs PASS; diff PASS",
+      "exit_code": 0
     }
   ],
   "review": "product_review bounded ACCEPT;7 delivery tests then independent3/3 archive cap fix; exact selection and reaction access reviewed",
@@ -50,8 +55,19 @@
   ],
   "untested": [
     "Live button/select/reaction behavior and actual persistent-card posting",
-    "Private board permission update requires owner decision; current public channel refused by resolver",
     "No actual depot/customer data used in regressions or smoke"
   ],
-  "next_step": "Owner confirms private channel access change; apply only confirmed overwrites then fresh /report task smoke."
+  "next_step": "Owner /report → Add task → assign driver → complete via button or reaction smoke.",
+  "visible_board_followup": {
+    "decision": "Owner explicitly approves everyone visibility; no permission mutation",
+    "versions": {
+      "root": "1.1.103",
+      "bot": "0.3.14",
+      "extension": "unchanged125"
+    },
+    "red": "0/1 channel resolution regression",
+    "checks": "337/337 tests, lint/build/diff PASS;65tasks/135docs and38tooling PASS",
+    "activation": "Exact authorized bot restart; fresh ready/running/no startup error indicators",
+    "boundary": "Only visibility prerequisite removed; unique channel and bot permissions, owner/admin/message guards retained; no task posts"
+  }
 }

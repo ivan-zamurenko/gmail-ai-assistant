@@ -1407,3 +1407,5 @@ Dashboard selection. Protect blank-only omission, duplicate routes including bla
 invalid driver and all-blank failure; existing archive regression asserts omitted assignment survives.
 Queue regression has both active Routes and Dashboard and refuses navigation. Full337/337 PASS;
 independent19/19 ACCEPT. Real authenticated Dashboard link/GET result remains owner smoke.
+
+S09-23 visible-board follow-up: owner-authorized everyone-visible exact channel must resolve, while missing bot permissions and ambiguous channels still reject. Existing regression RED0/1 then full337/337/lint/build PASS. Owner/admin/message and reaction tests retained. No real task posting performed.

@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-20 blank-driver fix verified — 2026-12-01<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-23 visible-channel approval delivered — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -397,7 +397,7 @@ Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chr
 
 ## Обов’язкові доставки — S09-23
 
-`/report` → вибери точну посилку/подію → **‼️ Додати задачу**. Картка у приватному
+`/report` → вибери точну посилку/подію → **‼️ Додати задачу**. Картка у погодженому
 `delivery-tasks-‼️` зберігається до завершення (виняток із5хв очищення відповідей).
 **Водій** показує сьогоднішній архів `/drivers sync`, окремо від попереднього водія.
 **Взяти в роботу / Проблема / Виконано** змінюють лише локальну задачу.
@@ -412,7 +412,7 @@ Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chr
 Архів: `bot/data/delivery-&lt;guild&gt;.sqlite` на Mac (0600), без фото, адреси чи телефону;
 лише ідентифікація посилки/події, необов’язковий Eircode override, водії та історія.
 Реєстрація команд і рестарт бота потрібні; розширення для цієї функції не змінюється.
-Канал має бути єдиним текстовим каналом із цією назвою, прихованим для `@everyone`;
+Канал має бути єдиним текстовим каналом із цією назвою; власник дозволив видимість для `@everyone`;
 боту потрібні View Channel, Send Messages, Read Message History. Права каналу
 автоматично не змінюються. Імпорт із `/pending review` у задачі ще не реалізований.
 
@@ -2226,7 +2226,18 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-20 blank-driver fix verified — 2026-12-01</h1><pre class="markdown"># S09-20 blank-driver fix verified — 2026-12-01
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 visible-channel approval delivered — 2026-12-01</h1><pre class="markdown"># S09-23 visible-channel approval delivered — 2026-12-01
+
+root/integrator; no active writer. Owner explicitly allows everyone-visible named board.
+Removed only visibility prerequisite; exact channel, bot permissions, owner/admin/message gates retained.
+Root1.1.103/bot0.3.14/ext unchanged125; RED0/1,337full/lint/build PASS.
+Exact bot restart fresh ready/running/no startup errors. No Discord permission changes or task posts.
+S09-23 blocker resolved, task done; owner live report→task→driver→✅ smoke remains.
+Evidence .workflow/evidence/S09-23.json visible_board_followup. Scoped commit/push next.
+
+---
+
+# S09-20 blank-driver fix verified — 2026-12-01
 
 root/integrator; no active product writer. Owner evidence55rows/one blank Driver.
 Skip only blank Driver after shape/route/duplicate validation; preserve omitted archive assignments.
@@ -3690,6 +3701,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-01 root — S09-23 verified/activated:337full/38tooling/lint/build/65tasks/135docs PASS; independent ACCEPT after history-cap regression.10commands registered, bot fresh ready/running. Channel remains everyone-visible; access-change approval pending, no task posts. Next approved channel configuration and owner smoke.
 
 - 2026-12-01 root — S09-20 blank-driver fix: owner55rows/one empty Driver; skip blanks safely, preserve archive, prioritize Dashboard/no navigation. RED16/18;337full/lint/build and independent19/19 PASS. Versions1.1.102/125/0.3.13; bot fresh ready/running. Next work-PC125 reload and /drivers sync from Dashboard.
+
+- 2026-12-01 root — S09-23 visible-board approval implemented: owner explicitly allows everyone visibility. Only visibility gate removed; bot/operator guards retained. RED0/1;337full/lint/build PASS; root1.1.103/bot0.3.14. Exact bot restart fresh ready/running. No permission changes/task posts; next owner smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5359,6 +5372,9 @@ more than500 total rows still fail closed. Archive merge behavior is unchanged.
 Owner requires Dashboard operation: executor prioritizes woIndex; injected read-only GET follows
 one observed same-origin Drivers Routes link without tab navigation. Manual Routes opening was
 only diagnostic, never a workflow requirement. Work-PC extension125 update is needed.
+
+## 2026-12-01 — Owner allows visible delivery-task board
+Owner explicitly says everyone may see delivery-tasks-‼️ and requests removal of the privacy check. This supersedes the earlier private-channel prerequisite for minimal task cards. Remove that prerequisite only; retain unique named channel, bot View/Send/History and operator owner/admin/message gates. No channel permission changes, additional data fields or unsolicited task posts. S09-23 access blocker is resolved.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7822,6 +7838,8 @@ Dashboard selection. Protect blank-only omission, duplicate routes including bla
 invalid driver and all-blank failure; existing archive regression asserts omitted assignment survives.
 Queue regression has both active Routes and Dashboard and refuses navigation. Full337/337 PASS;
 independent19/19 ACCEPT. Real authenticated Dashboard link/GET result remains owner smoke.
+
+S09-23 visible-board follow-up: owner-authorized everyone-visible exact channel must resolve, while missing bot permissions and ambiguous channels still reject. Existing regression RED0/1 then full337/337/lint/build PASS. Owner/admin/message and reaction tests retained. No real task posting performed.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -13407,7 +13425,7 @@ Owner approved next step2026-12-01; root sole writer, independent read-only revi
 ## Acceptance
 1. Ready private report can add its exact physical parcel to persistent operator task list without Pending lookup.
 2. Local durable minimal facts/history, active duplicate prevention and safe uncertain-publication handling.
-3. Private named channel cards remain until completion; driver choice uses dated roster, separately from historical driver.
+3. Owner-approved named channel cards remain until completion; driver choice uses dated roster, separately from historical driver.
 4. Owner/admin-only buttons and ✅ completion survive restart; completion is manual task closure, never a depot Delivered scan.
 5. Regression tests, release/docs and clear live boundaries; no automatic Pending import or WhatsApp send.
 </pre></article>

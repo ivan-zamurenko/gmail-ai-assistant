@@ -684,3 +684,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-23 activation:10guild command definitions registered and exact local bot restarted after gates. No customer/task posts, channel permission changes, WhatsApp sends or depot actions. Private-board configuration awaits explicit owner decision because it changes existing participant access.
 
 - 2026-12-01 root — S09-20 blank-driver fix uses sanitized counts only; strict same-origin GET/route/duplicate bounds preserved, no archive deletion or live depot read. Exact bot restart verified after gates; channel permissions remain unchanged.
+
+- 2026-12-01 root — S09-23 visible-board approval: explicit owner instruction supersedes private-channel prerequisite for minimal task cards. Removed only everyone visibility check; bot access and owner/admin/message checks retained, full reports remain private. No permission mutation or task posting; authorized bot restart verified after tests.

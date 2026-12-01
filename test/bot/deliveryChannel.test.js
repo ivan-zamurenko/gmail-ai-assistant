@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveDeliveryChannel } from '../../bot/src/deliveryChannel.js';
-test('board resolves one exact private text channel and requires bot permissions',async()=>{
+test('board resolves one exact approved text channel and requires bot permissions',async()=>{
  let publicChannel=false,botAllowed=true;
  const everyone={id:'everyone'},bot={id:'bot'};
  const channel={name:'delivery-tasks-‼️',type:0,permissionsFor:member=>({has:()=>member===everyone?publicChannel:botAllowed})};
@@ -9,7 +9,7 @@ test('board resolves one exact private text channel and requires bot permissions
  const guild={roles:{everyone},members:{me:bot},channels:{fetch:async()=>new Map(channels.map((value,index)=>[index,value]))}};
  const client={guilds:{fetch:async()=>guild}};
  assert.equal(await resolveDeliveryChannel(client,'guild'),channel);
- publicChannel=true;await assert.rejects(resolveDeliveryChannel(client,'guild'));
+ publicChannel=true;assert.equal(await resolveDeliveryChannel(client,'guild'),channel,'owner allows everyone to view the named board');
  publicChannel=false;botAllowed=false;await assert.rejects(resolveDeliveryChannel(client,'guild'));
  botAllowed=true;channels=[channel,{...channel}];await assert.rejects(resolveDeliveryChannel(client,'guild'));
 });

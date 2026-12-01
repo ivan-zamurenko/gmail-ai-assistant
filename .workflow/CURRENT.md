@@ -1,3 +1,14 @@
+# S09-23 visible-channel approval delivered — 2026-12-01
+
+root/integrator; no active writer. Owner explicitly allows everyone-visible named board.
+Removed only visibility prerequisite; exact channel, bot permissions, owner/admin/message gates retained.
+Root1.1.103/bot0.3.14/ext unchanged125; RED0/1,337full/lint/build PASS.
+Exact bot restart fresh ready/running/no startup errors. No Discord permission changes or task posts.
+S09-23 blocker resolved, task done; owner live report→task→driver→✅ smoke remains.
+Evidence .workflow/evidence/S09-23.json visible_board_followup. Scoped commit/push next.
+
+---
+
 # S09-20 blank-driver fix verified — 2026-12-01
 
 root/integrator; no active product writer. Owner evidence55rows/one blank Driver.

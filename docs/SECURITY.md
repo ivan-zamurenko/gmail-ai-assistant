@@ -134,11 +134,13 @@ No driver phone. Report lookup uses exact scan depot/date/route; no current-day 
 
 2026-12-01 owner follow-up: content-script bootstrap matches `https://discord.com/*` so SPA login/home navigation can reach channels without missing injection. Message scanning runs only under `/channels/`; isolated world, click-only clipboard writes, strict attachment host/path, credential-free fetch and bounded JPEG decode remain. No Discord API, token reading or persistence added. Cleanup is5min for newly sent bot messages, best-effort while process runs.
 
-S09-23 task board: minimal parcel/event IDs, route/driver codes and task states may be posted only to
-one exact named private text channel. No recipient/contact/address/image in persistent cards or DB.
+S09-23 task board: minimal parcel/event IDs, route/driver codes and task states may be posted to
+one exact named text channel approved by the owner, including an everyone-visible channel. No recipient/contact/address/image in persistent cards or DB.
 Optional Eircode override stays local and is sent only through the existing private report workflow.
 Runtime checks guild, owner, current Administrator and exact bound message; reactions fetch current
 membership and cannot mark a depot delivery. GuildMessageReactions intent and Message/Channel/Reaction
 partials support existing cards after restart; no MessageContent/member-list privileged intent added.
 SQLite/task history is0600 in0700 bot data directory; terminal records retained locally for audit.
 No external messages or permission changes arise from startup/restart; card creation requires operator click.
+
+2026-12-01 owner explicitly approved everyone visibility of delivery-tasks-‼️. Removed only the visibility prerequisite; no Discord permission overwrites changed. Exact channel/guild, bot permissions, task owner/current Administrator/message checks remain. Full reports remain private; persistent cards still contain only the approved minimal fields.

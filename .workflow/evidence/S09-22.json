@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-22",
+  "outcome": "passed",
+  "base_sha": "ceac99a",
+  "branch": "codex",
+  "completed_on": "2026-12-01",
+  "scope": "Read-only /pending review source/queue/view/recovery; no task workflow",
+  "versions": {
+    "root": "1.1.98",
+    "extension": "6.3.0.122",
+    "bot": "0.3.9"
+  },
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/commands.test.js test/depot/depotScript.test.js",
+      "exit_code": 1,
+      "result": "Missing command/source branch; further RED projector/view, strict rows/missing reason and unknown-constraint policy"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint && npm test && npm run build && git diff --check",
+      "exit_code": 0,
+      "result": "321/321 PASS; lint/build/diff PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs",
+      "exit_code": 0,
+      "result": "64tasks/134docs/38tooling PASS"
+    }
+  ],
+  "review": {
+    "agent": "product_review",
+    "result": "ACCEPT38focused; partial source rows/blank notes/missing renderer reason fixed"
+  },
+  "limitations": [
+    "Notes/customer-agreement source unverified: old CADs stay review, not automatic attention",
+    "No progress counters/cancel/task cards/automatic daily schedule",
+    "No live depot source or end-to-end Discord run performed"
+  ],
+  "activation": "Pending command registration and bot restart; owner must install extension122",
+  "next": "Run /pending review from main depot tab after extension122 update; inspect safe source results"
+}

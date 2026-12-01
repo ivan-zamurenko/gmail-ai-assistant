@@ -671,3 +671,5 @@ only, free prose remains unverified; no external AI data transmission.
 
 - 2026-11-30 root — S09-20: implemented bounded same-origin read-only GET, projecting only depot/date/Route/Driver to assigned queue and private guild-scoped SQLite. No phone/customer columns/session exported. SQL stdin hex literals, no shell/raw error logs,0600DB/0700dir and rolling backup. Synthetic tests only; supplied screenshots not copied into fixtures or docs.
 - 2026-11-30 root — S09-20 activation: registered current8 guild commands including private admin-only /drivers, exact project LaunchAgent restarted; fresh readiness/errors inspected as booleans. No live Drivers Routes GET, DB import, depot mutation or raw log output.
+
+- 2026-12-01 root — S09-22 read-only main-tab GET path with exact identities, same-origin redirects denied, request/time/result bounds. Raw notes/history/session stay local; minimal parcel findings in assigned transient queue and ephemeral admin response. No new OAuth/rules, no SQLite snapshots or channel posts. Synthetic tests only.

@@ -1373,3 +1373,12 @@ between depots, input immutability and minimal evidence without customer fields.
 Synthetic scan objects match lookup's parcel/date/time/type/route/depot fields.
 A pure classifier has no HTML/queue/Discord integration coverage; source adapters
 must supply confirmed constraint evidence, never infer consent from arrangedDate.
+
+### S09-22 command integration
+Synthetic serialized depotMain review proves GET-only/no calendar/no rearrangement
+with dryRun:false, exact detail identity, strict Pending row parsing and unknown
+constraint handling. Projector/executor tests protect minimal per-parcel output,
+main-tab targeting and honest partial counts. Discord tests protect admin/private
+entry, delivery-before-ACK, reason rendering and recovery without replay.
+Full321 tests PASS. Live source completeness, depot-column and command smoke remain
+unverified; Notes constraints intentionally unknown, not inferred from blank HTML.

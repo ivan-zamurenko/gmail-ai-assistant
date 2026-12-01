@@ -1,3 +1,4 @@
+import { projectPendingReview } from '../depot/pendingReviewResult.js';
 import { depotDriverRoutes } from '../depot/driverRoutes.js';
 import { validateDriverSnapshot } from '../../shared/driverAssignments.js';
 import { logRescheduleResult } from '../depot/rescheduleDiagnostics.js';
@@ -391,6 +392,18 @@ export function projectFindResult(lookupResult, podBody = '') {
 export async function executeTask(task) {
   if (!task || task.schemaVersion !== TASK_SCHEMA_VERSION) {
     return error('Непідтримувана версія queue task');
+  }
+
+  if (task.command === COMMANDS.PENDING_REVIEW) {
+    if (task.args?.reviewVersion !== 1) return error('Unsupported Pending review request');
+    const tabs = await findDepotTabs();
+    if (!tabs.length || new Set(tabs.map(tab => new URL(tab.url).origin)).size !== 1) return error('Open depot tabs for one depot only');
+    const tab = tabs.find(tab => /\/woIndex\.p$/i.test(new URL(tab.url).pathname)) ?? tabs.find(tab => tab.active) ?? tabs[0];
+    try {
+      const [injection] = await chrome.scripting.executeScript({target:{tabId:tab.id},func:depotMain,args:[{mode:'pending_review',dryRun:true}],world:'MAIN'});
+      const review = projectPendingReview(injection?.result?.pendingReviewSource);
+      return done('Pending review completed', {parcel:{pendingReview:review}});
+    } catch { return error('Pending review unavailable; open the main depot page'); }
   }
 
   if (task.command === COMMANDS.DRIVERS_SYNC) {

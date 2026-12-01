@@ -359,3 +359,19 @@ Drivers Routes source is HTML ISO-8859-1 with a separate header table and one-ro
 Use the actual same-origin target link (or the open Drivers Routes URL), including its own UID.
 Route codes may contain letters; driver codes may contain dots. Menu count is not a roster total.
 If no unique direct link exists, open Drivers Routes on the work PC before sync.
+
+## /pending review — S09-22, 2026-12-01
+Administrator-only, configured guild, ephemeral. Reads main depot Pending and exact
+physical-parcel history via existing GET endpoints; no rearrangement or task creation.
+Returns counts, first findings and pending-review.txt. /result reopens retained output
+without another source read. Normal queue serial execution/24h result retention apply;
+no permanent daily SQLite snapshot. Main-tab selection precedes active-tab fallback.
+
+Source budget4min/500 consignments/10000scan boundary; incomplete and read failures
+are explicit. No cancel/progress counter or task-card reactions in this release.
+Current source constraint evidence is unknown except explicit Goods Held; old CADs
+therefore appear under Перевірити, not automatically Важливі. Today-only CAD stays
+ordinary; current OFD is factual and separate. A validated customer-agreement source
+is still needed to promote aged parcels without operator review.
+Rollout: extension6.3.0.122, bot0.3.9, register pending command, restart bot.
+Live depot/Discord end-to-end remains owner smoke.

@@ -96,3 +96,10 @@ test('ambiguous Irish autumn scan hour is reviewed instead of guessing event ord
   const history=[scan('CAD','24/10/2026'),scan('Delivered','25/10/2026',{time:'01:30'})];
   assert.equal(review(history,{checkedAt:'2026-10-25T10:00:00Z'}).category,'review');
 });
+
+test('unknown agreements do not hide factual current OFD or create urgency for today-only CAD', () => {
+  const unknown={deliveryConstraint:{kind:'unknown'}};
+  assert.equal(review([scan('CAD')],unknown).category,'ordinary');
+  assert.equal(review([scan('CAD','29/11/2026'),scan('Out for Delivery')],unknown).category,'on_delivery');
+  assert.equal(review([scan('CAD','29/11/2026')],unknown).category,'review');
+});

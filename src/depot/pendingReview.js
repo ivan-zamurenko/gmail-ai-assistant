@@ -1,5 +1,5 @@
 /** Read-only parcel policy. No depot IO, customer notes, persistence or rescheduling. */
-export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-11-30.1';
+export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-12-01.1';
 const normalize = value => String(value ?? '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
 const parcelIdentity = value => typeof value === 'string' && /^[1-9]\d{0,5}$/.test(value);
 const depotIdentity = value => typeof value === 'string' && /^\d{1,4}$/.test(value);
@@ -98,15 +98,21 @@ export function classifyPendingParcel(input = {}) {
   evidence.cadDates = [...new Set(localScans.filter(scan => scan.kind === 'cad').map(scan => scan.date))].sort();
   if (evidence.cadDates.length) evidence.waitingDays = Math.round((Date.parse(reviewDate) - Date.parse(evidence.cadDates[0])) / DAY_MS) + 1;
   if (latest.kind === 'held') return result('waiting','goods-held-scan');
-  if (!deliveryConstraint || !['none','held','scheduled'].includes(deliveryConstraint.kind)
-      || (deliveryConstraint.kind === 'scheduled' && !calendarDate(deliveryConstraint.date))) return result('review','unverified-delivery-constraint');
-  if (deliveryConstraint.kind === 'scheduled') evidence.agreedDeliveryDate = deliveryConstraint.date;
-  const deferred = deliveryConstraint.kind === 'held' || (deliveryConstraint.kind === 'scheduled' && deliveryConstraint.date > reviewDate);
+  const constraintKnown = deliveryConstraint && ['none','held','scheduled'].includes(deliveryConstraint.kind)
+    && (deliveryConstraint.kind !== 'scheduled' || Boolean(calendarDate(deliveryConstraint.date)));
+  if (constraintKnown && deliveryConstraint.kind === 'scheduled') evidence.agreedDeliveryDate = deliveryConstraint.date;
+  const deferred = constraintKnown && (deliveryConstraint.kind === 'held'
+    || (deliveryConstraint.kind === 'scheduled' && deliveryConstraint.date > reviewDate));
   if (latest.kind === 'ofd') {
     if (deferred) return result('review','delivery-constraint-conflicts-with-ofd');
     return latest.date === reviewDate ? result('on_delivery','current-ofd') : result('review','stale-ofd');
   }
   if (deferred) return result('waiting',deliveryConstraint.kind === 'held' ? 'confirmed-hold' : 'agreed-future-date');
+  // Neither factual current OFD nor a new CAD-only day demands dispatch. Unknown
+  // agreements need review only before promoting an aged parcel to attention.
+  if (normalize(status) === 'pending' && latest.kind === 'cad' && evidence.waitingDays === 1
+      && localScans.every(scan => scan.kind === 'cad' && scan.date === reviewDate)) return result('ordinary','first-day');
+  if (!constraintKnown) return result('review','unverified-delivery-constraint');
   if (!['cad','returned','pending','nearroute'].includes(latest.kind)) return result('review','depot-return-unconfirmed');
   if (['nearroute','pending'].includes(latest.kind)) {
     const movementIndex = localScans.findLastIndex(scan => !['cad','returned','pending','nearroute'].includes(scan.kind));

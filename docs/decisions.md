@@ -533,3 +533,13 @@ This module performs no IO, changes no reschedule rules, and is not yet called b
 an operator command. Next integration needs the read-only Pending adapter, queue
 progress/results, task persistence and Discord controls. No command activation,
 channel posts, new driver data or live depot operation occurred in this step.
+
+## S09-22 read-only command — 2026-12-01
+Owner requested command implementation. /pending review uses existing Pending/detail/
+history GET parsing and S09-21 policy through trusted extension projection. No depot
+mutation, SQLite archive or delivery-task workflow. Partial bounded results are explicit.
+Confirmed empty Notes markup/customer-agreement evidence has not been supplied;
+source sends unknown (except Goods Held). No extra Notes request is made just to
+infer consent from arbitrary text. Aged unresolved parcels remain manual-review
+candidates; current OFD and today-only CAD do not need an agreement assumption.
+Policy IE-pending-review-2026-12-01.1 records that distinction.

@@ -240,3 +240,12 @@ Existing Firestore result map/rules and queue serial claim/expiry remain unchang
 Report version1 gains optional event.route/event.depot from selected fresh scan;
 old payloads remain readable and simply have no driver lookup. Failed Discord delivery
 retains the sync result; /result reimports locally/idempotently without another GET.
+
+### pending_review v1 — 2026-12-01
+Additive command with args `{reviewVersion:1}`; task schema remains2 and immutable
+executor/actor/deadline rules unchanged. Result `parcel.pendingReview.version=1`
+contains total/processed/unchecked consignment counts, failed source reads, parcel
+category counts, omitted findings and bounded minimal findings. Raw scan history,
+notes and session data are not exported. Recovery displays this snapshot only.
+No client-rule change required: existing bounded result-map transition applies.
+Older extensions return unsupported command; update122 before running.

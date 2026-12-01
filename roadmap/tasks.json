@@ -1271,6 +1271,25 @@
         "src/depot/depotScript.js"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-22",
+      "title": "Read-only /pending review command",
+      "stage": "S09",
+      "depends_on": [
+        "S09-21"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-22.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md",
+        "src/depot/depotScript.js",
+        "src/queue/executor.js",
+        "bot/src/interactions.js"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

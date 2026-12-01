@@ -8,12 +8,15 @@
  *   'cad'    — reads the current pending list and checks parcel-history eligibility
  *   'labels' — receives exact targets resolved from Drive label photos
  *   'manual' — receives one exact target and an operator-selected date
+ *   'pending_review' — bounded GET-only evidence, no calendar or mutation path
  *
  * @param {{ dryRun?: boolean, mode?: 'cad'|'labels'|'manual', date?: string,
  *           targets?: Array<{consNumber, consId, type}> }} options
  * @returns {{ dryRun?, count?, changed?, skipped?, errors?, results?, warning?, __error? }}
  */
 export async function depotMain({ dryRun = true, mode = 'cad', date = '', targets = [], calendar } = {}) {
+
+  const reviewDeadline = Date.now() + 4 * 60_000;
 
   function safeFailure(error, fallback = 'Depot operation failed') {
     const known = new Set([
@@ -211,6 +214,38 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   }
 
   async function fetchDoc(url) {
+    if (mode === 'pending_review') {
+      const remainingMs = reviewDeadline - Date.now();
+      if (remainingMs <= 0) throw new Error('Review deadline reached');
+      const controller = new globalThis.AbortController();
+      const timer = setTimeout(() => controller.abort(), Math.min(remainingMs,10000));
+      try {
+        const response = await fetch(sameOrigin(url), { method:'GET', credentials:'include', redirect:'error', signal:controller.signal });
+        if (!response.ok) throw new Error('Review source unavailable');
+        let html;
+        if (response.body?.getReader) {
+          const charset = /charset=([^;\s]+)/i.exec(response.headers.get('content-type') ?? '')?.[1] ?? 'utf-8';
+          const decoder = new TextDecoder(charset);
+          const reader = response.body.getReader();
+          let bytes = 0;
+          html = '';
+          try {
+            while (true) {
+              const chunk = await reader.read();
+              if (chunk.done) break;
+              bytes += chunk.value.byteLength;
+              if (bytes > 2_000_000) throw new Error('Review source too large');
+              html += decoder.decode(chunk.value,{stream:true});
+            }
+            html += decoder.decode();
+          } finally { await reader.cancel().catch(() => {}); }
+        } else {
+          html = await response.text();
+          if (html.length > 2_000_000) throw new Error('Review source too large');
+        }
+        return new DOMParser().parseFromString(html, 'text/html');
+      } finally { clearTimeout(timer); }
+    }
     const response = await fetch(sameOrigin(url), { credentials: 'include' });
     if (!response.ok) throw new Error(`Depot page returned HTTP ${response.status}`);
     return new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -225,7 +260,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     if (!trigger) throw new Error('Pending trigger link not found — are you on the correct depot page?');
 
     const triggerMatch = (trigger.getAttribute('href') ?? '').match(/CL\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/);
-    if (!triggerMatch) throw new Error('Unexpected trigger href');
+    if (!triggerMatch || (mode === 'pending_review' && !['P','PA'].includes(triggerMatch[2]))) throw new Error('Unexpected trigger href');
 
     const { session, uid } = getSessionParams();
     const typeName = CONS_LIST_TYPE[triggerMatch[2]] ?? triggerMatch[2];
@@ -251,9 +286,15 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     return Array.from(pendingDocument.querySelectorAll('tbody tr')).flatMap(pendingRow => {
       const cells  = pendingRow.querySelectorAll('td');
       const link = cells[1]?.querySelector('a');
-      if (!link) return [];
+      if (!link) {
+        if (mode === 'pending_review') throw new Error('Pending list row unreadable');
+        return [];
+      }
       const selectionMatch = (link.getAttribute('href') ?? '').match(/chooseItem\('([^']+)'\s*,\s*'([^']+)'\)/);
-      if (!selectionMatch) return [];
+      if (!selectionMatch) {
+        if (mode === 'pending_review') throw new Error('Pending list row unreadable');
+        return [];
+      }
       return [{ consNumber: link.textContent.trim(), consId: selectionMatch[1], type: selectionMatch[2],
                 route: cells[routeColumnIndex]?.textContent.trim().toLowerCase() ?? '' }];
     });
@@ -322,8 +363,8 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     const status = normalize(consignmentDocument.querySelectorAll('h1 b')[1]?.textContent).toUpperCase();
     if (!status) throw new Error('Status not found — depot page structure may have changed');
     let notes = [], scans = [];
-    if (status === STATUS.GOODS_HELD) notes = await getNotes(consignmentDocument);
-    else if ([STATUS.PENDING, STATUS.OFD, STATUS.DELIVERED].includes(status)) {
+    if (mode !== 'pending_review' && status === STATUS.GOODS_HELD) notes = await getNotes(consignmentDocument);
+    if (mode === 'pending_review' || [STATUS.PENDING, STATUS.OFD, STATUS.DELIVERED].includes(status)) {
       const { session, uid } = getSessionParams();
       const scanDocument = await fetchDoc(`/scripts/cgiip.exe/WService=wsInterlink/woScanningHistoryList.p`
         + `?session=${encodeURIComponent(session)}&form=theForm&ConsBarcode=${encodeURIComponent(actualNumber)}&UID=${encodeURIComponent(uid)}`);
@@ -341,9 +382,15 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
         // textContent does not insert whitespace for <br> in detached depot HTML.
         // Fixed date width permits an unambiguous adjacent date/time boundary.
         const stamp = /^(\d{2}\/\d{2}\/\d{4})\s*(\d{2}:\d{2}(?::\d{2})?)$/.exec(text(cells[4]));
-        return [{ parcel, route: text(cells[1]), type: cells[3].getAttribute('title')?.trim() || text(cells[3]),
+        return [{ parcel, ...(mode === 'pending_review' && {depot:text(cells[2])}), route: text(cells[1]), type: cells[3].getAttribute('title')?.trim() || text(cells[3]),
           date: stamp?.[1] ?? '', time: stamp?.[2] ?? '' }];
       });
+    }
+    if (mode === 'pending_review') {
+      // No observed empty-notes marker exists in the source contract yet.
+      // Even blank HTTP200 HTML must not prove absence of customer constraints.
+      const deliveryConstraint = status === STATUS.GOODS_HELD ? {kind:'held'} : {kind:'unknown'};
+      return {status,scans,deliveryConstraint,checkedAt:new Date().toISOString()};
     }
     return { status, ...classify(status, notes, scans, plan.today) };
   }
@@ -491,7 +538,33 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   try {
 
     if (!isDepotPage()) throw new Error('Not the correct depot page (unexpected origin)');
-    if (!['cad', 'labels', 'manual'].includes(mode)) throw new Error('Unsupported depot mode');
+    if (!['cad', 'labels', 'manual', 'pending_review'].includes(mode)) throw new Error('Unsupported depot mode');
+    if (mode === 'pending_review') {
+      if (window.__dpdAssistanceRescheduleLock) throw new Error('Another reschedule is already running in this tab');
+      const depots = [...new Set([...(document.body?.textContent ?? '').matchAll(/\bDepot\s+(\d{1,4})\b/g)].map(match => match[1]))];
+      if (depots.length !== 1) throw new Error('Review depot identity unavailable');
+      const pendingRows = await fetchPendingList();
+      if (!pendingRows.length || pendingRows.length > 5000) throw new Error('Pending list unavailable or empty; completeness unverified');
+      if (pendingRows.some(row => !/^\d{9}$/.test(row.consNumber) || !/^\d+$/.test(row.consId))) throw new Error('Invalid pending identity');
+      const targetsById = new Map();
+      for (const row of pendingRows) {
+        const previous = targetsById.get(row.consId);
+        if (previous && previous.consNumber !== row.consNumber) throw new Error('Conflicting pending identity');
+        targetsById.set(row.consId,row);
+      }
+      const reviewRows = [];
+      let scanCount = 0;
+      for (const target of targetsById.values()) {
+        if (window.__dpdAssistanceRescheduleLock) break;
+        if (reviewRows.length >= 500 || scanCount >= 10000 || Date.now() >= reviewDeadline) break;
+        try {
+          const evidence = await readEligibility(target);
+          scanCount += evidence.scans.length;
+          reviewRows.push({consNumber:target.consNumber,...evidence});
+        } catch { reviewRows.push({consNumber:target.consNumber,error:'SOURCE_UNAVAILABLE'}); }
+      }
+      return {pendingReviewSource:{version:1,depot:depots[0],total:targetsById.size,rows:reviewRows,checkedAt:new Date().toISOString()}};
+    }
     // One live writer per tab: popup and Discord can inject into the same page.
     if (!dryRun) {
       if (window.__dpdAssistanceRescheduleLock) throw new Error('Another reschedule is already running in this tab');

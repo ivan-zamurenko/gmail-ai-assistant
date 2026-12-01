@@ -313,3 +313,5 @@
 
 - 2026-11-30 root — S09-21 test-first classifier implemented: missing-module RED, constraint/status regression RED6/7 then GREEN7/7. Separate per-parcel policy with explicit constraints, Irish dates and exact evidence. No IO/Discord integration; review/full gates pending.
 - 2026-11-30 root — S09-21 verified:9focused/313full tests,lint/build/38tooling/63tasks/133docs PASS. Reviewer stale-location finding and ambiguous Irish DST hour protected test-first. Pure policy only, no command/source activation. Next integrate source and operator workflow.
+
+- 2026-12-01 root — S09-22 implemented/verified: read-only /pending review, bounded source, minimal projection, private result/TXT and recovery. Test-first source/UI/policy and review fixes;321full/38tooling PASS, independent38focused ACCEPT. Notes constraints remain unknown; no live source run. Next commit/register/restart and owner extension122 smoke.

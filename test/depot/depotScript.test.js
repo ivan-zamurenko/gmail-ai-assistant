@@ -20,6 +20,7 @@ function fakeText(textContent = '') {
 
 async function runReschedule(mode, {
   status = 'PENDING',
+  malformedPendingRow = false,
   detailNumber = null,
   detailId = null,
   scans = null,
@@ -75,7 +76,7 @@ async function runReschedule(mode, {
         if (selector === 'tbody tr') {
           return [{
             querySelectorAll: () => [fakeText(''), { querySelector: () => link }, fakeText(route)],
-          }];
+          }, ...(malformedPendingRow ? [{querySelectorAll:()=>[fakeText(''),{querySelector:()=>({getAttribute:()=>"javascript:unexpected()",textContent:'987654321'})}]}] : [])];
         }
         return [];
       },
@@ -83,7 +84,7 @@ async function runReschedule(mode, {
     detail: {
       querySelectorAll(selector) {
         if (selector === 'h1 b') return [fakeText('Consignment'), fakeText(status)];
-        if (selector === 'script' && notes) {
+        if (selector === 'script' && (notes || realNotesPage)) {
           // Real depot page (2026-11-06): URL built in a variable, then .load(urlConNotes).
           return [fakeText(realNotesPage
             ? "var my_num = Math.random(); var consReq = '4688011'; var urlConNotes = '/scripts/cgiip.exe/WService=wsInterlink/woConsignmentsNotes.p?session=S&ConsId=' + consReq + '&rnd=' + my_num + '&UID=U'; $(\"#ConsignmentsNotes\").load(urlConNotes);"
@@ -106,7 +107,7 @@ async function runReschedule(mode, {
         const day = irishDay(new RealDate(now)).split('-').reverse().join('/');
         const history = (scanReads > 1 && afterScans) || scans || [{ parcel: '1', type: 'CAD scan', date: day, time: '09:00:00' }];
         return history.map(scan => ({ querySelectorAll: () => Array.from({ length: 12 }, (_, cellIndex) => ({
-          textContent: ({ 1: scan.route ?? 'cad', 3: scan.type, 4: scan.dateTimeText ?? `${scan.date} ${scan.time}`, 7: scan.parcel })[cellIndex] ?? '',
+          textContent: ({ 1: scan.route ?? 'cad', 2: scan.depot ?? '22', 3: scan.type, 4: scan.dateTimeText ?? `${scan.date} ${scan.time}`, 7: scan.parcel })[cellIndex] ?? '',
           getAttribute: () => null,
         })) }));
       },
@@ -137,6 +138,7 @@ async function runReschedule(mode, {
   };
   if (busy) globalThis.window.__dpdAssistanceRescheduleLock = true;
   globalThis.document = {
+    body: fakeText('Depot 22'),
     querySelector: () => ({
       getAttribute: () => "javascript:CL('123', 'P')",
     }),
@@ -155,6 +157,7 @@ async function runReschedule(mode, {
     };
   }
   globalThis.fetch = async (url, options = {}) => {
+    if (mode === 'pending_review') assert.equal(options.method, 'GET');
     if (fetchError) throw new Error(fetchError);
     let body;
     let responseStatus = 200;
@@ -191,17 +194,18 @@ async function runReschedule(mode, {
 
   try {
     const run = serialized ? vm.runInNewContext(`(${injectedDepotMain.toString()})`, {
-      Date: globalThis.Date, Intl, URL: globalThis.URL, URLSearchParams: globalThis.URLSearchParams,
+      Date: globalThis.Date, Intl, AbortController: globalThis.AbortController, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, URL: globalThis.URL, URLSearchParams: globalThis.URLSearchParams,
       window: globalThis.window, document: globalThis.document, DOMParser: globalThis.DOMParser, fetch: globalThis.fetch, console: globalThis.console,
     }) : injectedDepotMain;
-    const result = await run(prepareDepotArgs({
+    const request = {
       dryRun,
       mode,
       date: requestedDate,
       targets: mode !== 'cad'
         ? (targets ?? [{ consNumber: '123456789', consId: '7654321', type: 'PopUp' }])
         : [],
-    }));
+    };
+    const result = await run(mode === 'pending_review' ? request : prepareDepotArgs(request));
     const lockAfter = globalThis.window.__dpdAssistanceRescheduleLock ?? false;
     return { result, pendingReads, rescheduleReads, saveWrites, saveBody, diagnostics, logWrites, scanReads, lockAfter };
   } finally {
@@ -682,4 +686,37 @@ test('a second live run in the same tab is refused while one is writing', async 
   const failed = await runReschedule('labels', { serialized: true, saveStatus: 500 });
   assert.equal(failed.result.errors, 1);
   assert.equal(failed.lockAfter, false, 'the lock is released after a failure');
+});
+
+
+test('pending review reads verified evidence without calendar or mutation even with dryRun false', async () => {
+  const outcome = await runReschedule('pending_review', { dryRun:false, realNotesPage:true, scans:[
+    {parcel:'1',type:'CAD scan',date:'02/11/2026',time:'09:00:00'},
+    {parcel:'1',type:'CAD scan',date:'03/11/2026',time:'09:00:00'},
+  ] });
+  assert.equal(outcome.result.pendingReviewSource.version,1);
+  assert.equal(outcome.result.pendingReviewSource.rows[0].scans[0].depot,'22');
+  assert.deepEqual(outcome.result.pendingReviewSource.rows[0].deliveryConstraint,{kind:'unknown'}, 'blank notes cannot prove no restrictions');
+  assert.equal(outcome.saveWrites,0); assert.equal(outcome.rescheduleReads,0); assert.equal(outcome.logWrites,0);
+  assert.doesNotMatch(JSON.stringify(outcome.result),/No restrictions|session=|UID=/);
+});
+
+
+test('serialized review works without calendar; missing or textual notes remain unknown', async () => {
+  for (const settings of [{serialized:true},{notes:'NOT requested by customer. Del. date changed from 02/11/26 to 05/11/26.'}]) {
+    const outcome=await runReschedule('pending_review',settings);
+    assert.equal(outcome.result.pendingReviewSource.rows[0].deliveryConstraint.kind,'unknown');
+    assert.equal(outcome.saveWrites,0);assert.equal(outcome.rescheduleReads,0);
+  }
+  const held=await runReschedule('pending_review',{status:'GOODS HELD'});
+  assert.equal(held.scanReads,1);assert.equal(held.result.pendingReviewSource.rows[0].deliveryConstraint.kind,'held');
+  const wrong=await runReschedule('pending_review',{detailId:'999'});
+  assert.equal(wrong.scanReads,0);assert.equal(wrong.result.pendingReviewSource.rows[0].error,'SOURCE_UNAVAILABLE');
+});
+
+
+test('review never reports a partially parsed Pending table as a complete list', async () => {
+  const outcome=await runReschedule('pending_review',{malformedPendingRow:true});
+  assert.equal(outcome.result.pendingReviewSource,undefined);
+  assert.equal(outcome.scanReads,0);assert.equal(outcome.saveWrites,0);
 });

@@ -1,3 +1,4 @@
+import { createPendingViews } from './pendingViews.js';
 import { createDriverViews } from './driverViews.js';
 import { createRescheduleViews, rescheduleLines } from './rescheduleViews.js';
 import { createFindViews } from './findViews.js';
@@ -34,10 +35,11 @@ export function createInteractionHandler({
 
   const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: config.guildId }) : null;
   const rescheduleViews = createRescheduleViews();
+  const pendingViews = createPendingViews({enqueueAndWait,acknowledge});
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge });
   const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey });
-  const recoverResult = createResultRecovery({ recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
+  const recoverResult = createResultRecovery({ recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
 
   async function handleInteraction(interaction) {
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
@@ -61,6 +63,7 @@ export function createInteractionHandler({
       return;
     }
 
+    if (interaction.commandName === 'pending') { await pendingViews.command(interaction); return; }
     if (driversButton || interaction.commandName === 'drivers') {
       await (driversButton ? driverViews.handle(interaction) : driverViews.command(interaction)); return;
     }

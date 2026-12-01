@@ -563,3 +563,17 @@ test('driver sync requires versioned request, a single depot origin and projects
   globalThis.chrome.tabs.query=async()=>[{id:1,url:'http://one.interlink.local/'},{id:2,url:'http://two.interlink.local/'}];
   assert.equal((await executeTask(task)).status,'error');assert.equal(injected,1);
 });
+
+test('pending review uses one main tab and never exports source history or enters reschedule', async testContext => {
+  const original=globalThis.chrome;
+  testContext.after(()=>{if(original===undefined)delete globalThis.chrome;else globalThis.chrome=original;});
+  let calls=0;
+  globalThis.chrome={tabs:{query:async()=>[{id:1,url:'http://demo.interlink.local/other',active:true},{id:2,url:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woIndex.p'}],update:async()=>{}},scripting:{executeScript:async request=>{
+    calls++;assert.equal(request.target.tabId,2);assert.deepEqual(request.args,[{mode:'pending_review',dryRun:true}]);
+    return [{result:{pendingReviewSource:{version:1,depot:'22',total:1,checkedAt:'2026-11-03T12:00:00Z',rows:[{consNumber:'123456789',status:'PENDING',checkedAt:'2026-11-03T12:00:00Z',deliveryConstraint:{kind:'unknown'},notes:'PRIVATE',scans:[{parcel:'1',type:'CAD',date:'02/11/2026',time:'08:00',depot:'22'}]}]}}}];
+  }}};
+  assert.equal((await executeTask({schemaVersion:TASK_SCHEMA_VERSION,command:'pending_review',args:{}})).status,'error');assert.equal(calls,0);
+  const outcome=await executeTask({schemaVersion:TASK_SCHEMA_VERSION,command:'pending_review',args:{reviewVersion:1}});
+  assert.equal(outcome.status,'done');assert.equal(outcome.parcel.pendingReview.counts.review,1);
+  assert.doesNotMatch(JSON.stringify(outcome),/PRIVATE|notes|scans/);assert.equal(calls,1);
+});

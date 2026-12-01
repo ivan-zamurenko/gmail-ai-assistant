@@ -1,0 +1,23 @@
+import { pendingReviewPayload } from '../../bot/src/pendingViews.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createInteractionHandler } from '../../bot/src/interactions.js';
+
+test('pending review is private, admin-only, ACK after delivery and recovered without queue replay', async () => {
+  const events=[];
+  const result={id:'review-demo',command:'pending_review',status:'done',parcel:{pendingReview:{version:1,depot:'22',total:1,processed:1,unchecked:0,failed:0,omitted:0,checkedAt:'2026-12-01T12:00:00Z',counts:{attention:1,review:0,on_delivery:0,waiting:0,ordinary:0,delivered:0},rows:[{consNumber:'123456789',parcel:'1',category:'attention',reason:'previous-day-pending',waitingDays:2,cadDates:['2026-11-30'],latest:{type:'CAD',date:'2026-11-30',time:'08:00:00'}}]}}};
+  const handler=createInteractionHandler({cfg:{guildId:'guild'},enqueueAndWait:async task=>{assert.equal(task.command,'pending_review');events.push('enqueue');return result;},getResult:async()=>result,acknowledgeResult:async()=>events.push('ack')});
+  const interaction={user:{id:'owner'},guildId:'guild',commandName:'pending',isChatInputCommand:()=>true,isButton:()=>false,
+    memberPermissions:{has:()=>false},options:{getSubcommand:()=> 'review'},reply:async()=>events.push('denied'),
+    deferReply:async payload=>{assert.equal(payload.flags,64);events.push('defer');},editReply:async payload=>{assert.ok(payload.content);events.push('deliver');}};
+  await handler(interaction);assert.deepEqual(events,['denied']);events.length=0;
+  await handler({...interaction,memberPermissions:{has:()=>true}});assert.deepEqual(events,['defer','enqueue','deliver','ack']);events.length=0;
+  await handler({...interaction,memberPermissions:{has:()=>true},commandName:undefined,isChatInputCommand:()=>false,isButton:()=>true,customId:'result:show:review-demo'});
+  assert.deepEqual(events,['defer','deliver','ack']);
+});
+
+
+test('review renders constraint conflicts and timestamped last scan evidence', () => {
+  const payload=pendingReviewPayload({status:'done',parcel:{pendingReview:{version:1,total:1,processed:1,unchecked:0,failed:0,omitted:0,checkedAt:'2026-12-01T12:00:00Z',counts:{attention:0,review:1,on_delivery:0,waiting:0,ordinary:0,delivered:0},rows:[{consNumber:'123456789',parcel:'1',category:'review',reason:'delivery-constraint-conflicts-with-ofd',cadDates:['2026-11-30'],latest:{type:'Out for Delivery',date:'2026-12-01',time:'09:15:00'}}]}}});
+  assert.match(payload.content,/Out for Delivery/);assert.match(payload.content,/09:15:00/);assert.match(payload.content,/2026-12-01T12:00:00Z/);
+});

@@ -5,9 +5,12 @@ import { commands } from '../../bot/src/commands.js';
 
 test('Discord command schema includes depot, todo and retained-result recovery commands', () => {
   assert.deepEqual(commands.map((command) => command.toJSON().name), [
-    'reschedule', 'find', 'todo', 'report', 'result', 'reply', 'mail', 'drivers',
+    'reschedule', 'find', 'todo', 'report', 'result', 'reply', 'mail', 'drivers', 'pending',
   ]);
 
+  const pending = commands.find(command => command.name === 'pending').toJSON();
+  assert.equal(pending.default_member_permissions, '8');
+  assert.deepEqual(pending.options.map(option => option.name), ['review']);
   const drivers = commands.find(command => command.name === 'drivers').toJSON();
   assert.equal(drivers.default_member_permissions, '8');
   assert.deepEqual(drivers.options.map(option => option.name), ['sync','list']);

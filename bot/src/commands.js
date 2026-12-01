@@ -99,4 +99,7 @@ export const commands = [
     .addSubcommand(subcommand => subcommand.setName('sync').setDescription('Read driver assignments from depot and save the dated snapshot'))
     .addSubcommand(subcommand => subcommand.setName('list').setDescription('Show saved assignments')
       .addStringOption(option => option.setName('date').setDescription('YYYY-MM-DD; defaults to today in Ireland'))),
+  new SlashCommandBuilder().setName('pending').setDescription('Read-only review of undelivered parcels')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand(subcommand => subcommand.setName('review').setDescription('Check Pending scan history without changing delivery dates')),
 ];

@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 133 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 134 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">README.md<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-21 pure Pending policy complete — 2026-11-30<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-22 /pending review complete — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -131,8 +131,9 @@
 <a class="nav" href="#doc-128" data-target="doc-128">S09-19 — Dual-format driver report<small>roadmap/tasks/S09-19.md</small></a>
 <a class="nav" href="#doc-129" data-target="doc-129">S09-20 — Daily driver assignments<small>roadmap/tasks/S09-20.md</small></a>
 <a class="nav" href="#doc-130" data-target="doc-130">S09-21 — Parcel-level Pending review classifier<small>roadmap/tasks/S09-21.md</small></a>
-<a class="nav" href="#doc-131" data-target="doc-131">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-132" data-target="doc-132">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-131" data-target="doc-131">S09-22 — /pending review<small>roadmap/tasks/S09-22.md</small></a>
+<a class="nav" href="#doc-132" data-target="doc-132">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-133" data-target="doc-133">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -1314,6 +1315,22 @@ Drivers Routes source is HTML ISO-8859-1 with a separate header table and one-ro
 Use the actual same-origin target link (or the open Drivers Routes URL), including its own UID.
 Route codes may contain letters; driver codes may contain dots. Menu count is not a roster total.
 If no unique direct link exists, open Drivers Routes on the work PC before sync.
+
+## /pending review — S09-22, 2026-12-01
+Administrator-only, configured guild, ephemeral. Reads main depot Pending and exact
+physical-parcel history via existing GET endpoints; no rearrangement or task creation.
+Returns counts, first findings and pending-review.txt. /result reopens retained output
+without another source read. Normal queue serial execution/24h result retention apply;
+no permanent daily SQLite snapshot. Main-tab selection precedes active-tab fallback.
+
+Source budget4min/500 consignments/10000scan boundary; incomplete and read failures
+are explicit. No cancel/progress counter or task-card reactions in this release.
+Current source constraint evidence is unknown except explicit Goods Held; old CADs
+therefore appear under Перевірити, not automatically Важливі. Today-only CAD stays
+ordinary; current OFD is factual and separate. A validated customer-agreement source
+is still needed to promote aged parcels without operator review.
+Rollout: extension6.3.0.122, bot0.3.9, register pending command, restart bot.
+Live depot/Discord end-to-end remains owner smoke.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -1557,6 +1574,15 @@ Existing Firestore result map/rules and queue serial claim/expiry remain unchang
 Report version1 gains optional event.route/event.depot from selected fresh scan;
 old payloads remain readable and simply have no driver lookup. Failed Discord delivery
 retains the sync result; /result reimports locally/idempotently without another GET.
+
+### pending_review v1 — 2026-12-01
+Additive command with args `{reviewVersion:1}`; task schema remains2 and immutable
+executor/actor/deadline rules unchanged. Result `parcel.pendingReview.version=1`
+contains total/processed/unchecked consignment counts, failed source reads, parcel
+category counts, omitted findings and bounded minimal findings. Raw scan history,
+notes and session data are not exported. Recovery displays this snapshot only.
+No client-rule change required: existing bounded result-map transition applies.
+Older extensions return unsupported command; update122 before running.
 </pre></article>
 <article id="doc-9" tabindex="-1" hidden><p class="path"><a href="docs/discord/RUNBOOK_RU.md">docs/discord/RUNBOOK_RU.md</a></p><h1>Discord + Firestore + Chrome — порядок подготовки и эксплуатации</h1><pre class="markdown"># Discord + Firestore + Chrome — порядок подготовки и эксплуатации
 
@@ -2172,7 +2198,18 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-21 pure Pending policy complete — 2026-11-30</h1><pre class="markdown"># S09-21 pure Pending policy complete — 2026-11-30
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-22 /pending review complete — 2026-12-01</h1><pre class="markdown"># S09-22 /pending review complete — 2026-12-01
+
+root/integrator; no active writer. Root1.1.98/ext122/bot0.3.9.
+Bounded read-only main-tab Pending/detail/history, minimal findings/private TXT, /result recovery.
+321full/38tooling tests, lint/build,64tasks/134docs PASS; independent38focused ACCEPT.
+Source Notes constraints unknown: aged CADs stay manual review; new CAD/current OFD separated.
+No task cards/reactions/automatic schedule; real source smoke pending.
+Next command registration/restart and owner extension122 update; evidence S09-22.json.
+
+---
+
+# S09-21 pure Pending policy complete — 2026-11-30
 
 root/integrator; no active writer. Root1.1.97/ext6.3.0.121; bot unchanged0.3.8.
 Pure parcel classifier with explicit constraints, Irish calendar age and minimal evidence.
@@ -3557,6 +3594,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-11-30 root — S09-21 test-first classifier implemented: missing-module RED, constraint/status regression RED6/7 then GREEN7/7. Separate per-parcel policy with explicit constraints, Irish dates and exact evidence. No IO/Discord integration; review/full gates pending.
 - 2026-11-30 root — S09-21 verified:9focused/313full tests,lint/build/38tooling/63tasks/133docs PASS. Reviewer stale-location finding and ambiguous Irish DST hour protected test-first. Pure policy only, no command/source activation. Next integrate source and operator workflow.
+
+- 2026-12-01 root — S09-22 implemented/verified: read-only /pending review, bounded source, minimal projection, private result/TXT and recovery. Test-first source/UI/policy and review fixes;321full/38tooling PASS, independent38focused ACCEPT. Notes constraints remain unknown; no live source run. Next commit/register/restart and owner extension122 smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5180,6 +5219,16 @@ This module performs no IO, changes no reschedule rules, and is not yet called b
 an operator command. Next integration needs the read-only Pending adapter, queue
 progress/results, task persistence and Discord controls. No command activation,
 channel posts, new driver data or live depot operation occurred in this step.
+
+## S09-22 read-only command — 2026-12-01
+Owner requested command implementation. /pending review uses existing Pending/detail/
+history GET parsing and S09-21 policy through trusted extension projection. No depot
+mutation, SQLite archive or delivery-task workflow. Partial bounded results are explicit.
+Confirmed empty Notes markup/customer-agreement evidence has not been supplied;
+source sends unknown (except Goods Held). No extra Notes request is made just to
+infer consent from arbitrary text. Aged unresolved parcels remain manual-review
+candidates; current OFD and today-only CAD do not need an agreement assumption.
+Policy IE-pending-review-2026-12-01.1 records that distinction.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7609,6 +7658,15 @@ between depots, input immutability and minimal evidence without customer fields.
 Synthetic scan objects match lookup&#39;s parcel/date/time/type/route/depot fields.
 A pure classifier has no HTML/queue/Discord integration coverage; source adapters
 must supply confirmed constraint evidence, never infer consent from arrangedDate.
+
+### S09-22 command integration
+Synthetic serialized depotMain review proves GET-only/no calendar/no rearrangement
+with dryRun:false, exact detail identity, strict Pending row parsing and unknown
+constraint handling. Projector/executor tests protect minimal per-parcel output,
+main-tab targeting and honest partial counts. Discord tests protect admin/private
+entry, delivery-before-ACK, reason rendering and recovery without replay.
+Full321 tests PASS. Live source completeness, depot-column and command smoke remain
+unverified; Notes constraints intentionally unknown, not inferred from blank HTML.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -13173,7 +13231,22 @@ node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/te
 
 Evidence .workflow/evidence/S09-21.json. Pure classification is not a shipped /pending command.
 </pre></article>
-<article id="doc-131" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-131" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-22.md">roadmap/tasks/S09-22.md</a></p><h1>S09-22 — /pending review</h1><pre class="markdown"># S09-22 — /pending review
+Owner requested command2026-12-01; root sole writer, product_review read-only.
+
+## Acceptance
+1. Admin-only guild-scoped ephemeral /pending review enqueues additive read-only pending_review v1.
+2. Main depot Pending source uses existing exact identity/GET adapters; never calls reschedule POST.
+3. Verified constraints and per-parcel scan evidence feed S09-21 classifier; unknown facts stay review.
+4. Bounded execution reports incomplete/failed work, minimal results and /result recovery without replay.
+5. Test-first source/UI/recovery, full gates, versions, docs/evidence and scoped commit/push.
+
+Scope existing depotScript/executor/contracts, bot commands/interactions/recovery, new small result view/projector, tests/docs.
+No daily automation, permanent snapshot, delivery-task persistence/cards/reactions in this command.
+Existing transient queue result retention applies. Live data not used in tests.
+Evidence .workflow/evidence/S09-22.json.
+</pre></article>
+<article id="doc-132" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -13242,7 +13315,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-132" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-133" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

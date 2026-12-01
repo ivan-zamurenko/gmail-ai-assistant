@@ -593,3 +593,6 @@ customer notification or source Notes extraction. Channel visibility remains exp
 
 ## 2026-12-01 — Readable delivery tasks
 Owner requested spaced task cards and emoji, plus a readable inline delivery list. Bot-only presentation now uses five task embeds per page, state totals, named message links and recovery IDs in footers. Navigation remains owner/admin/guild scoped. Existing task facts, transitions and persistence are unchanged; two existing active cards updated in place.
+
+## 2026-12-01 — Portfolio README
+Owner requests a concise English product showcase rather than technical release history: screenshots, brief features, current delivery-task milestone and clearly proposed next work. Reuse synthetic presentation visuals with demo-layout disclosure, link deeper documentation and omit test counts from the public pitch. Documentation only; no runtime release. LinkedIn updates should be episodic, focused on each new milestone.

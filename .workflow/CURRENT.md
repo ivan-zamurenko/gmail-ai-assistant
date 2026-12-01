@@ -1,3 +1,12 @@
+# Portfolio README delivered — 2026-12-01
+
+Root sole writer; documentation-only owner request. Concise English README, three synthetic demo
+visuals, current delivery-task milestone and clearly proposed next steps. Runtime/versions unchanged.
+136docs/66tasks/38tooling and diff check PASS. Evidence .workflow/evidence/PORTFOLIO-README.json.
+Next scoped commit/push codex; GitHub rendered appearance not browser-verified.
+
+---
+
 # S09-24 presentation delivered — 2026-12-01
 
 root/integrator; no active writer. Inline five-task pages, emoji/spacing, named links, footer IDs.

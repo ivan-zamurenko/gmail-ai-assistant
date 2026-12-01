@@ -336,3 +336,5 @@
 - 2026-12-01 root — S09-24 verified/activated:342full/38tooling/lint/build/66tasks136docs PASS; independent14/14 ACCEPT. Root1.1.104/bot0.3.15/ext unchanged125. Exact bot restart fresh ready/running; no registration or live task/depot posts. Next owner fresh /find problem-task smoke.
 
 - 2026-12-01 root — S09-24 presentation complete: inline paginated list, spaced emoji cards, unchanged task actions;345/345/lint/build PASS, independent8/8 ACCEPT. Two existing cards updated in place; bot running/fresh ready/no startup errors;38tooling/66tasks/136docs PASS. Next owner /delivery list visual smoke.
+
+- 2026-12-01 root — Portfolio README: owner-approved concise English showcase with three synthetic images, current features and proposed next steps;136docs/66tasks/38tooling and diff check PASS. No runtime change; next scoped codex push.

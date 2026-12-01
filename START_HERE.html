@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-24 problem parcels from /find delivered — 2026-12-01<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-24 presentation delivered — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -406,7 +406,7 @@ Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chr
 Це не Delivered scan і не повідомлення водієві. **Звіт** повторно читає точну подію
 через чинну queue, зберігаючи виправлений Eircode; відповідь залишається приватною.
 
-`/delivery list` повертає приватний TXT зі всіма активними задачами та посиланнями.
+`/delivery list` показує приватний список у Discord: по 5 задач на сторінку, зі статусами, водіями та посиланнями на картки. ID для ручного закриття міститься внизу кожного блоку.
 `/delivery close task_id:&lt;ID&gt;` дозволяє явно закрити задачу з недоступною карткою.
 Невизначена публікація ніколи не повторюється автоматично: перевір канал перед
 закриттям/повторним додаванням. Закриті задачі лишаються в локальній історії.
@@ -2243,7 +2243,16 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-24 problem parcels from /find delivered — 2026-12-01</h1><pre class="markdown"># S09-24 problem parcels from /find delivered — 2026-12-01
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-24 presentation delivered — 2026-12-01</h1><pre class="markdown"># S09-24 presentation delivered — 2026-12-01
+
+root/integrator; no active writer. Inline five-task pages, emoji/spacing, named links, footer IDs.
+Root1.1.105/bot0.3.16/ext unchanged125.345full/lint/build PASS; independent8/8 ACCEPT.
+Two existing active cards updated in place. Next owner /delivery list visual smoke.
+Evidence .workflow/evidence/S09-24.json. Scoped commit/push next.
+
+---
+
+# S09-24 problem parcels from /find delivered — 2026-12-01
 
 root/integrator; no active writer. Exact parcel selection + owner/admin reason modal,
 attention task without delivery event, shared task board/dedupe/legacy record compatibility.
@@ -3736,6 +3745,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-12-01 root — S09-24 implemented test-first: /find exact-parcel reason modal, attention tasks without Delivered, legacy/cross-source dedupe and exact private task lookup. RED5/7 and4/5;342full/lint PASS. No live posts/depot changes; review/build/release next.
 - 2026-12-01 root — S09-24 verified/activated:342full/38tooling/lint/build/66tasks136docs PASS; independent14/14 ACCEPT. Root1.1.104/bot0.3.15/ext unchanged125. Exact bot restart fresh ready/running; no registration or live task/depot posts. Next owner fresh /find problem-task smoke.
+
+- 2026-12-01 root — S09-24 presentation complete: inline paginated list, spaced emoji cards, unchanged task actions;345/345/lint/build PASS, independent8/8 ACCEPT. Two existing cards updated in place; bot running/fresh ready/no startup errors;38tooling/66tasks/136docs PASS. Next owner /delivery list visual smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5422,6 +5433,9 @@ SQLite schema and unique active guild+consignment+parcel index are unchanged, de
 Attention card opens a fresh private exact-parcel /find, not delivery report; missing sibling target is refused without ACK.
 All shared assignment/status/reaction/recovery behavior retained. No automatic Pending import, depot mutation,
 customer notification or source Notes extraction. Channel visibility remains explicitly owner-approved.
+
+## 2026-12-01 — Readable delivery tasks
+Owner requested spaced task cards and emoji, plus a readable inline delivery list. Bot-only presentation now uses five task embeds per page, state totals, named message links and recovery IDs in footers. Navigation remains owner/admin/guild scoped. Existing task facts, transitions and persistence are unchanged; two existing active cards updated in place.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7895,6 +7909,8 @@ guild/channel denial, one-use modal and expiry; handler test covers modal dispat
 including missing-target no-ACK. Pure projection rejects unknown physical IDs and excessive/empty/control reasons.
 Board regression confirms reason Markdown escaping/no mentions, no source customer/Notes projection and no
 invented previous driver. RED5/7 initial and4/5 board, then342/342 full PASS; real Discord modal/post smoke remains.
+
+S09-24 presentation follow-up: synthetic presentation tests protect Discord payload budgets with maximum reasons/driver values, complete pagination, empty/shrinking lists, uncertainty recovery IDs and preserved action IDs. Board tests protect owner-bound navigation, fresh listing and no reposts. Initial missing-module RED; full345/345, lint/build PASS; independent8/8 ACCEPT. Actual Discord visual appearance remains owner smoke.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

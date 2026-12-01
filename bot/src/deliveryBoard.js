@@ -1,26 +1,13 @@
 /** Operator task workflow. Cards contain minimal facts; full reports remain private. */
+import { taskCard, taskListPayload } from './deliveryPresentation.js';
+export { taskCard } from './deliveryPresentation.js';
 import { randomUUID } from 'node:crypto';
-import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits, StringSelectMenuBuilder, escapeMarkdown } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits, StringSelectMenuBuilder } from 'discord.js';
 import { irishDay } from '../../shared/depotCalendar.js';
 import { problemTaskFromFind } from './problemParcel.js';
 import { assignmentDay } from '../../shared/driverAssignments.js';
-const states = {waiting:'Очікує роботи',working:'У роботі',problem:'Проблема',done:'Закрито оператором'};
 const button = (id,label,style=ButtonStyle.Secondary) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
 const notice = content => ({content,allowedMentions:{parse:[]},components:[]});
-export function taskCard(task) {
-  return {...notice([
-    `‼️ **${task.kind === 'attention' ? 'Проблемна посилка' : 'Повторна доставка'} · до ${task.dueDate}**`,
-    `Посилка: **${task.consignment} · Parcel ${task.parcel}**`,
-    task.kind === 'attention' ? `Причина: ${escapeMarkdown(task.reason)}` : 'Причина: повторну доставку додано оператором',
-    task.kind === 'attention' ? null : `Попередній водій: ${task.previousDriver || 'не записаний'}${task.sourceRoute ? ` · route ${task.sourceRoute}` : ''}${task.sourceDate ? ` · ${task.sourceDate}` : ''}`,
-    `Відповідальний: ${task.assignee ? `${task.assignee.driver} · route ${task.assignee.route} · ${task.assignee.date}` : 'ще не призначений'}`,
-    `Стан: **${states[task.status]}**`,
-    '✅ від оператора закриває задачу, а не змінює статус у depot.',
-  ].filter(Boolean).join('\n')),components:[new ActionRowBuilder().addComponents(
-    button(`delivery:assign:${task.id}`,'Водій'),button(`delivery:start:${task.id}`,'Взяти в роботу'),
-    button(`delivery:report:${task.id}`,task.kind === 'attention' ? 'Картка посилки' : 'Звіт'),button(`delivery:problem:${task.id}`,'Проблема'),
-    button(`delivery:done:${task.id}`,'Виконано',ButtonStyle.Success))]};
-}
 export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,now=()=>new Date()}) {
   const pickers = new Map();
   let pending = Promise.resolve();
@@ -98,6 +85,14 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,no
     const reportTask = await serial(async()=>{
       try {
         for(const [id,picker] of pickers)if(now().getTime()>=picker.expires)pickers.delete(id);
+        const listPage = /^delivery:list:(\d{17,20}):(\d{1,6})$/.exec(interaction.customId ?? '');
+        if (listPage) {
+          if (listPage[1] !== interaction.user.id) throw new Error('List belongs to another operator');
+          await resolveChannel();
+          const tasks = (await store.list(interaction.user.id)).filter(task => task.guild === guildId);
+          await interaction.editReply(taskListPayload(tasks,{owner:interaction.user.id,page:Number(listPage[2])}));
+          return;
+        }
         const channel=await resolveChannel();
         const match=/^delivery:(assign|start|report|problem|done|choose|roster):([a-f0-9-]{36})(?::(\d{1,2}))?$/.exec(interaction.customId ?? '');
         if(!match)throw new Error('Unknown control');
@@ -161,9 +156,7 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,no
           await interaction.editReply(notice('Задачу закрито оператором; depot не змінено.'));return;
         }
         const tasks=(await store.list(interaction.user.id)).filter(task=>task.guild===guildId);
-        const lines=tasks.map(task=>`${task.id} | ${task.consignment} · Parcel ${task.parcel} | до ${task.dueDate} | ${states[task.status]} | ${task.assignee?.driver || 'не призначений'} | ${task.publication==='posted'?`https://discord.com/channels/${task.guild}/${task.channel}/${task.messageId}`:'Публікація не підтверджена — перевір канал; повтору не буде'}`);
-        await interaction.editReply({...notice(`Активних задач: ${tasks.length}. Картки зберігаються до завершення.\nЯкщо картка недоступна: /delivery close task_id:<ID зі списку> закриє задачу вручну.`),
-          ...(lines.length?{files:[new AttachmentBuilder(Buffer.from(lines.join('\n'),'utf8'),{name:'delivery-tasks.txt'})]}:{})});
+        await interaction.editReply(taskListPayload(tasks,{owner:interaction.user.id}));
       } catch {await fail(interaction);}
     });
   }

@@ -10,7 +10,7 @@
     "bot": "0.3.15",
     "extension": "unchanged6.3.0.125"
   },
-  "scope": "Exact private find snapshot → owner/admin reason modal → minimal attention task without delivery event, shared board/persistence/dedupe and exact private lookup",
+  "scope": "Exact private find snapshot \u2192 owner/admin reason modal \u2192 minimal attention task without delivery event, shared board/persistence/dedupe and exact private lookup",
   "checks": [
     {
       "phase": "red",
@@ -76,5 +76,31 @@
     "Authorized exact existing LaunchAgent restart: running/fresh Discord ready/no startup errors",
     "No registration needed; no actual task posts, permission changes or live depot lookup"
   ],
-  "next_step": "Owner new /find → select exact parcel if multiple → mark problem → enter reason → verify task card."
+  "next_step": "Owner new /find \u2192 select exact parcel if multiple \u2192 mark problem \u2192 enter reason \u2192 verify task card.",
+  "presentation_followup": {
+    "date": "2026-12-01",
+    "versions": {
+      "root": "1.1.105",
+      "bot": "0.3.16",
+      "extension": "unchanged6.3.0.125"
+    },
+    "checks": [
+      "initial missing-module RED",
+      "345/345 full tests PASS",
+      "lint PASS",
+      "build PASS",
+      "independent8/8 ACCEPT",
+      "38/38 tooling PASS",
+      "66 tasks / 136 docs PASS",
+      "diff check PASS"
+    ],
+    "external_effects": {
+      "existing_cards_updated": 2,
+      "new_posts": 0,
+      "bot": "running; fresh ready; no startup errors"
+    },
+    "untested": [
+      "Actual Discord visual appearance and operator pagination smoke"
+    ]
+  }
 }

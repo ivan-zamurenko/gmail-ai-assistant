@@ -81,7 +81,9 @@ test('list exposes uncertain work without reposting; explicit owner close can re
  const task=(await fixtureData.store.list(owner))[0];
  await fixtureData.board.command({...fixtureData.interaction,options:{getSubcommand:()=> 'list'}});
  assert.equal(fixtureData.sent.length,1);
- assert.equal(fixtureData.replies.at(-1).files.length,1);
+ assert.equal(fixtureData.replies.at(-1).files.length,0);
+ assert.match(fixtureData.replies.at(-1).embeds[0].toJSON().description,/Публікацію не підтверджено/);
+ assert.ok(fixtureData.replies.at(-1).embeds[0].toJSON().footer.text.includes(task.id));
  await fixtureData.board.command({...fixtureData.interaction,options:{getSubcommand:()=> 'close',getString:()=>task.id}});
  assert.equal((await fixtureData.store.list(owner)).length,0);
  assert.equal(fixtureData.sent.length,1);
@@ -100,4 +102,19 @@ test('undelivered find parcel becomes a minimal problem card and shares report-t
  assert.ok(card.components[0].toJSON().components.some(button=>button.label==='Картка посилки'));
  await fixtureData.board.addFromReport(parcel,fixtureData.interaction);assert.equal(fixtureData.sent.length,1);
  await fixtureData.board.addFromFind(source,'3','Знайти в депо',fixtureData.interaction);assert.equal(fixtureData.sent.length,1,'unobserved physical parcel cannot create a task');
+});
+
+test('list navigation is private-owner scoped, paginated and never publishes another card',async context=>{
+ const fixtureData=await fixture(context);
+ for(let index=0;index<6;index++)await fixtureData.board.addFromFind({consNumber:String(123456780+index),scans:[{parcel:'1'}]},'1','Перевірити',fixtureData.interaction);
+ await fixtureData.board.command({...fixtureData.interaction,options:{getSubcommand:()=> 'list'}});
+ const first=fixtureData.replies.at(-1);
+ assert.equal(first.embeds.length,5);
+ const next=first.components[0].toJSON().components[0].custom_id;
+ await fixtureData.board.handle({...fixtureData.interaction,customId:next});
+ assert.equal(fixtureData.replies.at(-1).embeds.length,1);
+ assert.match(fixtureData.replies.at(-1).embeds[0].toJSON().title,/123456785/);
+ await fixtureData.board.handle({...fixtureData.interaction,user:{id:'52345678901234567'},customId:next});
+ assert.match(fixtureData.replies.at(-1).content,/Не вдалося/);
+ assert.equal(fixtureData.sent.length,6,'pagination never reposts cards');
 });

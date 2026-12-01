@@ -1417,3 +1417,5 @@ guild/channel denial, one-use modal and expiry; handler test covers modal dispat
 including missing-target no-ACK. Pure projection rejects unknown physical IDs and excessive/empty/control reasons.
 Board regression confirms reason Markdown escaping/no mentions, no source customer/Notes projection and no
 invented previous driver. RED5/7 initial and4/5 board, then342/342 full PASS; real Discord modal/post smoke remains.
+
+S09-24 presentation follow-up: synthetic presentation tests protect Discord payload budgets with maximum reasons/driver values, complete pagination, empty/shrinking lists, uncertainty recovery IDs and preserved action IDs. Board tests protect owner-bound navigation, fresh listing and no reposts. Initial missing-module RED; full345/345, lint/build PASS; independent8/8 ACCEPT. Actual Discord visual appearance remains owner smoke.

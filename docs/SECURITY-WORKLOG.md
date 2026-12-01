@@ -689,3 +689,5 @@ only, free prose remains unverified; no external AI data transmission.
 
 - 2026-12-01 root — S09-24: owner-approved short manual reason added to minimal task projection; no automatic customer/Notes transfer. Owner/admin/issued-form/expiry checks, Markdown escaping and no mentions protected by synthetic regressions. No live task posts or depot mutations.
 - 2026-12-01 root — S09-24 activation verified after342tests and independent review: existing bot restarted, fresh ready/running. No real task/customer posting, depot request or permission changes; exact selection and full-report privacy retained.
+
+- 2026-12-01 root — S09-24 presentation: owner requested readable task outputs. Owner/admin/guild gates and no-mention payloads retained. Exact bot-owned messages verified by author and task control before PATCH; two active cards updated, no new posts, depot mutations or permission changes. Only counters logged.

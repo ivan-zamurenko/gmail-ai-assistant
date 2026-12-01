@@ -1,3 +1,12 @@
+# S09-24 presentation delivered — 2026-12-01
+
+root/integrator; no active writer. Inline five-task pages, emoji/spacing, named links, footer IDs.
+Root1.1.105/bot0.3.16/ext unchanged125.345full/lint/build PASS; independent8/8 ACCEPT.
+Two existing active cards updated in place. Next owner /delivery list visual smoke.
+Evidence .workflow/evidence/S09-24.json. Scoped commit/push next.
+
+---
+
 # S09-24 problem parcels from /find delivered — 2026-12-01
 
 root/integrator; no active writer. Exact parcel selection + owner/admin reason modal,

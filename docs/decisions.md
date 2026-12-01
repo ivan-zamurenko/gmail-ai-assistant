@@ -590,3 +590,6 @@ SQLite schema and unique active guild+consignment+parcel index are unchanged, de
 Attention card opens a fresh private exact-parcel /find, not delivery report; missing sibling target is refused without ACK.
 All shared assignment/status/reaction/recovery behavior retained. No automatic Pending import, depot mutation,
 customer notification or source Notes extraction. Channel visibility remains explicitly owner-approved.
+
+## 2026-12-01 — Readable delivery tasks
+Owner requested spaced task cards and emoji, plus a readable inline delivery list. Bot-only presentation now uses five task embeds per page, state totals, named message links and recovery IDs in footers. Navigation remains owner/admin/guild scoped. Existing task facts, transitions and persistence are unchanged; two existing active cards updated in place.

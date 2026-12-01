@@ -673,3 +673,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-11-30 root — S09-20 activation: registered current8 guild commands including private admin-only /drivers, exact project LaunchAgent restarted; fresh readiness/errors inspected as booleans. No live Drivers Routes GET, DB import, depot mutation or raw log output.
 
 - 2026-12-01 root — S09-22 read-only main-tab GET path with exact identities, same-origin redirects denied, request/time/result bounds. Raw notes/history/session stay local; minimal parcel findings in assigned transient queue and ephemeral admin response. No new OAuth/rules, no SQLite snapshots or channel posts. Synthetic tests only.
+
+- 2026-12-01 root — S09-22 activation: existing guild command set registered (9), exact bot target verified/restarted. Only readiness booleans inspected, no logs/secrets/PII emitted; no live depot read or task-channel post.

@@ -5,7 +5,8 @@ Bounded read-only main-tab Pending/detail/history, minimal findings/private TXT,
 321full/38tooling tests, lint/build,64tasks/134docs PASS; independent38focused ACCEPT.
 Source Notes constraints unknown: aged CADs stay manual review; new CAD/current OFD separated.
 No task cards/reactions/automatic schedule; real source smoke pending.
-Next command registration/restart and owner extension122 update; evidence S09-22.json.
+Commit67d3761 pushed;9 guild commands registered; bot fresh ready/running after restart.
+Next owner extension122 update and /pending review smoke; evidence S09-22.json.
 
 ---
 

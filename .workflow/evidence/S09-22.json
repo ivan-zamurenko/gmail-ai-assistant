@@ -40,6 +40,8 @@
     "No progress counters/cancel/task cards/automatic daily schedule",
     "No live depot source or end-to-end Discord run performed"
   ],
-  "activation": "Pending command registration and bot restart; owner must install extension122",
-  "next": "Run /pending review from main depot tab after extension122 update; inspect safe source results"
+  "activation": "9 guild commands registered; exact existing LaunchAgent restarted; fresh Discord ready/running/no startup error markers. No live depot command executed.",
+  "next": "Run /pending review from main depot tab after extension122 update; inspect safe source results",
+  "product_commit": "67d3761",
+  "push": "origin/codex"
 }

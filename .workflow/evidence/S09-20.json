@@ -87,5 +87,28 @@
       "Alphanumeric routes and dotted driver codes preserved",
       "Menu count is not treated as roster total"
     ]
+  },
+  "followup_2026_12_01": {
+    "evidence": "Owner sanitized55rows: one empty Driver; current extension124. Dashboard workflow explicitly required.",
+    "scope": "Skip empty Driver only, preserve archive merge, prioritize main Dashboard with no navigation; clearer bot notice.",
+    "versions": {
+      "root": "1.1.102",
+      "extension": "6.3.0.125",
+      "bot": "0.3.13"
+    },
+    "red": "16/18 source/queue tests",
+    "checks": {
+      "lint": "PASS",
+      "full_tests": "337/337 PASS",
+      "build": "PASS",
+      "review": "Independent19/19 ACCEPT",
+      "docs": "65tasks/135docs PASS",
+      "tooling": "38/38 PASS"
+    },
+    "activation": "Exact authorized bot restart fresh ready/running/no startup errors; no registration needed",
+    "untested": [
+      "Owner install/reload extension125 and actual Dashboard /drivers sync"
+    ],
+    "privacy": "No live depot request, driver identities, URLs or permissions changed"
   }
 }

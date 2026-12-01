@@ -567,3 +567,12 @@ Publication intent persisted first; interrupted/uncertain sends never blindly re
 explicit manual close provide recovery. No automatic Pending import, depot mutation, WhatsApp send or
 channel permission changes. Existing named channel found through read-only API check; currently visible
 to @everyone, so the new resolver will refuse publication until private access is configured.
+
+## 2026-12-01 — S09-20 blank driver and Dashboard entry
+Owner supplied sanitized55-row diagnostic: one seven-column row has blank Driver, no other errors.
+A blank driver provides no assignment: skip it after route/shape/duplicate validation, never infer a
+name or clear an archived assignment. Nonempty malformed values, duplicates, all-blank results and
+more than500 total rows still fail closed. Archive merge behavior is unchanged.
+Owner requires Dashboard operation: executor prioritizes woIndex; injected read-only GET follows
+one observed same-origin Drivers Routes link without tab navigation. Manual Routes opening was
+only diagnostic, never a workflow requirement. Work-PC extension125 update is needed.

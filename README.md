@@ -238,3 +238,7 @@ Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chr
 Канал має бути єдиним текстовим каналом із цією назвою, прихованим для `@everyone`;
 боту потрібні View Channel, Send Messages, Read Message History. Права каналу
 автоматично не змінюються. Імпорт із `/pending review` у задачі ще не реалізований.
+
+Drivers sync update6.3.0.125: keep the authenticated **Dashboard** open and run `/drivers sync`.
+The extension reads Drivers Routes through GET without opening that view. Rows with an empty Driver
+are omitted; saved assignments are never cleared by omission. Invalid nonempty rows still stop import.

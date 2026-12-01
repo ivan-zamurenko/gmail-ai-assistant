@@ -30,4 +30,5 @@ test('driver snapshots persist exact dated routes, reject conflicts until confir
   assert.equal((await store.list('2026-11-30')).length, 2);
   await store.sync({ ...snapshot, rows:[{route:'Q01',driver:'DEMO.A'}] });
   assert.equal(await store.lookup({depot:'22',route:'Q01',date:'30/11/2026'}),'DEMO.A');
+  assert.equal(await store.lookup({depot:'22',route:'03',date:'30/11/2026'}),'DEMO_C','omitted route preserves the saved assignment; a blank source cell never deletes it');
 });

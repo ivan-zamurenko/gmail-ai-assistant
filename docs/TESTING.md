@@ -1401,3 +1401,9 @@ Read-only live channel check found one matching channel with everyone visibility
 by resolver until configured private. Real PC/Discord interactions remain owner smoke boundaries.
 
 S09-23 final:337/337 full,38tooling,lint/build PASS. Review regression first failed2/3: duplicate status must be idempotent and terminal done remains possible after200 history entries. Fixed and independent3/3 ACCEPT. Existing command/admission assertions now explicitly include admin-only delivery list/close.
+
+S09-20 follow-up2026-12-01: existing source/queue tests first fail16/18 for one blank Driver and
+Dashboard selection. Protect blank-only omission, duplicate routes including blank-first, nonempty
+invalid driver and all-blank failure; existing archive regression asserts omitted assignment survives.
+Queue regression has both active Routes and Dashboard and refuses navigation. Full337/337 PASS;
+independent19/19 ACCEPT. Real authenticated Dashboard link/GET result remains owner smoke.

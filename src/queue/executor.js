@@ -410,7 +410,7 @@ export async function executeTask(task) {
     if (task.args?.snapshotVersion !== 1) return error('Unsupported driver snapshot request');
     const tabs = await findDepotTabs();
     if (!tabs.length || new Set(tabs.map(tab => new URL(tab.url).origin)).size !== 1) return error('Open depot tabs for one depot only');
-    const tab = tabs.find(tab => new URL(tab.url).pathname.toLowerCase().endsWith('/wodashboardmonitorroutes.p'))
+    const tab = tabs.find(tab => /\/woIndex\.p$/i.test(new URL(tab.url).pathname))
       ?? tabs.find(tab => tab.active) ?? tabs[0];
     try {
       const [read] = await chrome.scripting.executeScript({ target:{tabId:tab.id}, func:depotDriverRoutes, args:[], world:'MAIN' });

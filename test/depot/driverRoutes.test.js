@@ -54,6 +54,17 @@ test('roster uses actual target URL and charset, combines separate seven-column 
   assert.doesNotMatch(JSON.stringify(result),/PRIVATE|synthetic|referrer|target|http/);
   tables=[{rows:[header]},{rows:[dataRow('03','DEMO_A')]}];
   assert.equal((await depotDriverRoutes()).ok,true, 'archive all observed assignments rather than infer completeness from menu');
+  tables.push({rows:[dataRow('104','   ')]});
+  const withBlank = await depotDriverRoutes();
+  assert.equal(withBlank.ok,true,'blank Driver does not reject other valid assignments');
+  assert.deepEqual(withBlank.snapshot.rows,[{route:'03',driver:'DEMO_A'}]);
+  tables.push({rows:[dataRow('104','DEMO_C')]});
+  assert.equal((await depotDriverRoutes()).code,'ROSTER_ROWS','duplicate route still rejected even when first Driver is blank');
+  tables=[{rows:[header]},{rows:[dataRow('03','DEMO_A')]},{rows:[dataRow('104','not a driver code')]}];
+  assert.equal((await depotDriverRoutes()).code,'ROSTER_ROWS','nonempty invalid driver remains an error');
+  tables=[{rows:[header]},{rows:[dataRow('03','')]}];
+  assert.equal((await depotDriverRoutes()).ok,false,'all-blank snapshot cannot imply an archive clear');
+  tables=[{rows:[header]},{rows:[dataRow('03','DEMO_A')]}];
   tables.push({rows:[dataRow('03','DEMO_B')]});
   assert.equal((await depotDriverRoutes()).code,'ROSTER_ROWS');
   links=[];const before=calls.length;

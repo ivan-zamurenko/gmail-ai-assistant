@@ -62,12 +62,17 @@ export async function depotDriverRoutes() {
         : tables.slice(tableIndex + 1).flatMap(table => [...table.rows]);
       const seen = new Set();
       stage = 'ROWS';
-      const assignments = rows.map(row => {
+      if (rows.length > 500) throw new Error('Unavailable');
+      const assignments = rows.flatMap(row => {
         if (row.cells.length !== labels.length) throw new Error('Unavailable');
         const route = text(row.cells[labels.indexOf('Route')]).replace(/^\+\s*/, '');
         const driver = text(row.cells[labels.indexOf('Driver')]);
-        if (!/^[A-Za-z0-9]{1,6}$/.test(route) || !/^[A-Za-z0-9_.-]{1,64}$/.test(driver) || seen.has(route)) throw new Error('Unavailable');
-        seen.add(route); return { route, driver };
+        if (!/^[A-Za-z0-9]{1,6}$/.test(route) || seen.has(route)) throw new Error('Unavailable');
+        seen.add(route);
+        // A blank cell provides no assignment; it never clears a saved driver.
+        if (!driver) return [];
+        if (!/^[A-Za-z0-9_.-]{1,64}$/.test(driver)) throw new Error('Unavailable');
+        return [{ route, driver }];
       });
       stage = 'COUNT';
       // The menu count is not a roster total (confirmed source: 63 rows, menu 51).

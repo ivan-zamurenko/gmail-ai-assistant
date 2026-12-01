@@ -556,7 +556,7 @@ test('parcel: unusable lookups and dates never reach a depot date change (fixed 
 test('driver sync requires versioned request, a single depot origin and projects only validated snapshot', async testContext => {
   const old=globalThis.chrome;testContext.after(()=>{if(old===undefined)delete globalThis.chrome;else globalThis.chrome=old;});
   let injected=0;
-  globalThis.chrome={tabs:{query:async()=>[{id:1,url:'http://demo.interlink.local/home'}],update:async()=>{}},scripting:{executeScript:async()=>{injected++;return [{result:{ok:true,snapshot:{version:1,depot:'22',date:'2026-11-30',rows:[{route:'03',driver:'DEMO_A',customer:'PRIVATE'}]},html:'PRIVATE'}}];}}};
+  globalThis.chrome={tabs:{query:async()=>[{id:1,url:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woDashboardMonitorRoutes.p',active:true},{id:2,url:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woIndex.p'}],update:async()=>{throw new Error('Must not navigate tabs');}},scripting:{executeScript:async request=>{assert.equal(request.target.tabId,2,'Dashboard takes priority over an open Routes view');injected++;return [{result:{ok:true,snapshot:{version:1,depot:'22',date:'2026-11-30',rows:[{route:'03',driver:'DEMO_A',customer:'PRIVATE'}]},html:'PRIVATE'}}];}}};
   assert.equal((await executeTask({schemaVersion:TASK_SCHEMA_VERSION,command:'drivers_sync',args:{}})).status,'error'); assert.equal(injected,0);
   const task={schemaVersion:TASK_SCHEMA_VERSION,command:'drivers_sync',args:{snapshotVersion:1}};
   const result=await executeTask(task);assert.equal(result.status,'done');assert.doesNotMatch(JSON.stringify(result),/PRIVATE|customer|html/);

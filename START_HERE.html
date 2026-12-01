@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-23 implementation verified; channel access pending — 2026-12-01<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-20 blank-driver fix verified — 2026-12-01<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -415,6 +415,10 @@ Discord copy controls: install extension6.3.0.124 from `dist/`, reload it in Chr
 Канал має бути єдиним текстовим каналом із цією назвою, прихованим для `@everyone`;
 боту потрібні View Channel, Send Messages, Read Message History. Права каналу
 автоматично не змінюються. Імпорт із `/pending review` у задачі ще не реалізований.
+
+Drivers sync update6.3.0.125: keep the authenticated **Dashboard** open and run `/drivers sync`.
+The extension reads Drivers Routes through GET without opening that view. Rows with an empty Driver
+are omitted; saved assignments are never cleared by omission. Invalid nonempty rows still stop import.
 </pre></article>
 <article id="doc-2" tabindex="-1" hidden><p class="path"><a href="INSTALL_RU.md">INSTALL_RU.md</a></p><h1>Установка комплекта без потери существующей работы</h1><pre class="markdown"># Установка комплекта без потери существующей работы
 
@@ -2222,7 +2226,20 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 implementation verified; channel access pending — 2026-12-01</h1><pre class="markdown"># S09-23 implementation verified; channel access pending — 2026-12-01
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-20 blank-driver fix verified — 2026-12-01</h1><pre class="markdown"># S09-20 blank-driver fix verified — 2026-12-01
+
+root/integrator; no active product writer. Owner evidence55rows/one blank Driver.
+Skip only blank Driver after shape/route/duplicate validation; preserve omitted archive assignments.
+Dashboard woIndex has tab priority; GET via observed Routes link, no navigation.
+Root1.1.102/ext125/bot0.3.13; RED16/18, full337/337/lint/build PASS; independent19/19 ACCEPT.
+Bot restarted, fresh ready/running/no startup errors. Next owner extension125 reload,
+leave authenticated Dashboard open and run /drivers sync; live outcome unverified.
+S09-23 channel-access approval remains pending; no permission changes.
+Evidence .workflow/evidence/S09-20.json followup_2026_12_01; scoped commit/push next.
+
+---
+
+# S09-23 implementation verified; channel access pending — 2026-12-01
 
 root/integrator; no active product writer. Owner-approved task board implemented.
 Root1.1.101/bot0.3.12/ext unchanged124;337full/38tooling/lint/build PASS.
@@ -3671,6 +3688,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 
 - 2026-12-01 root — S09-23 implemented: SQLite minimal task archive, report add/assignment/exact-report/status/✅, private channel resolver, manual list/close recovery. Test-first missing modules and event retention; full335PASS before added recovery case. Independent review/gates pending; live read-only channel found everyone-visible, no messages or permissions changed.
 - 2026-12-01 root — S09-23 verified/activated:337full/38tooling/lint/build/65tasks/135docs PASS; independent ACCEPT after history-cap regression.10commands registered, bot fresh ready/running. Channel remains everyone-visible; access-change approval pending, no task posts. Next approved channel configuration and owner smoke.
+
+- 2026-12-01 root — S09-20 blank-driver fix: owner55rows/one empty Driver; skip blanks safely, preserve archive, prioritize Dashboard/no navigation. RED16/18;337full/lint/build and independent19/19 PASS. Versions1.1.102/125/0.3.13; bot fresh ready/running. Next work-PC125 reload and /drivers sync from Dashboard.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5331,6 +5350,15 @@ Publication intent persisted first; interrupted/uncertain sends never blindly re
 explicit manual close provide recovery. No automatic Pending import, depot mutation, WhatsApp send or
 channel permission changes. Existing named channel found through read-only API check; currently visible
 to @everyone, so the new resolver will refuse publication until private access is configured.
+
+## 2026-12-01 — S09-20 blank driver and Dashboard entry
+Owner supplied sanitized55-row diagnostic: one seven-column row has blank Driver, no other errors.
+A blank driver provides no assignment: skip it after route/shape/duplicate validation, never infer a
+name or clear an archived assignment. Nonempty malformed values, duplicates, all-blank results and
+more than500 total rows still fail closed. Archive merge behavior is unchanged.
+Owner requires Dashboard operation: executor prioritizes woIndex; injected read-only GET follows
+one observed same-origin Drivers Routes link without tab navigation. Manual Routes opening was
+only diagnostic, never a workflow requirement. Work-PC extension125 update is needed.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7788,6 +7816,12 @@ Read-only live channel check found one matching channel with everyone visibility
 by resolver until configured private. Real PC/Discord interactions remain owner smoke boundaries.
 
 S09-23 final:337/337 full,38tooling,lint/build PASS. Review regression first failed2/3: duplicate status must be idempotent and terminal done remains possible after200 history entries. Fixed and independent3/3 ACCEPT. Existing command/admission assertions now explicitly include admin-only delivery list/close.
+
+S09-20 follow-up2026-12-01: existing source/queue tests first fail16/18 for one blank Driver and
+Dashboard selection. Protect blank-only omission, duplicate routes including blank-first, nonempty
+invalid driver and all-blank failure; existing archive regression asserts omitted assignment survives.
+Queue regression has both active Routes and Dashboard and refuses navigation. Full337/337 PASS;
+independent19/19 ACCEPT. Real authenticated Dashboard link/GET result remains owner smoke.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

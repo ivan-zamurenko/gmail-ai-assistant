@@ -1,3 +1,16 @@
+# S09-20 blank-driver fix verified — 2026-12-01
+
+root/integrator; no active product writer. Owner evidence55rows/one blank Driver.
+Skip only blank Driver after shape/route/duplicate validation; preserve omitted archive assignments.
+Dashboard woIndex has tab priority; GET via observed Routes link, no navigation.
+Root1.1.102/ext125/bot0.3.13; RED16/18, full337/337/lint/build PASS; independent19/19 ACCEPT.
+Bot restarted, fresh ready/running/no startup errors. Next owner extension125 reload,
+leave authenticated Dashboard open and run /drivers sync; live outcome unverified.
+S09-23 channel-access approval remains pending; no permission changes.
+Evidence .workflow/evidence/S09-20.json followup_2026_12_01; scoped commit/push next.
+
+---
+
 # S09-23 implementation verified; channel access pending — 2026-12-01
 
 root/integrator; no active product writer. Owner-approved task board implemented.

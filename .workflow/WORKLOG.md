@@ -342,3 +342,5 @@
 - 2026-12-02 root — S09-22 My Depot repair: owner-confirmed P/PA links only, visible depot identity, per-source completeness/dedupe and safe diagnostics. RED then348full/lint/build; independent48focused ACCEPT. Extension126/root106/bot17; bot restarted/fresh ready,38tooling/66tasks/136docs PASS; next work-PC rollout and live Dashboard review.
 
 - 2026-12-02 root — S09-23 single-message picker: owner-approved pagination/selection edit existing private reply. RED5/6 then348full/lint/build, independent9focused ACCEPT. Root107/bot18; extension unchanged126. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS; next owner fresh picker smoke.
+
+- 2026-12-02 root — S09-23 state cards: colored embeds, no Start while working, Return to work from problem, EmbedLinks preflight. RED then349full/lint/build PASS; independent9 presentation ACCEPT with permission recommendation implemented. Three existing cards updated; bot restarted/fresh ready,38tooling/66tasks/136docs PASS. Root108/bot19/ext unchanged126; next owner visual smoke.

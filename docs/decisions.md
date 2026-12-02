@@ -602,3 +602,6 @@ Owner confirms scope My Depot only and source probes show P/PA links in that row
 
 ## 2026-12-02 — Single-message driver selection
 Owner requests no additional messages when paging driver roster. Owner/unexpired roster and choose interactions deferUpdate and edit the existing private picker. Initial assign still opens one private picker; task card remains separate. Original five-minute cleanup is not extended.
+
+## 2026-12-02 — Task state side stripe
+Owner requests colored task cards and hiding Start while working. Cards now use embeds: waiting yellow, working blue, problem red; done green has no controls but normal closure deletes the card. Start remains for waiting; problem offers Return to work using the existing transition. Problem still only sets local problem status; no reason modal or driver notification added. Resolver requires EmbedLinks before publishing. Three existing active cards updated in place.

@@ -90,5 +90,30 @@
     ],
     "scope": "Update existing private picker, retain original cleanup timer",
     "activation": "Existing bot restarted; fresh ready/no startup errors"
+  },
+  "state_cards": {
+    "date": "2026-12-02",
+    "versions": {
+      "root": "1.1.108",
+      "bot": "0.3.19",
+      "extension": "unchanged126"
+    },
+    "checks": [
+      "RED5/9",
+      "permission RED0/1",
+      "349 full PASS",
+      "lint/build PASS",
+      "independent9 presentation ACCEPT; EmbedLinks recommendation implemented",
+      "38tooling/66tasks/136docs PASS",
+      "diff check PASS"
+    ],
+    "external_effects": {
+      "existing_messages_updated": 3,
+      "new_posts": 0,
+      "bot": "restarted; fresh ready/no startup errors"
+    },
+    "untested": [
+      "Actual Discord visual rendering"
+    ]
   }
 }

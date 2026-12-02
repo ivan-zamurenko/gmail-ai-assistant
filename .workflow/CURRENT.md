@@ -1,3 +1,12 @@
+# S09-23 state-colored cards delivered — 2026-12-02
+
+Root integrator; no active writer. Embed side stripe, state-aware start controls, EmbedLinks gate.
+349full/lint/build PASS; independent9 presentation ACCEPT, permission recommendation implemented.
+Three existing active messages updated; root1.1.108/bot0.3.19/ext unchanged126.
+Next owner visual smoke; evidence .workflow/evidence/S09-23.json.
+
+---
+
 # S09-23 single-message driver picker delivered — 2026-12-02
 
 Root integrator; no active writer. Pagination/selection use existing private picker; owner/expiry gates retained.

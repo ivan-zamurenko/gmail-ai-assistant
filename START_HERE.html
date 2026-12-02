@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-23 single-message driver picker delivered — 2026-12-02<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-23 state-colored cards delivered — 2026-12-02<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2052,7 +2052,16 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 single-message driver picker delivered — 2026-12-02</h1><pre class="markdown"># S09-23 single-message driver picker delivered — 2026-12-02
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 state-colored cards delivered — 2026-12-02</h1><pre class="markdown"># S09-23 state-colored cards delivered — 2026-12-02
+
+Root integrator; no active writer. Embed side stripe, state-aware start controls, EmbedLinks gate.
+349full/lint/build PASS; independent9 presentation ACCEPT, permission recommendation implemented.
+Three existing active messages updated; root1.1.108/bot0.3.19/ext unchanged126.
+Next owner visual smoke; evidence .workflow/evidence/S09-23.json.
+
+---
+
+# S09-23 single-message driver picker delivered — 2026-12-02
 
 Root integrator; no active writer. Pagination/selection use existing private picker; owner/expiry gates retained.
 348full/lint/build and independent9focused PASS. Root1.1.107/bot0.3.18; extension unchanged126.
@@ -3589,6 +3598,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-02 root — S09-22 My Depot repair: owner-confirmed P/PA links only, visible depot identity, per-source completeness/dedupe and safe diagnostics. RED then348full/lint/build; independent48focused ACCEPT. Extension126/root106/bot17; bot restarted/fresh ready,38tooling/66tasks/136docs PASS; next work-PC rollout and live Dashboard review.
 
 - 2026-12-02 root — S09-23 single-message picker: owner-approved pagination/selection edit existing private reply. RED5/6 then348full/lint/build, independent9focused ACCEPT. Root107/bot18; extension unchanged126. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS; next owner fresh picker smoke.
+
+- 2026-12-02 root — S09-23 state cards: colored embeds, no Start while working, Return to work from problem, EmbedLinks preflight. RED then349full/lint/build PASS; independent9 presentation ACCEPT with permission recommendation implemented. Three existing cards updated; bot restarted/fresh ready,38tooling/66tasks/136docs PASS. Root108/bot19/ext unchanged126; next owner visual smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5287,6 +5298,9 @@ Owner confirms scope My Depot only and source probes show P/PA links in that row
 
 ## 2026-12-02 — Single-message driver selection
 Owner requests no additional messages when paging driver roster. Owner/unexpired roster and choose interactions deferUpdate and edit the existing private picker. Initial assign still opens one private picker; task card remains separate. Original five-minute cleanup is not extended.
+
+## 2026-12-02 — Task state side stripe
+Owner requests colored task cards and hiding Start while working. Cards now use embeds: waiting yellow, working blue, problem red; done green has no controls but normal closure deletes the card. Start remains for waiting; problem offers Return to work using the existing transition. Problem still only sets local problem status; no reason modal or driver notification added. Resolver requires EmbedLinks before publishing. Three existing active cards updated in place.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7766,6 +7780,8 @@ S09-24 presentation follow-up: synthetic presentation tests protect Discord payl
 S09-22 My Depot repair: synthetic Dashboard fixture includes five hidden-text depot references, one visible depot, Other Depot and Collections distractors, P/PA same-row sources and overlap. Serialized injected execution verifies both exact GET targets, one scan for duplicates, no writes, and rejection of missing row/ambiguous visible depot. An empty second source stops rather than hiding incomplete work. Executor/view tests restrict diagnostics to allowlisted phase codes. Initial27/31 RED; empty-source27/28 RED;348full/lint/build and independent48focused PASS. Real work-PC innerText and source tables remain live smoke; legitimate empty list handling is deliberately unverified/failclosed.
 
 S09-23 picker follow-up: existing board regression checks update ACK (no new reply) on forward/back pagination and successful selection, foreign operator denial, stale assignment rejection. RED5/6 before change;348full/lint/build and independent9focused PASS. Real Discord rendering remains owner smoke.
+
+S09-23 state-card follow-up: presentation tests cover empty content replacing old text, embed colors, state-aware start controls, reason escaping and retained identities. Board assertions verify existing facts inside embed descriptions. Resolver regression rejects missing EmbedLinks before publication. RED5/9 and permission0/1;349full/lint/build PASS. Discord API accepted three existing card edits; actual client visual smoke remains.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

@@ -26,10 +26,17 @@ export function taskCard(task) {
     history,
     '-# ✅ Закрити задачу · статус у depot не змінюється.',
   ];
-  return {content:blocks.filter(Boolean).join('\n\n'),allowedMentions:{parse:[]},embeds:[],components:[new ActionRowBuilder().addComponents(
-    button(`delivery:assign:${task.id}`,'🚚 Водій'),button(`delivery:start:${task.id}`,'▶️ Взяти в роботу'),
-    button(`delivery:report:${task.id}`,task.kind === 'attention' ? 'Картка посилки' : '📄 Звіт'),
-    button(`delivery:problem:${task.id}`,'⚠️ Проблема'),button(`delivery:done:${task.id}`,'✅ Виконано',ButtonStyle.Success))]};
+  const controls = [button(`delivery:assign:${task.id}`,'🚚 Водій')];
+  if (task.status === 'waiting' || task.status === 'problem') {
+    controls.push(button(`delivery:start:${task.id}`,task.status === 'problem' ? '▶️ Повернути в роботу' : '▶️ Взяти в роботу'));
+  }
+  controls.push(button(`delivery:report:${task.id}`,task.kind === 'attention' ? 'Картка посилки' : '📄 Звіт'),
+    button(`delivery:problem:${task.id}`,'⚠️ Проблема'),button(`delivery:done:${task.id}`,'✅ Виконано',ButtonStyle.Success));
+  const embed = new EmbedBuilder().setColor(state.color)
+    .setDescription(blocks.filter(Boolean).slice(0,-1).join('\n\n'))
+    .setFooter({text:'✅ Закрити задачу · статус у depot не змінюється.'});
+  return {content:'',allowedMentions:{parse:[]},embeds:[embed],
+    components:task.status === 'done' ? [] : [new ActionRowBuilder().addComponents(controls)]};
 }
 const PAGE_SIZE = 5;
 export function taskListPayload(tasks,{owner,page=0}) {

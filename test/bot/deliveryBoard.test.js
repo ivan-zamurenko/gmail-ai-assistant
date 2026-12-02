@@ -27,7 +27,7 @@ test('report adds one persistent minimal card; duplicate and uncertain sends nev
  await fixtureData.board.addFromReport(parcel,fixtureData.interaction);
  assert.equal(fixtureData.sent.length,1);
  assert.equal(JSON.stringify(fixtureData.sent).includes('PRIVATE CUSTOMER'),false);
- assert.match(fixtureData.sent[0].content,/DEMO_OLD/);
+ assert.match(fixtureData.sent[0].embeds[0].toJSON().description,/DEMO_OLD/);
  const other=await fixture(context);other.failSend();
  await other.board.addFromReport(parcel,other.interaction);
  await other.board.addFromReport(parcel,other.interaction);
@@ -105,8 +105,8 @@ test('undelivered find parcel becomes a minimal problem card and shares report-t
  const task=(await fixtureData.store.list(owner))[0];
  assert.equal(task.kind,'attention');assert.equal(task.event,null);assert.equal(task.previousDriver,null);
  const card=fixtureData.sent[0];
- assert.match(card.content,/Проблемна посилка/);assert.doesNotMatch(card.content,/Повторна доставка|Попередній водій|PRIVATE/);
- assert.ok(card.content.includes('\\*\\*адресу\\*\\*'));
+ assert.match(card.embeds[0].toJSON().description,/Проблемна посилка/);assert.doesNotMatch(card.embeds[0].toJSON().description,/Повторна доставка|Попередній водій|PRIVATE/);
+ assert.ok(card.embeds[0].toJSON().description.includes('\\*\\*адресу\\*\\*'));
  assert.deepEqual(card.allowedMentions,{parse:[]});
  assert.ok(card.components[0].toJSON().components.some(button=>button.label==='Картка посилки'));
  await fixtureData.board.addFromReport(parcel,fixtureData.interaction);assert.equal(fixtureData.sent.length,1);

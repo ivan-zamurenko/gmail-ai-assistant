@@ -695,3 +695,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — Portfolio README: only previously generated synthetic demo images added for public presentation; no operational screenshots, customer records or config included. Independent-project and demo-layout labels retained.
 
 - 2026-12-02 root — S09-22 My Depot repair uses owner-provided structural counts/types only. Both same-origin GET lists scoped to My Depot, no depot mutation, hidden-text identity discarded, ambiguity fails closed. Source diagnostics are allowlisted; no raw session URLs/parcel data logged.
+
+- 2026-12-02 root — S09-23 embed cards: require EmbedLinks, retain owner gates/no mentions; no permission mutation. Owner-requested presentation applied to three existing messages verified by bot author and task control; counters only, no new posts or task-state changes.

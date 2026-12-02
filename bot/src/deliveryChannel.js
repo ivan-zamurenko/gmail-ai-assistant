@@ -9,7 +9,7 @@ export async function resolveDeliveryChannel(client,guildId) {
   const channel=matches[0];
   const bot=channel.permissionsFor(guild.members.me ?? await guild.members.fetchMe());
   if(!bot?.has([
-    PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.ReadMessageHistory,
+    PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks,
   ]))throw new Error('Delivery channel bot permissions unavailable');
   return channel;
 }

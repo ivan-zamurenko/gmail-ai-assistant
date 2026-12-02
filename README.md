@@ -33,7 +33,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 ## Also in the toolkit
 
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
-- **Pending review:** spot parcels that have spent multiple days in the depot without being delivered.
+- **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
 - **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day.
 - **Label scanning:** read barcodes from photos in Google Drive and match them to depot records.
 

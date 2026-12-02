@@ -21,6 +21,9 @@ function fakeText(textContent = '') {
 async function runReschedule(mode, {
   status = 'PENDING',
   malformedPendingRow = false,
+  visibleDepotText = 'Depot 22',
+  missingMyDepot = false,
+  emptyAlertResponse = false,
   detailNumber = null,
   detailId = null,
   scans = null,
@@ -68,6 +71,7 @@ async function runReschedule(mode, {
     getAttribute: () => "javascript:chooseItem('7654321', 'PopUp')",
   };
   const documents = {
+    emptyPending: {querySelectorAll:()=>[]},
     pending: {
       querySelectorAll(selector) {
         if (selector === 'thead th, thead td') {
@@ -138,7 +142,12 @@ async function runReschedule(mode, {
   };
   if (busy) globalThis.window.__dpdAssistanceRescheduleLock = true;
   globalThis.document = {
-    body: fakeText('Depot 22'),
+    body: {textContent:'Depot 22 Depot 33 Depot 44 Depot 55 Depot 66',innerText:visibleDepotText},
+    querySelectorAll: selector => selector === 'tr' ? [
+      {cells:[fakeText('Other Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:CL('999', 'P')"}]}]},
+      {cells:[fakeText('My Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:collections()"}]}]},
+      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>['P','PA'].map(type=>({getAttribute:()=>`javascript:CL('123', '${type}')`}))}]}]),
+    ] : [],
     querySelector: () => ({
       getAttribute: () => "javascript:CL('123', 'P')",
     }),
@@ -175,8 +184,13 @@ async function runReschedule(mode, {
       body = 'saved';
     }
     else if (String(url).includes('woConsignmentList.p')) {
+      if (mode === 'pending_review') {
+        const listUrl = new globalThis.URL(url, globalThis.window.location.href);
+        assert.equal(listUrl.searchParams.get('RowNo'),'123');
+        assert.equal(listUrl.searchParams.get('Type'),pendingReads === 0 ? 'Pending' : 'PendingAlert');
+      }
       pendingReads += 1;
-      body = 'pending';
+      body = emptyAlertResponse && pendingReads === 2 ? 'emptyPending' : 'pending';
     } else if (String(url).includes('woConsignmentDetails.p')) {
       currentConsId = new globalThis.URL(url).searchParams.get('ConsId'); body = 'detail';
     }
@@ -729,4 +743,25 @@ test('review crossing Irish midnight never returns a mixed-day success snapshot'
   const outcome=await runReschedule('pending_review',{crossMidnight:true});
   assert.equal(outcome.result.pendingReviewSource,undefined);
   assert.ok(outcome.result.__error);assert.equal(outcome.saveWrites,0);
+});
+
+ test('review reads both My Depot lists once, ignores hidden depot text and deduplicates parcels', async () => {
+  const outcome = await runReschedule('pending_review',{serialized:true});
+  assert.equal(outcome.result.pendingReviewSource.depot,'22');
+  assert.equal(outcome.pendingReads,2);
+  assert.equal(outcome.result.pendingReviewSource.total,1);
+  assert.equal(outcome.scanReads,1);
+  assert.equal(outcome.saveWrites,0);
+  for (const settings of [{visibleDepotText:'Depot 22 Depot 33'},{missingMyDepot:true}]) {
+    const rejected = await runReschedule('pending_review',settings);
+    assert.ok(rejected.result.__error);
+    assert.equal(rejected.pendingReads,0);
+  }
+});
+
+test('review refuses an unverified empty second list rather than reporting a complete result', async () => {
+  const outcome = await runReschedule('pending_review',{emptyAlertResponse:true});
+  assert.equal(outcome.result.__error,'PENDING_REVIEW_LIST');
+  assert.equal(outcome.scanReads,0);
+  assert.equal(outcome.saveWrites,0);
 });

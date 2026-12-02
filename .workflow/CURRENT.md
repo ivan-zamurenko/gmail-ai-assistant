@@ -1,3 +1,13 @@
+# S09-22 My Depot repair delivered — 2026-12-02
+
+Root integrator; no active writer. Confirmed My Depot P/PA only, visible depot identity,
+source completeness/dedupe and allowlisted diagnostics.348full/lint/build; independent48 ACCEPT.
+Versions root1.1.106/bot0.3.17/extension6.3.0.126. No live depot read or mutation.
+Next install dist126 on work PC, refresh Dashboard and /pending review smoke.
+Empty source semantics remain failclosed; see .workflow/evidence/S09-22.json.
+
+---
+
 # Portfolio README delivered — 2026-12-01
 
 Root sole writer; documentation-only owner request. Concise English README, three synthetic demo

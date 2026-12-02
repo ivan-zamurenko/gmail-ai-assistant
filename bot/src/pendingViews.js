@@ -31,7 +31,18 @@ const labels = {attention:'🔴 Важлива',review:'⚠️ Перевіри�
 const safeText = value => String(value ?? '').replace(/[\r\n\t]/g,' ').replace(/([\\`*_~|>])/g,'\\$1').slice(0,100);
 
 export function pendingReviewPayload(result) {
-  if (result?.status !== 'done') return {content:'⚠️ Pending review не виконано. Відкрий головну сторінку депо й перевір оновлення розширення.',allowedMentions:{parse:[]}};
+  if (result?.status !== 'done') {
+    const failures = {
+      PENDING_REVIEW_DEPOT:'Не вдалося однозначно визначити активне депо або почати перевірку на Dashboard.',
+      PENDING_REVIEW_LINK:'Не знайдено обидва посилання Pending → My Depot. Онови Dashboard.',
+      PENDING_REVIEW_LIST:'Не вдалося прочитати списки Pending → My Depot. Перевір активну сесію depot.',
+      PENDING_REVIEW_HISTORY:'Не вдалося завершити перевірку історії посилок.',
+    };
+    const detail = Object.hasOwn(failures,result?.summary ?? '')
+      ? `${failures[result.summary]} Код: ${result.summary}.`
+      : 'Перевір авторизовану вкладку Dashboard та версію розширення.';
+    return {content:`⚠️ Pending review не виконано. ${detail}`,allowedMentions:{parse:[]}};
+  }
   const review = validatePendingReviewSnapshot(result.parcel?.pendingReview);
   const lines = review.rows.map(row => {
     if (!/^\d{9}$/.test(row.consNumber ?? '') || !(row.parcel === null || /^[1-9]\d{0,5}$/.test(row.parcel ?? ''))

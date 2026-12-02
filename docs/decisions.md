@@ -596,3 +596,6 @@ Owner requested spaced task cards and emoji, plus a readable inline delivery lis
 
 ## 2026-12-01 — Portfolio README
 Owner requests a concise English product showcase rather than technical release history: screenshots, brief features, current delivery-task milestone and clearly proposed next work. Reuse synthetic presentation visuals with demo-layout disclosure, link deeper documentation and omit test counts from the public pitch. Documentation only; no runtime release. LinkedIn updates should be episodic, focused on each new milestone.
+
+## 2026-12-02 — Pending review only My Depot
+Owner confirms scope My Depot only and source probes show P/PA links in that row; Collections row has unrelated links. Read both Pending and PendingAlert with exact same numeric RowNo, deduplicate identities, exclude other rows. Active depot uses visible innerText, not body textContent including scripts/hidden content. Multiple visible depot codes still stop; each list must contain verified rows (empty-source semantics unverified). Allowlisted phase diagnostics reach Discord. No changes to reschedule selection.

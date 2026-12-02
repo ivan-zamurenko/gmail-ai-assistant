@@ -338,3 +338,5 @@
 - 2026-12-01 root — S09-24 presentation complete: inline paginated list, spaced emoji cards, unchanged task actions;345/345/lint/build PASS, independent8/8 ACCEPT. Two existing cards updated in place; bot running/fresh ready/no startup errors;38tooling/66tasks/136docs PASS. Next owner /delivery list visual smoke.
 
 - 2026-12-01 root — Portfolio README: owner-approved concise English showcase with three synthetic images, current features and proposed next steps;136docs/66tasks/38tooling and diff check PASS. No runtime change; next scoped codex push.
+
+- 2026-12-02 root — S09-22 My Depot repair: owner-confirmed P/PA links only, visible depot identity, per-source completeness/dedupe and safe diagnostics. RED then348full/lint/build; independent48focused ACCEPT. Extension126/root106/bot17; bot restarted/fresh ready,38tooling/66tasks/136docs PASS; next work-PC rollout and live Dashboard review.

@@ -576,4 +576,11 @@ test('pending review uses one main tab and never exports source history or enter
   const outcome=await executeTask({schemaVersion:TASK_SCHEMA_VERSION,command:'pending_review',args:{reviewVersion:1}});
   assert.equal(outcome.status,'done');assert.equal(outcome.parcel.pendingReview.counts.review,1);
   assert.doesNotMatch(JSON.stringify(outcome),/PRIVATE|notes|scans/);assert.equal(calls,1);
+  for (const diagnostic of ['PENDING_REVIEW_DEPOT','PENDING_REVIEW_LINK','PENDING_REVIEW_LIST','PENDING_REVIEW_HISTORY','PRIVATE']) {
+    globalThis.chrome.scripting.executeScript=async()=>[{result:{__error:diagnostic}}];
+    const failed=await executeTask({schemaVersion:TASK_SCHEMA_VERSION,command:'pending_review',args:{reviewVersion:1}});
+    assert.equal(failed.status,'error');
+    if (diagnostic !== 'PRIVATE') assert.equal(failed.summary,diagnostic);
+    else assert.doesNotMatch(JSON.stringify(failed),/PRIVATE/);
+  }
 });

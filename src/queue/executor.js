@@ -401,6 +401,7 @@ export async function executeTask(task) {
     const tab = tabs.find(tab => /\/woIndex\.p$/i.test(new URL(tab.url).pathname)) ?? tabs.find(tab => tab.active) ?? tabs[0];
     try {
       const [injection] = await chrome.scripting.executeScript({target:{tabId:tab.id},func:depotMain,args:[{mode:'pending_review',dryRun:true}],world:'MAIN'});
+      if (/^PENDING_REVIEW_(DEPOT|LINK|LIST|HISTORY)$/.test(injection?.result?.__error ?? '')) return error(injection.result.__error);
       const review = projectPendingReview(injection?.result?.pendingReviewSource);
       return done('Pending review completed', {parcel:{pendingReview:review}});
     } catch { return error('Pending review unavailable; open the main depot page'); }

@@ -37,3 +37,10 @@ test('inconsistent retained snapshots are rejected without ACK while valid parti
     assert.equal(acknowledged,0);
   }
 });
+
+test('review failures expose only allowlisted diagnostic codes', () => {
+  const known=pendingReviewPayload({status:'error',summary:'PENDING_REVIEW_DEPOT'});
+  assert.match(known.content,/PENDING_REVIEW_DEPOT/);
+  const unknown=pendingReviewPayload({status:'error',summary:'private-source-string'});
+  assert.doesNotMatch(unknown.content,/private-source-string/);
+});

@@ -82,5 +82,30 @@
     "live": "No work-PC/depot request. Updated bot restarted via verified existing LaunchAgent; fresh ready/running/no startup error markers.",
     "commit": "bf476e9",
     "push": "origin/codex"
+  },
+  "my_depot_repair": {
+    "date": "2026-12-02",
+    "versions": {
+      "extension": "6.3.0.126",
+      "root": "1.1.106",
+      "bot": "0.3.17"
+    },
+    "checks": [
+      "27/31 initial RED",
+      "27/28 empty-source RED",
+      "348 full PASS",
+      "lint PASS",
+      "build PASS",
+      "independent48 focused ACCEPT",
+      "38 tooling PASS",
+      "66 tasks / 136 docs PASS",
+      "diff check PASS"
+    ],
+    "untested": [
+      "Real Dashboard visible depot identity and P/PA response tables",
+      "Confirmed legitimate empty source semantics; currently failclosed"
+    ],
+    "scope": "Only My Depot P and PA; visible depot; per-source completeness; safe diagnostics",
+    "activation": "Exact existing bot restarted; fresh ready; no startup errors. Work-PC extension rollout pending."
   }
 }

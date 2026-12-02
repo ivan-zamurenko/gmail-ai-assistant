@@ -17,6 +17,7 @@
 export async function depotMain({ dryRun = true, mode = 'cad', date = '', targets = [], calendar } = {}) {
 
   const reviewDeadline = Date.now() + 4 * 60_000;
+  let reviewStage = 'DEPOT';
 
   function safeFailure(error, fallback = 'Depot operation failed') {
     const known = new Set([
@@ -268,6 +269,28 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     return `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p` +
       `?session=${encodeURIComponent(session)}&UID=${encodeURIComponent(uid)}` +
       `&RowNo=${encodeURIComponent(triggerMatch[1])}&Type=${encodeURIComponent(typeName)}&DashName=Customer`;
+  }
+
+  // Dashboard has separate My Depot / Other Depot rows and a second Collections table.
+  // Read only the two confirmed Pending links from the My Depot delivery row.
+  function getMyDepotPendingUrls() {
+    const candidates = [...document.querySelectorAll('tr')].filter(row =>
+      /^\+?\s*My Depot$/i.test(row.cells[0]?.textContent.trim() ?? '')
+    ).map(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].map(link =>
+      (link.getAttribute('href') ?? '').match(/CL\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/)
+    ).filter(match => match && ['P','PA'].includes(match[2]))).filter(links => links.length);
+    if (candidates.length !== 1) throw new Error('My Depot Pending links unavailable');
+    const links = candidates[0];
+    if (links.length !== 2 || new Set(links.map(match => match[2])).size !== 2
+        || links.some(match => !/^\d+$/.test(match[1]))
+        || new Set(links.map(match => match[1])).size !== 1) throw new Error('My Depot Pending links ambiguous');
+    const {session,uid} = getSessionParams();
+    if (!session || !uid) throw new Error('Depot session unavailable');
+    return ['P','PA'].map(type => {
+      const match = links.find(link => link[2] === type);
+      const parameters = new URLSearchParams({session,UID:uid,RowNo:match[1],Type:CONS_LIST_TYPE[type],DashName:'Customer'});
+      return `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`;
+    });
   }
 
   // The Route column has moved between depot releases, so trust the header over a fixed index.
@@ -543,9 +566,18 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       const currentReviewDay = () => new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin'}).format(new Date());
       const startedDay = currentReviewDay();
       if (window.__dpdAssistanceRescheduleLock) throw new Error('Another reschedule is already running in this tab');
-      const depots = [...new Set([...(document.body?.textContent ?? '').matchAll(/\bDepot\s+(\d{1,4})\b/g)].map(match => match[1]))];
+      const depots = [...new Set([...(document.body?.innerText ?? '').matchAll(/\bDepot\s+(\d{1,4})\b/g)].map(match => match[1]))];
       if (depots.length !== 1) throw new Error('Review depot identity unavailable');
-      const pendingRows = await fetchPendingList();
+      reviewStage = 'LINK';
+      const pendingUrls = getMyDepotPendingUrls();
+      reviewStage = 'LIST';
+      const pendingRows = [];
+      for (const pendingUrl of pendingUrls) {
+        const sourceRows = parseRows(await fetchDoc(pendingUrl));
+        // A blank/login response is not evidence that this part of Pending is empty.
+        if (!sourceRows.length) throw new Error('Pending source completeness unverified');
+        pendingRows.push(...sourceRows);
+      }
       if (!pendingRows.length || pendingRows.length > 5000) throw new Error('Pending list unavailable or empty; completeness unverified');
       if (pendingRows.some(row => !/^\d{9}$/.test(row.consNumber) || !/^\d+$/.test(row.consId))) throw new Error('Invalid pending identity');
       const targetsById = new Map();
@@ -554,6 +586,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
         if (previous && previous.consNumber !== row.consNumber) throw new Error('Conflicting pending identity');
         targetsById.set(row.consId,row);
       }
+      reviewStage = 'HISTORY';
       const reviewRows = [];
       let scanCount = 0;
       for (const target of targetsById.values()) {
@@ -628,6 +661,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     return result;
 
   } catch (caughtError) {
+    if (mode === 'pending_review') return {__error:`PENDING_REVIEW_${reviewStage}`};
     console.error('[DPD reschedule] FATAL |', safeFailure(caughtError));
     return { __error: safeFailure(caughtError) };
   } finally {

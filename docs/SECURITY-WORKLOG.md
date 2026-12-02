@@ -693,3 +693,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-24 presentation: owner requested readable task outputs. Owner/admin/guild gates and no-mention payloads retained. Exact bot-owned messages verified by author and task control before PATCH; two active cards updated, no new posts, depot mutations or permission changes. Only counters logged.
 
 - 2026-12-01 root — Portfolio README: only previously generated synthetic demo images added for public presentation; no operational screenshots, customer records or config included. Independent-project and demo-layout labels retained.
+
+- 2026-12-02 root — S09-22 My Depot repair uses owner-provided structural counts/types only. Both same-origin GET lists scoped to My Depot, no depot mutation, hidden-text identity discarded, ambiguity fails closed. Source diagnostics are allowlisted; no raw session URLs/parcel data logged.

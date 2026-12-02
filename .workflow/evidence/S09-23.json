@@ -57,7 +57,7 @@
     "Live button/select/reaction behavior and actual persistent-card posting",
     "No actual depot/customer data used in regressions or smoke"
   ],
-  "next_step": "Owner /report → Add task → assign driver → complete via button or reaction smoke.",
+  "next_step": "Owner /report \u2192 Add task \u2192 assign driver \u2192 complete via button or reaction smoke.",
   "visible_board_followup": {
     "decision": "Owner explicitly approves everyone visibility; no permission mutation",
     "versions": {
@@ -69,5 +69,26 @@
     "checks": "337/337 tests, lint/build/diff PASS;65tasks/135docs and38tooling PASS",
     "activation": "Exact authorized bot restart; fresh ready/running/no startup error indicators",
     "boundary": "Only visibility prerequisite removed; unique channel and bot permissions, owner/admin/message guards retained; no task posts"
+  },
+  "single_message_picker": {
+    "date": "2026-12-02",
+    "versions": {
+      "root": "1.1.107",
+      "bot": "0.3.18",
+      "extension": "unchanged126"
+    },
+    "checks": [
+      "RED5/6",
+      "348 full PASS",
+      "lint/build PASS",
+      "independent9 ACCEPT",
+      "38 tooling /66tasks/136docs PASS",
+      "diff check PASS"
+    ],
+    "untested": [
+      "Live Discord pagination and selection"
+    ],
+    "scope": "Update existing private picker, retain original cleanup timer",
+    "activation": "Existing bot restarted; fresh ready/no startup errors"
   }
 }

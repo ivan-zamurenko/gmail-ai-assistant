@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-22 My Depot repair delivered — 2026-12-02<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-23 single-message driver picker delivered — 2026-12-02<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2052,7 +2052,15 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-22 My Depot repair delivered — 2026-12-02</h1><pre class="markdown"># S09-22 My Depot repair delivered — 2026-12-02
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 single-message driver picker delivered — 2026-12-02</h1><pre class="markdown"># S09-23 single-message driver picker delivered — 2026-12-02
+
+Root integrator; no active writer. Pagination/selection use existing private picker; owner/expiry gates retained.
+348full/lint/build and independent9focused PASS. Root1.1.107/bot0.3.18; extension unchanged126.
+Next owner fresh Driver → Next/Back → selection smoke. Evidence .workflow/evidence/S09-23.json.
+
+---
+
+# S09-22 My Depot repair delivered — 2026-12-02
 
 Root integrator; no active writer. Confirmed My Depot P/PA only, visible depot identity,
 source completeness/dedupe and allowlisted diagnostics.348full/lint/build; independent48 ACCEPT.
@@ -3579,6 +3587,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-01 root — Portfolio README: owner-approved concise English showcase with three synthetic images, current features and proposed next steps;136docs/66tasks/38tooling and diff check PASS. No runtime change; next scoped codex push.
 
 - 2026-12-02 root — S09-22 My Depot repair: owner-confirmed P/PA links only, visible depot identity, per-source completeness/dedupe and safe diagnostics. RED then348full/lint/build; independent48focused ACCEPT. Extension126/root106/bot17; bot restarted/fresh ready,38tooling/66tasks/136docs PASS; next work-PC rollout and live Dashboard review.
+
+- 2026-12-02 root — S09-23 single-message picker: owner-approved pagination/selection edit existing private reply. RED5/6 then348full/lint/build, independent9focused ACCEPT. Root107/bot18; extension unchanged126. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS; next owner fresh picker smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5274,6 +5284,9 @@ Owner requests a concise English product showcase rather than technical release 
 
 ## 2026-12-02 — Pending review only My Depot
 Owner confirms scope My Depot only and source probes show P/PA links in that row; Collections row has unrelated links. Read both Pending and PendingAlert with exact same numeric RowNo, deduplicate identities, exclude other rows. Active depot uses visible innerText, not body textContent including scripts/hidden content. Multiple visible depot codes still stop; each list must contain verified rows (empty-source semantics unverified). Allowlisted phase diagnostics reach Discord. No changes to reschedule selection.
+
+## 2026-12-02 — Single-message driver selection
+Owner requests no additional messages when paging driver roster. Owner/unexpired roster and choose interactions deferUpdate and edit the existing private picker. Initial assign still opens one private picker; task card remains separate. Original five-minute cleanup is not extended.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7751,6 +7764,8 @@ invented previous driver. RED5/7 initial and4/5 board, then342/342 full PASS; re
 S09-24 presentation follow-up: synthetic presentation tests protect Discord payload budgets with maximum reasons/driver values, complete pagination, empty/shrinking lists, uncertainty recovery IDs and preserved action IDs. Board tests protect owner-bound navigation, fresh listing and no reposts. Initial missing-module RED; full345/345, lint/build PASS; independent8/8 ACCEPT. Actual Discord visual appearance remains owner smoke.
 
 S09-22 My Depot repair: synthetic Dashboard fixture includes five hidden-text depot references, one visible depot, Other Depot and Collections distractors, P/PA same-row sources and overlap. Serialized injected execution verifies both exact GET targets, one scan for duplicates, no writes, and rejection of missing row/ambiguous visible depot. An empty second source stops rather than hiding incomplete work. Executor/view tests restrict diagnostics to allowlisted phase codes. Initial27/31 RED; empty-source27/28 RED;348full/lint/build and independent48focused PASS. Real work-PC innerText and source tables remain live smoke; legitimate empty list handling is deliberately unverified/failclosed.
+
+S09-23 picker follow-up: existing board regression checks update ACK (no new reply) on forward/back pagination and successful selection, foreign operator denial, stale assignment rejection. RED5/6 before change;348full/lint/build and independent9focused PASS. Real Discord rendering remains owner smoke.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

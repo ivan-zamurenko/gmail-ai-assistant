@@ -81,7 +81,13 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,no
   }
   async function handle(interaction,onReport) {
     if(!authorized(interaction))return deny(interaction);
-    await interaction.deferReply({flags:MessageFlags.Ephemeral});
+    const pickerControl = /^delivery:(?:roster|choose):([a-f0-9-]{36})(?::\d{1,2})?$/.exec(interaction.customId ?? '');
+    if (pickerControl) {
+      const picker = pickers.get(pickerControl[1]);
+      // Reject foreign/expired controls privately without editing someone else's picker.
+      if (!picker || picker.owner !== interaction.user.id || now().getTime() >= picker.expires) return deny(interaction);
+      await interaction.deferUpdate();
+    } else await interaction.deferReply({flags:MessageFlags.Ephemeral});
     const reportTask = await serial(async()=>{
       try {
         for(const [id,picker] of pickers)if(now().getTime()>=picker.expires)pickers.delete(id);

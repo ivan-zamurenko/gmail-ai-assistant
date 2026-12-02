@@ -18,7 +18,7 @@ async function fixture(context) {
    resolveChannel:async()=>{if(publicChannel)throw new Error('private required');return channel;},now:()=>new Date('2026-12-01T10:00:00Z')};
  const board=createDeliveryBoard(boardOptions);
  const interaction={user:{id:owner},guildId:guild,channelId,memberPermissions:{has:()=>true},message,
-   reply:async payload=>replies.push(payload),deferReply:async()=>{},editReply:async payload=>replies.push(payload)};
+   reply:async payload=>replies.push(payload),deferReply:async()=>{},deferUpdate:async()=>{},editReply:async payload=>replies.push(payload)};
  return {board,restart:()=>createDeliveryBoard({...boardOptions,store:createDeliveryTasks({path:join(directory,'tasks.sqlite')})}),store,sent,replies,roster,interaction,message,get deleted(){return deleted;},setPublic:()=>{publicChannel=true;},failSend:()=>{failedSend=true;}};
 }
 test('report adds one persistent minimal card; duplicate and uncertain sends never replay',async context=>{
@@ -48,13 +48,22 @@ test('card controls bind owner/admin/exact message; roster paginates and rejects
  const picker=fixtureData.replies.at(-1);
  assert.equal(picker.components[0].toJSON().components[0].options.length,25);
  const next=picker.components[1].toJSON().components.at(-1).custom_id;
- await fixtureData.board.handle({...click,customId:next});
+ const acknowledgements=[];
+ const pickerClick={...click,deferReply:async()=>acknowledgements.push('new'),deferUpdate:async()=>acknowledgements.push('update')};
+ await fixtureData.board.handle({...pickerClick,customId:next});
+ assert.deepEqual(acknowledgements,['update']);
  const page=fixtureData.replies.at(-1);assert.equal(page.components[0].toJSON().components[0].options.length,2);
  const select=page.components[0].toJSON().components[0];
+ await fixtureData.board.handle({...pickerClick,customId:page.components[1].toJSON().components[0].custom_id});
+ assert.equal(fixtureData.replies.at(-1).components[0].toJSON().components[0].options.length,25);
+ await fixtureData.board.handle({...pickerClick,customId:next,user:{id:'52345678901234567'}});
+ assert.deepEqual(acknowledgements,['update','update']);
+
  fixtureData.roster[25].driver='CHANGED';
  await fixtureData.board.handle({...click,customId:select.custom_id,values:['25']});
  assert.equal((await fixtureData.store.get(task.id)).assignee,null);
- await fixtureData.board.handle({...click,customId:select.custom_id,values:['26']});
+ await fixtureData.board.handle({...pickerClick,customId:select.custom_id,values:['26']});
+ assert.deepEqual(acknowledgements,['update','update','update']);
  assert.equal((await fixtureData.store.get(task.id)).assignee.driver,'DEMO_26');
  assert.equal((await fixtureData.store.get(task.id)).previousDriver,'DEMO_OLD');
 });

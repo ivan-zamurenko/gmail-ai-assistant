@@ -1,3 +1,11 @@
+# S09-23 single-message driver picker delivered — 2026-12-02
+
+Root integrator; no active writer. Pagination/selection use existing private picker; owner/expiry gates retained.
+348full/lint/build and independent9focused PASS. Root1.1.107/bot0.3.18; extension unchanged126.
+Next owner fresh Driver → Next/Back → selection smoke. Evidence .workflow/evidence/S09-23.json.
+
+---
+
 # S09-22 My Depot repair delivered — 2026-12-02
 
 Root integrator; no active writer. Confirmed My Depot P/PA only, visible depot identity,

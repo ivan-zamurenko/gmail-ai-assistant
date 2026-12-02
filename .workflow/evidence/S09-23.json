@@ -115,5 +115,30 @@
     "untested": [
       "Actual Discord visual rendering"
     ]
+  },
+  "deliveries_handoff": {
+    "date": "2026-12-02",
+    "versions": {
+      "root": "1.1.109",
+      "bot": "0.3.20",
+      "extension": "unchanged126"
+    },
+    "scope": "Durable neutral deliveries entry; owner/admin private exact report/find; cleanup and uncertain no-replay",
+    "checks": [
+      "354 full PASS",
+      "lint PASS",
+      "build PASS",
+      "independent routing/PDF reviews ACCEPT",
+      "synthetic PDF one/multiple-page visual inspection",
+      "38 tooling /66tasks/136docs PASS",
+      "diff check PASS"
+    ],
+    "external_effects": [
+      "Read-only live deliveries channel/permissions confirmed",
+      "Existing bot restarted; fresh ready/no startup errors"
+    ],
+    "untested": [
+      "Live Discord report handoff and private format click"
+    ]
   }
 }

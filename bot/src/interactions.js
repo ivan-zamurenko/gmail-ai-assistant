@@ -20,7 +20,7 @@ import { createMailViews } from './mailViews.js';
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null,
+  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null,
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -64,11 +64,14 @@ export function createInteractionHandler({
       return;
     }
 
+    if (deliveryControl && interaction.customId.startsWith('delivery:open:')) {
+      if (!deliveryReports) {await interaction.reply({content:'Перегляд недоступний.',flags:MessageFlags.Ephemeral});return;}
+      await deliveryReports.handle(interaction,openTaskReport);return;
+    }
     if (deliveryControl || interaction.commandName === 'delivery') {
       if (!deliveryBoard) { await interaction.reply({ content: 'Delivery board unavailable.', flags: MessageFlags.Ephemeral }); return; }
-      if (deliveryControl) await deliveryBoard.handle(interaction, (task, response) => task.kind === 'attention'
-        ? handleFind(response, task.consignment, { deferred:true, parcelNumber:task.parcel })
-        : handleReport(response, { conId: task.consignment, selection: task.event, ...(task.eircode ? { eircode: task.eircode } : {}) }, undefined, true));
+      if (deliveryControl) await deliveryBoard.handle(interaction, (task,response) => deliveryReports
+        ? deliveryReports.open(task,response) : response.editReply('Перехід до deliveries недоступний.'));
       else await deliveryBoard.command(interaction);
       return;
     }
@@ -298,6 +301,12 @@ export function createInteractionHandler({
       ? await reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }) : resultMessage(result));
     if (report?.state !== 'choose') await acknowledge(interaction, result);
     return report?.state === 'ready';
+  }
+
+  async function openTaskReport(task,response) {
+    return task.kind === 'attention'
+      ? handleFind(response,task.consignment,{deferred:true,parcelNumber:task.parcel})
+      : handleReport(response,{conId:task.consignment,selection:task.event,...(task.eircode ? {eircode:task.eircode} : {})},undefined,true);
   }
 
   async function handleReport(interaction, args, sourceId, deferred = false) {

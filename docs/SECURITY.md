@@ -150,3 +150,6 @@ The modal labels it as visible in the task channel. Whitespace is normalized, co
 on cards and mentions disabled. Source customer fields/Notes are not projected. Modal submit rechecks current
 Administrator plus owner/guild/channel, known parcel, issued form and fixed14min session expiry; submissions are
 single-use. Exact private task lookup never falls back to another physical parcel or acknowledges a failed display.
+
+## Task reports in deliveries
+The board sends only a private jump link. The deliveries channel receives a neutral persistent button with no parcel/customer fields; only the task owner with current Administrator permission may open the exact report or physical-parcel lookup, always ephemeral. References survive bot restart and are removed best-effort on task close. Missing/ambiguous channels or insufficient bot permissions stop the handoff; permissions are never altered automatically. An uncertain publication requires manual inspection rather than automatic resend.

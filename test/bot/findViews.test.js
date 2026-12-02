@@ -82,6 +82,7 @@ test('handler admits problem modal and task-card lookup selects only the saved p
  const handler=createInteractionHandler({cfg:{guildId:'guild'},buildParcelEmbed,
   enqueueAndWait:async request=>{enqueued++;assert.equal(request.command,'find');return {id:'result',parcel:source};},
   acknowledgeResult:async()=>{acknowledged++;},
+  deliveryReports:{handle:async(interaction,lookup)=>lookup(task,interaction)},
   deliveryBoard:{addFromFind:async(_snapshot,parcelNumber,reason)=>{added++;assert.equal(parcelNumber,'1');assert.equal(reason,'Знайти в депо');},handle:async(interaction,lookup)=>lookup(task,interaction)}});
  const actor={user:{id:'owner'},guildId:'guild',channelId:'channel',memberPermissions:{has:()=>true},
   isChatInputCommand:()=>true,isButton:()=>false,commandName:'find',options:{getString:()=> '123456789'},
@@ -93,11 +94,11 @@ test('handler admits problem modal and task-card lookup selects only the saved p
  await handler({...click,customId:buttons(payload).find(button=>button.label.includes('проблемною')).custom_id});
  await handler({...click,isButton:()=>false,isModalSubmit:()=>true,customId:modal.custom_id,fields:{getTextInputValue:()=> 'Знайти в депо'}});
  assert.equal(added,1);assert.equal(enqueued,1);
- await handler({...click,customId:'delivery:report:demo'});
+ await handler({...click,customId:'delivery:open:demo'});
  assert.equal(enqueued,2);assert.match(payload.embeds[0].toJSON().title,/Parcel 2/);
  source.scans=source.scans.filter(scan=>scan.parcel==='1');
  const beforeAck=acknowledged;
- await handler({...click,customId:'delivery:report:demo'});
+ await handler({...click,customId:'delivery:open:demo'});
  assert.equal(acknowledged,beforeAck,'missing saved parcel is not delivered/ACKed as sibling');
  assert.equal(typeof payload,'string');assert.match(payload,/result/);
 });

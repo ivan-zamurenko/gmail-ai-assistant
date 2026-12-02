@@ -1,3 +1,13 @@
+# S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02
+
+Root integrator; no active writer. Neutral reusable deliveries entry, private exact report/find, durable
+pending/posted metadata and close cleanup. PDF red accents, requested labels and centered author link.
+354full/lint/build; independent routing10 + PDF ACCEPT; synthetic previews inspected.
+Root1.1.109/bot0.3.20/ext unchanged126. Live channel/permissions verified read-only.
+Next owner Task Report → deliveries Open → private PDF smoke. Evidence S09-23/S09-19.
+
+---
+
 # S09-23 state-colored cards delivered — 2026-12-02
 
 Root integrator; no active writer. Embed side stripe, state-aware start controls, EmbedLinks gate.

@@ -10,16 +10,16 @@ const parcel={report:{state:'ready',consNumber:'123456789',event:{parcel:'1',typ
 async function fixture(context) {
  const directory=await mkdtemp(join(tmpdir(),'dpd-board-'));context.after(()=>rm(directory,{recursive:true,force:true}));
  const store=createDeliveryTasks({path:join(directory,'tasks.sqlite')});
- const sent=[],replies=[];let deleted=0,publicChannel=false,failedSend=false;
+ const sent=[],replies=[];let deleted=0,closed=0,publicChannel=false,failedSend=false;
  const message={id:messageId,delete:async()=>{deleted++;},edit:async payload=>sent.push(payload)};
  const channel={id:channelId,guildId:guild,type:0,send:async payload=>{sent.push(payload);if(failedSend)throw new Error('PRIVATE');return message;},messages:{fetch:async()=>message}};
  const roster=Array.from({length:27},(_,index)=>({depot:'22',route:String(100+index),driver:`DEMO_${index}`,date:'2026-12-01'}));
- const boardOptions={store,guildId:guild,driverStore:{lookup:async()=> 'DEMO_OLD',list:async()=>roster},
+ const boardOptions={store,guildId:guild,onClosed:async()=>{closed++;},driverStore:{lookup:async()=> 'DEMO_OLD',list:async()=>roster},
    resolveChannel:async()=>{if(publicChannel)throw new Error('private required');return channel;},now:()=>new Date('2026-12-01T10:00:00Z')};
  const board=createDeliveryBoard(boardOptions);
  const interaction={user:{id:owner},guildId:guild,channelId,memberPermissions:{has:()=>true},message,
    reply:async payload=>replies.push(payload),deferReply:async()=>{},deferUpdate:async()=>{},editReply:async payload=>replies.push(payload)};
- return {board,restart:()=>createDeliveryBoard({...boardOptions,store:createDeliveryTasks({path:join(directory,'tasks.sqlite')})}),store,sent,replies,roster,interaction,message,get deleted(){return deleted;},setPublic:()=>{publicChannel=true;},failSend:()=>{failedSend=true;}};
+ return {board,restart:()=>createDeliveryBoard({...boardOptions,store:createDeliveryTasks({path:join(directory,'tasks.sqlite')})}),store,sent,replies,roster,interaction,message,get closed(){return closed;},get deleted(){return deleted;},setPublic:()=>{publicChannel=true;},failSend:()=>{failedSend=true;}};
 }
 test('report adds one persistent minimal card; duplicate and uncertain sends never replay',async context=>{
  const fixtureData=await fixture(context);
@@ -126,4 +126,13 @@ test('list navigation is private-owner scoped, paginated and never publishes ano
  await fixtureData.board.handle({...fixtureData.interaction,user:{id:'52345678901234567'},customId:next});
  assert.match(fixtureData.replies.at(-1).content,/Не вдалося/);
  assert.equal(fixtureData.sent.length,6,'pagination never reposts cards');
+});
+
+test('closed-task report cleanup runs even if the task card cannot be deleted',async context=>{
+ const fixtureData=await fixture(context);await fixtureData.board.addFromReport(parcel,fixtureData.interaction);
+ const task=(await fixtureData.store.list(owner))[0];
+ fixtureData.message.delete=async()=>{throw new Error('Deletion unavailable');};
+ await fixtureData.board.handle({...fixtureData.interaction,customId:`delivery:done:${task.id}`});
+ assert.equal((await fixtureData.store.get(task.id)).status,'done');
+ assert.equal(fixtureData.closed,1);
 });

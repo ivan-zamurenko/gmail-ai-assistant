@@ -8,7 +8,7 @@ import { problemTaskFromFind } from './problemParcel.js';
 import { assignmentDay } from '../../shared/driverAssignments.js';
 const button = (id,label,style=ButtonStyle.Secondary) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
 const notice = content => ({content,allowedMentions:{parse:[]},components:[]});
-export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,now=()=>new Date()}) {
+export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,onClosed=async()=>{},now=()=>new Date()}) {
   const pickers = new Map();
   let pending = Promise.resolve();
   const serial = operation => {const result=pending.then(operation);pending=result.catch(()=>{});return result;};
@@ -23,6 +23,8 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,no
     } catch (error) {
       if (error?.code === 10008 && task.status === 'done') return;
       throw new Error('Task saved; card refresh failed');
+    } finally {
+      if (task.status === 'done') await onClosed(task).catch(()=>{});
     }
   }
   function pickerPayload(task,pickerId,page) {

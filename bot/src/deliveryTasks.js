@@ -88,6 +88,13 @@ export function createDeliveryTasks({ path, now = () => new Date() }) {
       } else if (action === 'uncertain') {
         if (task.publication !== 'pending') throw unavailable();
         task.publication = 'uncertain';
+      } else if (action === 'report-link-start') {
+        if (!snowflake(details.channel) || task.reportLink?.status === 'pending'
+            || (task.reportLink && (task.reportLink.status !== 'posted' || task.reportLink.messageId !== details.previousMessageId))) throw unavailable();
+        task.reportLink = {status:'pending',channel:details.channel};
+      } else if (action === 'report-link-posted') {
+        if (task.reportLink?.status !== 'pending' || task.reportLink.channel !== details.channel || !snowflake(details.messageId)) throw unavailable();
+        task.reportLink = {status:'posted',channel:details.channel,messageId:details.messageId};
       } else throw unavailable();
       task.history.push({action,at:now().toISOString(),...(action === 'assign' ? {assignee:task.assignee} : {})});
       if (task.history.length > 200 && action !== 'done') throw new Error('Task history limit reached; review manually');

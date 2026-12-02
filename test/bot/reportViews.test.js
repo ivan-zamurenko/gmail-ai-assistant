@@ -78,15 +78,18 @@ test('add-task uses the selected private report snapshot and preserves destinati
 });
 
 test('delivery controls route through admission and task report reuses exact event and destination without mutation', async () => {
-  const requests=[];let handled=0,listed=0;
+  const requests=[];let handled=0,listed=0,routed=0;
   const task={consignment:'123456789',event:{parcel:'1',type:'Delivered',date:'29/11/2026',time:'10:42'},eircode:'D02AF30'};
   const handler=createInteractionHandler({cfg:{guildId:'guild'},enqueueAndWait:async request=>{requests.push(request);return {parcel:parcel()};},
+    deliveryReports:{open:async()=>{routed++;},handle:async(interaction,show)=>show(task,interaction)},
     deliveryBoard:{addFromReport:async()=>{},command:async()=>{listed++;},handle:async(interaction,openReport)=>{handled++;if(interaction.customId==='delivery:report:demo')await openReport(task,interaction);}}});
   const base={...actor,isChatInputCommand:()=>false,isButton:()=>false,isStringSelectMenu:()=>true,
     customId:'delivery:choose:demo',editReply:async()=>{},reply:async()=>{}};
   await handler(base);assert.equal(handled,1);
   await handler({...base,memberPermissions:{has:()=>false}});assert.equal(handled,1);
   await handler({...base,isStringSelectMenu:()=>false,isButton:()=>true,customId:'delivery:report:demo'});
+  assert.equal(requests.length,0);assert.equal(routed,1);
+  await handler({...base,isStringSelectMenu:()=>false,isButton:()=>true,customId:'delivery:open:demo'});
   assert.equal(requests.length,1);
   assert.deepEqual(requests[0].args,{conId:task.consignment,selection:task.event,eircode:task.eircode});
   assert.equal(requests[0].command,'report');

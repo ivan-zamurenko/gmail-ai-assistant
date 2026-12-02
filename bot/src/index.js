@@ -1,6 +1,7 @@
 import { createDeliveryTasks } from './deliveryTasks.js';
 import { createDeliveryBoard } from './deliveryBoard.js';
-import { resolveDeliveryChannel } from './deliveryChannel.js';
+import { createDeliveryReports } from './deliveryReports.js';
+import { resolveDeliveryChannel, resolveReportsChannel } from './deliveryChannel.js';
 import { fileURLToPath } from 'node:url';
 import { createDriverAssignments } from './driverAssignments.js';
 import { createResponseLifecycle } from './responseLifecycle.js';
@@ -42,13 +43,14 @@ client.once(Events.ClientReady, () => {
 
 const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${config.guildId}.sqlite`, import.meta.url)) });
 const deliveryStore = createDeliveryTasks({ path:fileURLToPath(new globalThis.URL(`../data/delivery-${config.guildId}.sqlite`, import.meta.url)) });
+const deliveryReports = createDeliveryReports({store:deliveryStore,guildId:config.guildId,resolveChannel:()=>resolveReportsChannel(client,config.guildId)});
 const deliveryBoard = createDeliveryBoard({ store:deliveryStore, driverStore, guildId:config.guildId,
-  resolveChannel:() => resolveDeliveryChannel(client,config.guildId) });
+  resolveChannel:() => resolveDeliveryChannel(client,config.guildId),onClosed:task=>deliveryReports.remove(task) });
 client.on(Events.MessageReactionAdd, (reaction,user) => {
   void deliveryBoard.reaction(reaction,user).catch(() => console.warn('[delivery] REACTION_FAILED'));
 });
 const handleInteraction = createInteractionHandler({
-  driverStore, deliveryBoard,
+  driverStore, deliveryBoard, deliveryReports,
   cfg: config, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,

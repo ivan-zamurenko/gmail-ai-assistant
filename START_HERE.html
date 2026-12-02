@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-23 state-colored cards delivered — 2026-12-02<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -202,7 +202,7 @@ Daily route assignments are saved by date, so I can look up who handled a previo
 
 ### 📄 Give the driver the full picture
 
-A report brings together delivery details, the available proof-of-delivery photo, a map and navigation links. Export it as a **PDF** or **image + text**, ready to share manually through WhatsApp.
+A report brings together delivery details, the available proof-of-delivery photo, a map and navigation links. Export it as a **PDF** or **image + text**, ready to share manually through WhatsApp. Task reports open privately through the deliveries channel, keeping the task board clear.
 
 ![Example recovery and redelivery report with a sample photo and illustrative map](assets/showcase/driver-report.png)
 
@@ -2052,7 +2052,17 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 state-colored cards delivered — 2026-12-02</h1><pre class="markdown"># S09-23 state-colored cards delivered — 2026-12-02
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02</h1><pre class="markdown"># S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02
+
+Root integrator; no active writer. Neutral reusable deliveries entry, private exact report/find, durable
+pending/posted metadata and close cleanup. PDF red accents, requested labels and centered author link.
+354full/lint/build; independent routing10 + PDF ACCEPT; synthetic previews inspected.
+Root1.1.109/bot0.3.20/ext unchanged126. Live channel/permissions verified read-only.
+Next owner Task Report → deliveries Open → private PDF smoke. Evidence S09-23/S09-19.
+
+---
+
+# S09-23 state-colored cards delivered — 2026-12-02
 
 Root integrator; no active writer. Embed side stripe, state-aware start controls, EmbedLinks gate.
 349full/lint/build PASS; independent9 presentation ACCEPT, permission recommendation implemented.
@@ -3600,6 +3610,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-02 root — S09-23 single-message picker: owner-approved pagination/selection edit existing private reply. RED5/6 then348full/lint/build, independent9focused ACCEPT. Root107/bot18; extension unchanged126. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS; next owner fresh picker smoke.
 
 - 2026-12-02 root — S09-23 state cards: colored embeds, no Start while working, Return to work from problem, EmbedLinks preflight. RED then349full/lint/build PASS; independent9 presentation ACCEPT with permission recommendation implemented. Three existing cards updated; bot restarted/fresh ready,38tooling/66tasks/136docs PASS. Root108/bot19/ext unchanged126; next owner visual smoke.
+
+- 2026-12-02 root — S09-23/S09-19 deliveries handoff + PDF: durable neutral per-task entry, owner/admin private destination report, uncertain no-replay and close-race cleanup; red PDF accents/navigation and centered linked author footer. Test-first354full/lint/build; independent10 routing + PDF ACCEPT. Synthetic PDF preview inspected; real deliveries channel/permissions read-only verified. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS. Next scoped push and owner click smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5301,6 +5313,9 @@ Owner requests no additional messages when paging driver roster. Owner/unexpired
 
 ## 2026-12-02 — Task state side stripe
 Owner requests colored task cards and hiding Start while working. Cards now use embeds: waiting yellow, working blue, problem red; done green has no controls but normal closure deletes the card. Start remains for waiting; problem offers Return to work using the existing transition. Problem still only sets local problem status; no reason modal or driver notification added. Resolver requires EmbedLinks before publishing. Three existing active cards updated in place.
+
+## 2026-12-02 — Private reports through deliveries and PDF credit
+Owner approved one reusable neutral entry per task in deliveries, with owner/admin private exact report or find on click. Board report button now returns only a private jump link; no lookup until destination click. Store pending before sending; persist channel/message reference; uncertain publication never auto-replays, confirmed missing message may be replaced. Closing task attempts neutral-link cleanup independently from board-card deletion; closed tasks reject viewing. Exact unique deliveries text channel (emoji/punctuation permitted), no permission changes. Full report/PII stays ephemeral. Owner also requested red PDF section accents, reference-style navigation and centered small Powered by Ivan Zamurenko footer linked to https://github.com/ivan-zamurenko on every page.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7782,6 +7797,10 @@ S09-22 My Depot repair: synthetic Dashboard fixture includes five hidden-text de
 S09-23 picker follow-up: existing board regression checks update ACK (no new reply) on forward/back pagination and successful selection, foreign operator denial, stale assignment rejection. RED5/6 before change;348full/lint/build and independent9focused PASS. Real Discord rendering remains owner smoke.
 
 S09-23 state-card follow-up: presentation tests cover empty content replacing old text, embed colors, state-aware start controls, reason escaping and retained identities. Board assertions verify existing facts inside embed descriptions. Resolver regression rejects missing EmbedLinks before publication. RED5/9 and permission0/1;349full/lint/build PASS. Discord API accepted three existing card edits; actual client visual smoke remains.
+
+S09-23 deliveries handoff: real SQLite tests cover concurrent/restarted reuse, pending-before-send uncertain recovery without duplication, confirmed-missing replacement, owner/admin/guild/channel/message gates, closed-task rejection and close-during-publication cleanup. Board cleanup also runs if card deletion fails. Handler regressions assert no depot lookup on board click and exact event/Eircode or physical parcel at destination. Channel resolver rejects ambiguous/missing/wrong target and requires attachment/embed rights. Missing-module/PDF RED then race2/3 RED;354full/lint/build PASS; independent10focused ACCEPT. Real channel resolved read-only with sufficient bot rights; live operator click still pending.
+
+S09-19 PDF follow-up: actual PDF regression verifies red section accents, centered footer and exact GitHub annotations on every page, finite navigation bounds, Unicode, missing media and full long-address pagination. Synthetic one-page and eight-page renders inspected; no real customer data/provider request. Independent PDF review ACCEPT.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

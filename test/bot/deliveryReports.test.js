@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createDeliveryTasks } from '../../bot/src/deliveryTasks.js';
+import { createDeliveryReports } from '../../bot/src/deliveryReports.js';
+const owner='22345678901234567',guild='12345678901234567',board='32345678901234567',destination='42345678901234567',messageId='52345678901234567';
+test('private report handoff reuses durable neutral message and admits only owner/exact destination message',async context=>{
+ const dir=await mkdtemp(join(tmpdir(),'dpd-report-link-'));context.after(()=>rm(dir,{recursive:true,force:true}));
+ const path=join(dir,'tasks.sqlite'),store=createDeliveryTasks({path});
+ const {task}=await store.add({guild,owner,channel:board,kind:'attention',reason:'PRIVATE',consignment:'123456789',parcel:'1',dueDate:'2026-12-02'});
+ let sends=0,opens=0,removed=0;const outputs=[];
+ const message={id:messageId,author:{id:'bot'},delete:async()=>removed++,components:[]};
+ const channel={id:destination,guildId:guild,client:{user:{id:'bot'}},send:async payload=>{sends++;outputs.push(payload);message.components=payload.components;return message;},messages:{fetch:async()=>message}};
+ const create=()=>createDeliveryReports({store:createDeliveryTasks({path}),guildId:guild,resolveChannel:async()=>channel});
+ const response={guildId:guild,channelId:board,user:{id:owner},memberPermissions:{has:()=>true},editReply:async payload=>outputs.push(payload)};
+ const first=create();await Promise.all([first.open(task,response),first.open(task,response)]);
+ const reports=create();await reports.open(task,response);assert.equal(sends,1);
+ assert.doesNotMatch(JSON.stringify(outputs[0]),/123456789|PRIVATE/);
+ channel.messages.fetch=async()=>{throw Object.assign(new Error('Missing'),{code:10008});};
+ message.id='72345678901234567';
+ await reports.open(task,response);assert.equal(sends,2,'only confirmed missing anchor is replaced');
+ channel.messages.fetch=async()=>message;
+ const click={...response,channelId:destination,message,customId:`delivery:open:${task.id}`,deferReply:async options=>assert.equal(options.flags,64),reply:async payload=>outputs.push(payload)};
+ const show=async saved=>{opens++;assert.equal(saved.parcel,'1');};
+ for(const override of [{user:{id:'other'}},{channelId:board},{message:{...message,id:'62345678901234567'}},{memberPermissions:{has:()=>false}},{guildId:'other'}])await reports.handle({...click,...override},show);
+ assert.equal(opens,0);await reports.handle(click,show);assert.equal(opens,1);
+ await store.change(task.id,owner,'done');await reports.remove(await store.get(task.id));assert.equal(removed,1);
+ await reports.handle(click,show);assert.equal(opens,1);
+});
+test('uncertain neutral publication is persisted and never blindly duplicated',async context=>{
+ const dir=await mkdtemp(join(tmpdir(),'dpd-report-uncertain-'));context.after(()=>rm(dir,{recursive:true,force:true}));
+ const path=join(dir,'tasks.sqlite'),store=createDeliveryTasks({path});
+ const {task}=await store.add({guild,owner,channel:board,kind:'attention',reason:'Check',consignment:'123456789',parcel:'1',dueDate:'2026-12-02'});
+ let sends=0;const channel={id:destination,guildId:guild,send:async()=>{sends++;throw new Error('PRIVATE');}};
+ const response={guildId:guild,channelId:board,user:{id:owner},memberPermissions:{has:()=>true},editReply:async()=>{}};
+ for(let attempt=0;attempt<2;attempt++)await createDeliveryReports({store:createDeliveryTasks({path}),guildId:guild,resolveChannel:async()=>channel}).open(task,response);
+ assert.equal(sends,1);assert.equal((await store.get(task.id)).reportLink.status,'pending');
+});
+
+test('closing a task during publication removes the just-created neutral message',async context=>{
+ const dir=await mkdtemp(join(tmpdir(),'dpd-report-close-'));context.after(()=>rm(dir,{recursive:true,force:true}));
+ const store=createDeliveryTasks({path:join(dir,'tasks.sqlite')});
+ const {task}=await store.add({guild,owner,channel:board,kind:'attention',reason:'Check',consignment:'123456789',parcel:'1',dueDate:'2026-12-02'});
+ let removed=0;
+ const channel={id:destination,guildId:guild,send:async()=>{await store.change(task.id,owner,'done');return {id:messageId,delete:async()=>removed++};}};
+ const reports=createDeliveryReports({store,guildId:guild,resolveChannel:async()=>channel});
+ await reports.open(task,{guildId:guild,channelId:board,user:{id:owner},memberPermissions:{has:()=>true},editReply:async()=>{}});
+ assert.equal(removed,1);
+});

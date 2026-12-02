@@ -8,7 +8,7 @@ const LOGO = fileURLToPath(new URL('../assets/dpd-logo.svg', import.meta.url));
 let logoPromise;
 const logoImage = () => logoPromise ??= import('sharp').then(({ default: sharp }) => sharp(LOGO).resize(1000).png().toBuffer());
 const MAX_BYTES = 8 * 1024 * 1024;
-const INK = '#182544', MUTED = '#596579', BLUE = '#285BE8', LINE = '#DCE2EC';
+const INK = '#17191C', MUTED = '#596579', BLUE = '#285BE8', LINE = '#DCE2EC';
 
 async function safeImage(input) {
   if (!Buffer.isBuffer(input) || !input.length || input.length > MAX_BYTES) return null;
@@ -81,6 +81,7 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     const top = y, startPage = pages;
     const mediaBottom = mediaBlock(bytes, top, caption, missing);
     y = top;
+    pdfDocument.save().rect(x - 10, top + 1, 3, 14).fill('#DC0032').restore();
     text(title, { bold: true, size: 12, after: 19 });
     renderFacts();
     y = pages === startPage ? Math.max(y, mediaBottom, top + 255) : y;
@@ -92,11 +93,10 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     pdfDocument.font('bold').fontSize(12).text(`Consignment: ${data.consNumber}  /  Parcel ${data.parcel}`, x, y, { width });
     y = pdfDocument.y + 19; rule(); y += 28;
     row(data.attempted ? 'ATTEMPTED DELIVERY' : 'RECORDED DELIVERY', pod, 'Delivery photo', 'Delivery photo unavailable', () => {
-      text(data.date, { bold: true, size: 13, after: 5 });
-      text(data.time, { bold: true, size: 13, after: 17 });
+      text(`${data.date} · ${data.time}`, { bold: true, size: 13, after: 17 });
       if (!data.attempted && data.signature) text(`Signed for by: ${data.signature}`, { after: 15 });
       if (data.attempted) text('Parcel not confirmed at this location.', { color: MUTED, after: 15 });
-      if (data.pointUrl) text(data.attempted ? 'Open attempted location' : 'Open recorded location', { color: BLUE, link: data.pointUrl, external: true });
+      if (data.pointUrl) text(data.attempted ? 'Open attempted location' : 'Collect your parcel from this point', { color: BLUE, link: data.pointUrl, external: true });
       else text('Location unavailable', { color: MUTED });
     });
     y += 18;
@@ -114,14 +114,20 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
         text(`Phone: ${data.mobile}`, { after: 16, ...(/^\+?\d{7,15}$/.test(phone) && { link: `tel:${phone}` }) });
       }
       if (data.incomplete) text('Address incomplete; verify before redelivery.', { color: MUTED });
-      text('Open delivery address', { color: BLUE, link: data.destinationUrl, external: true });
+      text('Deliver to this address', { color: BLUE, link: data.destinationUrl, external: true });
     });
     const range = pdfDocument.bufferedPageRange();
     for (let index = range.start; index < range.start + range.count; index++) {
       pdfDocument.switchToPage(index);
       const footer = pdfDocument.page.height - 29;
       pdfDocument.moveTo(x, footer - 9).lineTo(x + width, footer - 9).strokeColor(LINE).lineWidth(0.6).stroke();
-      pdfDocument.font('regular').fontSize(8).fillColor(MUTED).text(`Depot Assistant  ·  ${index + 1} / ${range.count}`, x, footer, { lineBreak: false });
+      pdfDocument.font('regular').fontSize(8).fillColor(MUTED);
+      const credit = 'Powered by Ivan Zamurenko';
+      const creditWidth = pdfDocument.widthOfString(credit);
+      pdfDocument.text(credit, (pdfDocument.page.width - creditWidth) / 2, footer,
+        {lineBreak:false});
+      pdfDocument.link((pdfDocument.page.width - creditWidth) / 2,footer,creditWidth,12,'https://github.com/ivan-zamurenko');
+      pdfDocument.text(`${index + 1} / ${range.count}`, x + width - 25, footer, {lineBreak:false});
     }
     pdfDocument.end();
     return await finished;

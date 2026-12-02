@@ -52,7 +52,7 @@
     "bot": "0.3.2",
     "extension": "unchanged"
   },
-  "next_step": "Owner fresh /report → PDF report to check selected variant4",
+  "next_step": "Owner fresh /report \u2192 PDF report to check selected variant4",
   "activation": {
     "date": "2026-11-29",
     "authorization": "Owner explicitly requested bot responses in the new format",
@@ -197,5 +197,30 @@
       "Complete live attachment URL validator outcome"
     ],
     "next": "Owner update117 and refresh Discord; no bot change"
+  },
+  "pdf_author_style": {
+    "date": "2026-12-02",
+    "versions": {
+      "root": "1.1.109",
+      "bot": "0.3.20",
+      "extension": "unchanged126"
+    },
+    "scope": "Red section accents, collection/delivery labels and centered clickable author footer",
+    "checks": [
+      "354 full PASS",
+      "lint PASS",
+      "build PASS",
+      "independent routing/PDF reviews ACCEPT",
+      "synthetic PDF one/multiple-page visual inspection",
+      "38 tooling /66tasks/136docs PASS",
+      "diff check PASS"
+    ],
+    "external_effects": [
+      "Read-only live deliveries channel/permissions confirmed",
+      "Existing bot restarted; fresh ready/no startup errors"
+    ],
+    "untested": [
+      "Live Discord report handoff and private format click"
+    ]
   }
 }

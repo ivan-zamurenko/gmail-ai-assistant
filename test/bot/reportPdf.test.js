@@ -14,7 +14,12 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   const png = await sharp({ create: { width: 1000, height: 330, channels: 3, background: '#dddddd' } }).png().toBuffer();
   const PDF = createRequire(new URL('../../bot/package.json', import.meta.url))('pdfkit');
   const originalRect = PDF.prototype.roundedRect, originalLabel = PDF.prototype.text, originalPicture = PDF.prototype.image;
-  const frames = [], labels = [], positions = [], pictures = [];
+  const frames = [], labels = [], positions = [], pictures = [], accents = [];
+  const originalAccent = PDF.prototype.rect;
+  testContext.mock.method(PDF.prototype,'rect',function(x,y,width,height) {
+    if(width===3 && height===14)accents.push({x,y});
+    return originalAccent.call(this,x,y,width,height);
+  });
   testContext.mock.method(PDF.prototype, 'roundedRect', function(x, y, width, height, ...args) {
     if (width > 100) frames.push({ width, height });
     return originalRect.call(this, x, y, width, height, ...args);
@@ -40,12 +45,17 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   assert.ok(mediaPictures[1].y > mediaPictures[0].y + mediaPictures[0].options.fit[1]);
   assert.ok(pictures.filter(picture => !picture.options.fit).every(picture => picture.options.width <= 80), 'only a small header logo');
   assert.deepEqual(frames, [], 'no filled navigation buttons or media frames');
-  assert.ok(labels.includes('Open recorded location'));
-  assert.ok(labels.includes('Open delivery address'));
+  assert.ok(labels.includes('Collect your parcel from this point'));
+  assert.ok(labels.includes('Powered by Ivan Zamurenko'));
+  assert.equal(accents.length,2);
+  const credit=positions.find(fragment=>fragment.value==='Powered by Ivan Zamurenko');
+  assert.ok(credit.x>200 && credit.x<300 && credit.y>800,'small centered footer below body');
+  assert.match(complete.toString('latin1'), /https:\/\/github.com\/ivan-zamurenko/);
+  assert.ok(labels.includes('Deliver to this address'));
   labels.length = 0;
   await composeReportPdf({ ...report, event: { ...report.event, type: 'Carded' } });
   assert.ok(labels.includes('Open attempted location'));
-  assert.ok(!labels.includes('Open recorded location'), 'attempted scan must not imply collection');
+  assert.ok(!labels.includes('Collect your parcel from this point'), 'attempted scan must not imply collection');
 
   const pdf = await composeReportPdf(report, { eircode: 'D01A1F2', media: { map: null, pod: null } });
   const raw = pdf.toString('latin1');
@@ -65,6 +75,7 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   const long = await composeReportPdf({ ...report, address: { ...report.address, contact: '', mobile: '', lines: [...Array(15).fill('Long synthetic address '.repeat(20)), 'ENDOFADDRESS'] } }, { media: { map: Buffer.from('bad'), pod: Buffer.from('bad') } });
   assert.ok((long.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length > 1);
   assert.doesNotMatch(long.toString('latin1'), /\/URI \(tel:/);
+  assert.equal((long.toString('latin1').match(/https:\/\/github.com\/ivan-zamurenko/g)??[]).length,(long.toString('latin1').match(/\/Type \/Page\b/g)??[]).length,'author link on every page');
   assert.ok(fragments.some(textFragment => textFragment.value.includes('ENDOFADDRESS')), 'last address text reaches the actual PDF text engine');
   assert.ok(fragments.every(textFragment => textFragment.x + textFragment.width <= 246.1), 'left-column text never reaches the media column');
   assert.ok(fragments.every(textFragment => textFragment.y >= 36 && textFragment.y + textFragment.size <= 793.9), 'long text stays inside page body');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { PermissionFlagsBits } = createRequire(new globalThis.URL('../../bot/package.json', import.meta.url))('discord.js');
-import { resolveDeliveryChannel } from '../../bot/src/deliveryChannel.js';
+import { resolveDeliveryChannel, resolveReportsChannel } from '../../bot/src/deliveryChannel.js';
 test('board resolves one exact approved text channel and requires bot permissions',async()=>{
  let publicChannel=false,botAllowed=true,embedsAllowed=true;
  const everyone={id:'everyone'},bot={id:'bot'};
@@ -15,4 +15,15 @@ test('board resolves one exact approved text channel and requires bot permission
  embedsAllowed=false;await assert.rejects(resolveDeliveryChannel(client,'guild'));embedsAllowed=true;
  publicChannel=false;botAllowed=false;await assert.rejects(resolveDeliveryChannel(client,'guild'));
  botAllowed=true;channels=[channel,{...channel}];await assert.rejects(resolveDeliveryChannel(client,'guild'));
+});
+
+test('reports resolve only one deliveries text channel with attachment and embed permissions',async()=>{
+ let allowed=true;
+ const channel={name:'deliveries-🚚',type:0,permissionsFor:()=>({has:permissions=>allowed && permissions.includes(PermissionFlagsBits.AttachFiles) && permissions.includes(PermissionFlagsBits.EmbedLinks)})};
+ let channels=[channel];
+ const client={guilds:{fetch:async()=>({members:{me:{}},channels:{fetch:async()=>new Map(channels.map((value,index)=>[index,value]))}})}};
+ assert.equal(await resolveReportsChannel(client,'guild'),channel);
+ allowed=false;await assert.rejects(resolveReportsChannel(client,'guild'));allowed=true;
+ channels=[channel,{...channel,name:'deliveries'}];await assert.rejects(resolveReportsChannel(client,'guild'));
+ channels=[{...channel,name:'deliveries-archive'}];await assert.rejects(resolveReportsChannel(client,'guild'));
 });

@@ -153,3 +153,12 @@ single-use. Exact private task lookup never falls back to another physical parce
 
 ## Task reports in deliveries
 The board sends only a private jump link. The deliveries channel receives a neutral persistent button with no parcel/customer fields; only the task owner with current Administrator permission may open the exact report or physical-parcel lookup, always ephemeral. References survive bot restart and are removed best-effort on task close. Missing/ambiguous channels or insufficient bot permissions stop the handoff; permissions are never altered automatically. An uncertain publication requires manual inspection rather than automatic resend.
+
+## Depot overview
+Owner-approved depot-overview-🔖 contains counts and result timestamps only, no parcel/driver/customer details.
+Controls require configured guild, Administrator and exact saved bot-authored message. Button replies remain
+private; persistent overview bypasses temporary response cleanup. A 0600 atomic JSON file in 0700 bot/data
+stores channel/message/publication intent and minimal freshness; corrupt state stops publication.
+No automatic depot command or permission changes. Optional overviewChannelId selects the first channel;
+after binding, use its stored ID. A pending publication without a matching recent bot marker requires manual
+inspection, not deletion of state and blind retry. Gitignored runtime files are never committed.

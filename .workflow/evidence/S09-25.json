@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-25",
+  "outcome": "passed",
+  "base_sha": "a1f56957f67365c80d5400de0dc5942a35c68dac",
+  "branch": "codex",
+  "completed_on": "2026-12-03",
+  "versions": {
+    "root": "1.1.111",
+    "bot": "0.3.21",
+    "extension": "6.3.0.128"
+  },
+  "scope": "Single durable aggregate overview and private existing workflow controls; owner-confirmed exact Pending menu selector prerequisite",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "focused overview/deliveryTasks tests",
+      "result": "missing overview module and summary regression fail;4/6 pass",
+      "exit_code": 1
+    },
+    {
+      "phase": "red",
+      "command": "focused depotScript tests",
+      "result": "28/30 pass before exact menu selector",
+      "exit_code": 1
+    },
+    {
+      "phase": "red",
+      "command": "focused overview tests",
+      "result": "5/6 pass before immediate interaction defer",
+      "exit_code": 1
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "result": "363/363 PASS",
+      "exit_code": 0
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint; npm run build; git diff --check",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs",
+      "result": "67 tasks,137 docs,38 tooling PASS",
+      "exit_code": 0
+    },
+    {
+      "phase": "review",
+      "command": "independent read-only overview review",
+      "result": "ACCEPT,6/6 focused PASS",
+      "exit_code": 0
+    }
+  ],
+  "activation": [
+    "Owner-requested aggregate overview published by exact existing bot after restart",
+    "Fresh ready, no overview/fatal startup error",
+    "Discord read-only check: one bot-authored persisted overview,4 buttons,6 fields, timestamp present"
+  ],
+  "untested": [
+    "Work-PC extension128 deployment",
+    "Live overview buttons invoking depot review/sync; complete Pending source pipeline"
+  ],
+  "privacy": "No live parcel/customer data in evidence; channel checks output counters/booleans only"
+}

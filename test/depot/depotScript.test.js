@@ -22,6 +22,7 @@ async function runReschedule(mode, {
   status = 'PENDING',
   malformedPendingRow = false,
   visibleDepotText = 'Depot 22',
+  depotMenuItems = ['Depot 22'],
   missingMyDepot = false,
   emptyAlertResponse = false,
   detailNumber = null,
@@ -147,7 +148,7 @@ async function runReschedule(mode, {
       {cells:[fakeText('Other Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:CL('999', 'P')"}]}]},
       {cells:[fakeText('My Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:collections()"}]}]},
       ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>['P','PA'].map(type=>({getAttribute:()=>`javascript:CL('123', '${type}')`}))}]}]),
-    ] : [],
+    ] : selector === '#menubar ul#depot > li' ? depotMenuItems.map(fakeText) : [],
     querySelector: () => ({
       getAttribute: () => "javascript:CL('123', 'P')",
     }),
@@ -752,7 +753,7 @@ test('review crossing Irish midnight never returns a mixed-day success snapshot'
   assert.equal(outcome.result.pendingReviewSource.total,1);
   assert.equal(outcome.scanReads,1);
   assert.equal(outcome.saveWrites,0);
-  for (const settings of [{visibleDepotText:'Depot 22 Depot 33'},{missingMyDepot:true}]) {
+  for (const settings of [{depotMenuItems:['Depot 22','Depot 33']},{missingMyDepot:true}]) {
     const rejected = await runReschedule('pending_review',settings);
     assert.ok(rejected.result.__error);
     assert.equal(rejected.pendingReads,0);
@@ -769,14 +770,24 @@ test('review refuses an unverified empty second list rather than reporting a com
 test('review ignores My/Other Depot counters without assuming a fixed depot number',async()=>{
   const counters='My Depot\t189/900\nOther Depot\t115/20\nCollections\nMy Depot\n5/2\nOther Depot\n1/0';
   for(const depot of ['22','31']) {
-    const outcome=await runReschedule('pending_review',{serialized:true,visibleDepotText:`Depot ${depot}\n${counters}`});
+    const outcome=await runReschedule('pending_review',{serialized:true,depotMenuItems:[`Depot ${depot}`],visibleDepotText:`Depot ${depot}\n${counters}`});
     assert.equal(outcome.result.pendingReviewSource?.depot,depot);
     assert.equal(outcome.pendingReads,2);
     assert.equal(outcome.saveWrites,0);
   }
   for(const visibleDepotText of [counters,`Depot 22\nDepot 31\n${counters}`,`Depot 12345\n${counters}`]) {
-    const outcome=await runReschedule('pending_review',{visibleDepotText});
+    const outcome=await runReschedule('pending_review',{visibleDepotText,depotMenuItems:visibleDepotText.split('\n')});
     assert.equal(outcome.result.__error,'PENDING_REVIEW_DEPOT');
     assert.equal(outcome.pendingReads,0);
+  }
+});
+
+ test('review requires the exact depot menu and ignores other visible Depot labels',async()=>{
+  const valid=await runReschedule('pending_review',{depotMenuItems:['Search','Depot 31','Logout'],visibleDepotText:'Depot 22 Depot 99'});
+  assert.equal(valid.result.pendingReviewSource?.depot,'31');
+  for(const depotMenuItems of [[],['Depot 22','Depot 22'],['Depot 12345']]) {
+    const rejected=await runReschedule('pending_review',{depotMenuItems,visibleDepotText:'Depot 22'});
+    assert.equal(rejected.result.__error,'PENDING_REVIEW_DEPOT');
+    assert.equal(rejected.pendingReads,0);
   }
 });

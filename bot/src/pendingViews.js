@@ -66,16 +66,21 @@ export function pendingReviewPayload(result) {
     files:lines.length ? [new AttachmentBuilder(Buffer.from(report,'utf8'),{name:'pending-review.txt'})] : []};
 }
 
-export function createPendingViews({enqueueAndWait,acknowledge}) {
+export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async()=>{}}) {
   async function deliver(result,interaction) {
-    await interaction.editReply(pendingReviewPayload(result));
+    const payload=pendingReviewPayload(result);
+    if(result?.status==='done') {
+      const review=validatePendingReviewSnapshot(result.parcel?.pendingReview);
+      await onReviewed({at:review.checkedAt,complete:!review.unchecked && !review.failed && !review.omitted}).catch(()=>{});
+    }
+    await interaction.editReply(payload);
     await acknowledge(interaction,result);
   }
   return {
     deliver,
-    async command(interaction) {
-      if (interaction.options.getSubcommand() !== 'review') return;
-      await interaction.deferReply({flags:MessageFlags.Ephemeral});
+    async command(interaction, action = interaction.options.getSubcommand()) {
+      if (action !== 'review') return;
+      if (!interaction.deferred) await interaction.deferReply({flags:MessageFlags.Ephemeral});
       try {
         const result = await enqueueAndWait({command:'pending_review',args:{reviewVersion:1},requestedBy:interaction.user.id,guildId:interaction.guildId}, {timeoutMs:5*60_000});
         await deliver(result,interaction);

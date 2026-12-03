@@ -1,0 +1,106 @@
+/** One persistent aggregate message. Publication intent is saved before Discord send. */
+import { readFile, mkdir, writeFile, rename, chmod } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { irishDay } from '../../shared/depotCalendar.js';
+const marker = 'DPD depot overview';
+const timestamp = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
+const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
+const discordTime = value => `<t:${Math.floor(Date.parse(value)/1000)}:f>`;
+export function overviewPayload({counts,state,day,boardUrl,now}) {
+  const freshness = (value, pending=false) => !value ? 'Не зафіксовано'
+    : `${discordTime(value.at)}${pending ? (value.complete ? ' · повна' : ' · ⚠️ неповна') : ''}`;
+  return {content:'',allowedMentions:{parse:[]},embeds:[{
+    title:`🔖 Огляд роботи депо · ${day.split('-').reverse().join('.')}`,color:0x3498DB,
+    description:`**Активних задач: ${counts.total}**\nЗадачі оператора, включно з незавершеними за попередні дні.`,
+    fields:[
+      {name:'⏳ Очікують',value:String(counts.waiting),inline:true},
+      {name:'🚚 У роботі',value:String(counts.working),inline:true},
+      {name:'⚠️ Проблема',value:String(counts.problem),inline:true},
+      {name:'📅 Прострочені',value:String(counts.overdue),inline:true},
+      {name:'👤 Без водія',value:String(counts.unassigned),inline:true},
+      {name:'🕒 Останні успішні результати',value:`**Імпорт водіїв:** ${freshness(state.drivers)}${state.drivers?.date ? ' · архів за '+state.drivers.date : ''}\n**Pending review:** ${freshness(state.pending,true)}`},
+    ],
+    footer:{text:`${marker} · ${state.publication?.token ?? ''}\nПрострочені та без водія входять до активних. Дата задач — Europe/Dublin.`},
+    timestamp:now.toISOString(),
+  }],components:[{type:1,components:[
+    {type:2,style:5,label:'📋 Відкрити задачі',url:boardUrl},
+    {type:2,style:1,label:'🔎 Перевірити Pending',custom_id:'overview:pending'},
+    {type:2,style:2,label:'🚚 Оновити водіїв',custom_id:'overview:drivers'},
+    {type:2,style:2,label:'🔄 Оновити зведення',custom_id:'overview:refresh'},
+  ]}]};
+}
+export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBoardChannel,taskStore,now=()=>new Date()}) {
+  let queue=Promise.resolve();
+  const serial = operation => {const result=queue.then(operation);queue=result.catch(()=>{});return result;};
+  async function load() {
+    try {
+      const state=JSON.parse(await readFile(path,'utf8'));
+      if(state.guild!==guildId || state.version!==1)throw new Error('Overview state invalid');
+      const publication=state.publication;
+      if(publication && (!snowflake(publication.channel) || !/^[a-f0-9-]{36}$/.test(publication.token ?? '')
+        || !['pending','posted'].includes(publication.status) || (publication.status==='posted'&&!snowflake(publication.messageId))))throw new Error('Overview publication invalid');
+      for(const type of ['drivers','pending'])if(state[type] && !timestamp(state[type].at))throw new Error('Overview timestamp invalid');
+      return state;
+    } catch(error) {if(error.code==='ENOENT')return {version:1,guild:guildId};throw error;}
+  }
+  async function save(state) {
+    await mkdir(dirname(path),{recursive:true,mode:0o700});
+    await chmod(dirname(path),0o700);
+    await writeFile(path+'.tmp',JSON.stringify(state),{mode:0o600});
+    await chmod(path+'.tmp',0o600);await rename(path+'.tmp',path);
+  }
+  const owned = (message,token) => message.author?.id===botId()
+    && message.embeds?.some(embed=>embed.footer?.text?.startsWith(`${marker} · ${token}`));
+  return {
+    record(type,value) {return serial(async()=>{
+      if(!['drivers','pending'].includes(type)||!timestamp(value.at))throw new Error('Overview result invalid');
+      const state=await load();
+      if(state[type] && Date.parse(state[type].at)>=Date.parse(value.at))return;
+      state[type]={at:value.at,...(type==='pending'?{complete:value.complete===true}:(/^\d{4}-\d{2}-\d{2}$/.test(value.date ?? '')?{date:value.date}:{}))};
+      await save(state);
+    });},
+    matches(interaction) {return serial(async()=>{
+      const {publication}=await load();
+      return publication?.status==='posted' && interaction.guildId===guildId
+        && interaction.channelId===publication.channel && interaction.message?.id===publication.messageId
+        && owned(interaction.message,publication.token);
+    });},
+    refresh() {return serial(async()=>{
+      const state=await load();
+      const channel=await resolveChannel(state.publication?.channel);
+      if(channel.guildId!==guildId)throw new Error('Overview guild mismatch');
+      const board=await resolveBoardChannel();
+      const currentTime=now(),day=irishDay(currentTime);
+      const counts=await taskStore.summary(guildId,day);
+      let message;
+      if(state.publication?.status==='posted') {
+        try {message=await channel.messages.fetch(state.publication.messageId);}
+        catch(error) {if(error.code!==10008)throw error;}
+        if(message && !owned(message,state.publication.token))throw new Error('Overview message mismatch');
+      } else {
+        const recent=await channel.messages.fetch({limit:100});
+        const matches=[...recent.values()].filter(item=>state.publication
+          ? owned(item,state.publication.token)
+          : item.author?.id===botId() && item.embeds?.some(embed=>embed.footer?.text?.startsWith(marker+' · ')));
+        if(matches.length>1)throw new Error('Multiple overview messages');
+        if(matches.length===1) {
+          message=matches[0];
+          const token=message.embeds.find(embed=>embed.footer?.text?.startsWith(marker+' · ')).footer.text.slice(marker.length+3).split('\n')[0];
+          if(!/^[a-f0-9-]{36}$/.test(token))throw new Error('Overview marker invalid');
+          state.publication={status:'posted',channel:channel.id,messageId:message.id,token};await save(state);
+        } else if(state.publication || recent.size===100)throw new Error('Overview publication uncertain; inspect channel');
+      }
+      if(!message) {
+        state.publication={status:'pending',channel:channel.id,token:randomUUID()};await save(state);
+      }
+      const payload=overviewPayload({counts,state,day,now:currentTime,boardUrl:`https://discord.com/channels/${guildId}/${board.id}`});
+      if(message)await message.edit(payload);
+      else {
+        message=await channel.send(payload);
+        state.publication={...state.publication,status:'posted',messageId:message.id};await save(state);
+      }
+      return message.id;
+    });},
+  };
+}

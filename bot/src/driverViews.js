@@ -4,7 +4,7 @@ import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, Messag
 import { irishDay } from '../../shared/depotCalendar.js';
 import { assignmentDay, validateDriverSnapshot } from '../../shared/driverAssignments.js';
 const SESSION_TTL_MS = 14 * 60_000;
-export function createDriverViews({ store, enqueueAndWait, acknowledge, now = Date.now }) {
+export function createDriverViews({ store, enqueueAndWait, acknowledge, onSynced = async () => {}, now = Date.now }) {
   const pending = new Map();
   const drop = id => { clearTimeout(pending.get(id)?.timer); pending.delete(id); };
   const common = { allowedMentions:{parse:[]} };
@@ -16,6 +16,7 @@ export function createDriverViews({ store, enqueueAndWait, acknowledge, now = Da
     const snapshot = validateDriverSnapshot(result.parcel?.driverAssignments);
     const saved = await store.sync(snapshot);
     if (!saved.conflicts.length) {
+      await onSynced({at:new Date(now()).toISOString(),date:snapshot.date}).catch(()=>{});
       await interaction.editReply({ ...common, content:`Призначення за ${snapshot.date}, depot ${snapshot.depot}: прочитано ${snapshot.rows.length}, збережено змін ${saved.saved}.`, components:[], files:[] });
       await acknowledge(interaction, result); return;
     }
@@ -30,11 +31,11 @@ export function createDriverViews({ store, enqueueAndWait, acknowledge, now = Da
   }
   return {
     deliver,
-    async command(interaction) {
-      await interaction.deferReply({ flags:MessageFlags.Ephemeral });
+    async command(interaction, action = interaction.options.getSubcommand()) {
+      if (!interaction.deferred) await interaction.deferReply({ flags:MessageFlags.Ephemeral });
       try {
         if (!store) throw new Error('Unavailable');
-        const sub = interaction.options.getSubcommand();
+        const sub = action;
         if (sub === 'list') {
           const date = assignmentDay(interaction.options.getString('date') || irishDay(new Date(now())));
           if (!date) { await interaction.editReply('Дата має бути YYYY-MM-DD.'); return; }
@@ -53,9 +54,10 @@ export function createDriverViews({ store, enqueueAndWait, acknowledge, now = Da
         await interaction.reply({ content:'Підтвердження недоступне або прострочене. Виконай /drivers sync.', flags:MessageFlags.Ephemeral }); return;
       }
       state.busy=true;
-      await interaction.deferReply({ flags:MessageFlags.Ephemeral });
+      if (!interaction.deferred) await interaction.deferReply({ flags:MessageFlags.Ephemeral });
       try {
         const saved=await store.sync(state.snapshot,{expected:state.expected});
+        await onSynced({at:new Date(now()).toISOString(),date:state.snapshot.date}).catch(()=>{});
         await interaction.editReply({...common,content:`Призначення за ${state.snapshot.date} оновлено: ${saved.saved}.`});
         await acknowledge(interaction,state.result); drop(id);
       } catch { await interaction.editReply('Не вдалося підтвердити: дані могли змінитися. Відкрий /result або повтори /drivers sync.'); }

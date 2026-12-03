@@ -32,6 +32,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 
 ## Also in the toolkit
 
+- **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with private review and driver-sync controls.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
 - **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day.

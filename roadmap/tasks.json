@@ -1325,6 +1325,23 @@
         "bot/src/findViews.js"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-25",
+      "title": "Single-message depot overview",
+      "stage": "S09",
+      "depends_on": [
+        "S09-23"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-25.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md",
+        "bot/src/index.js"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

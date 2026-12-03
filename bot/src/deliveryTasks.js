@@ -66,6 +66,17 @@ export function createDeliveryTasks({ path, now = () => new Date() }) {
       if (!saved || saved.owner !== input.owner) throw unavailable();
       return {task:saved,created:saved.id === task.id};
     }); },
+    summary(guild, day) { return serial(async () => {
+      if (!snowflake(guild) || !assignmentDay(day)) throw unavailable();
+      const [counts] = await query(`SELECT COUNT(*) AS total,
+        COALESCE(SUM(status='waiting'),0) AS waiting,
+        COALESCE(SUM(status='working'),0) AS working,
+        COALESCE(SUM(status='problem'),0) AS problem,
+        COALESCE(SUM(json_extract(data,'$.dueDate')<${literal(day)}),0) AS overdue,
+        COALESCE(SUM(json_extract(data,'$.assignee') IS NULL),0) AS unassigned
+        FROM delivery_tasks WHERE guild=${literal(guild)} AND status!='done';`);
+      return counts;
+    }); },
     get(id) { return serial(() => read(id)); },
     list(owner) { return serial(() => rows(`owner=${literal(owner)} AND status!='done' ORDER BY rowid`)); },
     findMessage(guild,channel,messageId) { return serial(async () => (await rows(`guild=${literal(guild)} AND json_extract(data,'$.channel')=${literal(channel)} AND json_extract(data,'$.messageId')=${literal(messageId)}`))[0] ?? null); },

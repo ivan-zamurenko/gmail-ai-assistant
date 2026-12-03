@@ -1,3 +1,16 @@
+# S09-25 delivered — 2026-12-03
+
+Root sole writer completed; no active writer. Persistent overview in owner-created channel,
+private review/sync controls, aggregate SQLite counts, truthful result metadata. Exact Pending
+menu selector from owner HTML/console now implemented. Root1.1.111/bot0.3.21/ext6.3.0.128.
+Test-first;363 full/lint/build and38tooling PASS, independent6 focused ACCEPT after early-ACK repair.
+67tasks/137docs validation PASS. Exact bot restarted, fresh ready/no overview error. Read-only Discord
+verification confirms one durable bot message,4buttons,6fields,unknown initial freshness.
+Next owner work-PC128 update/refresh Dashboard and private button smoke; full live review unverified.
+Evidence .workflow/evidence/S09-25.json. No other roadmap work started.
+
+---
+
 # S09-22 dashboard counter repair delivered — 2026-12-03
 
 Root integrator; no active writer. My/Other Depot row counters excluded from visible identity;

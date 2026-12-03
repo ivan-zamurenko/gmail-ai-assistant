@@ -1431,3 +1431,10 @@ S09-23 deliveries handoff: real SQLite tests cover concurrent/restarted reuse, p
 S09-19 PDF follow-up: actual PDF regression verifies red section accents, centered footer and exact GitHub annotations on every page, finite navigation bounds, Unicode, missing media and full long-address pagination. Synthetic one-page and eight-page renders inspected; no real customer data/provider request. Independent PDF review ACCEPT.
 
 S09-22 counter regression: synthetic rendered Dashboard includes My/Other Depot tab/newline counts for both delivery and collection rows. Serialized injected execution accepts variable true depot headers and rejects counters-only or genuinely ambiguous identity. RED28/29 then355full/lint/build and independent29focused PASS. Work-PC review remains unverified; this targets the observed identity-stage failure only.
+
+S09-25: synthetic overview regression exercises durable single-message restart/concurrency, uncertain send
+no-replay, failed DB no-zero publication, guild/owner-message/admin gates, immediate ephemeral acknowledgement,
+Dublin day rollover, old-result freshness rejection and aggregate-only persistence. Real SQLite summary test
+excludes done/other-guild tasks and counts multiple owners. Pending DOM harness now exposes the owner-confirmed
+menu selector separately from page text, including missing/duplicate menu identity and conflicting body text.
+No operational HTML or source credentials committed. Live private review/sync remains owner work-PC smoke.

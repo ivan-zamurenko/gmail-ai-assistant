@@ -348,3 +348,7 @@
 - 2026-12-02 root — S09-23/S09-19 deliveries handoff + PDF: durable neutral per-task entry, owner/admin private destination report, uncertain no-replay and close-race cleanup; red PDF accents/navigation and centered linked author footer. Test-first354full/lint/build; independent10 routing + PDF ACCEPT. Synthetic PDF preview inspected; real deliveries channel/permissions read-only verified. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS. Next scoped push and owner click smoke.
 
 - 2026-12-03 root — S09-22 depot-counter fix: filter My/Other Depot label counts from visible identity candidates, retain unique header requirement and variable depot. RED28/29;355full/lint/build, independent29 ACCEPT. Root110/ext127; bot unchanged20. Next work-PC127 reload and review smoke.
+
+- 2026-12-03 root — S09-25 implementation: one persistent aggregate overview, exact-message private controls, truthful import/review freshness and owner-verified Pending menu selector. Test-first publication/summary/menu/early-ACK risks;363 full PASS, lint final recheck pending. Independent review caught early-ACK race; corrected. Next build/docs, approved overview activation and scoped commit.
+
+- 2026-12-03 root — S09-25 completed:363 full/lint/build,38tooling/67tasks/137docs PASS; independent6 ACCEPT after early-ACK fix. Exact bot restarted/fresh ready; requested overview verified as one durable post with4 buttons and6 aggregate fields. Root111/bot21/ext128. Next owner work-PC update and live private button smoke; no depot operation executed.

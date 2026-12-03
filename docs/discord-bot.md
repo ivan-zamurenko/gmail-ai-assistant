@@ -375,3 +375,14 @@ ordinary; current OFD is factual and separate. A validated customer-agreement so
 is still needed to promote aged parcels without operator review.
 Rollout: extension6.3.0.122, bot0.3.9, register pending command, restart bot.
 Live depot/Discord end-to-end remains owner smoke.
+
+## Depot overview
+Create `depot-overview-🔖` in the configured server with View Channel, Send Messages, Read Message History and
+Embed Links for the bot. Optional `overviewChannelId` selects a fixed initial channel. Startup publishes one
+aggregate message, then refreshes it every minute; future refreshes use its saved ID. Buttons open existing
+private Pending review and driver sync workflows, or refresh local counts; the task button links to the board.
+All active tasks are counted, including previous days. Overdue and unassigned overlap status counts.
+Import/review times start as unknown until a validated result is observed by this version. Pending partial
+results remain labelled partial. Bot/data overview JSON must survive restarts. On REFRESH_FAILED, inspect
+channel/permissions/state; do not remove a pending record to force resend without checking for an existing post.
+Full Pending review still needs extension6.3.0.128 on the work PC and an authenticated Dashboard.

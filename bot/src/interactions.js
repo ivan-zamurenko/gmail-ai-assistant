@@ -20,7 +20,7 @@ import { createMailViews } from './mailViews.js';
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null,
+  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null,
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -35,13 +35,14 @@ export function createInteractionHandler({
 
   const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: config.guildId }) : null;
   const rescheduleViews = createRescheduleViews();
-  const pendingViews = createPendingViews({enqueueAndWait,acknowledge});
-  const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge });
+  const pendingViews = createPendingViews({enqueueAndWait,acknowledge,onReviewed:value=>overview?.record('pending',value) ?? Promise.resolve()});
+  const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge, onSynced:value=>overview?.record('drivers',value) ?? Promise.resolve() });
   const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined, addTask: deliveryBoard?.addFromReport });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey, addProblemTask: deliveryBoard?.addFromFind });
   const recoverResult = createResultRecovery({ recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
 
   async function handleInteraction(interaction) {
+    const overviewButton = interaction.isButton?.() && interaction.customId?.startsWith('overview:');
     const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('delivery:');
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
     const findButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('find:');
@@ -49,7 +50,7 @@ export function createInteractionHandler({
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
     const mailButton = interaction.isButton?.() && interaction.customId?.startsWith('mail:');
-    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl) return;
+    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl && !overviewButton) return;
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it
     // protects us if registration changes or an interaction is ever misrouted.
@@ -64,6 +65,23 @@ export function createInteractionHandler({
       return;
     }
 
+    if (overviewButton) {
+      await interaction.deferReply({flags:MessageFlags.Ephemeral});
+      try {
+        if (!overview || !await overview.matches(interaction)) {
+          await interaction.editReply('Зведення недоступне. Відкрий актуальне повідомлення.');return;
+        }
+        if(interaction.customId==='overview:pending')await pendingViews.command(interaction,'review');
+        else if(interaction.customId==='overview:drivers')await driverViews.command(interaction,'sync');
+        else if(interaction.customId==='overview:refresh') {
+          await overview.refresh();await interaction.editReply('✅ Зведення оновлено.');
+        } else await interaction.editReply('Невідома дія.');
+      } catch {
+        if(interaction.deferred)await interaction.editReply('⚠️ Зведення не оновлено. Спробуй пізніше.');
+        else await interaction.reply({content:'⚠️ Зведення недоступне.',flags:MessageFlags.Ephemeral});
+      }
+      return;
+    }
     if (deliveryControl && interaction.customId.startsWith('delivery:open:')) {
       if (!deliveryReports) {await interaction.reply({content:'Перегляд недоступний.',flags:MessageFlags.Ephemeral});return;}
       await deliveryReports.handle(interaction,openTaskReport);return;

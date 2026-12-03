@@ -611,3 +611,13 @@ Owner approved one reusable neutral entry per task in deliveries, with owner/adm
 
 ## 2026-12-03 — Dashboard depot counters
 Owner live probe confirms rendered Depot regex matches include header identity plus numeric cells after My Depot / Other Depot in delivery and collection rows. Visible text alone was insufficient. Exclude matches immediately preceded by those row-label prefixes; retain exactly-one identity check and no fixed depot value. Pending source scope stays My Depot P/PA.
+
+## 2026-12-03 — Depot overview
+Owner created depot-overview-🔖 and approved one persistent aggregate overview. Root S09-25:
+all active guild tasks, status totals, overdue by Dublin date, unassigned; overlap explicitly labelled.
+Every minute/startup edit the same durable bot message; only confirmed missing message permits replacement;
+uncertain send is reconciled by its saved marker, never blindly repeated. Persist only reference and latest
+validated-result metadata in private bot/data JSON. Driver time means successful local import (archive date
+shown), Pending uses checkedAt and partial flag. Buttons reuse existing private admin workflows; no automatic
+depot queries or customer posts. Initial exact name or optional overviewChannelId binds permanent channel ID.
+Owner-confirmed #menubar ul#depot > li now supplies exact Pending depot identity, no body-text fallback.

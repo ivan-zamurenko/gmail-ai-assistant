@@ -33,6 +33,9 @@ export const LOCAL = {
   // then enable "Geocoding API" + "Maps Static API". Free within the monthly credit.
   googleMapsApiKey: '',
 
+  // Optional fixed ID for the aggregate overview; otherwise first resolve depot-overview-🔖.
+  // overviewChannelId: '000000000000000000',
+
   // ── Mail channel (optional) ──────────────────────────────────────────────
   // Private channel ID for depot22 mail cards; omit to disable mail polling.
   // mailChannelId: '000000000000000000',

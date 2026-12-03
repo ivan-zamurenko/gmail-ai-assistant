@@ -1,7 +1,8 @@
+import { createDepotOverview } from './depotOverview.js';
 import { createDeliveryTasks } from './deliveryTasks.js';
 import { createDeliveryBoard } from './deliveryBoard.js';
 import { createDeliveryReports } from './deliveryReports.js';
-import { resolveDeliveryChannel, resolveReportsChannel } from './deliveryChannel.js';
+import { resolveDeliveryChannel, resolveReportsChannel, resolveOverviewChannel } from './deliveryChannel.js';
 import { fileURLToPath } from 'node:url';
 import { createDriverAssignments } from './driverAssignments.js';
 import { createResponseLifecycle } from './responseLifecycle.js';
@@ -43,6 +44,24 @@ client.once(Events.ClientReady, () => {
 
 const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${config.guildId}.sqlite`, import.meta.url)) });
 const deliveryStore = createDeliveryTasks({ path:fileURLToPath(new globalThis.URL(`../data/delivery-${config.guildId}.sqlite`, import.meta.url)) });
+const overview = createDepotOverview({
+  path:fileURLToPath(new globalThis.URL(`../data/overview-${config.guildId}.json`,import.meta.url)),
+  guildId:config.guildId,botId:()=>client.user.id,taskStore:deliveryStore,
+  resolveChannel:channelId=>resolveOverviewChannel(client,config.guildId,channelId ?? config.overviewChannelId),
+  resolveBoardChannel:()=>resolveDeliveryChannel(client,config.guildId),
+});
+let overviewRefreshing=false;
+async function refreshOverview() {
+  if(overviewRefreshing)return;
+  overviewRefreshing=true;
+  try {await overview.refresh();}
+  catch {console.warn('[overview] REFRESH_FAILED');}
+  finally {overviewRefreshing=false;}
+}
+client.once(Events.ClientReady,()=>{
+  void refreshOverview();
+  globalThis.setInterval(()=>void refreshOverview(),60_000).unref();
+});
 const deliveryReports = createDeliveryReports({store:deliveryStore,guildId:config.guildId,resolveChannel:()=>resolveReportsChannel(client,config.guildId)});
 const deliveryBoard = createDeliveryBoard({ store:deliveryStore, driverStore, guildId:config.guildId,
   resolveChannel:() => resolveDeliveryChannel(client,config.guildId),onClosed:task=>deliveryReports.remove(task) });
@@ -50,7 +69,7 @@ client.on(Events.MessageReactionAdd, (reaction,user) => {
   void deliveryBoard.reaction(reaction,user).catch(() => console.warn('[delivery] REACTION_FAILED'));
 });
 const handleInteraction = createInteractionHandler({
-  driverStore, deliveryBoard, deliveryReports,
+  driverStore, deliveryBoard, deliveryReports, overview,
   cfg: config, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,

@@ -27,3 +27,22 @@ export async function resolveReportsChannel(client,guildId) {
     PermissionFlagsBits.EmbedLinks,PermissionFlagsBits.AttachFiles]))throw new Error('Report channel permissions unavailable');
   return channel;
 }
+
+/** Resolve the owner-approved overview once by name, then keep its durable ID. */
+export async function resolveOverviewChannel(client,guildId,channelId) {
+  const guild=await client.guilds.fetch(guildId);
+  let channel;
+  if(channelId)channel=await guild.channels.fetch(channelId);
+  else {
+    const channels=await guild.channels.fetch();
+    const matches=[...channels.values()].filter(item=>item?.type===ChannelType.GuildText
+      && item.name.replace(/\uFE0F/g,'')==='depot-overview-🔖');
+    if(matches.length!==1)throw new Error('One depot overview channel is required');
+    channel=matches[0];
+  }
+  if(!channel || channel.guildId!==guildId || channel.type!==ChannelType.GuildText)throw new Error('Overview channel unavailable');
+  const permissions=channel.permissionsFor(guild.members.me ?? await guild.members.fetchMe());
+  if(!permissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,
+    PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks]))throw new Error('Overview permissions unavailable');
+  return channel;
+}

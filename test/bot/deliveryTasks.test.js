@@ -80,3 +80,13 @@ test('attention tasks persist without delivery events and share active identity 
   await assert.rejects(store.add({...attention,parcel:'2',reason:'x'.repeat(241)}));
   await assert.rejects(store.add({...attention,parcel:'2',kind:'unknown'}));
 });
+
+test('overview counts active tasks across owners only in its guild, overdue overlaps states',async context=>{
+  const {store}=await fixture(context);
+  const {task}=await store.add(input);
+  await store.change(task.id,input.owner,'start');
+  await store.add({...input,consignment:'123456780',owner:'42345678901234567',dueDate:'2026-12-03'});
+  const closed=await store.add({...input,consignment:'123456781'});await store.change(closed.task.id,input.owner,'done');
+  await store.add({...input,guild:'52345678901234567'});
+  assert.deepEqual(await store.summary(input.guild,'2026-12-03'),{total:2,waiting:1,working:1,problem:0,overdue:1,unassigned:2});
+});

@@ -189,3 +189,6 @@ Owner approved report-to-task workflow, assignment and operator✅. Root sole wr
 
 ### S09-24 — problem tasks from /find, 2026-12-01
 Owner approved; root sole writer/integrator, product_review read-only.66tasks. Bot-only attention type/modal on exact find snapshot, shared task board and dedupe.
+
+### S09-25 — Depot overview, 2026-12-03
+Owner approved created overview channel; root sole writer, overview_review read-only.67 tasks. One durable aggregate message, existing private admin actions, explicit freshness, owner-confirmed Pending menu prerequisite. See CURRENT/evidence for activation and remaining live smoke.

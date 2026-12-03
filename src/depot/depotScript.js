@@ -566,7 +566,11 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       const currentReviewDay = () => new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin'}).format(new Date());
       const startedDay = currentReviewDay();
       if (window.__dpdAssistanceRescheduleLock) throw new Error('Another reschedule is already running in this tab');
-      const depots = [...new Set([...(document.body?.innerText ?? '').matchAll(/\bDepot\s+(\d{1,4})\b/g)].map(match => match[1]))];
+      const visibleText = document.body?.innerText ?? '';
+      // My/Other Depot are row labels followed by parcel counters, not depot identities.
+      const depots = [...new Set([...visibleText.matchAll(/\bDepot\s+(\d{1,4})\b/gi)]
+        .filter(match => !/\b(?:My|Other)\s+$/i.test(visibleText.slice(0,match.index)))
+        .map(match => match[1]))];
       if (depots.length !== 1) throw new Error('Review depot identity unavailable');
       reviewStage = 'LINK';
       const pendingUrls = getMyDepotPendingUrls();

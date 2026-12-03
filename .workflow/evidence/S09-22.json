@@ -107,5 +107,26 @@
     ],
     "scope": "Only My Depot P and PA; visible depot; per-source completeness; safe diagnostics",
     "activation": "Exact existing bot restarted; fresh ready; no startup errors. Work-PC extension rollout pending."
+  },
+  "counter_fix": {
+    "date": "2026-12-03",
+    "versions": {
+      "root": "1.1.110",
+      "extension": "6.3.0.127",
+      "bot": "unchanged0.3.20"
+    },
+    "checks": [
+      "RED28/29",
+      "355full PASS",
+      "lint/build PASS",
+      "independent29focused ACCEPT",
+      "38tooling/66tasks/136docs PASS",
+      "diff check PASS"
+    ],
+    "scope": "Ignore My/Other Depot numeric row counts while preserving unique active identity",
+    "untested": [
+      "Live work-PC review after extension update"
+    ],
+    "external_effects": []
   }
 }

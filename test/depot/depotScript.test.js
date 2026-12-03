@@ -765,3 +765,18 @@ test('review refuses an unverified empty second list rather than reporting a com
   assert.equal(outcome.scanReads,0);
   assert.equal(outcome.saveWrites,0);
 });
+
+test('review ignores My/Other Depot counters without assuming a fixed depot number',async()=>{
+  const counters='My Depot\t189/900\nOther Depot\t115/20\nCollections\nMy Depot\n5/2\nOther Depot\n1/0';
+  for(const depot of ['22','31']) {
+    const outcome=await runReschedule('pending_review',{serialized:true,visibleDepotText:`Depot ${depot}\n${counters}`});
+    assert.equal(outcome.result.pendingReviewSource?.depot,depot);
+    assert.equal(outcome.pendingReads,2);
+    assert.equal(outcome.saveWrites,0);
+  }
+  for(const visibleDepotText of [counters,`Depot 22\nDepot 31\n${counters}`,`Depot 12345\n${counters}`]) {
+    const outcome=await runReschedule('pending_review',{visibleDepotText});
+    assert.equal(outcome.result.__error,'PENDING_REVIEW_DEPOT');
+    assert.equal(outcome.pendingReads,0);
+  }
+});

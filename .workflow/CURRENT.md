@@ -1,3 +1,13 @@
+# S09-22 dashboard counter repair delivered — 2026-12-03
+
+Root integrator; no active writer. My/Other Depot row counters excluded from visible identity;
+unique true depot still required.355full/lint/build and independent29focused PASS.
+Root1.1.110/ext6.3.0.127/bot unchanged0.3.20. No bot restart or live depot operation.
+Next install dist127 on work PC, refresh Dashboard and /pending review smoke.
+Evidence .workflow/evidence/S09-22.json counter_fix.
+
+---
+
 # S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02
 
 Root integrator; no active writer. Neutral reusable deliveries entry, private exact report/find, durable

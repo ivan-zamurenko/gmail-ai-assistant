@@ -608,3 +608,6 @@ Owner requests colored task cards and hiding Start while working. Cards now use 
 
 ## 2026-12-02 — Private reports through deliveries and PDF credit
 Owner approved one reusable neutral entry per task in deliveries, with owner/admin private exact report or find on click. Board report button now returns only a private jump link; no lookup until destination click. Store pending before sending; persist channel/message reference; uncertain publication never auto-replays, confirmed missing message may be replaced. Closing task attempts neutral-link cleanup independently from board-card deletion; closed tasks reject viewing. Exact unique deliveries text channel (emoji/punctuation permitted), no permission changes. Full report/PII stays ephemeral. Owner also requested red PDF section accents, reference-style navigation and centered small Powered by Ivan Zamurenko footer linked to https://github.com/ivan-zamurenko on every page.
+
+## 2026-12-03 — Dashboard depot counters
+Owner live probe confirms rendered Depot regex matches include header identity plus numeric cells after My Depot / Other Depot in delivery and collection rows. Visible text alone was insufficient. Exclude matches immediately preceded by those row-label prefixes; retain exactly-one identity check and no fixed depot value. Pending source scope stays My Depot P/PA.

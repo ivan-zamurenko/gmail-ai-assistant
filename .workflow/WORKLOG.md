@@ -346,3 +346,5 @@
 - 2026-12-02 root — S09-23 state cards: colored embeds, no Start while working, Return to work from problem, EmbedLinks preflight. RED then349full/lint/build PASS; independent9 presentation ACCEPT with permission recommendation implemented. Three existing cards updated; bot restarted/fresh ready,38tooling/66tasks/136docs PASS. Root108/bot19/ext unchanged126; next owner visual smoke.
 
 - 2026-12-02 root — S09-23/S09-19 deliveries handoff + PDF: durable neutral per-task entry, owner/admin private destination report, uncertain no-replay and close-race cleanup; red PDF accents/navigation and centered linked author footer. Test-first354full/lint/build; independent10 routing + PDF ACCEPT. Synthetic PDF preview inspected; real deliveries channel/permissions read-only verified. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS. Next scoped push and owner click smoke.
+
+- 2026-12-03 root — S09-22 depot-counter fix: filter My/Other Depot label counts from visible identity candidates, retain unique header requirement and variable depot. RED28/29;355full/lint/build, independent29 ACCEPT. Root110/ext127; bot unchanged20. Next work-PC127 reload and review smoke.

@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-22 dashboard counter repair delivered — 2026-12-03<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2052,7 +2052,17 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02</h1><pre class="markdown"># S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-22 dashboard counter repair delivered — 2026-12-03</h1><pre class="markdown"># S09-22 dashboard counter repair delivered — 2026-12-03
+
+Root integrator; no active writer. My/Other Depot row counters excluded from visible identity;
+unique true depot still required.355full/lint/build and independent29focused PASS.
+Root1.1.110/ext6.3.0.127/bot unchanged0.3.20. No bot restart or live depot operation.
+Next install dist127 on work PC, refresh Dashboard and /pending review smoke.
+Evidence .workflow/evidence/S09-22.json counter_fix.
+
+---
+
+# S09-23 / S09-19 deliveries handoff and PDF delivered — 2026-12-02
 
 Root integrator; no active writer. Neutral reusable deliveries entry, private exact report/find, durable
 pending/posted metadata and close cleanup. PDF red accents, requested labels and centered author link.
@@ -3612,6 +3622,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-02 root — S09-23 state cards: colored embeds, no Start while working, Return to work from problem, EmbedLinks preflight. RED then349full/lint/build PASS; independent9 presentation ACCEPT with permission recommendation implemented. Three existing cards updated; bot restarted/fresh ready,38tooling/66tasks/136docs PASS. Root108/bot19/ext unchanged126; next owner visual smoke.
 
 - 2026-12-02 root — S09-23/S09-19 deliveries handoff + PDF: durable neutral per-task entry, owner/admin private destination report, uncertain no-replay and close-race cleanup; red PDF accents/navigation and centered linked author footer. Test-first354full/lint/build; independent10 routing + PDF ACCEPT. Synthetic PDF preview inspected; real deliveries channel/permissions read-only verified. Bot restarted/fresh ready;38tooling/66tasks/136docs PASS. Next scoped push and owner click smoke.
+
+- 2026-12-03 root — S09-22 depot-counter fix: filter My/Other Depot label counts from visible identity candidates, retain unique header requirement and variable depot. RED28/29;355full/lint/build, independent29 ACCEPT. Root110/ext127; bot unchanged20. Next work-PC127 reload and review smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5316,6 +5328,9 @@ Owner requests colored task cards and hiding Start while working. Cards now use 
 
 ## 2026-12-02 — Private reports through deliveries and PDF credit
 Owner approved one reusable neutral entry per task in deliveries, with owner/admin private exact report or find on click. Board report button now returns only a private jump link; no lookup until destination click. Store pending before sending; persist channel/message reference; uncertain publication never auto-replays, confirmed missing message may be replaced. Closing task attempts neutral-link cleanup independently from board-card deletion; closed tasks reject viewing. Exact unique deliveries text channel (emoji/punctuation permitted), no permission changes. Full report/PII stays ephemeral. Owner also requested red PDF section accents, reference-style navigation and centered small Powered by Ivan Zamurenko footer linked to https://github.com/ivan-zamurenko on every page.
+
+## 2026-12-03 — Dashboard depot counters
+Owner live probe confirms rendered Depot regex matches include header identity plus numeric cells after My Depot / Other Depot in delivery and collection rows. Visible text alone was insufficient. Exclude matches immediately preceded by those row-label prefixes; retain exactly-one identity check and no fixed depot value. Pending source scope stays My Depot P/PA.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7801,6 +7816,8 @@ S09-23 state-card follow-up: presentation tests cover empty content replacing ol
 S09-23 deliveries handoff: real SQLite tests cover concurrent/restarted reuse, pending-before-send uncertain recovery without duplication, confirmed-missing replacement, owner/admin/guild/channel/message gates, closed-task rejection and close-during-publication cleanup. Board cleanup also runs if card deletion fails. Handler regressions assert no depot lookup on board click and exact event/Eircode or physical parcel at destination. Channel resolver rejects ambiguous/missing/wrong target and requires attachment/embed rights. Missing-module/PDF RED then race2/3 RED;354full/lint/build PASS; independent10focused ACCEPT. Real channel resolved read-only with sufficient bot rights; live operator click still pending.
 
 S09-19 PDF follow-up: actual PDF regression verifies red section accents, centered footer and exact GitHub annotations on every page, finite navigation bounds, Unicode, missing media and full long-address pagination. Synthetic one-page and eight-page renders inspected; no real customer data/provider request. Independent PDF review ACCEPT.
+
+S09-22 counter regression: synthetic rendered Dashboard includes My/Other Depot tab/newline counts for both delivery and collection rows. Serialized injected execution accepts variable true depot headers and rejects counters-only or genuinely ambiguous identity. RED28/29 then355full/lint/build and independent29focused PASS. Work-PC review remains unverified; this targets the observed identity-stage failure only.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

@@ -699,3 +699,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-02 root — S09-23 embed cards: require EmbedLinks, retain owner gates/no mentions; no permission mutation. Owner-requested presentation applied to three existing messages verified by bot author and task control; counters only, no new posts or task-state changes.
 
 - 2026-12-02 root — deliveries handoff + PDF: owner explicitly approved neutral channel entry with private reports; no report PII in channel posts or stored link metadata. Owner/admin/exact-message checks and pending-before-send prevent replay. Read-only live channel/permissions check returned one suitable channel; no live messages or permission changes. Synthetic PDF preview only; fixed public GitHub annotation adds no network call.
+
+- 2026-12-03 root — S09-22 depot-counter fix uses structural owner diagnostics only; no customer records/session URLs, live reads or mutations. Reject missing/ambiguous identity; excludes only explicit My/Other Depot row-counter matches.

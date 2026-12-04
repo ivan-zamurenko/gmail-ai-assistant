@@ -2,7 +2,7 @@ import { normEircode } from './geo.js';
 /** Private, short-lived presentation snapshots. Format clicks never enqueue depot work. */
 import { randomUUID } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
-import { renderDriverReport, prepareDriverReportMedia, reportDetails, reportFileStem } from './driverReport.js';
+import { renderDriverReport, prepareDriverReportMedia, reportDetails, reportFileStem, effectiveEircode } from './driverReport.js';
 
 const SESSION_TTL_MS = 14 * 60_000, MAX_SESSIONS = 16;
 async function pdfPayload(parcel, options) {
@@ -40,6 +40,13 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
         expires: Math.min(now(), created) + SESSION_TTL_MS, busy: false, media: null, direct:options.defaultFormat === 'pdf' };
       sessions.set(id, state);
       state.timer = setTimeout(() => drop(id), Math.max(0, state.expires - now())); state.timer.unref?.();
+      if (parcel.report.version === 1 && ['Delivered','Carded'].includes(parcel.report.event?.type)
+          && !effectiveEircode(parcel.report,options.eircode)) {
+        state.direct=true;
+        return {content:'📍 У даних посилки немає коректного Eircode для доставки. Натисни «Вказати Eircode» — підготую PDF із уже отриманих даних.',
+          files:[],embeds:[],attachments:[],allowedMentions:{parse:[]},components:[new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId(`report:format:${id}:address`).setLabel('📍 Вказати Eircode').setStyle(ButtonStyle.Primary))]};
+      }
       if (state.direct) {
         state.busy=true;
         try {return await renderFormat(id,state,'pdf');}

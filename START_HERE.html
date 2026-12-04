@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-23 / S09-19 direct task report delivered — 2026-12-04<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-19 missing destination repair delivered — 2026-12-04<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2071,7 +2071,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-23 / S09-19 direct task report delivered — 2026-12-04</h1><pre class="markdown"># S09-23 / S09-19 direct task report delivered — 2026-12-04
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 missing destination repair delivered — 2026-12-04</h1><pre class="markdown"># S09-19 missing destination repair delivered — 2026-12-04
+
+Root sole writer completed; no active writer. Missing destination now returns correction button
+for standalone/recovered/direct reports before picker/media. Reuses owner-bound session, no depot replay.
+Root1.1.113/bot0.3.23/ext unchanged128. Test-first7/8 then367full/lint/build and8focused PASS;
+independent8 ACCEPT.38tooling/67tasks/137docs PASS. Retained local render2/2 succeeds after fix.
+Exact existing bot restarted; fresh ready/no fatal error. No live report posted or depot request made.
+Next owner /result → retained report → Вказати Eircode → PDF. No client update for this repair.
+Evidence .workflow/evidence/S09-19.json missing_destination_fix.
+
+---
+
+# S09-23 / S09-19 direct task report delivered — 2026-12-04
 
 Root sole writer completed; no active writer. Task Report now opens private PDF immediately,
 with image/text and single-use Eircode correction; attention Details, concurrent task guard.
@@ -3676,6 +3688,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-04 root — Direct task report: owner-approved one-click private PDF, image/Eircode alternatives, attention Details label, per-task in-flight guard. Test-first11/14 then366full/lint PASS; nonce/expiry/media correction covered. Next review/build, existing-card label refresh, exact bot restart and scoped push.
 
 - 2026-12-04 root — Direct task report completed:366full/lint/build,38tooling/67tasks/137docs PASS; independent22 ACCEPT. Two existing active card labels refreshed while exact bot stopped; bot started/fresh ready with no startup errors. Root112/bot22/ext unchanged128. Next owner private PDF/image/Eircode smoke; no live depot request by agent.
+
+- 2026-12-04 root — Missing Eircode repair: read-only retained results reproduced ready-report destination failure; test-first7/8 then367full/lint/build and8focused PASS. Correction button now available before standard picker/media; local re-render of both retained results succeeds. Independent8 ACCEPT. Root113/bot23/ext unchanged128; exact bot restarted/fresh ready,38tooling/67tasks/137docs PASS. Next /result owner smoke.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5405,6 +5419,12 @@ the ephemeral report clone, resets map media, never edits depot/task. Missing Ei
 retry/alternative/correction controls. Attention tasks use the label Details and exact physical-parcel lookup.
 Concurrent board report clicks are guarded per task until lookup/render completes, without locking all board work.
 Standalone /report and retained-result format pickers keep their existing behavior.
+
+## 2026-12-04 — Missing report destination
+Owner reported generic /report delivery failure. Two retained ready results reproduced missing destination
+in local picker rendering. All valid ready reports without a usable Eircode now show a private correction
+button before media/rendering; standalone /report, retained /result and direct task reports share this path.
+Existing issued modal prepares PDF from the saved session, without another depot request.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -7904,6 +7924,11 @@ Direct task report follow-up: reportViews tests protect immediate PDF/alternativ
 missing-destination correction, modal owner/nonce replay/expiry and fresh media after Eircode correction.
 Board regression holds one in-flight task lookup across concurrent clicks and releases after completion.
 Existing exact parcel/event and administrator gates remain covered. No live depot fetch in automated checks.
+
+Missing-destination follow-up: synthetic /report and /result regression checks correction UI instead of
+a generic failure and only one original enqueue. Existing nonce/owner/expiry test also changes an already
+rendered destination to verify fresh media and unchanged source data. Retained real results were rendered
+locally in memory before/after; only booleans/counts emitted, no raw fixtures or customer files saved.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

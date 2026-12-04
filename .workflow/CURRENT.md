@@ -1,3 +1,15 @@
+# S09-19 missing destination repair delivered — 2026-12-04
+
+Root sole writer completed; no active writer. Missing destination now returns correction button
+for standalone/recovered/direct reports before picker/media. Reuses owner-bound session, no depot replay.
+Root1.1.113/bot0.3.23/ext unchanged128. Test-first7/8 then367full/lint/build and8focused PASS;
+independent8 ACCEPT.38tooling/67tasks/137docs PASS. Retained local render2/2 succeeds after fix.
+Exact existing bot restarted; fresh ready/no fatal error. No live report posted or depot request made.
+Next owner /result → retained report → Вказати Eircode → PDF. No client update for this repair.
+Evidence .workflow/evidence/S09-19.json missing_destination_fix.
+
+---
+
 # S09-23 / S09-19 direct task report delivered — 2026-12-04
 
 Root sole writer completed; no active writer. Task Report now opens private PDF immediately,

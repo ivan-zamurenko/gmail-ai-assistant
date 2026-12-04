@@ -709,3 +709,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-04 root — Direct task report: explicit owner request supersedes mandatory deliveries hop; full report remains ephemeral under board owner/admin/exact-message gate. Eircode correction bound to issued single-use session modal, no depot/task write; media cache reset. Synthetic regressions only, no live depot read.
 
 - 2026-12-04 root — Direct report activation: two existing bot-authored active cards verified and updated while bot stopped, then exact service started. No new task messages, no depot action, no identifiers/raw records printed. Runtime readiness assessed as booleans only.
+
+- 2026-12-04 root — Missing Eircode diagnosis: bounded read-only Firestore query scoped to configured guild retained tasks; only last3 report results examined in memory. Output technical booleans/counts only; no raw records, tokens, identifiers or customer files persisted. No ACK, depot query or Discord post. Existing owner-bound correction modal reused; metadata/source unchanged.

@@ -116,15 +116,33 @@ test('direct PDF missing destination can be corrected by one owner-bound modal w
   }});
   const source=parcel();delete source.report.address.postCode;
   const initial=await views.open(source,actor,{defaultFormat:'pdf'});
-  assert.match(initial.content,/PDF не вдалося/);
+  assert.match(initial.content,/немає коректного Eircode/);
   const edit={...actor,isButton:()=>true,customId:ids(initial).find(id=>id.endsWith(':address')),showModal:async value=>{modal=value.toJSON();},reply:async()=>{denied++;}};
   await views.handle({...edit,user:{id:'other'}});assert.equal(modal,undefined);
   await views.handle(edit);
   const submit={...actor,isModalSubmit:()=>true,customId:modal.custom_id,fields:{getTextInputValue:()=> 'D01 A1F2'},
     deferReply:async payload=>assert.equal(payload.flags,64),editReply:async value=>{payload=value;},reply:async()=>{denied++;}};
-  await views.handle(submit);assert.equal(payload.content,'D01A1F2');assert.equal(prepared,2);assert.equal(rendered,1);
+  await views.handle(submit);assert.equal(payload.content,'D01A1F2');assert.equal(prepared,1);assert.equal(rendered,1);
   assert.equal(source.report.address.postCode,undefined);
   await views.handle(submit);assert.equal(rendered,1);
+  await views.handle(edit);
+  await views.handle({...submit,customId:modal.custom_id,fields:{getTextInputValue:()=> 'D02AF30'}});
+  assert.equal(payload.content,'D02AF30');assert.equal(prepared,2,'destination change must invalidate cached map');
+  assert.equal(source.report.address.postCode,undefined);
   clock+=14*60_000;await views.handle(edit);assert.equal(denied,3);
   views.close();
+});
+
+test('standalone report and retained recovery expose an Eircode correction instead of a generic failure',async()=>{
+  const source=parcel();delete source.report.address.postCode;
+  let requests=0,payload;
+  const result={id:'synthetic-missing-destination',command:'report',status:'done',parcel:source,args:{conId:'123456789'}};
+  const handler=createInteractionHandler({cfg:{guildId:'guild'},enqueueAndWait:async()=>{requests++;return result;},getResult:async()=>result});
+  const interaction={...actor,isChatInputCommand:()=>true,isButton:()=>false,commandName:'report',
+    options:{getString:name=>name==='con_id'?'123456789':null},deferReply:async()=>{},editReply:async value=>{payload=value;}};
+  await handler(interaction);
+  assert.match(payload.content,/Eircode/);assert.ok(ids(payload).some(id=>id.endsWith(':address')));
+  await handler({...interaction,isChatInputCommand:()=>false,isButton:()=>true,customId:'result:show:synthetic-missing-destination'});
+  assert.match(payload.content,/Eircode/);assert.ok(ids(payload).some(id=>id.endsWith(':address')));
+  assert.equal(requests,1,'result recovery must reuse the snapshot without depot replay');
 });

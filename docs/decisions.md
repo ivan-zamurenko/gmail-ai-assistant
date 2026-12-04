@@ -630,3 +630,9 @@ the ephemeral report clone, resets map media, never edits depot/task. Missing Ei
 retry/alternative/correction controls. Attention tasks use the label Details and exact physical-parcel lookup.
 Concurrent board report clicks are guarded per task until lookup/render completes, without locking all board work.
 Standalone /report and retained-result format pickers keep their existing behavior.
+
+## 2026-12-04 — Missing report destination
+Owner reported generic /report delivery failure. Two retained ready results reproduced missing destination
+in local picker rendering. All valid ready reports without a usable Eircode now show a private correction
+button before media/rendering; standalone /report, retained /result and direct task reports share this path.
+Existing issued modal prepares PDF from the saved session, without another depot request.

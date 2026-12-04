@@ -356,3 +356,5 @@
 - 2026-12-04 root — Direct task report: owner-approved one-click private PDF, image/Eircode alternatives, attention Details label, per-task in-flight guard. Test-first11/14 then366full/lint PASS; nonce/expiry/media correction covered. Next review/build, existing-card label refresh, exact bot restart and scoped push.
 
 - 2026-12-04 root — Direct task report completed:366full/lint/build,38tooling/67tasks/137docs PASS; independent22 ACCEPT. Two existing active card labels refreshed while exact bot stopped; bot started/fresh ready with no startup errors. Root112/bot22/ext unchanged128. Next owner private PDF/image/Eircode smoke; no live depot request by agent.
+
+- 2026-12-04 root — Missing Eircode repair: read-only retained results reproduced ready-report destination failure; test-first7/8 then367full/lint/build and8focused PASS. Correction button now available before standard picker/media; local re-render of both retained results succeeds. Independent8 ACCEPT. Root113/bot23/ext unchanged128; exact bot restarted/fresh ready,38tooling/67tasks/137docs PASS. Next /result owner smoke.

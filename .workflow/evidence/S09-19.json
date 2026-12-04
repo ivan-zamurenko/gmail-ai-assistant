@@ -52,7 +52,7 @@
     "bot": "0.3.2",
     "extension": "unchanged"
   },
-  "next_step": "Owner fresh /report \u2192 PDF report to check selected variant4",
+  "next_step": "Owner fresh /report → PDF report to check selected variant4",
   "activation": {
     "date": "2026-11-29",
     "authorization": "Owner explicitly requested bot responses in the new format",
@@ -221,6 +221,28 @@
     ],
     "untested": [
       "Live Discord report handoff and private format click"
+    ]
+  },
+  "missing_destination_fix": {
+    "date": "2026-12-04",
+    "versions": {
+      "root": "1.1.113",
+      "bot": "0.3.23",
+      "extension": "unchanged6.3.0.128"
+    },
+    "cause": "Ready report lacked usable destination; standalone picker threw before exposing correction",
+    "checks": [
+      "RED7/8",
+      "367full PASS",
+      "lint/build PASS",
+      "8focused including media invalidation PASS",
+      "independent8 ACCEPT",
+      "Both retained report snapshots fail local render before fix and render correction payload after fix",
+      "38tooling/67tasks/137docs and diff check PASS"
+    ],
+    "activation": "Exact existing bot restarted; fresh ready/no fatal startup error",
+    "untested": [
+      "Live user correction modal submission with actual Eircode"
     ]
   }
 }

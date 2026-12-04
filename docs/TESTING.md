@@ -1443,3 +1443,8 @@ Direct task report follow-up: reportViews tests protect immediate PDF/alternativ
 missing-destination correction, modal owner/nonce replay/expiry and fresh media after Eircode correction.
 Board regression holds one in-flight task lookup across concurrent clicks and releases after completion.
 Existing exact parcel/event and administrator gates remain covered. No live depot fetch in automated checks.
+
+Missing-destination follow-up: synthetic /report and /result regression checks correction UI instead of
+a generic failure and only one original enqueue. Existing nonce/owner/expiry test also changes an already
+rendered destination to verify fresh media and unchanged source data. Retained real results were rendered
+locally in memory before/after; only booleans/counts emitted, no raw fixtures or customer files saved.

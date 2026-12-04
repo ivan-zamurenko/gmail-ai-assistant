@@ -88,11 +88,43 @@ test('delivery controls route through admission and task report reuses exact eve
   await handler(base);assert.equal(handled,1);
   await handler({...base,memberPermissions:{has:()=>false}});assert.equal(handled,1);
   await handler({...base,isStringSelectMenu:()=>false,isButton:()=>true,customId:'delivery:report:demo'});
-  assert.equal(requests.length,0);assert.equal(routed,1);
+  assert.equal(requests.length,1);assert.equal(routed,0);
   await handler({...base,isStringSelectMenu:()=>false,isButton:()=>true,customId:'delivery:open:demo'});
-  assert.equal(requests.length,1);
+  assert.equal(requests.length,2);
   assert.deepEqual(requests[0].args,{conId:task.consignment,selection:task.event,eircode:task.eircode});
   assert.equal(requests[0].command,'report');
   await handler({...base,isStringSelectMenu:()=>false,isChatInputCommand:()=>true,commandName:'delivery'});
   assert.equal(listed,1);
+});
+
+ test('task report opens PDF immediately with image/address alternatives and no format picker',async()=>{
+  let prepared=0,rendered=0;
+  const views=createReportViews({prepareMedia:async()=>{prepared++;return {};},renderPdf:async()=>{rendered++;return {content:'pdf',files:['synthetic.pdf']};}});
+  const payload=await views.open(parcel(),actor,{defaultFormat:'pdf'});
+  assert.equal(payload.content,'pdf');assert.equal(prepared,1);assert.equal(rendered,1);
+  assert.ok(ids(payload).some(id=>id.endsWith(':image')));
+  assert.ok(ids(payload).some(id=>id.endsWith(':address')));
+  assert.ok(!ids(payload).some(id=>id.endsWith(':pdf')));
+  views.close();
+});
+
+test('direct PDF missing destination can be corrected by one owner-bound modal without changing source or replaying depot',async()=>{
+  const {reportDetails}=await import('../../bot/src/driverReport.js');
+  let clock=1000,prepared=0,rendered=0,modal,payload,denied=0;
+  const views=createReportViews({now:()=>clock,prepareMedia:async()=>{prepared++;return {};},renderPdf:async(source,options)=>{
+    const details=reportDetails(source.report,options);rendered++;return {content:details.destination};
+  }});
+  const source=parcel();delete source.report.address.postCode;
+  const initial=await views.open(source,actor,{defaultFormat:'pdf'});
+  assert.match(initial.content,/PDF не вдалося/);
+  const edit={...actor,isButton:()=>true,customId:ids(initial).find(id=>id.endsWith(':address')),showModal:async value=>{modal=value.toJSON();},reply:async()=>{denied++;}};
+  await views.handle({...edit,user:{id:'other'}});assert.equal(modal,undefined);
+  await views.handle(edit);
+  const submit={...actor,isModalSubmit:()=>true,customId:modal.custom_id,fields:{getTextInputValue:()=> 'D01 A1F2'},
+    deferReply:async payload=>assert.equal(payload.flags,64),editReply:async value=>{payload=value;},reply:async()=>{denied++;}};
+  await views.handle(submit);assert.equal(payload.content,'D01A1F2');assert.equal(prepared,2);assert.equal(rendered,1);
+  assert.equal(source.report.address.postCode,undefined);
+  await views.handle(submit);assert.equal(rendered,1);
+  clock+=14*60_000;await views.handle(edit);assert.equal(denied,3);
+  views.close();
 });

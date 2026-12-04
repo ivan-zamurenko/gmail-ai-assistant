@@ -30,7 +30,7 @@ export function taskCard(task) {
   if (task.status === 'waiting' || task.status === 'problem') {
     controls.push(button(`delivery:start:${task.id}`,task.status === 'problem' ? '▶️ Повернути в роботу' : '▶️ Взяти в роботу'));
   }
-  controls.push(button(`delivery:report:${task.id}`,task.kind === 'attention' ? 'Картка посилки' : '📄 Звіт'),
+  controls.push(button(`delivery:report:${task.id}`,task.kind === 'attention' ? '🔎 Деталі посилки' : '📄 Звіт водію'),
     button(`delivery:problem:${task.id}`,'⚠️ Проблема'),button(`delivery:done:${task.id}`,'✅ Виконано',ButtonStyle.Success));
   const embed = new EmbedBuilder().setColor(state.color)
     .setDescription(blocks.filter(Boolean).slice(0,-1).join('\n\n'))

@@ -621,3 +621,12 @@ validated-result metadata in private bot/data JSON. Driver time means successful
 shown), Pending uses checkedAt and partial flag. Buttons reuse existing private admin workflows; no automatic
 depot queries or customer posts. Initial exact name or optional overviewChannelId binds permanent channel ID.
 Owner-confirmed #menubar ul#depot > li now supplies exact Pending depot identity, no body-text fallback.
+
+## 2026-12-04 — Direct private task reports
+Owner approves fewer clicks: task Report opens a private PDF immediately, without mandatory deliveries jump
+or format picker. This supersedes 2026-12-02 routing for new board clicks; legacy deliveries entries remain usable.
+Direct PDF offers image/text and a single-use owner-bound Eircode correction modal. Correction affects only
+the ephemeral report clone, resets map media, never edits depot/task. Missing Eircode/PDF failure leaves
+retry/alternative/correction controls. Attention tasks use the label Details and exact physical-parcel lookup.
+Concurrent board report clicks are guarded per task until lookup/render completes, without locking all board work.
+Standalone /report and retained-result format pickers keep their existing behavior.

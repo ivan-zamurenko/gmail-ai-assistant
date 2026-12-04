@@ -24,7 +24,7 @@ Daily route assignments are saved by date, so I can look up who handled a previo
 
 ### 📄 Give the driver the full picture
 
-A report brings together delivery details, the available proof-of-delivery photo, a map and navigation links. Export it as a **PDF** or **image + text**, ready to share manually through WhatsApp. Task reports open privately through the deliveries channel, keeping the task board clear.
+A report brings together delivery details, the available proof-of-delivery photo, a map and navigation links. Export it as a **PDF** or **image + text**, ready to share manually through WhatsApp. Open a driver PDF directly from a task in one click. Reports stay private, keeping the task board clear.
 
 ![Example recovery and redelivery report with a sample photo and illustrative map](assets/showcase/driver-report.png)
 

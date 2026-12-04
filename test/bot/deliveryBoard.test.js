@@ -108,7 +108,7 @@ test('undelivered find parcel becomes a minimal problem card and shares report-t
  assert.match(card.embeds[0].toJSON().description,/Проблемна посилка/);assert.doesNotMatch(card.embeds[0].toJSON().description,/Повторна доставка|Попередній водій|PRIVATE/);
  assert.ok(card.embeds[0].toJSON().description.includes('\\*\\*адресу\\*\\*'));
  assert.deepEqual(card.allowedMentions,{parse:[]});
- assert.ok(card.components[0].toJSON().components.some(button=>button.label==='Картка посилки'));
+ assert.ok(card.components[0].toJSON().components.some(button=>button.label==='🔎 Деталі посилки'));
  await fixtureData.board.addFromReport(parcel,fixtureData.interaction);assert.equal(fixtureData.sent.length,1);
  await fixtureData.board.addFromFind(source,'3','Знайти в депо',fixtureData.interaction);assert.equal(fixtureData.sent.length,1,'unobserved physical parcel cannot create a task');
 });
@@ -135,4 +135,18 @@ test('closed-task report cleanup runs even if the task card cannot be deleted',a
  await fixtureData.board.handle({...fixtureData.interaction,customId:`delivery:done:${task.id}`});
  assert.equal((await fixtureData.store.get(task.id)).status,'done');
  assert.equal(fixtureData.closed,1);
+});
+
+ test('concurrent report clicks run one lookup and release the busy task after completion',async context=>{
+  const state=await fixture(context);await state.board.addFromReport(parcel,state.interaction);
+  const [task]=await state.store.list(owner);
+  let calls=0,release,started;
+  const waiting=new Promise(resolve=>{release=resolve;});
+  const admitted=new Promise(resolve=>{started=resolve;});
+  const render=async()=>{calls++;started();await waiting;};
+  const click={...state.interaction,customId:`delivery:report:${task.id}`};
+  const first=state.board.handle(click,render);await admitted;
+  await state.board.handle(click,async()=>{calls++;});
+  assert.equal(calls,1);release();await first;
+  await state.board.handle(click,async()=>{calls++;});assert.equal(calls,2);
 });

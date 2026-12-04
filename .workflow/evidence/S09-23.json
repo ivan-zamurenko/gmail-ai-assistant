@@ -57,7 +57,7 @@
     "Live button/select/reaction behavior and actual persistent-card posting",
     "No actual depot/customer data used in regressions or smoke"
   ],
-  "next_step": "Owner /report \u2192 Add task \u2192 assign driver \u2192 complete via button or reaction smoke.",
+  "next_step": "Owner /report → Add task → assign driver → complete via button or reaction smoke.",
   "visible_board_followup": {
     "decision": "Owner explicitly approves everyone visibility; no permission mutation",
     "versions": {
@@ -139,6 +139,30 @@
     ],
     "untested": [
       "Live Discord report handoff and private format click"
+    ]
+  },
+  "direct_report": {
+    "date": "2026-12-04",
+    "versions": {
+      "root": "1.1.112",
+      "bot": "0.3.22",
+      "extension": "unchanged6.3.0.128"
+    },
+    "scope": "Direct private task PDF, image/Eircode alternatives, attention details and in-flight task guard; retain legacy links",
+    "checks": [
+      "RED11/14 before direct PDF/routing/concurrency changes",
+      "366 full PASS",
+      "lint/build PASS",
+      "independent22 focused ACCEPT",
+      "38tooling/67tasks/137docs PASS",
+      "diff check PASS"
+    ],
+    "activation": [
+      "Two existing bot task cards updated after author/control checks while exact bot stopped",
+      "Exact existing bot started; fresh ready, no fatal/overview startup error"
+    ],
+    "untested": [
+      "Live task PDF button and Eircode/image flow on owner depot data"
     ]
   }
 }

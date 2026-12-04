@@ -352,3 +352,7 @@
 - 2026-12-03 root — S09-25 implementation: one persistent aggregate overview, exact-message private controls, truthful import/review freshness and owner-verified Pending menu selector. Test-first publication/summary/menu/early-ACK risks;363 full PASS, lint final recheck pending. Independent review caught early-ACK race; corrected. Next build/docs, approved overview activation and scoped commit.
 
 - 2026-12-03 root — S09-25 completed:363 full/lint/build,38tooling/67tasks/137docs PASS; independent6 ACCEPT after early-ACK fix. Exact bot restarted/fresh ready; requested overview verified as one durable post with4 buttons and6 aggregate fields. Root111/bot21/ext128. Next owner work-PC update and live private button smoke; no depot operation executed.
+
+- 2026-12-04 root — Direct task report: owner-approved one-click private PDF, image/Eircode alternatives, attention Details label, per-task in-flight guard. Test-first11/14 then366full/lint PASS; nonce/expiry/media correction covered. Next review/build, existing-card label refresh, exact bot restart and scoped push.
+
+- 2026-12-04 root — Direct task report completed:366full/lint/build,38tooling/67tasks/137docs PASS; independent22 ACCEPT. Two existing active card labels refreshed while exact bot stopped; bot started/fresh ready with no startup errors. Root112/bot22/ext unchanged128. Next owner private PDF/image/Eircode smoke; no live depot request by agent.

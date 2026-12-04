@@ -46,7 +46,7 @@ export function createInteractionHandler({
     const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('delivery:');
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
     const findButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('find:');
-    const reportButton = interaction.isButton?.() && interaction.customId?.startsWith('report:');
+    const reportButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('report:');
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
     const mailButton = interaction.isButton?.() && interaction.customId?.startsWith('mail:');
@@ -88,8 +88,7 @@ export function createInteractionHandler({
     }
     if (deliveryControl || interaction.commandName === 'delivery') {
       if (!deliveryBoard) { await interaction.reply({ content: 'Delivery board unavailable.', flags: MessageFlags.Ephemeral }); return; }
-      if (deliveryControl) await deliveryBoard.handle(interaction, (task,response) => deliveryReports
-        ? deliveryReports.open(task,response) : response.editReply('Перехід до deliveries недоступний.'));
+      if (deliveryControl) await deliveryBoard.handle(interaction, openTaskReport);
       else await deliveryBoard.command(interaction);
       return;
     }
@@ -114,7 +113,7 @@ export function createInteractionHandler({
       return;
     }
     if (reportButton) {
-      if (interaction.customId.startsWith('report:format:')) await reportViews.handle(interaction);
+      if (interaction.customId.startsWith('report:format:') || interaction.customId.startsWith('report:address:')) await reportViews.handle(interaction);
       else await handleReportButton(interaction);
       return;
     }
@@ -313,27 +312,28 @@ export function createInteractionHandler({
     }
   }
 
-  async function showReport(interaction, result) {
+  async function showReport(interaction, result, defaultFormat) {
     const report = result.parcel?.report;
     await interaction.editReply(report
-      ? await reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }) : resultMessage(result));
+      ? await reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode, defaultFormat }) : resultMessage(result));
     if (report?.state !== 'choose') await acknowledge(interaction, result);
     return report?.state === 'ready';
   }
 
   async function openTaskReport(task,response) {
+    await response.editReply(task.kind === 'attention' ? '⏳ Завантажую деталі посилки…' : '⏳ Готую звіт водію…');
     return task.kind === 'attention'
       ? handleFind(response,task.consignment,{deferred:true,parcelNumber:task.parcel})
-      : handleReport(response,{conId:task.consignment,selection:task.event,...(task.eircode ? {eircode:task.eircode} : {})},undefined,true);
+      : handleReport(response,{conId:task.consignment,selection:task.event,...(task.eircode ? {eircode:task.eircode} : {})},undefined,true,'pdf');
   }
 
-  async function handleReport(interaction, args, sourceId, deferred = false) {
+  async function handleReport(interaction, args, sourceId, deferred = false, defaultFormat) {
     if (!deferred) await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     let retained = false;
     try {
       const result = await enqueueAndWait({ command: COMMANDS.REPORT, args: { ...args, ...(sourceId && { choiceTaskId: sourceId }) }, requestedBy: interaction.user.id });
       retained = true;
-      const delivered = await showReport(interaction, result);
+      const delivered = await showReport(interaction, result, defaultFormat);
       if (delivered && sourceId) await acknowledge(interaction, { id: sourceId });
     } catch (error) { await deliveryError(interaction, error, retained); }
   }

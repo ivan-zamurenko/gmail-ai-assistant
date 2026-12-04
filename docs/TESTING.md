@@ -1438,3 +1438,8 @@ Dublin day rollover, old-result freshness rejection and aggregate-only persisten
 excludes done/other-guild tasks and counts multiple owners. Pending DOM harness now exposes the owner-confirmed
 menu selector separately from page text, including missing/duplicate menu identity and conflicting body text.
 No operational HTML or source credentials committed. Live private review/sync remains owner work-PC smoke.
+
+Direct task report follow-up: reportViews tests protect immediate PDF/alternatives, legacy routing compatibility,
+missing-destination correction, modal owner/nonce replay/expiry and fresh media after Eircode correction.
+Board regression holds one in-flight task lookup across concurrent clicks and releases after completion.
+Existing exact parcel/event and administrator gates remain covered. No live depot fetch in automated checks.

@@ -705,3 +705,7 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-03 root — S09-25: owner explicitly requested aggregate post in created overview channel; only counts/timestamps, no parcel/customer fields. Durable pending-before-send, exact bot message/admin/guild controls and atomic private metadata. Owner HTML used only to identify menu structure; fixtures synthetic. No depot operations or channel permissions changed.
 
 - 2026-12-03 root — S09-25 activation: exact owner-created channel and bot permissions verified read-only, exact existing LaunchAgent restarted. One authorized aggregate post verified by author/reference/count; no customer details, queue operations or permission edits. Runtime state stays ignored; work-PC private sync/review smoke pending.
+
+- 2026-12-04 root — Direct task report: explicit owner request supersedes mandatory deliveries hop; full report remains ephemeral under board owner/admin/exact-message gate. Eircode correction bound to issued single-use session modal, no depot/task write; media cache reset. Synthetic regressions only, no live depot read.
+
+- 2026-12-04 root — Direct report activation: two existing bot-authored active cards verified and updated while bot stopped, then exact service started. No new task messages, no depot action, no identifiers/raw records printed. Runtime readiness assessed as booleans only.

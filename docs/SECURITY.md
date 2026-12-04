@@ -162,3 +162,8 @@ stores channel/message/publication intent and minimal freshness; corrupt state s
 No automatic depot command or permission changes. Optional overviewChannelId selects the first channel;
 after binding, use its stored ID. A pending publication without a matching recent bot marker requires manual
 inspection, not deletion of state and blind retry. Gitignored runtime files are never committed.
+
+2026-12-04 owner revision: task report now opens directly as an ephemeral PDF in the task channel, without a
+public report or mandatory deliveries entry. Existing neutral links remain owner/admin-bound and usable.
+Eircode correction uses an issued single-use modal nonce bound to the existing owner/guild/channel/expiry,
+changes only a session clone, and clears cached media. No task/depot address mutation or broader data scope.

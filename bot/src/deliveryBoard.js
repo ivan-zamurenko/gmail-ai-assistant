@@ -10,6 +10,7 @@ const button = (id,label,style=ButtonStyle.Secondary) => new ButtonBuilder().set
 const notice = content => ({content,allowedMentions:{parse:[]},components:[]});
 export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,onClosed=async()=>{},now=()=>new Date()}) {
   const pickers = new Map();
+  const reportsInProgress = new Set();
   let pending = Promise.resolve();
   const serial = operation => {const result=pending.then(operation);pending=result.catch(()=>{});return result;};
   const authorized = interaction => interaction.guildId === guildId && interaction.user?.id && interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
@@ -111,7 +112,11 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
           if(picker.owner!==interaction.user.id || picker.messageId!==task.messageId || picker.revision!==task.revision || picker.date!==irishDay(now()))throw new Error('Picker expired');
         } else if(task.messageId!==interaction.message?.id || ['choose','roster'].includes(action))throw new Error('Wrong message');
         if(task.status==='done' && action!=='done')throw new Error('Task closed');
-        if(action==='report') {if(!onReport)throw new Error('Report unavailable');return task;}
+        if(action==='report') {
+          if(!onReport)throw new Error('Report unavailable');
+          if(reportsInProgress.has(task.id)) {await interaction.editReply(notice('⏳ Звіт уже готується. Зачекай на попередню відповідь.'));return;}
+          reportsInProgress.add(task.id);return task;
+        }
         if(action==='assign') {
           const date=irishDay(now());
           const rows=(await driverStore.list(date)).filter(row=>!task.sourceDepot || row.depot===task.sourceDepot);
@@ -136,7 +141,10 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
         await interaction.editReply(notice(updated.status==='done'?'Задачу закрито оператором. Статус у depot не змінено.':'Задачу оновлено.'));
       } catch {await fail(interaction);}
     });
-    if (reportTask) await onReport(reportTask,interaction);
+    if (reportTask) {
+      try {await onReport(reportTask,interaction);}
+      finally {reportsInProgress.delete(reportTask.id);}
+    }
   }
   async function reaction(reaction,user) {
     if(user?.bot || reaction.emoji?.name!=='✅' || reaction.message?.guildId!==guildId)return;

@@ -1,3 +1,15 @@
+# S09-23 / S09-19 direct task report delivered — 2026-12-04
+
+Root sole writer completed; no active writer. Task Report now opens private PDF immediately,
+with image/text and single-use Eircode correction; attention Details, concurrent task guard.
+Legacy links retained. Root1.1.112/bot0.3.22/ext unchanged6.3.0.128.
+Test-first11/14 then366full/lint/build PASS; independent22 focused ACCEPT.38tooling/67tasks/137docs PASS.
+Two existing active task cards updated while bot stopped; exact bot started. Fresh ready, no fatal/overview startup error.
+Next owner click Звіт водію → PDF and optional Eircode/image smoke; no work-PC update for this bot change.
+Evidence S09-23 direct_report. No live depot request performed by agent.
+
+---
+
 # S09-25 delivered — 2026-12-03
 
 Root sole writer completed; no active writer. Persistent overview in owner-created channel,

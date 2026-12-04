@@ -386,3 +386,9 @@ Import/review times start as unknown until a validated result is observed by thi
 results remain labelled partial. Bot/data overview JSON must survive restarts. On REFRESH_FAILED, inspect
 channel/permissions/state; do not remove a pending record to force resend without checking for an existing post.
 Full Pending review still needs extension6.3.0.128 on the work PC and an authenticated Dashboard.
+
+### Direct task report (2026-12-04)
+On a redelivery task, **Звіт водію** prepares a private PDF immediately. **Картинка + текст** and **Змінити Eircode**
+are available beneath it; address correction accepts an Eircode for this report only. Depot and task records
+are unchanged. Attention tasks show **Деталі посилки** and open the exact parcel privately. No mandatory
+channel hop. Old deliveries entry buttons still work. Standalone /report keeps its format picker.

@@ -1,3 +1,4 @@
+import { clientHealthText } from './clientHealth.js';
 /** One persistent aggregate message. Publication intent is saved before Discord send. */
 import { readFile, mkdir, writeFile, rename, chmod } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -7,13 +8,15 @@ const marker = 'DPD depot overview';
 const timestamp = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
 const discordTime = value => `<t:${Math.floor(Date.parse(value)/1000)}:f>`;
-export function overviewPayload({counts,state,day,boardUrl,now}) {
+export function overviewPayload({counts,state,day,boardUrl,now,clientStatus,senderSummary=[]}) {
   const freshness = (value, pending=false) => !value ? 'Не зафіксовано'
     : `${discordTime(value.at)}${pending ? (value.complete ? ' · повна' : ' · ⚠️ неповна') : ''}`;
   return {content:'',allowedMentions:{parse:[]},embeds:[{
     title:`🔖 Огляд роботи депо · ${day.split('-').reverse().join('.')}`,color:0x3498DB,
     description:`**Активних задач: ${counts.total}**\nЗадачі оператора, включно з незавершеними за попередні дні.`,
     fields:[
+      ...(senderSummary.length?[{name:'⚠️ Незавершені на момент очищення',value:senderSummary.join('\n').slice(0,1000)+'\nЦе попередній знімок. Перевір актуальні скани.'}]:[]),
+      ...(clientStatus?[{name:'🖥️ Робочий клієнт',value:clientHealthText(clientStatus)}]:[]),
       {name:'⏳ Очікують',value:String(counts.waiting),inline:true},
       {name:'🚚 У роботі',value:String(counts.working),inline:true},
       {name:'⚠️ Проблема',value:String(counts.problem),inline:true},
@@ -30,7 +33,7 @@ export function overviewPayload({counts,state,day,boardUrl,now}) {
     {type:2,style:2,label:'🔄 Оновити зведення',custom_id:'overview:refresh'},
   ]}]};
 }
-export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBoardChannel,taskStore,now=()=>new Date()}) {
+export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBoardChannel,taskStore,clientStatus,senderSummary=async()=>[],now=()=>new Date()}) {
   let queue=Promise.resolve();
   const serial = operation => {const result=queue.then(operation);queue=result.catch(()=>{});return result;};
   async function load() {
@@ -94,7 +97,7 @@ export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBo
       if(!message) {
         state.publication={status:'pending',channel:channel.id,token:randomUUID()};await save(state);
       }
-      const payload=overviewPayload({counts,state,day,now:currentTime,boardUrl:`https://discord.com/channels/${guildId}/${board.id}`});
+      const payload=overviewPayload({counts,state,day,now:currentTime,clientStatus:clientStatus?.(),senderSummary:await senderSummary(),boardUrl:`https://discord.com/channels/${guildId}/${board.id}`});
       if(message)await message.edit(payload);
       else {
         message=await channel.send(payload);

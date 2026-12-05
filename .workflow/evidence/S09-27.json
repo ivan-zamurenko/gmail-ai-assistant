@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-27",
+  "outcome": "passed",
+  "base_sha": "9390ba0b36496b80c8ff5018af948a86d05ec923",
+  "branch": "codex",
+  "completed_on": "2026-12-05",
+  "versions": {
+    "root": "1.1.115",
+    "bot": "0.3.25",
+    "extension": "6.3.0.130"
+  },
+  "scope": "Client readiness/preflight, real bounded progress, attention lists/refresh/freshness, historical expiry aggregate and same-picker driver search",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "existing senderLists and deliveryBoard focused regressions",
+      "exit_code": 1,
+      "result": "Missing ordering/filter behavior and late refresh rejected expectations fail before fixes"
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "382 existing-suite checks pass; only4 new concrete-risk cases added, not evidence of live depot correctness"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint; npm run build; git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs",
+      "exit_code": 0,
+      "result": "69 tasks/139 documents PASS"
+    },
+    {
+      "phase": "review",
+      "command": "source/product read-only reviews",
+      "exit_code": 0,
+      "result": "Identified in-page readiness guard, truthful preflight messages, and expiry race across network waits; corrected and existing TTL regression extended"
+    },
+    {
+      "phase": "review",
+      "command": "Final bounded product review",
+      "exit_code": 0,
+      "result": "ACCEPT after repeated refresh-origin guards;6 focused existing checks independently passed"
+    }
+  ],
+  "real_evidence": [
+    "One read-only PCO queue probe still returned unsupported command from current work-PC executor; result acknowledged, no parcel post",
+    "Existing exact Mac bot restarted; fresh ready/running and no overview/fatal startup error",
+    "Actual Discord overview shows legacy-client update warning and last confirmed response after polling; verified via read-only API"
+  ],
+  "untested": [
+    "Work-PC client130 installation and compatible live health response",
+    "Live sender CAD/scan progress end-to-end remains blocked by old executor",
+    "Live driver search modal and sender refresh in Discord; local control regressions passed"
+  ],
+  "privacy": "No new Firestore rules or collection; only assigned read-only health can bypass serial work. Progress counts only; expiry aggregate only. Three demo-only screenshots shown."
+}

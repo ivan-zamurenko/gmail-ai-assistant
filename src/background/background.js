@@ -213,7 +213,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (message?.type !== 'execute') return;
-  executeTask(message.task)
+  executeTask(message.task,{onProgress:progress=>{void chrome.runtime.sendMessage({type:'task-progress',taskId:message.task.id,progress}).catch(()=>{});}})
     .then(sendResponse)
     .catch((caughtError) => sendResponse({ status: STATUS.ERROR, summary: safeErrorMessage(caughtError) }));
   return true; // keep the channel open for the async response

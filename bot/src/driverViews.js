@@ -45,7 +45,7 @@ export function createDriverViews({ store, enqueueAndWait, acknowledge, onSynced
         if (sub !== 'sync') throw new Error('Unavailable');
         const result = await enqueueAndWait({ command:'drivers_sync', args:{snapshotVersion:1}, requestedBy:interaction.user.id, guildId:interaction.guildId });
         await deliver(result,interaction);
-      } catch { await interaction.editReply('Не вдалося синхронізувати водіїв. Збережений результат можна відкрити через /result; дані depot не змінювалися.'); }
+      } catch (error) { if(error?.code==='CLIENT_NOT_READY'){await interaction.editReply(error.message);return;} await interaction.editReply('Не вдалося синхронізувати водіїв. Збережений результат можна відкрити через /result; дані depot не змінювалися.'); }
     },
     async handle(interaction) {
       const id = /^drivers:confirm:([a-f0-9-]{36})$/.exec(interaction.customId ?? '')?.[1];

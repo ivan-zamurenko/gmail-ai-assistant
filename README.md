@@ -32,8 +32,8 @@ A report brings together delivery details, the available proof-of-delivery photo
 
 ## Also in the toolkit
 
-- **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Lists update in place and clear after 12 hours.
-- **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with private review and driver-sync controls.
+- **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Attention-first lists show progress, refresh in place and clear after 12 hours.
+- **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
 - **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day.
@@ -49,7 +49,7 @@ Closing a task records the operator’s decision; it does not mark a parcel as d
 
 - Add selected Pending review results directly to the task board.
 - Make overdue, unassigned and today’s tasks easier to spot.
-- Make driver selection quicker with search by name or route.
+- Refine the daily food and pharma follow-up using real depot feedback.
 - Continue checking the complete workflow during real depot work.
 
 These are the next improvements, not features already available. Longer term, I want to help with customer email drafts grounded in parcel history, with human review before sending.

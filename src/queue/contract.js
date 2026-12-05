@@ -10,6 +10,7 @@ export const COMMANDS = Object.freeze({
   RESCHEDULE: 'reschedule',
   FIND:       'find',
   REPORT:     'report',
+  CLIENT_STATUS: 'client_status', // read-only capabilities, v1
   SENDER_SCAN: 'sender_scan', // additive read-only request/result v1
   PENDING_REVIEW: 'pending_review', // additive read-only request/result v1
   DRIVERS_SYNC: 'drivers_sync', // additive read-only command; result version1

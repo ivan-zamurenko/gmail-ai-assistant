@@ -262,3 +262,14 @@ consignments; `excluded/rows` count physical parcels. Unknown status displays Ot
 No recipients, addresses, notes, session data or internal ConsId cross this boundary.
 This command reads only. Old executors reject it rather than attempting another mode.
 `/result` uses sender publication recovery, never generic find rendering or another scan.
+
+### Client readiness and sender progress (2026-12-05)
+
+`client_status`, args `{version:1}`, returns `parcel.clientStatus` v1 with
+`extensionVersion`, `dashboardReady:boolean`, and bounded supported `commands:string[]`.
+It performs only local read-only tab/DOM inspection, no depot fetch. New offscreen allows
+only this probe outside the serial operation queue. Existing assigned-executor rules apply.
+Sender progress uses existing `depot-probe`/`listing` numeric fields, no parcel/account data.
+Refresh requests may carry bot-owned `args.refreshOrigin={account,token,expiresAt}`; the
+extension does not use it to perform depot work. Bot validates it again before publication
+and during `/result` recovery; expiry cannot be extended by a late refresh.

@@ -672,3 +672,31 @@ one authorized end-to-end read-only check; clearly separate saved-source evidenc
 live executor, depot and Discord results. Preserve useful existing regressions, avoid
 new tests that merely repeat implementation assumptions. S09-26 live probe exposed an
 unsupported command in the active executor; work-PC rollout remains required.
+
+## 2026-12-05 — S09-27 operator reliability and channel UX
+
+Owner approved client readiness/version visibility, real sender progress, attention-first
+lists, manual refresh, an unresolved expiry summary and driver search. Later UI direction:
+Failed uses ❌; Delivered uses ✅; attention/unknown states remain distinguishable.
+
+Readiness uses additive `client_status` v1 tasks on existing assigned queue, not a new
+collection or broader rules. Probe every60s, at most one in flight; short claim deadline,
+25s timeout, ACK/delete result. Only this read-only capability probe bypasses the normal
+serial operation queue in the new extension. No response means unconfirmed contact, not
+proof the PC is offline. Unknown command means reachable legacy client requiring update.
+DOM readiness confirms Dashboard structure, not server-side authentication validity.
+Depot-command preflight checks supported command and Dashboard; legacy client must update
+to6.3.0.130. Overview Refresh forces a new probe, useful immediately after client rollout.
+
+Sender progress polls nonce-bound bounded page counters every2s, passes only the active
+worker/task through offscreen and reuses existing allowed progress fields. UI updates are
+throttled and drained before final output. Totals mean discovered so far; no invented ETA.
+
+Sender lists sort unknown/failed first, then CAD/OFD/Delivered; selection indexes refer to
+the stored sorted snapshot. Refresh is bound to account/publication token/original expiry,
+including retained-result recovery. Late refresh cannot start a new12h cycle. A new slash
+scan can start a new cycle. Expiry preserves aggregate unresolved/unread counts for24h
+in overview, but removes parcel facts locally. Summary is explicitly historical, not a
+claim parcels remain undelivered now. No automatic task creation. Driver search filters
+the same private picker by route/code, preserving original roster indexes and fresh
+owner/date/revision checks on selection. No directory of telephone numbers added.

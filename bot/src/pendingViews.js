@@ -84,7 +84,8 @@ export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async(
       try {
         const result = await enqueueAndWait({command:'pending_review',args:{reviewVersion:1},requestedBy:interaction.user.id,guildId:interaction.guildId}, {timeoutMs:5*60_000});
         await deliver(result,interaction);
-      } catch {
+      } catch (error) {
+        if(error?.code==='CLIENT_NOT_READY'){await interaction.editReply(error.message);return;}
         await interaction.editReply({content:'⚠️ Результат перевірки недоступний. Перевір /result — команда не буде повторена автоматично.',allowedMentions:{parse:[]}});
       }
     },

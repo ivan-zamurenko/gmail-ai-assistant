@@ -1,8 +1,11 @@
+import { CLIENT_MESSAGES } from './clientHealth.js';
 /** Only exact internal reasons and bounded protocol metadata cross diagnostic boundaries.
  * fallback must be a static, caller-owned operation label, never provider text.
  */
 export function safeErrorMessage(error, fallback = 'Unexpected error') {
   const known = new Set([
+    ...Object.values(CLIENT_MESSAGES),
+    'Список уже очищено або замінено. Запусти /senders scan для нового знімка.',
     "Manual date must use YYYY-MM-DD",
     "Manual date is not a valid calendar date",
     "Manual date must be a future working day",

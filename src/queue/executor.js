@@ -1,4 +1,4 @@
-import { depotSenderScan } from '../depot/senderScan.js';
+import { runSenderScan } from '../depot/senderProgress.js';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { projectPendingReview } from '../depot/pendingReviewResult.js';
 import { depotDriverRoutes } from '../depot/driverRoutes.js';
@@ -391,9 +391,29 @@ export function projectFindResult(lookupResult, podBody = '') {
 }
 
 /** @returns {Promise<{status: string, summary: string}>} */
-export async function executeTask(task) {
+export async function executeTask(task, {onProgress} = {}) {
   if (!task || task.schemaVersion !== TASK_SCHEMA_VERSION) {
     return error('Непідтримувана версія queue task');
+  }
+
+  if (task.command === COMMANDS.CLIENT_STATUS) {
+    if(task.args?.version!==1)return error('Unsupported client status request');
+    const tabs=await findDepotTabs();
+    const dashboards=tabs.filter(tab=>/\/woIndex\.p$/i.test(new URL(tab.url).pathname));
+    let dashboardReady=false;
+    if(dashboards.length && new Set(tabs.map(tab=>new URL(tab.url).origin)).size===1) {
+      try {
+        const [injection]=await chrome.scripting.executeScript({target:{tabId:(dashboards.find(tab=>tab.active)??dashboards[0]).id},world:'MAIN',func:()=>{
+          const here=new URL(window.location.href);
+          if(here.protocol!=='http:' || !here.hostname.endsWith('.interlink.local') || here.username || here.password || !/\/woIndex\.p$/i.test(here.pathname))return false;
+          const depots=[...document.querySelectorAll('#menubar ul#depot > li')].filter(element=>/^Depot\s+\d{1,4}$/i.test(element.textContent.trim()));
+          return depots.length===1 && Boolean(document.querySelector('#deliveries #MyDepot')) && !document.querySelector('input[type="password"]');
+        }});
+        dashboardReady=injection?.result===true;
+      } catch { /* A reachable client can still have an unavailable Dashboard. */ }
+    }
+    return done('Client status',{parcel:{clientStatus:{version:1,extensionVersion:chrome.runtime.getManifest().version,
+      dashboardReady,commands:Object.values(COMMANDS)}}});
   }
 
   if (task.command === COMMANDS.SENDER_SCAN) {
@@ -405,9 +425,9 @@ export async function executeTask(task) {
     if (!dashboards.length || new Set(tabs.map(tab=>new URL(tab.url).origin)).size!==1) return error('Open the main depot Dashboard');
     const tab = dashboards.find(tab=>tab.active) ?? dashboards[0];
     try {
-      const [injection] = await chrome.scripting.executeScript({target:{tabId:tab.id},func:depotSenderScan,args:[task.args.accounts],world:'MAIN'});
-      if (!injection?.result?.ok) return error('SENDER_SOURCE_UNAVAILABLE');
-      return done('Sender scan completed',{parcel:{senderScan:projectSenderScan(injection.result.source)}});
+      const source = await runSenderScan(tab.id,task.args.accounts,onProgress);
+      if (!source?.ok) return error('SENDER_SOURCE_UNAVAILABLE');
+      return done('Sender scan completed',{parcel:{senderScan:projectSenderScan(source.source)}});
     } catch { return error('SENDER_SOURCE_UNAVAILABLE'); }
   }
 

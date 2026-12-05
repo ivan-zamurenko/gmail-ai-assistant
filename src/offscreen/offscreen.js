@@ -34,6 +34,7 @@ import { safeErrorMessage }   from '../utils/errors.js';
 // One browser profile is the executor. Queue work is deliberately serial because
 // depot writes are not idempotent and concurrent tasks would race the same tab.
 const scheduled = new Set();
+const activeSenderProgress = new Map();
 let serial = Promise.resolve();
 let executorUid = null;
 let auth = null;
@@ -143,6 +144,7 @@ async function handle(db, id) {
   try {
     const task = await claimTask(db, id);
     if (!task || !currentExecutor()) return;
+    if(task.command===COMMANDS.SENDER_SCAN)activeSenderProgress.set(id,value=>progress.push(value.current,value.total,value.stage,Date.now()-started));
     const isBarcodeTask = task.command === COMMANDS.RESCHEDULE
       && task.args?.mode === RESCHEDULE_MODE.BARCODES;
     const result = isBarcodeTask
@@ -153,7 +155,8 @@ async function handle(db, id) {
         progress.push(current, total, stage, elapsedMs);
       }))
       : await chrome.runtime.sendMessage({ type: 'execute', task });
-    if (isBarcodeTask) await progress.flush();
+    activeSenderProgress.delete(id);
+    await progress.flush();
     await writeResult(db, id, { ...result, execMs: Date.now() - started });
   } catch (caughtError) {
     await writeResult(db, id, {
@@ -161,6 +164,7 @@ async function handle(db, id) {
       summary: safeErrorMessage(caughtError),
     }).catch(() => {});
   } finally {
+    activeSenderProgress.delete(id);
     scheduled.delete(id);
   }
 }
@@ -198,6 +202,11 @@ async function runLabelScan(jobId, dryRun) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if(message?.type==='task-progress') {
+    if(sender?.id===chrome.runtime.id && sender.url===chrome.runtime.getURL('src/background/background.js')
+      && sender.tab===undefined && message.progress && currentExecutor())activeSenderProgress.get(message.taskId)?.(message.progress);
+    sendResponse({ok:true});return;
+  }
   if (message?.type !== 'label-scan-run' && message?.type !== 'label-scan-cancel-run') return;
   const context = {
     runtimeId: chrome.runtime.id,
@@ -226,9 +235,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // A fresh offscreen document means any job a previous one accepted is lost.
 chrome.runtime.sendMessage({ type: 'label-scan-boot' }).catch(() => {});
 
-function schedule(db, id) {
+function schedule(db, id, command) {
   if (!currentExecutor() || scheduled.has(id)) return;
   scheduled.add(id);
+  // Read-only health must not wait behind a long scan; normal depot work stays serial.
+  if(command===COMMANDS.CLIENT_STATUS){void handle(db,id);return;}
   serial = serial.then(() => handle(db, id)).catch((caughtError) => {
     scheduled.delete(id);
     console.error('[offscreen] queue error:', safeErrorMessage(caughtError));
@@ -256,7 +267,7 @@ async function main() {
     assigned,
     (querySnapshot) => querySnapshot.forEach((taskDocument) => {
       if (currentExecutor() && taskDocument.data().executorUid === executorUid
-          && taskDocument.data().status === STATUS.PENDING) schedule(db, taskDocument.id);
+          && taskDocument.data().status === STATUS.PENDING) schedule(db, taskDocument.id, taskDocument.data().command);
     }),
     (caughtError) => {
       console.error('[offscreen] snapshot error:', safeErrorMessage(caughtError));

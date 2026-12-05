@@ -411,3 +411,14 @@ list with its old timestamp. `/result` can recover a retained result without rep
 work. Unknown send outcome deliberately stops automatic republishing; inspect the channel
 before repairing local publication metadata. An unrecognised empty account response is an
 error, not proof of zero parcels. No automatic task creation or rescheduling is included.
+
+Client130 update: overview shows version/readiness/last confirmed contact, checked every
+minute through the assigned queue. Overview Refresh forces a fresh check. Depot commands
+stop before enqueue when readiness is unconfirmed or the client is legacy. Install/reload
+extension6.3.0.130 and reload Dashboard; then use overview Refresh. This check is local DOM
+readiness, not proof the depot session remains authorized by its server.
+
+Sender lists now show counters, attention-first order, snapshot freshness and an
+owner-bound Update statuses button. It updates that account only, preserving original12h
+expiry. Expired unresolved counts remain in overview for24h as a historical warning.
+Driver picker Search accepts a route/code; empty text restores all saved rows for today.

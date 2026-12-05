@@ -21,7 +21,7 @@ import { createMailViews } from './mailViews.js';
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null, senderLists = null, senderRegistry = [],
+  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null, senderLists = null, senderRegistry = [], clientHealth = null,
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -36,7 +36,7 @@ export function createInteractionHandler({
 
   const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: config.guildId }) : null;
   const rescheduleViews = createRescheduleViews();
-  const senderViews = senderLists ? createSenderViews({registry:senderRegistry,lists:senderLists,enqueueAndWait,acknowledge}) : null;
+  const senderViews = senderLists ? createSenderViews({registry:senderRegistry,lists:senderLists,enqueueAndWait,acknowledge,requireReady:clientHealth?.requireReady}) : null;
   const pendingViews = createPendingViews({enqueueAndWait,acknowledge,onReviewed:value=>overview?.record('pending',value) ?? Promise.resolve()});
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge, onSynced:value=>overview?.record('drivers',value) ?? Promise.resolve() });
   const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined, addTask: deliveryBoard?.addFromReport });
@@ -46,7 +46,7 @@ export function createInteractionHandler({
   async function handleInteraction(interaction) {
     const senderControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('senders:');
     const overviewButton = interaction.isButton?.() && interaction.customId?.startsWith('overview:');
-    const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('delivery:');
+    const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('delivery:');
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
     const findButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('find:');
     const reportButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('report:');
@@ -70,7 +70,7 @@ export function createInteractionHandler({
 
     if (senderControl || interaction.commandName === 'senders') {
       if (!senderViews) {await interaction.reply({content:'Списки відправників недоступні.',flags:MessageFlags.Ephemeral});return;}
-      if (senderControl) await senderLists.handle(interaction,(row,response)=>handleFind(response,row.consNumber,{deferred:true,parcelNumber:row.parcel}));
+      if (senderControl) await senderLists.handle(interaction,(row,response)=>handleFind(response,row.consNumber,{deferred:true,parcelNumber:row.parcel}),(account,response)=>senderViews.command(response,account));
       else await senderViews.command(interaction);
       return;
     }
@@ -83,6 +83,7 @@ export function createInteractionHandler({
         if(interaction.customId==='overview:pending')await pendingViews.command(interaction,'review');
         else if(interaction.customId==='overview:drivers')await driverViews.command(interaction,'sync');
         else if(interaction.customId==='overview:refresh') {
+          await clientHealth?.poll(true);
           await overview.refresh();await interaction.editReply('✅ Зведення оновлено.');
         } else await interaction.editReply('Невідома дія.');
       } catch {

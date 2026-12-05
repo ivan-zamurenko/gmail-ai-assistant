@@ -1,3 +1,4 @@
+import { createClientHealth } from './clientHealth.js';
 import { readFileSync } from 'node:fs';
 import { createSenderLists } from './senderLists.js';
 import { createDepotOverview } from './depotOverview.js';
@@ -45,10 +46,12 @@ client.once(Events.ClientReady, () => {
 });
 
 const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${config.guildId}.sqlite`, import.meta.url)) });
+const clientHealth=createClientHealth({enqueueAndWait,acknowledgeResult,guildId:config.guildId});
+client.once(Events.ClientReady,()=>{void clientHealth.poll();globalThis.setInterval(()=>void clientHealth.poll(),60000).unref();});
 const deliveryStore = createDeliveryTasks({ path:fileURLToPath(new globalThis.URL(`../data/delivery-${config.guildId}.sqlite`, import.meta.url)) });
 const overview = createDepotOverview({
   path:fileURLToPath(new globalThis.URL(`../data/overview-${config.guildId}.json`,import.meta.url)),
-  guildId:config.guildId,botId:()=>client.user.id,taskStore:deliveryStore,
+  guildId:config.guildId,botId:()=>client.user.id,taskStore:deliveryStore,clientStatus:clientHealth.get,senderSummary:()=>senderLists.summary(),
   resolveChannel:channelId=>resolveOverviewChannel(client,config.guildId,channelId ?? config.overviewChannelId),
   resolveBoardChannel:()=>resolveDeliveryChannel(client,config.guildId),
 });
@@ -80,9 +83,13 @@ client.once(Events.ClientReady,()=>{
   const cleanup=()=>senderLists.cleanup().catch(()=>console.warn('[senders] CLEANUP_FAILED'));
   void cleanup();globalThis.setInterval(()=>void cleanup(),60_000).unref();
 });
+const enqueueReadyTask=async(task,options)=>{
+  if(['sender_scan','find','report','pending_review','drivers_sync','reschedule'].includes(task.command))await clientHealth.requireReady(task.command);
+  return enqueueAndWait(task,options);
+};
 const handleInteraction = createInteractionHandler({
-  driverStore, deliveryBoard, deliveryReports, overview, senderLists, senderRegistry,
-  cfg: config, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
+  driverStore, deliveryBoard, deliveryReports, overview, senderLists, senderRegistry, clientHealth,
+  cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,
 });

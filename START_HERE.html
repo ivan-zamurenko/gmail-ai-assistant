@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 138 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 139 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">DPD Assistance<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-26 real verification — 2026-12-05<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-27 operator reliability and channel UX delivered — 2026-12-05<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -136,8 +136,9 @@
 <a class="nav" href="#doc-133" data-target="doc-133">S09-24 — Problem parcel tasks from /find<small>roadmap/tasks/S09-24.md</small></a>
 <a class="nav" href="#doc-134" data-target="doc-134">S09-25 — Single-message depot overview<small>roadmap/tasks/S09-25.md</small></a>
 <a class="nav" href="#doc-135" data-target="doc-135">S09-26 — Food and pharma sender lists<small>roadmap/tasks/S09-26.md</small></a>
-<a class="nav" href="#doc-136" data-target="doc-136">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-137" data-target="doc-137">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-136" data-target="doc-136">S09-27 — Operator readiness and channel usability<small>roadmap/tasks/S09-27.md</small></a>
+<a class="nav" href="#doc-137" data-target="doc-137">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-138" data-target="doc-138">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -212,8 +213,8 @@ A report brings together delivery details, the available proof-of-delivery photo
 
 ## Also in the toolkit
 
-- **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Lists update in place and clear after 12 hours.
-- **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with private review and driver-sync controls.
+- **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Attention-first lists show progress, refresh in place and clear after 12 hours.
+- **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
 - **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day.
@@ -229,7 +230,7 @@ Closing a task records the operator’s decision; it does not mark a parcel as d
 
 - Add selected Pending review results directly to the task board.
 - Make overdue, unassigned and today’s tasks easier to spot.
-- Make driver selection quicker with search by name or route.
+- Refine the daily food and pharma follow-up using real depot feedback.
 - Continue checking the complete workflow during real depot work.
 
 These are the next improvements, not features already available. Longer term, I want to help with customer email drafts grounded in parcel history, with human review before sending.
@@ -1225,6 +1226,17 @@ list with its old timestamp. `/result` can recover a retained result without rep
 work. Unknown send outcome deliberately stops automatic republishing; inspect the channel
 before repairing local publication metadata. An unrecognised empty account response is an
 error, not proof of zero parcels. No automatic task creation or rescheduling is included.
+
+Client130 update: overview shows version/readiness/last confirmed contact, checked every
+minute through the assigned queue. Overview Refresh forces a fresh check. Depot commands
+stop before enqueue when readiness is unconfirmed or the client is legacy. Install/reload
+extension6.3.0.130 and reload Dashboard; then use overview Refresh. This check is local DOM
+readiness, not proof the depot session remains authorized by its server.
+
+Sender lists now show counters, attention-first order, snapshot freshness and an
+owner-bound Update statuses button. It updates that account only, preserving original12h
+expiry. Expired unresolved counts remain in overview for24h as a historical warning.
+Driver picker Search accepts a route/code; empty text restores all saved rows for today.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -1490,6 +1502,17 @@ consignments; `excluded/rows` count physical parcels. Unknown status displays Ot
 No recipients, addresses, notes, session data or internal ConsId cross this boundary.
 This command reads only. Old executors reject it rather than attempting another mode.
 `/result` uses sender publication recovery, never generic find rendering or another scan.
+
+### Client readiness and sender progress (2026-12-05)
+
+`client_status`, args `{version:1}`, returns `parcel.clientStatus` v1 with
+`extensionVersion`, `dashboardReady:boolean`, and bounded supported `commands:string[]`.
+It performs only local read-only tab/DOM inspection, no depot fetch. New offscreen allows
+only this probe outside the serial operation queue. Existing assigned-executor rules apply.
+Sender progress uses existing `depot-probe`/`listing` numeric fields, no parcel/account data.
+Refresh requests may carry bot-owned `args.refreshOrigin={account,token,expiresAt}`; the
+extension does not use it to perform depot work. Bot validates it again before publication
+and during `/result` recovery; expiry cannot be extended by a late refresh.
 </pre></article>
 <article id="doc-9" tabindex="-1" hidden><p class="path"><a href="docs/discord/RUNBOOK_RU.md">docs/discord/RUNBOOK_RU.md</a></p><h1>Discord + Firestore + Chrome — порядок подготовки и эксплуатации</h1><pre class="markdown"># Discord + Firestore + Chrome — порядок подготовки и эксплуатации
 
@@ -2105,7 +2128,21 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-26 real verification — 2026-12-05</h1><pre class="markdown"># S09-26 real verification — 2026-12-05
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-27 operator reliability and channel UX delivered — 2026-12-05</h1><pre class="markdown"># S09-27 operator reliability and channel UX delivered — 2026-12-05
+
+Root sole writer completed; no active writer. Readiness/version preflight+overview,
+nonce-bound progress, attention-first counts, account refresh with absolute TTL,
+aggregate expiry warning and driver picker search. Owner ❌ Failed/✅ Delivered applied.
+Root115/bot25/ext130. Existing suite/lint/build and69tasks/139docs pass;4 new risk cases.
+Reviews corrected in-page guard and expiry-across-await race. Three demo previews shown.
+Exact bot restarted/fresh ready/running. Actual overview shows legacy-client
+update warning and last confirmed contact (verified through Discord API). Live PCO probe still unsupported on work-PC executor.
+Next owner update/reload client6.3.0.130, reload Dashboard, overview Refresh then sender
+scan. Compatible live scan/progress not claimed. Evidence .workflow/evidence/S09-27.json.
+
+---
+
+# S09-26 real verification — 2026-12-05
 
 Owner requested real-path verification, not more synthetic tests. Production adapter with
 native Chrome DOM and private saved HTML read14 PCO identities; history not supplied.
@@ -3757,6 +3794,10 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-05 root — S09-26 delivered:378full/lint/build,38tooling/68tasks/138docs PASS; independent source and bot ACCEPT. Root114/bot24/ext129. Two category channels verified read-only,11 guild commands registered, exact bot restarted/fresh ready/running without startup errors. No live depot scan/sender post. Next owner update work-PC129, reload Dashboard and /senders scan live smoke; evidence S09-26.
 
 - 2026-12-05 root — S09-26 live verification: production parser/native Chrome DOM read14 identities from private saved source; history deliberately unavailable. One real read-only queue probe returned unknown command from assigned executor, confirming work-PC rollout blocker. Registered command and channel effective permissions verified; no post/new tests/code change. Next install/reload client129 and Dashboard; full workflow not yet verified.
+
+- 2026-12-05 root — S09-27 implemented: capability preflight/overview, bounded sender progress, priority counts/refresh, expiry aggregate warning and driver picker search. Owner saw three demo previews and requested ❌ Failed/✅ Delivered. Real PCO probe still returned unsupported command; no successful live scan claimed. Source/product review caught origin guard and late-refresh race; fixed. Existing gates pass; next bot activation, rollout130 and scoped commit.
+
+- 2026-12-05 root — S09-27 delivered: root115/bot25/ext130; source/product review fixes and minimal concrete-risk regressions, existing suite/lint/build and69tasks139docs pass. Exact bot restarted, actual overview client field verified without false-ready claim. Real PCO scan still blocked by legacy executor. Next work-PC130 rollout, overview Refresh and live scan/progress; no real parcel post. Owner ❌ Failed/✅ Delivered applied.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5528,6 +5569,34 @@ one authorized end-to-end read-only check; clearly separate saved-source evidenc
 live executor, depot and Discord results. Preserve useful existing regressions, avoid
 new tests that merely repeat implementation assumptions. S09-26 live probe exposed an
 unsupported command in the active executor; work-PC rollout remains required.
+
+## 2026-12-05 — S09-27 operator reliability and channel UX
+
+Owner approved client readiness/version visibility, real sender progress, attention-first
+lists, manual refresh, an unresolved expiry summary and driver search. Later UI direction:
+Failed uses ❌; Delivered uses ✅; attention/unknown states remain distinguishable.
+
+Readiness uses additive `client_status` v1 tasks on existing assigned queue, not a new
+collection or broader rules. Probe every60s, at most one in flight; short claim deadline,
+25s timeout, ACK/delete result. Only this read-only capability probe bypasses the normal
+serial operation queue in the new extension. No response means unconfirmed contact, not
+proof the PC is offline. Unknown command means reachable legacy client requiring update.
+DOM readiness confirms Dashboard structure, not server-side authentication validity.
+Depot-command preflight checks supported command and Dashboard; legacy client must update
+to6.3.0.130. Overview Refresh forces a new probe, useful immediately after client rollout.
+
+Sender progress polls nonce-bound bounded page counters every2s, passes only the active
+worker/task through offscreen and reuses existing allowed progress fields. UI updates are
+throttled and drained before final output. Totals mean discovered so far; no invented ETA.
+
+Sender lists sort unknown/failed first, then CAD/OFD/Delivered; selection indexes refer to
+the stored sorted snapshot. Refresh is bound to account/publication token/original expiry,
+including retained-result recovery. Late refresh cannot start a new12h cycle. A new slash
+scan can start a new cycle. Expiry preserves aggregate unresolved/unread counts for24h
+in overview, but removes parcel facts locally. Summary is explicitly historical, not a
+claim parcels remain undelivered now. No automatic task creation. Driver search filters
+the same private picker by route/code, preserving original roster indexes and fresh
+owner/date/revision checks on selection. No directory of telephone numbers added.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -8043,6 +8112,14 @@ restart cleanup, per-entry cleanup isolation and unknown-send no-replay. Command
 checks protect preflight ordering and no depot replay/find fallback; executor checks
 versioned input, Dashboard targeting and projected fields. No live depot response claimed
 by these tests: filtered GET fragment and fresh Scanning History still need work-PC smoke.
+
+S09-27 keeps new regressions limited to concrete risks: legacy client vs unconfirmed
+contact/cache expiry; attention ordering with exact parcel identity; driver filtering with
+original roster indexes; actual listener parallel health plus wrong-sender/task progress
+rejection. Existing sender TTL test now advances time during Discord lookup to verify late
+refresh cannot renew publication. No new broad fixture suite. Saved-source/native-DOM
+verification and live rollout evidence remain separate from these local checks. A repeated
+real PCO probe still returned unsupported command from the currently installed executor.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -13662,7 +13739,18 @@ Owner approved2026-12-05. Root sole writer; read-only source/bot reviewers.
 4. Compact one-message per account in approved category channel; update/paginate in place; exact private lookup, durable12h absolute TTL and no uncertain-send duplicates.
 5. Additive versioned queue, retained-result recovery without depot replay, regressions/releases/docs, live boundaries reported honestly.
 </pre></article>
-<article id="doc-136" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-136" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-27.md">roadmap/tasks/S09-27.md</a></p><h1>S09-27 — Operator readiness and channel usability</h1><pre class="markdown"># S09-27 — Operator readiness and channel usability
+Owner approved2026-12-05. Root sole writer; source/product reviews read-only.
+
+## Acceptance
+1. Read-only client capability/status probe; honest freshness and preflight; old executor explained.
+2. Sender scan real bounded progress in one private reply; terminal result cannot be overwritten.
+3. Attention-first parcel sorting, consistent selector identity, freshness and exact-account refresh.
+4. Expiry preserves aggregate unresolved warning, not customer facts; late refresh cannot revive list.
+5. Driver search filters existing picker with owner/date/revision guards.
+6. Minimal concrete-risk regressions, versions/docs, rollout and real-work-PC limitations reported.
+</pre></article>
+<article id="doc-137" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -13731,7 +13819,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-137" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-138" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

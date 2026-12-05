@@ -2,7 +2,7 @@
 import { taskCard, taskListPayload } from './deliveryPresentation.js';
 export { taskCard } from './deliveryPresentation.js';
 import { randomUUID } from 'node:crypto';
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits, StringSelectMenuBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits, StringSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
 import { irishDay } from '../../shared/depotCalendar.js';
 import { problemTaskFromFind } from './problemParcel.js';
 import { assignmentDay } from '../../shared/driverAssignments.js';
@@ -28,16 +28,21 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
       if (task.status === 'done') await onClosed(task).catch(()=>{});
     }
   }
+  const pickerChoices=picker=>picker.rows.map((row,index)=>({row,index})).filter(({row})=>
+    !picker.query || `${row.route} ${row.driver}`.toLowerCase().includes(picker.query.toLowerCase()));
   function pickerPayload(task,pickerId,page) {
-    const picker=pickers.get(pickerId),offset=page*25;
-    const options=picker.rows.slice(offset,offset+25).map((row,index)=>({label:`${row.driver} · route ${row.route} · depot ${row.depot}`.slice(0,100),value:String(offset+index)}));
-    if (!options.length) throw new Error('Roster page unavailable');
-    const menu=new StringSelectMenuBuilder().setCustomId(`delivery:choose:${pickerId}`).setPlaceholder('Обери відповідального водія').addOptions(options);
+    const picker=pickers.get(pickerId),choices=pickerChoices(picker);
+    const currentPage=Math.max(0,Math.min(page,Math.max(0,Math.ceil(choices.length/25)-1))),offset=currentPage*25;
+    const options=choices.slice(offset,offset+25).map(({row,index})=>({label:`${row.driver} · route ${row.route} · depot ${row.depot}`.slice(0,100),value:String(index)}));
+    const components=[];
+    if(options.length)components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`delivery:choose:${pickerId}`).setPlaceholder('Обери відповідального водія').addOptions(options)));
     const controls=[];
-    if(page>0)controls.push(button(`delivery:roster:${pickerId}:${page-1}`,'Назад'));
-    if(offset+25<picker.rows.length)controls.push(button(`delivery:roster:${pickerId}:${page+1}`,'Далі'));
-    return {...notice(`Водій для ${task.consignment} · Parcel ${task.parcel}\nПризначення за ${picker.date} · сторінка ${page+1}/${Math.ceil(picker.rows.length/25)}`),
-      components:[new ActionRowBuilder().addComponents(menu),...(controls.length?[new ActionRowBuilder().addComponents(controls)]:[])]};
+    if(currentPage>0)controls.push(button(`delivery:roster:${pickerId}:${currentPage-1}`,'Назад'));
+    if(offset+25<choices.length)controls.push(button(`delivery:roster:${pickerId}:${currentPage+1}`,'Далі'));
+    if(controls.length)components.push(new ActionRowBuilder().addComponents(controls));
+    components.push(new ActionRowBuilder().addComponents(button(`delivery:search:${pickerId}`,'🔎 Пошук водія / маршруту')));
+    return {...notice(`Водій для ${task.consignment} · Parcel ${task.parcel}\nПризначення за ${picker.date} · знайдено ${choices.length} · сторінка ${currentPage+1}/${Math.max(1,Math.ceil(choices.length/25))}`
+      +(picker.query?`\nФільтр: ${picker.query}`:'')+(!options.length?'\nЗбігів немає. Зміни пошук або залиш поле порожнім.':'')),components};
   }
   async function publishTask(fields, channel, interaction) {
     const { task, created } = await store.add({ ...fields, guild:guildId, owner:interaction.user.id,
@@ -84,7 +89,15 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
   }
   async function handle(interaction,onReport) {
     if(!authorized(interaction))return deny(interaction);
-    const pickerControl = /^delivery:(?:roster|choose):([a-f0-9-]{36})(?::\d{1,2})?$/.exec(interaction.customId ?? '');
+    const search=/^delivery:search:([a-f0-9-]{36})$/.exec(interaction.customId ?? '');
+    if(search) {
+      const picker=pickers.get(search[1]);
+      if(!picker || picker.owner!==interaction.user.id || picker.channel!==interaction.channelId || now().getTime()>=picker.expires)return deny(interaction);
+      const input=new TextInputBuilder().setCustomId('query').setLabel('Маршрут або код водія; порожнє поле — усі').setStyle(TextInputStyle.Short).setMaxLength(64).setRequired(false);
+      if(picker.query)input.setValue(picker.query);
+      await interaction.showModal(new ModalBuilder().setCustomId(`delivery:filter:${search[1]}`).setTitle('Знайти водія').addComponents(new ActionRowBuilder().addComponents(input)));return;
+    }
+    const pickerControl = /^delivery:(?:roster|choose|filter):([a-f0-9-]{36})(?::\d{1,2})?$/.exec(interaction.customId ?? '');
     if (pickerControl) {
       const picker = pickers.get(pickerControl[1]);
       // Reject foreign/expired controls privately without editing someone else's picker.
@@ -103,9 +116,9 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
           return;
         }
         const channel=await resolveChannel();
-        const match=/^delivery:(assign|start|report|problem|done|choose|roster):([a-f0-9-]{36})(?::(\d{1,2}))?$/.exec(interaction.customId ?? '');
+        const match=/^delivery:(assign|start|report|problem|done|choose|roster|filter):([a-f0-9-]{36})(?::(\d{1,2}))?$/.exec(interaction.customId ?? '');
         if(!match)throw new Error('Unknown control');
-        const action=match[1],picker=['choose','roster'].includes(action)?pickers.get(match[2]):null;
+        const action=match[1],picker=['choose','roster','filter'].includes(action)?pickers.get(match[2]):null;
         const task=await store.get(picker?.taskId ?? match[2]);
         if(!task || task.owner!==interaction.user.id || task.guild!==guildId || task.channel!==channel.id || interaction.channelId!==task.channel)throw new Error('Unavailable');
         if(picker) {
@@ -123,15 +136,20 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
           if(!rows.length) {await interaction.editReply(notice('Немає призначень на сьогодні. Виконай /drivers sync, потім знову натисни «Водій».'));return;}
           while(pickers.size>=32)pickers.delete(pickers.keys().next().value);
           const pickerId=randomUUID();
-          pickers.set(pickerId,{taskId:task.id,owner:task.owner,messageId:task.messageId,revision:task.revision,date,rows:globalThis.structuredClone(rows),expires:now().getTime()+5*60_000});
+          pickers.set(pickerId,{taskId:task.id,owner:task.owner,messageId:task.messageId,revision:task.revision,channel:task.channel,date,query:'',rows:globalThis.structuredClone(rows),expires:now().getTime()+5*60_000});
           await interaction.editReply(pickerPayload(task,pickerId,0));return;
+        }
+        if(action==='filter') {
+          const query=interaction.fields.getTextInputValue('query').trim();
+          if(!/^[A-Za-z0-9 ._-]{0,64}$/.test(query))throw new Error('Invalid search');
+          picker.query=query;await interaction.editReply(pickerPayload(task,match[2],0));return;
         }
         if(action==='roster') {await interaction.editReply(pickerPayload(task,match[2],Number(match[3])));return;}
         let updated;
         if(action==='choose') {
           if(interaction.values?.length!==1 || !/^\d{1,3}$/.test(interaction.values[0]))throw new Error('Invalid choice');
           const selected=picker.rows[Number(interaction.values[0])];
-          if(!selected)throw new Error('Invalid choice');
+          if(!selected || !pickerChoices(picker).some(value=>value.index===Number(interaction.values[0])))throw new Error('Invalid choice');
           const fresh=await driverStore.list(picker.date);
           if(!fresh.some(row=>row.depot===selected.depot && row.route===selected.route && row.driver===selected.driver))throw new Error('Roster changed');
           if(picker.date!==irishDay(now()))throw new Error('Date changed');

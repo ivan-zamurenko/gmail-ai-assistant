@@ -83,7 +83,7 @@ function database() {
     },
   };
 }
-async function offscreen(db, { uid = 'executor-a', execute, heartbeat, signInError } = {}) {
+async function offscreen(db, { uid = 'executor-a', execute, heartbeat, signInError, onProgressWrite } = {}) {
   let snapshot;
   let snapshotError;
   let authChanged;
@@ -100,7 +100,7 @@ async function offscreen(db, { uid = 'executor-a', execute, heartbeat, signInErr
     where: (...args) => { filters.push(args); return args; }, query: (...args) => args,
     onSnapshot: (_query, next, error) => { snapshot = next; snapshotError = error; return () => { unsubscribed++; }; },
     doc: (_db, name, id) => ({ name, id }), runTransaction: (_db, callback) => db.transaction(callback),
-    serverTimestamp: () => db.timestamp(Date.now()), updateDoc: async () => {},
+    serverTimestamp: () => db.timestamp(Date.now()), updateDoc: async (reference,fields) => {onProgressWrite?.(reference.id,fields);},
     executeBarcodeTask: async task => { effects.push(task.args.conId); return { status: 'done', summary: '' }; },
   };
   const sent = [];
@@ -284,4 +284,23 @@ test('a popup label scan waits behind a running Discord task', async () => {
   gate.resolve();
   await flush();
   assert.equal(testHarness.sent.some(message => message.type === 'label-scan-finish' && message.jobId === 'job-2'), true);
+});
+
+
+test('health can finish during sender scan; progress accepts only the active task and real worker',async()=>{
+ const db=database(),gate=deferred(),writes=[];
+ db.seed('sender',{command:'sender_scan',args:{}});db.seed('health',{command:'client_status',args:{version:1}});
+ const runner=await offscreen(db,{onProgressWrite:(id,fields)=>writes.push({id,fields}),execute:async task=>{
+  if(task.command==='sender_scan')await gate.promise;
+  return {status:'done',summary:''};
+ }});
+ runner.snapshot('sender');await flush();runner.snapshot('health');await flush();
+ assert.equal(db.records.get('sender').status,'claimed');assert.equal(db.records.get('health').status,'done');
+ const worker={id:runner.chrome.runtime.id,url:runner.chrome.runtime.getURL('src/background/background.js')};
+ const message={type:'task-progress',taskId:'sender',progress:{stage:'listing',current:2,total:14}};
+ runner.runtimeMessage(message,{...worker,tab:{id:1}},()=>{});
+ runner.runtimeMessage(message,{...worker,id:'other'},()=>{});
+ runner.runtimeMessage({...message,taskId:'health'},worker,()=>{});await flush();assert.equal(writes.length,0);
+ runner.runtimeMessage(message,worker,()=>{});await flush();assert.equal(writes.length,1);assert.equal(writes[0].fields.progressCurrent,2);
+ gate.resolve();await flush();runner.runtimeMessage(message,worker,()=>{});await flush();assert.equal(writes.length,1);
 });

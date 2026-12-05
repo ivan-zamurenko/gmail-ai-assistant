@@ -1,3 +1,17 @@
+# S09-27 operator reliability and channel UX delivered — 2026-12-05
+
+Root sole writer completed; no active writer. Readiness/version preflight+overview,
+nonce-bound progress, attention-first counts, account refresh with absolute TTL,
+aggregate expiry warning and driver picker search. Owner ❌ Failed/✅ Delivered applied.
+Root115/bot25/ext130. Existing suite/lint/build and69tasks/139docs pass;4 new risk cases.
+Reviews corrected in-page guard and expiry-across-await race. Three demo previews shown.
+Exact bot restarted/fresh ready/running. Actual overview shows legacy-client
+update warning and last confirmed contact (verified through Discord API). Live PCO probe still unsupported on work-PC executor.
+Next owner update/reload client6.3.0.130, reload Dashboard, overview Refresh then sender
+scan. Compatible live scan/progress not claimed. Evidence .workflow/evidence/S09-27.json.
+
+---
+
 # S09-26 real verification — 2026-12-05
 
 Owner requested real-path verification, not more synthetic tests. Production adapter with

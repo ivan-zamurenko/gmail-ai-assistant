@@ -10,8 +10,8 @@ const snapshot={version:1,depot:'22',checkedAt:'2026-12-05T10:00:00Z',accounts:[
 const actor={requestedBy:'111111111111111111',guildId:'222222222222222222'};
 test('sender refresh edits one message, navigation updates it, owner/expiry gates survive restart and cleanup',async()=>{
  const directory=await mkdtemp(join(tmpdir(),'sender-test-'));let clock=new Date(snapshot.checkedAt),sends=0,edits=0,deletes=0;
- let storedMessage;
- const channel={id:'333333333333333333',guildId:actor.guildId,messages:{fetch:async arg=>typeof arg==='object'?new Map(storedMessage?[[storedMessage.id,storedMessage]]:[]):storedMessage},
+ let storedMessage,expireOnFetch=false;
+ const channel={id:'333333333333333333',guildId:actor.guildId,messages:{fetch:async arg=>{if(expireOnFetch)clock=new Date('2026-12-05T22:00:01Z');return typeof arg==='object'?new Map(storedMessage?[[storedMessage.id,storedMessage]]:[]):storedMessage;}},
   send:async payload=>{sends++;storedMessage={id:'444444444444444444',author:{id:'555555555555555555'},embeds:payload.embeds,edit:async next=>{edits++;storedMessage.embeds=next.embeds;},delete:async()=>{deletes++;storedMessage=null;}};return storedMessage;}};
  const options={path:join(directory,'senders.json'),guildId:actor.guildId,registry:[sender],resolveChannel:async()=>channel,botId:()=> '555555555555555555',now:()=>clock};
  try {
@@ -30,7 +30,10 @@ test('sender refresh edits one message, navigation updates it, owner/expiry gate
 
   const payload=senderListPayload({sender,group,checkedAt:snapshot.checkedAt,depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z',page:0});
   assert.match(payload.embeds[0].description,/123456789/);assert.doesNotMatch(JSON.stringify(payload),/recipient|address|phone/);
+  clock=new Date('2026-12-05T21:59:59Z');expireOnFetch=true;
+  await assert.rejects(lists.publish({...snapshot,checkedAt:clock.toISOString()},'expiry-during-fetch',actor,{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}));expireOnFetch=false;
   clock=new Date('2026-12-05T22:00:01Z');await lists.handle(interaction,open);assert.equal(opened,1);const restarted=createSenderLists(options);await restarted.cleanup();assert.equal(deletes,1);
+  await assert.rejects(restarted.publish({...snapshot,checkedAt:clock.toISOString()},'late-refresh',actor,{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}));assert.equal(sends,1);
   await assert.rejects(restarted.publish(snapshot,'first',actor));assert.equal(sends,1);
  } finally {await rm(directory,{recursive:true,force:true});}
 });
@@ -58,4 +61,12 @@ test('unknown send outcome is retained and recovery never blindly sends a duplic
   await assert.rejects(lists.publish(snapshot,'first',actor));
   await assert.rejects(lists.publish(snapshot,'first',actor));assert.equal(sends,1);
  } finally {await rm(directory,{recursive:true,force:true});}
+});
+
+test('attention sorting keeps selected parcel identity and reports unknown scans separately',async()=>{
+ const { orderSenderGroup, senderCounts }=await import('../../bot/src/senderLists.js');
+ const input={...group,rows:['Delivered','CAD','Other','Out for delivery','Failed Delivery'].map((status,index)=>({...group.rows[0],status,parcel:String(index+1)}))};
+ const ordered=orderSenderGroup(input);
+ assert.deepEqual(ordered.rows.map(row=>row.parcel),['3','5','2','4','1']);
+ assert.deepEqual(senderCounts(input),{delivered:1,onDelivery:1,waiting:1,attention:1,unknown:1});
 });

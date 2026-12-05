@@ -1,7 +1,9 @@
 /** Self-contained MAIN-world adapter. Reads only, never evaluates depot scripts. */
-export async function depotSenderScan(accounts) {
+export async function depotSenderScan(accounts,progressNonce='') {
   const failure = () => ({ok:false,code:'SENDER_SOURCE_UNAVAILABLE'});
   let ownsLock = false;
+  let inspected=0,discovered=0;
+  const progress=(stage,current,total)=>{if(progressNonce)window.__dpdSenderProgress={nonce:progressNonce,stage,current,total};};
   const startedAt = Date.now();
   const limitMs = 230000;
   const cleanText = element => (element?.textContent ?? '').replace(/\s+/g,' ').trim();
@@ -15,7 +17,7 @@ export async function depotSenderScan(accounts) {
     const depotNumbers = [...document.querySelectorAll('#menubar ul#depot > li')]
       .map(element => /^Depot\s+(\d{1,4})$/i.exec(cleanText(element))?.[1]).filter(Boolean);
     if (depotNumbers.length !== 1) return failure();
-    window.__dpdAssistanceRescheduleLock = true; ownsLock = true;
+    window.__dpdAssistanceRescheduleLock = true; ownsLock = true;progress('depot-probe',0,accounts.length);
     const scripts = [...document.querySelectorAll('script')].map(script => script.textContent ?? '').join('\n');
     const prefix = '/scripts/cgiip.exe/WService=wsInterlink/';
     function credentials(functionName,endpoint) {
@@ -110,6 +112,7 @@ export async function depotSenderScan(accounts) {
         }
       }
       if (consignments.size > 1000) unavailable();
+      discovered+=consignments.size;progress('listing',inspected,discovered);
       const items = [];
       for (const [consId,consNumber] of consignments) {
         if (Date.now()-startedAt > limitMs-10000 || items.length >= 500) break;
@@ -139,6 +142,7 @@ export async function depotSenderScan(accounts) {
           });
           items.push({consNumber,scans});
         } catch {items.push({consNumber,error:true});}
+        inspected++;progress('listing',inspected,discovered);
       }
       return {account,total:consignments.size,items};
     }
@@ -149,5 +153,5 @@ export async function depotSenderScan(accounts) {
     }
     return {ok:true,source:{depot:depotNumbers[0],checkedAt:new Date().toISOString(),accounts:results}};
   } catch {return failure();}
-  finally {if(ownsLock)window.__dpdAssistanceRescheduleLock=false;}
+  finally {if(ownsLock)window.__dpdAssistanceRescheduleLock=false;if(progressNonce && window.__dpdSenderProgress?.nonce===progressNonce)delete window.__dpdSenderProgress;}
 }

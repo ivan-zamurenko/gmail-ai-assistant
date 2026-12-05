@@ -1459,3 +1459,11 @@ restart cleanup, per-entry cleanup isolation and unknown-send no-replay. Command
 checks protect preflight ordering and no depot replay/find fallback; executor checks
 versioned input, Dashboard targeting and projected fields. No live depot response claimed
 by these tests: filtered GET fragment and fresh Scanning History still need work-PC smoke.
+
+S09-27 keeps new regressions limited to concrete risks: legacy client vs unconfirmed
+contact/cache expiry; attention ordering with exact parcel identity; driver filtering with
+original roster indexes; actual listener parallel health plus wrong-sender/task progress
+rejection. Existing sender TTL test now advances time during Discord lookup to verify late
+refresh cannot renew publication. No new broad fixture suite. Saved-source/native-DOM
+verification and live rollout evidence remain separate from these local checks. A repeated
+real PCO probe still returned unsupported command from the currently installed executor.

@@ -1358,6 +1358,22 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-27",
+      "title": "Operator readiness and channel usability",
+      "stage": "S09",
+      "depends_on": [
+        "S09-26"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-27.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 6
     }
   ]
 }

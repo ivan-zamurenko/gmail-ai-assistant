@@ -150,3 +150,17 @@ test('closed-task report cleanup runs even if the task card cannot be deleted',a
   assert.equal(calls,1);release();await first;
   await state.board.handle(click,async()=>{calls++;});assert.equal(calls,2);
 });
+
+test('driver search filters the existing picker and selection keeps original roster identity',async context=>{
+ const fixtureData=await fixture(context);await fixtureData.board.addFromReport(parcel,fixtureData.interaction);
+ const task=(await fixtureData.store.list(owner))[0];const click={...fixtureData.interaction};
+ await fixtureData.board.handle({...click,customId:`delivery:assign:${task.id}`});
+ const payload=fixtureData.replies.at(-1),search=payload.components.at(-1).toJSON().components[0];
+ let modal;await fixtureData.board.handle({...click,customId:search.custom_id,showModal:async value=>{modal=value.toJSON();}});
+ assert.ok(modal);
+ await fixtureData.board.handle({...click,customId:modal.custom_id,fields:{getTextInputValue:()=> '126'}});
+ const menu=fixtureData.replies.at(-1).components[0].toJSON().components[0];
+ assert.equal(menu.options.length,1);assert.equal(menu.options[0].value,'26');
+ await fixtureData.board.handle({...click,customId:menu.custom_id,values:['26']});
+ assert.equal((await fixtureData.store.get(task.id)).assignee.route,'126');
+});

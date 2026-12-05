@@ -1,3 +1,16 @@
+# S09-26 real verification — 2026-12-05
+
+Owner requested real-path verification, not more synthetic tests. Production adapter with
+native Chrome DOM and private saved HTML read14 PCO identities; history not supplied.
+One live read-only queue probe reached assigned executor, which returned unknown queue
+command: active work-PC client lacks sender_scan support. No successful live scan claimed.
+Registered command and both category-channel effective bot permissions verified read-only.
+No code/version changes, no Discord post, no new tests; temporary private HTML removed.
+Next owner install/reload work-PC extension6.3.0.129 from dist, reload Dashboard and retry.
+Root verification complete; no active writer. Evidence S09-26 live_verification_2026_12_05.
+
+---
+
 # S09-26 sender lists delivered — 2026-12-05
 
 Root sole writer completed; no active writer. Exact-account My Depot Total/Pending GET,

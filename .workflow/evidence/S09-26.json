@@ -53,5 +53,11 @@
     "Live filtered Dashboard GET fragment and Scanning History pipeline for these accounts",
     "Live sender-list publication/pagination/private details and timed Discord deletion; synthetic regression coverage only"
   ],
-  "privacy": "Only minimal parcel fields in approved category posts; private HTML was read structurally, never committed; no live parcel scan or publication by agent."
+  "privacy": "Only minimal parcel fields in approved category posts; private HTML was read structurally, never committed; no live parcel scan or publication by agent.",
+  "live_verification_2026_12_05": {
+    "saved_html_native_dom": "Production injected adapter executed in isolated headless Chrome with real saved Dashboard/list documents: exact account group,14 list identities, zero Pending accepted. Detail/history documents not supplied;14 reads intentionally unavailable; no invented CAD evidence.",
+    "production_queue": "One sender_scan read-only PCO probe was claimed by configured executor and returned unknown queue command. Result acknowledged/removed; no retry or depot mutation. Active executor lacks sender_scan support.",
+    "discord_read_only": "Registered senders scan exists; both exact channels exist and bot has required effective permissions. No message sent.",
+    "next": "Install/reload work-PC extension6.3.0.129 from dist, reload Dashboard, then repeat one sender scan. End-to-end success not yet verified."
+  }
 }

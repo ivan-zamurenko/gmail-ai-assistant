@@ -663,3 +663,12 @@ purged even if Discord removal fails; metadata remains for safe retry. An uncert
 is reconciled by owned marker, never blindly repeated. Source failure keeps the older
 list with its original timestamp. `/result` publishes retained snapshots without depot replay.
 Queue schema2 gains additive `sender_scan` request/result v1; older clients must be updated.
+
+### 2026-12-05 — Verification evidence, not test counts
+
+Owner reiterates minimum tests for concrete regressions. Do not present aggregate passing
+counts as proof of the operational workflow. Prefer supplied real source/native DOM and
+one authorized end-to-end read-only check; clearly separate saved-source evidence from
+live executor, depot and Discord results. Preserve useful existing regressions, avoid
+new tests that merely repeat implementation assumptions. S09-26 live probe exposed an
+unsupported command in the active executor; work-PC rollout remains required.

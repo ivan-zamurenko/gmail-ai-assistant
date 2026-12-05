@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-26 sender lists delivered — 2026-12-05<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-26 real verification — 2026-12-05<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2105,7 +2105,20 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-26 sender lists delivered — 2026-12-05</h1><pre class="markdown"># S09-26 sender lists delivered — 2026-12-05
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-26 real verification — 2026-12-05</h1><pre class="markdown"># S09-26 real verification — 2026-12-05
+
+Owner requested real-path verification, not more synthetic tests. Production adapter with
+native Chrome DOM and private saved HTML read14 PCO identities; history not supplied.
+One live read-only queue probe reached assigned executor, which returned unknown queue
+command: active work-PC client lacks sender_scan support. No successful live scan claimed.
+Registered command and both category-channel effective bot permissions verified read-only.
+No code/version changes, no Discord post, no new tests; temporary private HTML removed.
+Next owner install/reload work-PC extension6.3.0.129 from dist, reload Dashboard and retry.
+Root verification complete; no active writer. Evidence S09-26 live_verification_2026_12_05.
+
+---
+
+# S09-26 sender lists delivered — 2026-12-05
 
 Root sole writer completed; no active writer. Exact-account My Depot Total/Pending GET,
 physical local CAD, compact category lists, private details, restart-safe12h cleanup.
@@ -3742,6 +3755,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-05 root — S09-26 implementation: exact-account sequential GET, My Depot Total/Pending union, local physical CAD, compact channel lists/private details and durable12h cleanup. Source reviewer caught plain-text zero counters; RED fixture then correction. Bot reviewer caught cross-account cleanup blockage; RED then isolation. Focused26 passed before final unknown-send regression; lint passed. Next full gates, bot registration/restart and work-PC rollout; no live depot scan performed.
 
 - 2026-12-05 root — S09-26 delivered:378full/lint/build,38tooling/68tasks/138docs PASS; independent source and bot ACCEPT. Root114/bot24/ext129. Two category channels verified read-only,11 guild commands registered, exact bot restarted/fresh ready/running without startup errors. No live depot scan/sender post. Next owner update work-PC129, reload Dashboard and /senders scan live smoke; evidence S09-26.
+
+- 2026-12-05 root — S09-26 live verification: production parser/native Chrome DOM read14 identities from private saved source; history deliberately unavailable. One real read-only queue probe returned unknown command from assigned executor, confirming work-PC rollout blocker. Registered command and channel effective permissions verified; no post/new tests/code change. Next install/reload client129 and Dashboard; full workflow not yet verified.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5504,6 +5519,15 @@ purged even if Discord removal fails; metadata remains for safe retry. An uncert
 is reconciled by owned marker, never blindly repeated. Source failure keeps the older
 list with its original timestamp. `/result` publishes retained snapshots without depot replay.
 Queue schema2 gains additive `sender_scan` request/result v1; older clients must be updated.
+
+### 2026-12-05 — Verification evidence, not test counts
+
+Owner reiterates minimum tests for concrete regressions. Do not present aggregate passing
+counts as proof of the operational workflow. Prefer supplied real source/native DOM and
+one authorized end-to-end read-only check; clearly separate saved-source evidence from
+live executor, depot and Discord results. Preserve useful existing regressions, avoid
+new tests that merely repeat implementation assumptions. S09-26 live probe exposed an
+unsupported command in the active executor; work-PC rollout remains required.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 

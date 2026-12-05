@@ -700,3 +700,19 @@ in overview, but removes parcel facts locally. Summary is explicitly historical,
 claim parcels remain undelivered now. No automatic task creation. Driver search filters
 the same private picker by route/code, preserving original roster indexes and fresh
 owner/date/revision checks on selection. No directory of telephone numbers added.
+
+
+## S09-28 email queue MVP — 2026-12-05
+Owner approved trying the compact email queue, without reply generation. First slice:
+read Inbox messages regardless of read flag, initial7days, subsequent saved watermark
+with24h overlap, bounded10-message pages through version1 MAIL_CHECK. Excludes sent,
+drafts and legacy AI-Read handled messages. Maximum5 pages/poll; more resume next tick.
+SQLite thread cases survive restart; new inbound resets to New, replay/older history does
+not reopen closed cases. Local statuses New/Working/Waiting/Closed do not change Gmail.
+One persistent aggregate panel, private admin owner-bound14min list/detail sessions,
+same-message pagination, explicit parcel selection and existing private Find workflow.
+Gmail link selects the work account confirmed by extension auth. No AI/draft/send action.
+Old JSON migrates once; hidden is not closed. Unfinished cases have no7day expiry.
+Notes/manual-ID entry/direct task shortcut/reminders remain later increments. The existing
+Find card can create delivery tasks. Initial import is not a full historical mailbox audit.
+No API/rules/OAuth scope expansion; actual Gmail and work-PC rollout still need live smoke.

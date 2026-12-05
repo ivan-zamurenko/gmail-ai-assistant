@@ -1,3 +1,4 @@
+import { MAIL_SYNC_VERSION, MAIL_PAGE_SIZE, validateMailRequest, validateMailPage } from '../../shared/mailSync.js';
 /**
  * src/gmail/inbox.js
  * ==================
@@ -15,7 +16,7 @@ const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$
 const clip = (value, max) => String(value ?? '').slice(0, max);
 
 async function call(fetchImpl, token, url, init = {}) {
-  const response = await fetchImpl(url, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+  const response = await fetchImpl(url, { signal:globalThis.AbortSignal.timeout(15000), ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
   if (!response.ok) throw Object.assign(new Error(`Gmail HTTP ${response.status}`), { code: 'http', status: response.status });
   return response.json();
 }
@@ -52,4 +53,23 @@ export async function markHandled({ token, messageId, fetchImpl = globalThis.fet
   await call(fetchImpl, token, `${API}/messages/${encodeURIComponent(messageId)}/modify`,
     { method: 'POST', body: JSON.stringify({ addLabelIds: [labelId] }) });
   return { labelId };
+}
+
+/** One bounded page; bot persists each page before requesting the next. */
+export async function readInboxPage({ token, fetchImpl = globalThis.fetch, args }) {
+  validateMailRequest(args);
+  const params = new URLSearchParams({ q:`in:inbox -in:sent -in:drafts -label:${READ_LABEL} after:${args.since} before:${args.until}`, maxResults:String(MAIL_PAGE_SIZE) });
+  if (args.pageToken) params.set('pageToken',args.pageToken);
+  const list = await call(fetchImpl,token,`${API}/messages?${params}`);
+  if (!list || (list.messages === undefined && list.resultSizeEstimate !== 0) || (list.messages !== undefined && !Array.isArray(list.messages)) || (list.messages?.length ?? 0) > MAIL_PAGE_SIZE) throw new Error('Mail page invalid');
+  const mail=[];
+  for (const entry of list.messages ?? []) {
+    if (!identifier(entry?.id)) throw new Error('Mail message invalid');
+    const raw=await call(fetchImpl,token,`${API}/messages/${encodeURIComponent(entry.id)}?format=full`);
+    if (raw?.id !== entry.id) throw new Error('Mail message mismatch');
+    const normalized=normalizeMessage(raw);
+    mail.push({id:raw.id,threadId:raw.threadId,date:Number(raw.internalDate),from:clip(normalized.headers.from[0],200),
+      subject:clip(normalized.headers.subject[0],200),text:clip(normalized.text,3500),noText:!normalized.text});
+  }
+  return validateMailPage({version:MAIL_SYNC_VERSION,mail,nextPageToken:list.nextPageToken ?? null});
 }

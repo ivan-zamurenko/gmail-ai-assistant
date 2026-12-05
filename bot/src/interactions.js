@@ -16,7 +16,7 @@ import { formatReport, formatRows, formatSummary, splitMessage } from './message
 import { validateConsignmentNumber, validateFutureWorkday } from './validation.js';
 import { renderBarcodeProgress, shouldPublishBarcodeProgress } from './barcodeProgress.js';
 import { proposeReply } from './aiReply.js';
-import { createMailViews } from './mailViews.js';
+import { createMailCaseViews } from './mailCaseViews.js';
 
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
@@ -34,7 +34,7 @@ export function createInteractionHandler({
     catch (failure) { console.error('Result delivery failed:', safeErrorMessage(failure, 'Discord operation failed')); }
   }
 
-  const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: config.guildId }) : null;
+  const mailViews = mail ? createMailCaseViews({ ...mail, guildId: config.guildId, openFind:(interaction,number)=>handleFind(interaction,number,{deferred:true}) }) : null;
   const rescheduleViews = createRescheduleViews();
   const senderViews = senderLists ? createSenderViews({registry:senderRegistry,lists:senderLists,enqueueAndWait,acknowledge,requireReady:clientHealth?.requireReady}) : null;
   const pendingViews = createPendingViews({enqueueAndWait,acknowledge,onReviewed:value=>overview?.record('pending',value) ?? Promise.resolve()});
@@ -52,7 +52,7 @@ export function createInteractionHandler({
     const reportButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('report:');
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
-    const mailButton = interaction.isButton?.() && interaction.customId?.startsWith('mail:');
+    const mailButton = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && (interaction.customId?.startsWith('mailq:') || interaction.customId?.startsWith('mail:'));
     if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl && !overviewButton && !senderControl) return;
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it
@@ -111,6 +111,7 @@ export function createInteractionHandler({
         await interaction.reply({ content: '⚠️ Канал пошти не налаштовано (mailChannelId).', flags: MessageFlags.Ephemeral });
         return;
       }
+      if (interaction.customId?.startsWith('mail:')) { await interaction.reply({content:'Відкрий /mail — доступна нова черга звернень.',flags:MessageFlags.Ephemeral});return; }
       await (mailButton ? mailViews.handle(interaction) : mailViews.command(interaction));
       return;
     }

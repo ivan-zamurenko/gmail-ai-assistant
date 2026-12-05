@@ -45,9 +45,10 @@ issues, or commits.
 
 ## OAuth scope note
 
-The current Gmail UI only lists labels/messages, so the extension requests
-`gmail.readonly`. Restore `gmail.modify` only when message label mutation is
-actually enabled and reviewed. The existing Drive workflow still needs the broad
+The legacy profile-account Gmail UI uses `gmail.readonly`. The separate work-mail
+authentication added2026-11-05 uses `gmail.modify` for the previously approved label
+action; its token is accepted only after an exact configured-account profile check.
+The S09-28 case queue performs reads only and does not add scopes or mutate Gmail. The existing Drive workflow still needs the broad
 `drive` scope because it discovers and moves pre-existing files. Migrate it to
 `drive.file` only together with Google Picker; changing the scope alone would
 break access to the current shared folder.
@@ -167,3 +168,19 @@ inspection, not deletion of state and blind retry. Gitignored runtime files are 
 public report or mandatory deliveries entry. Existing neutral links remain owner/admin-bound and usable.
 Eircode correction uses an issued single-use modal nonce bound to the existing owner/guild/channel/expiry,
 changes only a session clone, and clears cached media. No task/depot address mutation or broader data scope.
+
+
+## S09-28 email cases
+Versioned MAIL_CHECK carries10 bounded messages/page, explicit fixed time window and
+opaque continuation, through the existing assigned queue. Page and checkpoint persist
+transactionally before ACK. Auth token/session never leave extension. The authenticated
+work mailbox address accompanies the page only to bind storage and construct the private
+Gmail link; account changes stop ingestion. No data are used by AI in this workflow.
+SQLite mail-<guild>.sqlite is local0600 under0700 bot/data; raw bodies are limited3500chars,
+no attachments fetched. Legacy JSON remains untouched as migration source. Open cases
+persist until operator resolution; currently closed cases also remain local (no automated
+retention purge yet). Seen IDs prevent read/restart duplicates. A channel panel contains
+counts only; all sender/subject/body/parcel details remain ephemeral admin-only, owner
+and channel-bound with14min sessions and disabled mentions. Old mail buttons direct to
+/mail. Local close does not add labels, mark read, send, archive or delete Gmail messages.
+Publication intent prevents blind duplicate panel creation after uncertain Discord send.

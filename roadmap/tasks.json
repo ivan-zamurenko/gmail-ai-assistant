@@ -1374,6 +1374,22 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 6
+    },
+    {
+      "id": "S09-28",
+      "title": "Persistent email cases without reply generation",
+      "stage": "S09",
+      "depends_on": [
+        "S09-27"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-28.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 4
     }
   ]
 }

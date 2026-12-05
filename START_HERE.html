@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 139 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 140 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">DPD Assistance<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-27 operator reliability and channel UX delivered — 2026-12-05<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-28 email queue MVP delivered — 2026-12-05<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -137,8 +137,9 @@
 <a class="nav" href="#doc-134" data-target="doc-134">S09-25 — Single-message depot overview<small>roadmap/tasks/S09-25.md</small></a>
 <a class="nav" href="#doc-135" data-target="doc-135">S09-26 — Food and pharma sender lists<small>roadmap/tasks/S09-26.md</small></a>
 <a class="nav" href="#doc-136" data-target="doc-136">S09-27 — Operator readiness and channel usability<small>roadmap/tasks/S09-27.md</small></a>
-<a class="nav" href="#doc-137" data-target="doc-137">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-138" data-target="doc-138">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-137" data-target="doc-137">S09-28 — Persistent email cases<small>roadmap/tasks/S09-28.md</small></a>
+<a class="nav" href="#doc-138" data-target="doc-138">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-139" data-target="doc-139">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -213,6 +214,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 
 ## Also in the toolkit
 
+- **Email queue:** keep customer conversations in a persistent work list, track their progress and open parcel details from Discord. Replies stay in Gmail.
 - **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Attention-first lists show progress, refresh in place and clear after 12 hours.
 - **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
@@ -2128,7 +2130,24 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-27 operator reliability and channel UX delivered — 2026-12-05</h1><pre class="markdown"># S09-27 operator reliability and channel UX delivered — 2026-12-05
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-28 email queue MVP delivered — 2026-12-05</h1><pre class="markdown"># S09-28 email queue MVP delivered — 2026-12-05
+
+Root sole writer complete; no active writer. Owner-approved no-reply first slice:
+versioned bounded read-Inbox pages, SQLite thread cases, one aggregate panel,
+private owner/admin lists/cards and existing exact Find. Local close does not mutate Gmail.
+Root1.1.116/bot0.3.26/ext6.3.0.131. Five new concrete-risk cases; full387/lint/build PASS.
+Real SQLite restart/migration/dedupe and cursor/uncertain-panel risks checked; independent
+mail_review ACCEPT. Existing exact bot restarted, fresh ready/running/no startup error.
+Actual legacy cache migrated61 cases; canonical Discord panel verified via API with5controls
+and honest sync-failure warning. Work-PC Gmail sync returned error; full live import not claimed.
+Next owner: update/reload work-PC131, sign into work mailbox in popup if needed, /mail.
+Notes/manual-ID/direct-task shortcut/reminders are later increments; Find already opens tasks.
+Evidence .workflow/evidence/S09-28.json. No Gmail send/label/read-state mutation.
+Pre-existing journal changes remain unstaged; only this task entries belong to this release.
+
+---
+
+# S09-27 operator reliability and channel UX delivered — 2026-12-05
 
 Root sole writer completed; no active writer. Readiness/version preflight+overview,
 nonce-bound progress, attention-first counts, account refresh with absolute TTL,
@@ -3798,6 +3817,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-05 root — S09-27 implemented: capability preflight/overview, bounded sender progress, priority counts/refresh, expiry aggregate warning and driver picker search. Owner saw three demo previews and requested ❌ Failed/✅ Delivered. Real PCO probe still returned unsupported command; no successful live scan claimed. Source/product review caught origin guard and late-refresh race; fixed. Existing gates pass; next bot activation, rollout130 and scoped commit.
 
 - 2026-12-05 root — S09-27 delivered: root115/bot25/ext130; source/product review fixes and minimal concrete-risk regressions, existing suite/lint/build and69tasks139docs pass. Exact bot restarted, actual overview client field verified without false-ready claim. Real PCO scan still blocked by legacy executor. Next work-PC130 rollout, overview Refresh and live scan/progress; no real parcel post. Owner ❌ Failed/✅ Delivered applied.
+
+- 2026-12-05 root — S09-28 email MVP: versioned bounded Inbox pages, SQLite thread cases, aggregate panel/private admin UI and exact Find; no reply/Gmail mutations. Test-first then387full/lint/build PASS; mail_review ACCEPT after cursor/account fixes. Exact bot restarted,61legacy cases migrated, actual Discord panel5controls verified with honest sync-error warning. Next owner work-PC131/sign-in and /mail live smoke; evidence S09-28.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5597,6 +5618,22 @@ in overview, but removes parcel facts locally. Summary is explicitly historical,
 claim parcels remain undelivered now. No automatic task creation. Driver search filters
 the same private picker by route/code, preserving original roster indexes and fresh
 owner/date/revision checks on selection. No directory of telephone numbers added.
+
+
+## S09-28 email queue MVP — 2026-12-05
+Owner approved trying the compact email queue, without reply generation. First slice:
+read Inbox messages regardless of read flag, initial7days, subsequent saved watermark
+with24h overlap, bounded10-message pages through version1 MAIL_CHECK. Excludes sent,
+drafts and legacy AI-Read handled messages. Maximum5 pages/poll; more resume next tick.
+SQLite thread cases survive restart; new inbound resets to New, replay/older history does
+not reopen closed cases. Local statuses New/Working/Waiting/Closed do not change Gmail.
+One persistent aggregate panel, private admin owner-bound14min list/detail sessions,
+same-message pagination, explicit parcel selection and existing private Find workflow.
+Gmail link selects the work account confirmed by extension auth. No AI/draft/send action.
+Old JSON migrates once; hidden is not closed. Unfinished cases have no7day expiry.
+Notes/manual-ID entry/direct task shortcut/reminders remain later increments. The existing
+Find card can create delivery tasks. Initial import is not a full historical mailbox audit.
+No API/rules/OAuth scope expansion; actual Gmail and work-PC rollout still need live smoke.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -8120,6 +8157,16 @@ rejection. Existing sender TTL test now advances time during Discord lookup to v
 refresh cannot renew publication. No new broad fixture suite. Saved-source/native-DOM
 verification and live rollout evidence remain separate from these local checks. A repeated
 real PCO probe still returned unsupported command from the currently installed executor.
+
+
+## S09-28 email queue risks
+`test/bot/mailCases.test.js` uses the real local sqlite3 executable with synthetic temporary
+DBs: restart/dedupe/newer-vs-older inbound and stale close, persisted page before ACK,
+legacy-client rejection and invalid-cursor recovery, owner-bound private pagination/exact
+lookup, and uncertain aggregate-panel send recovery without duplicate publication or PII.
+`test/gmail/inbox.test.js` adds the versioned read-Inbox page/continuation/no-write case.
+These are local DB/provider-stub checks, not evidence that OAuth, live Gmail pagination,
+Discord account links, or the work-PC executor work end-to-end. Existing legacy tests remain.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -13750,7 +13797,19 @@ Owner approved2026-12-05. Root sole writer; source/product reviews read-only.
 5. Driver search filters existing picker with owner/date/revision guards.
 6. Minimal concrete-risk regressions, versions/docs, rollout and real-work-PC limitations reported.
 </pre></article>
-<article id="doc-137" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-137" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-28.md">roadmap/tasks/S09-28.md</a></p><h1>S09-28 — Persistent email cases</h1><pre class="markdown"># S09-28 — Persistent email cases
+Owner approved2026-12-05. Root sole writer; read-only mail review.
+
+## Acceptance
+1. Versioned bounded read-only pages include read Inbox mail, durable checkpoint, legacy-client refusal.
+2. SQLite thread cases survive restart, dedupe, preserve unfinished work and reopen on newer inbound mail.
+3. One aggregate channel panel, private admin lists/cards in one message, statuses and exact parcel lookup.
+4. Minimal risk regressions, versions/docs, and explicit live Gmail/Discord rollout limitations.
+
+First import7days; later checkpoint overlap. Local close does not mutate Gmail.
+Notes/manual ID/task integration/reminders are later increments; existing private Find can create delivery tasks.
+</pre></article>
+<article id="doc-138" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -13819,7 +13878,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-138" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-139" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

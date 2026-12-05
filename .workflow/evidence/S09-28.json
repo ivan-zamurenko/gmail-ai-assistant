@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-28",
+  "outcome": "passed",
+  "base_sha": "52a7cea62c4118e251de34f8fc8e5e5f2c616e4c",
+  "branch": "codex",
+  "completed_on": "2026-12-05",
+  "versions": {
+    "root": "1.1.116",
+    "bot": "0.3.26",
+    "extension": "6.3.0.131"
+  },
+  "scope": "Approved first email queue slice without reply generation: paginated read-only sync, SQLite threads, aggregate panel/private admin UI and exact lookup",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/mailCases.test.js test/gmail/inbox.test.js",
+      "exit_code": 1,
+      "result": "New store/UI modules and versioned page reader absent before implementation; existing legacy checks passed"
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "387 passed, including real temporary SQLite adapter; five new concrete-risk cases only"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint; npm run build; git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "review",
+      "command": "mail_review independent read-only review",
+      "exit_code": 0,
+      "result": "ACCEPT after fixed-window cursor recovery, authenticated work-account Gmail link, explicit legacy-client warning; 7 focused checks pass"
+    }
+  ],
+  "real_evidence": [
+    "Exact existing LaunchAgent restarted; fresh ready/running and no mail startup/fatal errors",
+    "Real local legacy cache migrated once,61 cases retained; metadata-only verification",
+    "Read-only Discord API confirms bot-authored canonical aggregate panel with5controls and sync-failure warning"
+  ],
+  "untested": [
+    "Successful version1 Gmail sync on updated work-PC131; current worker returns sync error",
+    "Live operator status changes, Gmail account link and parcel button smoke",
+    "No claims of complete mailbox coverage beyond initial7day window"
+  ],
+  "privacy": "No email send/draft/mark-read/label/archive/delete action; no new OAuth scopes/rules; public aggregates only, raw bounded mail remains local and private owner/admin views. Work mailbox carried only for storage binding/private exact account link."
+}

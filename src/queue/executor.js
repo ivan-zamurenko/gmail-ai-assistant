@@ -35,7 +35,7 @@ import { CONSTANTS }       from '../utils/constants.js';
 import { safeErrorMessage } from '../utils/errors.js';
 import { loadConfig }      from '../config/config.js';
 import { createMailAuth } from '../auth/mailAuth.js';
-import { checkInbox, markHandled } from '../gmail/inbox.js';
+import { checkInbox, readInboxPage, markHandled } from '../gmail/inbox.js';
 
 const done  = (summary, details) => ({ status: STATUS.DONE,  summary, ...(typeof details === 'object' ? details : { details }) });
 const error = (summary)          => ({ status: STATUS.ERROR, summary });
@@ -468,6 +468,15 @@ export async function executeTask(task, {onProgress} = {}) {
   }
 
   if (task.command === COMMANDS.MAIL_CHECK) return runMail(async token => {
+    if (task.args?.version != null) {
+      try {
+        const mailPage=await readInboxPage({token,args:task.args});
+        return done('Сторінку пошти прочитано', {parcel:{mailPage:{...mailPage,mailbox:config.gmailAccount.trim().toLowerCase()}}});
+      } catch(caughtError) {
+        if(caughtError?.status===400 && task.args.pageToken) return {status:STATUS.ERROR,summary:'Потрібно перечитати сторінки пошти',parcel:{mailSyncError:'cursor_invalid'}};
+        throw caughtError;
+      }
+    }
     const mail = await checkInbox({ token });
     return done(`Нових листів: ${mail.length}`, { parcel: { mail } });
   });

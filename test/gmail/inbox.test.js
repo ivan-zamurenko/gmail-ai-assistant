@@ -43,3 +43,17 @@ test('handled mail only gets the AI-Read label (created once), never read/sent',
   ]);
   assert.ok(!calls.some(request => /send|drafts|trash/.test(request.url)));
 });
+
+test('versioned Inbox page includes read mail and exposes continuation without writes', async () => {
+  const { readInboxPage } = await import('../../src/gmail/inbox.js');
+  const { calls,fetchImpl }=gmail([
+    [/messages\?/,()=>({messages:[{id:'m1'}],nextPageToken:'second'})],
+    [/messages\/m1\?/,()=>({id:'m1',threadId:'t1',internalDate:'1000',payload:{mimeType:'text/plain',headers:[],body:{data:body('Hello')}}})],
+  ]);
+  const result=await readInboxPage({token:'t',fetchImpl,args:{version:1,since:1,until:100,pageToken:'first'}});
+  assert.equal(result.nextPageToken,'second');assert.equal(result.mail.length,1);
+  const params=new globalThis.URL(calls[0].url).searchParams;
+  assert.equal(params.get('pageToken'),'first');
+  assert.doesNotMatch(params.get('q'),/is:unread/);assert.match(params.get('q'),/after:1 before:100/);
+  assert.ok(calls.every(request=>request.method==='GET'));
+});

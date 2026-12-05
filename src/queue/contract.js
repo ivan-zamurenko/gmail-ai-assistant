@@ -42,3 +42,6 @@ export const TASKS_COLLECTION = 'tasks';
 
 // Optional parcel.rescheduleResults envelope; task request version stays unchanged.
 export const RESCHEDULE_RESULT_VERSION = 1;
+
+// MAIL_CHECK args.version=1 uses bounded mailPage; absent version retains legacy behavior.
+export { MAIL_SYNC_VERSION } from '../../shared/mailSync.js';

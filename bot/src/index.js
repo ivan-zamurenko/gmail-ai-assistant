@@ -17,8 +17,8 @@ import { enqueueAndWait, acknowledgeResult, sweepResults, listResults, getResult
 import { buildParcelEmbed } from './render.js';
 import { addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList } from './todo.js';
 import { createInteractionHandler } from './interactions.js';
-import { createMailStore } from './mailStore.js';
-import { createMailWatch } from './mailWatch.js';
+import { createMailCases } from './mailCases.js';
+import { createMailQueue } from './mailQueue.js';
 
 const withCleanup = createResponseLifecycle();
 const config = loadConfig();
@@ -32,17 +32,16 @@ client.once(Events.ClientReady, (readyClient) => {
 client.on(Events.Error, (error) => console.error('Client error:', safeErrorMessage(error, 'Discord client failed')));
 // Optional mail channel: only when local config names a private channel.
 const mailChannelId = /^\d{17,20}$/.test(config.mailChannelId ?? '') ? config.mailChannelId : null;
-const mailStore = mailChannelId ? createMailStore({ path: new globalThis.URL('../data/mail.json', import.meta.url).pathname }) : null;
-const mailWatch = mailChannelId ? createMailWatch({
+const mailStore = mailChannelId ? createMailCases({ path: fileURLToPath(new globalThis.URL(`../data/mail-${config.guildId}.sqlite`, import.meta.url)), legacyPath:fileURLToPath(new globalThis.URL('../data/mail.json', import.meta.url)) }) : null;
+const mailWatch = mailChannelId ? createMailQueue({
   enqueueAndWait, acknowledgeResult, store: mailStore, guildId: config.guildId,
-  trackMessage: withCleanup.trackMessage,
   getChannel: () => client.channels.fetch(mailChannelId),
 }) : null;
 client.once(Events.ClientReady, () => {
   if (!mailWatch) return;
   console.log('📨 Mail channel watch: every 2 min');
-  void mailWatch.poll();
-  globalThis.setInterval(() => void mailWatch.poll(), 120_000).unref();
+  void mailWatch.poll().catch(() => console.error('Mail queue unavailable'));
+  globalThis.setInterval(() => void mailWatch.poll().catch(() => console.error('Mail queue unavailable')), 120_000).unref();
 });
 
 const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${config.guildId}.sqlite`, import.meta.url)) });
@@ -91,7 +90,7 @@ const handleInteraction = createInteractionHandler({
   driverStore, deliveryBoard, deliveryReports, overview, senderLists, senderRegistry, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
-  mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,
+  mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, refresh:mailWatch.refresh, matches:mailWatch.matches, channelId: mailChannelId } : null,
 });
 client.on(Events.InteractionCreate, interaction => {
   handleInteraction(withCleanup(interaction)).catch(error => console.error('Interaction failed:', safeErrorMessage(error, 'Discord operation failed')));

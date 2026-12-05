@@ -1,3 +1,20 @@
+# S09-28 email queue MVP delivered — 2026-12-05
+
+Root sole writer complete; no active writer. Owner-approved no-reply first slice:
+versioned bounded read-Inbox pages, SQLite thread cases, one aggregate panel,
+private owner/admin lists/cards and existing exact Find. Local close does not mutate Gmail.
+Root1.1.116/bot0.3.26/ext6.3.0.131. Five new concrete-risk cases; full387/lint/build PASS.
+Real SQLite restart/migration/dedupe and cursor/uncertain-panel risks checked; independent
+mail_review ACCEPT. Existing exact bot restarted, fresh ready/running/no startup error.
+Actual legacy cache migrated61 cases; canonical Discord panel verified via API with5controls
+and honest sync-failure warning. Work-PC Gmail sync returned error; full live import not claimed.
+Next owner: update/reload work-PC131, sign into work mailbox in popup if needed, /mail.
+Notes/manual-ID/direct-task shortcut/reminders are later increments; Find already opens tasks.
+Evidence .workflow/evidence/S09-28.json. No Gmail send/label/read-state mutation.
+Pre-existing journal changes remain unstaged; only this task entries belong to this release.
+
+---
+
 # S09-27 operator reliability and channel UX delivered — 2026-12-05
 
 Root sole writer completed; no active writer. Readiness/version preflight+overview,

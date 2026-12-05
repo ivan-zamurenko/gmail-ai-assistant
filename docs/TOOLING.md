@@ -386,3 +386,9 @@ Serialized bot writes, BEGIN IMMEDIATE plus compare-and-swap guard, atomic batch
 unchanged rows retain capture time. Before changing existing day data, VACUUM INTO
 creates a rolling .backup; this is not an audit log or off-machine disaster backup.
 On another host supply a compatible SQLite CLI adapter; no implicit download/install.
+
+
+S09-28 email cases reuse the system sqlite3 CLI already required by driver/tasks storage;
+no dependency added. Versioned10-message pages keep queue payloads bounded; first7days,
+then persisted watermark with overlap. No history.watch/webhook infrastructure required
+for one operator. Poll cadence remains2min,5pages/turn; ongoing backlogs are shown as partial.

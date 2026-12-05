@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createMailCases } from '../../bot/src/mailCases.js';
+import { createMailQueue } from '../../bot/src/mailQueue.js';
+import { createMailCaseViews } from '../../bot/src/mailCaseViews.js';
+const message = (id, date) => ({ id, threadId:'thread1', date, from:'Demo', subject:'Parcel 123456789', text:'Please check.', noText:false });
+const page = (mail, nextPageToken = null) => ({version:1,mail,nextPageToken});
+async function database(context) {
+  const directory = await mkdtemp(join(tmpdir(),'mail-cases-'));
+  context.after(()=>rm(directory,{recursive:true,force:true}));
+  return join(directory,'mail.sqlite');
+}
+
+test('real SQLite: restart, closed dedupe, older history and newer inbound; stale close cannot hide new mail', async context => {
+  const path = await database(context);
+  const store = createMailCases({path,now:()=>10000});
+  await store.ingest(page([message('m2',2000)]), {since:1,until:10});
+  await store.transition('thread1','closed','m2');
+  const restarted = createMailCases({path,now:()=>1000000000});
+  await restarted.ingest(page([message('m2',2000),message('m1',1000)]), {since:1,until:10});
+  assert.equal((await restarted.get('thread1')).status,'closed');
+  await restarted.ingest(page([message('m3',3000)]), {since:1,until:10});
+  assert.equal((await restarted.get('thread1')).status,'new');
+  await assert.rejects(restarted.transition('thread1','closed','m2'),/changed/);
+  assert.equal((await restarted.list('new')).length,1);
+  assert.equal((await stat(path)).mode & 0o777,0o600);
+  const legacyPath=path+'.json';
+  await writeFile(legacyPath,JSON.stringify({old:{...message('legacy',4000),threadId:'legacyThread',hidden:true,seenAt:4000}}));
+  const migrated=createMailCases({path:path+'.migrated',legacyPath});
+  assert.equal((await migrated.get('legacyThread')).status,'new','hiding old Discord card never closes case');
+  await migrated.transition('legacyThread','closed','legacy');
+  const migratedRestart=createMailCases({path:path+'.migrated',legacyPath});
+  assert.equal((await migratedRestart.get('legacyThread')).status,'closed','migration runs only once');
+});
+
+test('page persists before ACK; partial sync resumes and legacy reply never advances watermark', async context => {
+  const store = createMailCases({path:await database(context),now:()=>1000000});
+  const requests=[];let calls=0;
+  const queue=createMailQueue({store,guildId:'g',now:()=>1000000,
+    enqueueAndWait:async request=>{requests.push(request.args);calls++;return calls===1?{id:'one',status:'done',parcel:{mailPage:page([message('m1',1000)],'next')}}:calls===2?{status:'error'}:{status:'done',parcel:{mail:[]}};},
+    acknowledgeResult:async()=>assert.ok(await store.get('thread1'))});
+  await queue.poll();
+  const checkpoint=await store.meta('sync');
+  assert.equal(checkpoint.nextPageToken,'next');assert.equal(checkpoint.completedAt,undefined);
+  await queue.poll();assert.equal(requests[2].pageToken,'next');
+  assert.deepEqual(await store.meta('sync'),checkpoint);
+  assert.equal((await store.meta('health')).reason,'client_update');
+  const recoveryRequests=[];
+  const recovery=createMailQueue({store,guildId:'g',now:()=>2000000,acknowledgeResult:async()=>{},enqueueAndWait:async request=>{
+    recoveryRequests.push(request.args);
+    return recoveryRequests.length===1?{status:'error',parcel:{mailSyncError:'cursor_invalid'}}:{status:'done',parcel:{mailPage:page([message('m1',1000)])}};
+  }});
+  await recovery.poll();await recovery.poll();
+  assert.equal(recoveryRequests[1].pageToken,null);
+  assert.equal(recoveryRequests[1].until,checkpoint.until,'invalid cursor restarts same window');
+  assert.equal((await store.meta('sync')).completedAt,checkpoint.until);
+  assert.equal((await store.list('new')).length,1);
+});
+
+test('private mail pagination edits one reply; foreign sessions rejected; parcel lookup is explicit', async context => {
+  const store=createMailCases({path:await database(context),now:()=>10000});
+  await store.ingest(page(Array.from({length:7},(_,index)=>({...message(`m${index}`,1000+index),threadId:`t${index}`}))),{since:1,until:10});
+  let rendered;const lookups=[];
+  const base={user:{id:'owner'},guildId:'g',channelId:'c',memberPermissions:{has:()=>true},deferReply:async()=>{},editReply:async value=>{rendered=value;},update:async value=>{rendered=value;},reply:async value=>{rendered=value;},deferUpdate:async()=>{}};
+  const views=createMailCaseViews({store,guildId:'g',poll:async()=>{},openFind:async(_,number)=>lookups.push(number)});
+  await views.command(base);
+  const components=()=>rendered.components.flatMap(row=>row.toJSON().components);
+  const next=components().find(button=>button.label==='Далі →').custom_id;
+  await views.handle({...base,customId:next,user:{id:'stranger'}});
+  assert.match(rendered.content,/Відкрий/);
+  await views.handle({...base,customId:next});
+  assert.match(rendered.embeds[0].toJSON().title,/2\/2/);
+  const select=components().find(component=>component.type===3);
+  await views.handle({...base,customId:select.custom_id,values:[select.options[0].value]});
+  const lookup=components().find(button=>button.label==='Посилка').custom_id;
+  await views.handle({...base,customId:lookup});assert.deepEqual(lookups,['123456789']);
+});
+
+
+test('uncertain panel send is recovered without a second publication or public mail content', async context => {
+  const store=createMailCases({path:await database(context)});
+  await store.ingest(page([message('m1',1000)]),{since:1,until:10});
+  let sends=0;let sentPayload;const posted={id:'panel1',author:{id:'bot'},embeds:[],edit:async()=>{}};
+  const channel={id:'channel',guildId:'g',isTextBased:()=>true,client:{user:{id:'bot'}},
+    messages:{fetch:async()=>new Map([['panel1',posted]])},send:async payload=>{
+      sends++;sentPayload=payload;posted.embeds=payload.embeds.map(embed=>embed.toJSON());throw new Error('Lost acknowledgement');
+    }};
+  const options={store,guildId:'g',getChannel:async()=>channel};
+  await assert.rejects(createMailQueue(options).refresh());
+  await createMailQueue(options).refresh();
+  assert.equal(sends,1);assert.equal((await store.meta('panel')).messageId,'panel1');
+  assert.doesNotMatch(JSON.stringify(sentPayload),/123456789|Please check|Demo/);
+});

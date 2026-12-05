@@ -1467,3 +1467,13 @@ rejection. Existing sender TTL test now advances time during Discord lookup to v
 refresh cannot renew publication. No new broad fixture suite. Saved-source/native-DOM
 verification and live rollout evidence remain separate from these local checks. A repeated
 real PCO probe still returned unsupported command from the currently installed executor.
+
+
+## S09-28 email queue risks
+`test/bot/mailCases.test.js` uses the real local sqlite3 executable with synthetic temporary
+DBs: restart/dedupe/newer-vs-older inbound and stale close, persisted page before ACK,
+legacy-client rejection and invalid-cursor recovery, owner-bound private pagination/exact
+lookup, and uncertain aggregate-panel send recovery without duplicate publication or PII.
+`test/gmail/inbox.test.js` adds the versioned read-Inbox page/continuation/no-write case.
+These are local DB/provider-stub checks, not evidence that OAuth, live Gmail pagination,
+Discord account links, or the work-PC executor work end-to-end. Existing legacy tests remain.

@@ -6,13 +6,13 @@ import { validateMailPage } from '../../shared/mailSync.js';
 export const MAIL_ACTOR='mail-watch';
 const DAY_SECONDS=86400;
 export function renderMailPanel(counts,health,sync,marker){
-  const content=[`🆕 Нові: **${counts.new}** · 🔵 У роботі: **${counts.working}**`,
+  const content=[`📥 Неопрацьовані: **${counts.new}** · 🔵 У роботі: **${counts.working}**`,
     `🕓 Очікуємо: **${counts.waiting}** · ✅ Закрито: **${counts.closed}**`,
     '',health?.reason==='client_update'?'❌ Онови розширення робочого ПК до 6.3.0.131.':health?.error?'❌ Пошту не оновлено. Перевір робочий клієнт і вхід у пошту.':sync?.nextPageToken?'⏳ Імпорт триває; частина листів уже доступна.':sync?.completedAt?`✅ Перевірено до <t:${sync.completedAt}:f>`:'⏳ Ще не синхронізовано.',
-    'Перший імпорт: останні 7 днів. Деталі відкриваються лише тобі.'];
+    'Новий імпорт: останні 7 днів. Старі неопрацьовані листи з кешу також збережено.'];
   return {content:'',embeds:[new EmbedBuilder().setColor(health?.error?0xed4245:0x5865f2).setTitle('📬 Пошта депо').setDescription(content.join('\n')).setFooter({text:`Mail queue · ${marker}`})],
     components:[new ActionRowBuilder().addComponents(
-      ...[['new','🆕 Нові'],['working','🔵 У роботі'],['waiting','🕓 Очікуємо'],['closed','✅ Закриті'],['refresh','🔄 Оновити']].map(([action,label])=>new ButtonBuilder().setCustomId(`mailq:panel:${action}`).setLabel(label).setStyle(ButtonStyle.Secondary)))],allowedMentions:{parse:[]}};
+      ...[['new','📥 Неопрацьовані'],['working','🔵 У роботі'],['waiting','🕓 Очікуємо'],['closed','✅ Закриті'],['refresh','🔄 Оновити']].map(([action,label])=>new ButtonBuilder().setCustomId(`mailq:panel:${action}`).setLabel(label).setStyle(ButtonStyle.Secondary)))],allowedMentions:{parse:[]}};
 }
 export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,getChannel,now=Date.now}){
   let running;let publication=Promise.resolve();
@@ -41,8 +41,11 @@ export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,
   }
   function refresh(){const job=publication.then(publish);publication=job.catch(()=>{});return job;}
   async function run(){
+    const startedAt=now();
     try{
       for(let pageIndex=0;pageIndex<5;pageIndex++){
+        // Leave time to update the private Discord reply before its cleanup deadline.
+        if(pageIndex>0 && now()-startedAt>=120000)break;
         const previous=await store.meta('sync');
         const until=Math.floor(now()/1000);
         const window=previous?.inProgress||previous?.nextPageToken?previous:{since:Math.max(0,(previous?.completedAt ?? until-6*DAY_SECONDS)-DAY_SECONDS),until,seenTokens:[]};

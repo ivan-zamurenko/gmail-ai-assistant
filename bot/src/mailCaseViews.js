@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder, MessageFlags, PermissionFlagsBits, escapeMarkdown } from 'discord.js';
 import { consignmentsIn, preview, senderName } from './mailViews.js';
-const STATE={new:['🆕 Нове',0xfee75c],working:['🔵 У роботі',0x3498db],waiting:['🕓 Очікуємо',0xe67e22],closed:['✅ Закрито',0x57f287]};
+const STATE={new:['📥 Неопрацьовані',0xfee75c],working:['🔵 У роботі',0x3498db],waiting:['🕓 Очікуємо',0xe67e22],closed:['✅ Закрито',0x57f287]};
 const safe=value=>escapeMarkdown(String(value??'').replace(/@/g,'＠'));
 const button=(id,label,style=ButtonStyle.Secondary)=>new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
 const row=(...components)=>new ActionRowBuilder().addComponents(...components);
@@ -20,11 +20,11 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
     const pages=Math.max(1,Math.ceil(counts[session.status]/5));session.page=Math.min(Math.max(0,session.page),pages-1);
     const offset=session.page*5;const visible=await store.list(session.status,{offset,limit:5});session.entries=visible;
     const sync=await store.meta('sync');const health=await store.meta('health');
-    const description=visible.map((entry,index)=>`**${offset+index+1}. ${safe(entry.subject).slice(0,160)||'Без теми'}**\n${safe(senderName(entry.from)).slice(0,80)} · <t:${Math.floor(entry.date/1000)}:R>\n📦 ${consignmentsIn(entry).slice(0,3).join(', ')||'Номер не знайдено'}`).join('\n\n');
+    const description=visible.map((entry,index)=>`**${offset+index+1}. ${safe(entry.subject).slice(0,160)||'Без теми'}**\n${safe(senderName(entry.from)).slice(0,80)} · отримано <t:${Math.floor(entry.date/1000)}:f>\n📦 ${consignmentsIn(entry).slice(0,3).join(', ')||'Номер не знайдено'}`).join('\n\n');
     const components=[row(...Object.entries(STATE).map(([state,[label]])=>button(`mailq:${session.key}:filter:${state}`,label,state===session.status?ButtonStyle.Primary:ButtonStyle.Secondary)))];
     if(visible.length)components.push(row(new StringSelectMenuBuilder().setCustomId(`mailq:${session.key}:select`).setPlaceholder('Обрати звернення').addOptions(visible.map((entry,index)=>({label:(entry.subject||'Без теми').slice(0,95),value:String(offset+index)})))));
     components.push(row(button(`mailq:${session.key}:page:-1`,'← Назад').setDisabled(session.page===0),button(`mailq:${session.key}:page:1`,'Далі →').setDisabled(session.page===pages-1),button(`mailq:${session.key}:refresh`,'🔄 Оновити')));
-    return {content:'',embeds:[new EmbedBuilder().setTitle(`📩 ${STATE[session.status][0]} · ${session.page+1}/${pages}`).setColor(STATE[session.status][1]).setDescription(description||'Звернень у цьому списку немає.').setFooter({text:health?.error?'❌ Синхронізація недоступна · показано збережені звернення':sync?.nextPageToken?'⏳ Імпорт триває':sync?.completedAt?'✅ Збережена черга · початковий імпорт 7 днів':'⏳ Синхронізація ще не завершена'})],components,allowedMentions:{parse:[]}};
+    return {content:'',embeds:[new EmbedBuilder().setTitle(`📩 ${STATE[session.status][0]} · ${session.page+1}/${pages}`).setColor(STATE[session.status][1]).setDescription(description||'Звернень у цьому списку немає.').setFooter({text:health?.error?'❌ Синхронізація недоступна · показано збережені звернення':sync?.nextPageToken?'⏳ Імпорт триває':sync?.completedAt?'✅ Збережена черга · початковий імпорт 7 днів':'⏳ Свіжий імпорт не завершено · показано збережений кеш'})],components,allowedMentions:{parse:[]}};
   }
   function card(session,entry){
     session.selected={threadId:entry.threadId,messageId:entry.id};session.candidates=consignmentsIn(entry);
@@ -41,10 +41,14 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
   }
   const allowed=interaction=>interaction.guildId===guildId && interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
   const unavailable=interaction=>interaction.reply({content:'Відкрий /mail заново — цей перегляд недоступний.',flags:MessageFlags.Ephemeral});
+  async function synchronize(interaction){
+    await interaction.editReply({content:'⏳ Перевіряю робочу пошту… Список оновиться після перевірки.',embeds:[],components:[]});
+    await poll();
+  }
   async function command(interaction){
     if(!allowed(interaction))return unavailable(interaction);
     await interaction.deferReply({flags:MessageFlags.Ephemeral});
-    void poll().catch(()=>{});
+    await synchronize(interaction);
     await interaction.editReply(await list(sessionFor(interaction)));
   }
   async function handle(interaction){
@@ -54,7 +58,7 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
       if(!await matches(interaction))return unavailable(interaction);
       await interaction.deferReply({flags:MessageFlags.Ephemeral});
       const session=sessionFor(interaction);if(STATE[action])session.status=action;
-      if(action==='refresh')void poll().catch(()=>{});
+      if(action==='refresh')await synchronize(interaction);
       await interaction.editReply(await list(session));return;
     }
     const session=sessions.get(key);
@@ -68,7 +72,7 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
     try{
       if(action==='filter'&&STATE[value]){session.status=value;session.page=0;}
       if(action==='page'&&['-1','1'].includes(value))session.page+=Number(value);
-      if(action==='refresh')void poll().catch(()=>{});
+      if(action==='refresh')await synchronize(interaction);
       if(['filter','page','refresh','back'].includes(action)){await interaction.editReply(await list(session));return;}
       if(action==='select'){
         const index=Number(interaction.values?.[0]);

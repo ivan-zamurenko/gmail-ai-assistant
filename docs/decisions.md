@@ -716,3 +716,8 @@ Old JSON migrates once; hidden is not closed. Unfinished cases have no7day expir
 Notes/manual-ID entry/direct task shortcut/reminders remain later increments. The existing
 Find card can create delivery tasks. Initial import is not a full historical mailbox audit.
 No API/rules/OAuth scope expansion; actual Gmail and work-PC rollout still need live smoke.
+
+S09-28 follow-up2026-12-05: explicit refresh and /mail await the shared bounded poll
+before final private rendering, with a progress message. New is labelled Unprocessed;
+absolute received dates replace relative age. Legacy cache remains visible, never silently
+closed. Live131 Gmail page succeeded and background ingestion resumed; full import not claimed.

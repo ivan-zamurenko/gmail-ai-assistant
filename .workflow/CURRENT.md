@@ -1,3 +1,14 @@
+# S09-28 refresh feedback repair delivered — 2026-12-05
+Root writer complete. Root1.1.117/bot0.3.27; extension remains131.
+Owner screenshot showed legacy cache dates and stale pre-login warning. Live probe confirmed
+client131 and successful version1 Gmail page; background import grew61→129 cases with healthy
+partial state. UI now awaits shared bounded polling, shows progress, then renders current state.
+Received dates are absolute and New is labelled Unprocessed; legacy cache is explained.
+Existing regression RED3/4→GREEN4/4; full387/lint/build PASS. Bot restarted.
+Next owner fresh /mail; initial7day import may still be partial, not declared complete.
+
+---
+
 # S09-28 email queue MVP delivered — 2026-12-05
 
 Root sole writer complete; no active writer. Owner-approved no-reply first slice:

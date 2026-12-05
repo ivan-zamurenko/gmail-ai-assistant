@@ -47,5 +47,27 @@
     "Live operator status changes, Gmail account link and parcel button smoke",
     "No claims of complete mailbox coverage beyond initial7day window"
   ],
-  "privacy": "No email send/draft/mark-read/label/archive/delete action; no new OAuth scopes/rules; public aggregates only, raw bounded mail remains local and private owner/admin views. Work mailbox carried only for storage binding/private exact account link."
+  "privacy": "No email send/draft/mark-read/label/archive/delete action; no new OAuth scopes/rules; public aggregates only, raw bounded mail remains local and private owner/admin views. Work mailbox carried only for storage binding/private exact account link.",
+  "refresh_repair": {
+    "date": "2026-12-05",
+    "versions": {
+      "root": "1.1.117",
+      "bot": "0.3.27",
+      "extension": "6.3.0.131 unchanged"
+    },
+    "checks": [
+      "Existing interaction regression RED3/4 then GREEN4/4",
+      "npm test387 passed; lint/build/diff pass"
+    ],
+    "real_evidence": [
+      "Read-only assigned client_status confirms131",
+      "One bounded last-hour version1 Gmail page succeeded; diagnostic result acknowledged without outputting message data",
+      "Production metadata confirms healthy partial import and129cases; old screenshot was stale",
+      "Exact existing bot restarted"
+    ],
+    "untested": [
+      "Complete7day import",
+      "Owner click smoke after restart"
+    ]
+  }
 }

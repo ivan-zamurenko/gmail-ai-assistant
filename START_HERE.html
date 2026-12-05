@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-28 email queue MVP delivered — 2026-12-05<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-28 refresh feedback repair delivered — 2026-12-05<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2130,7 +2130,18 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-28 email queue MVP delivered — 2026-12-05</h1><pre class="markdown"># S09-28 email queue MVP delivered — 2026-12-05
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-28 refresh feedback repair delivered — 2026-12-05</h1><pre class="markdown"># S09-28 refresh feedback repair delivered — 2026-12-05
+Root writer complete. Root1.1.117/bot0.3.27; extension remains131.
+Owner screenshot showed legacy cache dates and stale pre-login warning. Live probe confirmed
+client131 and successful version1 Gmail page; background import grew61→129 cases with healthy
+partial state. UI now awaits shared bounded polling, shows progress, then renders current state.
+Received dates are absolute and New is labelled Unprocessed; legacy cache is explained.
+Existing regression RED3/4→GREEN4/4; full387/lint/build PASS. Bot restarted.
+Next owner fresh /mail; initial7day import may still be partial, not declared complete.
+
+---
+
+# S09-28 email queue MVP delivered — 2026-12-05
 
 Root sole writer complete; no active writer. Owner-approved no-reply first slice:
 versioned bounded read-Inbox pages, SQLite thread cases, one aggregate panel,
@@ -3819,6 +3830,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-05 root — S09-27 delivered: root115/bot25/ext130; source/product review fixes and minimal concrete-risk regressions, existing suite/lint/build and69tasks139docs pass. Exact bot restarted, actual overview client field verified without false-ready claim. Real PCO scan still blocked by legacy executor. Next work-PC130 rollout, overview Refresh and live scan/progress; no real parcel post. Owner ❌ Failed/✅ Delivered applied.
 
 - 2026-12-05 root — S09-28 email MVP: versioned bounded Inbox pages, SQLite thread cases, aggregate panel/private admin UI and exact Find; no reply/Gmail mutations. Test-first then387full/lint/build PASS; mail_review ACCEPT after cursor/account fixes. Exact bot restarted,61legacy cases migrated, actual Discord panel5controls verified with honest sync-error warning. Next owner work-PC131/sign-in and /mail live smoke; evidence S09-28.
+
+- 2026-12-05 root — S09-28 stale refresh repair: live131/version1 Gmail read succeeds; background129cases/healthy partial. UI now waits for poll and replaces progress with current list, absolute received dates and Unprocessed label. Existing test RED3/4→GREEN4/4;387full/lint/build pass; exact bot restarted. Next fresh /mail; no full-import claim.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5634,6 +5647,11 @@ Old JSON migrates once; hidden is not closed. Unfinished cases have no7day expir
 Notes/manual-ID entry/direct task shortcut/reminders remain later increments. The existing
 Find card can create delivery tasks. Initial import is not a full historical mailbox audit.
 No API/rules/OAuth scope expansion; actual Gmail and work-PC rollout still need live smoke.
+
+S09-28 follow-up2026-12-05: explicit refresh and /mail await the shared bounded poll
+before final private rendering, with a progress message. New is labelled Unprocessed;
+absolute received dates replace relative age. Legacy cache remains visible, never silently
+closed. Live131 Gmail page succeeded and background ingestion resumed; full import not claimed.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 

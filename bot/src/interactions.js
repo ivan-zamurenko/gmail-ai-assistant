@@ -1,3 +1,4 @@
+import { createSenderViews } from './senderViews.js';
 import { createPendingViews } from './pendingViews.js';
 import { createDriverViews } from './driverViews.js';
 import { createRescheduleViews, rescheduleLines } from './rescheduleViews.js';
@@ -20,7 +21,7 @@ import { createMailViews } from './mailViews.js';
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null,
+  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null, senderLists = null, senderRegistry = [],
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -35,13 +36,15 @@ export function createInteractionHandler({
 
   const mailViews = mail ? createMailViews({ ...mail, enqueueAndWait, acknowledge, propose, renderReply, guildId: config.guildId }) : null;
   const rescheduleViews = createRescheduleViews();
+  const senderViews = senderLists ? createSenderViews({registry:senderRegistry,lists:senderLists,enqueueAndWait,acknowledge}) : null;
   const pendingViews = createPendingViews({enqueueAndWait,acknowledge,onReviewed:value=>overview?.record('pending',value) ?? Promise.resolve()});
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge, onSynced:value=>overview?.record('drivers',value) ?? Promise.resolve() });
   const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined, addTask: deliveryBoard?.addFromReport });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey, addProblemTask: deliveryBoard?.addFromFind });
-  const recoverResult = createResultRecovery({ recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
+  const recoverResult = createResultRecovery({ recoverSenders:senderViews?.deliver, recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
 
   async function handleInteraction(interaction) {
+    const senderControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('senders:');
     const overviewButton = interaction.isButton?.() && interaction.customId?.startsWith('overview:');
     const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('delivery:');
     const rescheduleButton = interaction.isButton?.() && interaction.customId?.startsWith('reschedule:');
@@ -50,7 +53,7 @@ export function createInteractionHandler({
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
     const mailButton = interaction.isButton?.() && interaction.customId?.startsWith('mail:');
-    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl && !overviewButton) return;
+    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl && !overviewButton && !senderControl) return;
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it
     // protects us if registration changes or an interaction is ever misrouted.
@@ -65,6 +68,12 @@ export function createInteractionHandler({
       return;
     }
 
+    if (senderControl || interaction.commandName === 'senders') {
+      if (!senderViews) {await interaction.reply({content:'Списки відправників недоступні.',flags:MessageFlags.Ephemeral});return;}
+      if (senderControl) await senderLists.handle(interaction,(row,response)=>handleFind(response,row.consNumber,{deferred:true,parcelNumber:row.parcel}));
+      else await senderViews.command(interaction);
+      return;
+    }
     if (overviewButton) {
       await interaction.deferReply({flags:MessageFlags.Ephemeral});
       try {

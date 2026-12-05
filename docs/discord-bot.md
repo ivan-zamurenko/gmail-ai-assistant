@@ -392,3 +392,22 @@ On a redelivery task, **Звіт водію** prepares a private PDF immediately
 are available beneath it; address correction accepts an Eircode for this report only. Depot and task records
 are unchanged. Attention tasks show **Деталі посилки** and open the exact parcel privately. No mandatory
 channel hop. Old deliveries entry buttons still work. Standalone /report keeps its format picker.
+
+### Food and pharma sender lists
+
+`/senders scan` (administrator) reads both enabled categories; optional `category:food`
+or `category:pharma` narrows it. Keep the authenticated main Dashboard open on the work
+PC with extension6.3.0.129 or newer. Registry: `bot/config/senders.json` (account, name,
+category, enabled); restart bot after editing. Exact channels: `food-deliveries-🥑` and
+`pharma-deliveries-🏥`; bot needs ViewChannel, SendMessages, ReadMessageHistory, EmbedLinks.
+Lists are visible to channel members; full parcel details remain private to the initiating
+administrator. The list is a manual snapshot. Re-run the command to refresh, not an automatic
+monitor. Ten rows/page use the same message. Select a parcel for current private details.
+
+Lists expire12h after their first snapshot; refresh preserves the deadline. Restart-safe
+cleanup retries every minute; Discord outages may delay physical deletion, but expired
+controls stop working and local parcel facts are removed. A failed scan leaves any previous
+list with its old timestamp. `/result` can recover a retained result without repeating depot
+work. Unknown send outcome deliberately stops automatic republishing; inspect the channel
+before repairing local publication metadata. An unrecognised empty account response is an
+error, not proof of zero parcels. No automatic task creation or rescheduling is included.

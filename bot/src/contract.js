@@ -10,6 +10,7 @@ export const COMMANDS = {
   RESCHEDULE:  'reschedule',
   FIND:        'find',
   REPORT:      'report',
+  SENDER_SCAN: 'sender_scan', // additive read-only request/result v1
   PENDING_REVIEW: 'pending_review', // additive read-only request/result v1
   DRIVERS_SYNC: 'drivers_sync', // additive read-only command; result version1
   // Mail-to-Discord (2026-11-05): read unread Inbox / add the AI-Read label.

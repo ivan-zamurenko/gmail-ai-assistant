@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { createSenderLists } from './senderLists.js';
 import { createDepotOverview } from './depotOverview.js';
 import { createDeliveryTasks } from './deliveryTasks.js';
 import { createDeliveryBoard } from './deliveryBoard.js';
 import { createDeliveryReports } from './deliveryReports.js';
-import { resolveDeliveryChannel, resolveReportsChannel, resolveOverviewChannel } from './deliveryChannel.js';
+import { resolveDeliveryChannel, resolveReportsChannel, resolveOverviewChannel, resolveSenderChannel } from './deliveryChannel.js';
 import { fileURLToPath } from 'node:url';
 import { createDriverAssignments } from './driverAssignments.js';
 import { createResponseLifecycle } from './responseLifecycle.js';
@@ -68,8 +70,18 @@ const deliveryBoard = createDeliveryBoard({ store:deliveryStore, driverStore, gu
 client.on(Events.MessageReactionAdd, (reaction,user) => {
   void deliveryBoard.reaction(reaction,user).catch(() => console.warn('[delivery] REACTION_FAILED'));
 });
+const senderRegistry = JSON.parse(readFileSync(new globalThis.URL('../config/senders.json',import.meta.url),'utf8'));
+const senderLists = createSenderLists({
+  path:fileURLToPath(new globalThis.URL(`../data/senders-${config.guildId}.json`,import.meta.url)),
+  guildId:config.guildId,registry:senderRegistry,botId:()=>client.user.id,
+  resolveChannel:(category,channelId)=>resolveSenderChannel(client,config.guildId,category,channelId),
+});
+client.once(Events.ClientReady,()=>{
+  const cleanup=()=>senderLists.cleanup().catch(()=>console.warn('[senders] CLEANUP_FAILED'));
+  void cleanup();globalThis.setInterval(()=>void cleanup(),60_000).unref();
+});
 const handleInteraction = createInteractionHandler({
-  driverStore, deliveryBoard, deliveryReports, overview,
+  driverStore, deliveryBoard, deliveryReports, overview, senderLists, senderRegistry,
   cfg: config, enqueueAndWait, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, channelId: mailChannelId } : null,

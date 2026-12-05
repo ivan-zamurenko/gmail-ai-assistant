@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { depotSenderScan } from '../../src/depot/senderScan.js';
+const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
+function fixture({wrongAccount=false,wrongIdentity=false,pending=false}={}) {
+ const calls=[];
+ const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
+ const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
+ if(pending)accountRow.cells[1]=node('1/0',{querySelectorAll:()=>[link(1,'901','P')]});
+ if(wrongAccount)accountRow.cells[0].textContent='OTHER01 - Other';
+ const group=node('',{querySelectorAll:selector=>selector.includes('tbody > tr')?[accountRow]:[]});
+ const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group]:[],querySelector:()=>null};
+ const identityLink=node('123456789',{getAttribute:()=>"javascript:chooseItem('123','PopUp')"});
+ const listRow=node('',{cells:[node(),node('',{querySelectorAll:()=>[identityLink]}),...Array.from({length:8},()=>node())]});
+ const list={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:selector=>selector==='#MAINTABLE tbody tr'?[listRow]:[]};
+ const detail={querySelector:()=>null,querySelectorAll:()=>[],getElementById:id=>({value:id==='hiddenConsBarcodeValue'?(wrongIdentity?'999999999':'123456789'):'123'})};
+ const cells=[node(),node('V16'),node('22'),node('CAD'),node('04/12/202608:00:00'),node(),node(),node('1'),node(),node(),node('Bay: 12'),node()];
+ const history={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:()=>[node('',{querySelectorAll:()=>cells})]};
+ const documents={dashboard,list,detail,history};
+ const script=node("function loadDataCS(pageName) { var url='/scripts/cgiip.exe/WService=wsInterlink/woCSDashBoard.p?session=DEMO&Index='+viewByCS+'&Page='+pageName+'&FillByCS='+fillByCS+'&rnd='+my_num+'&UID=DEMO'; } function lookupConsignmentList() { var url='/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?session=DEMO&UID=DEMO'; }");
+ const context={URL:globalThis.URL,URLSearchParams:globalThis.URLSearchParams,TextDecoder:globalThis.TextDecoder,AbortController:globalThis.AbortController,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,Date,
+  window:{location:{href:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woIndex.p'}},
+  document:{querySelectorAll:selector=>selector==='#menubar ul#depot > li'?[node('Depot 22')]:selector==='script'?[script]:[]},
+  DOMParser:class {parseFromString(value){return documents[value];}},
+  fetch:async(url,options)=>{calls.push({url:new globalThis.URL(url),options});const pathname=new globalThis.URL(url).pathname;
+   const key=pathname.endsWith('woCSDashBoard.p')?'dashboard':pathname.endsWith('woConsignmentList.p')?'list':pathname.endsWith('woConsignmentDetails.p')?'detail':'history';
+   return new globalThis.Response(key,{headers:{'content-type':'text/html; charset=ISO-8859-1'}});},
+ };
+ return {calls,run:()=>vm.runInNewContext(`(${depotSenderScan.toString()})(['DEMO01'])`,context)};
+}
+test('serialized sender adapter follows own Total token, skips zero Pending, and verifies detail before history',async()=>{
+ const fixtureData=fixture();const result=await fixtureData.run();
+ assert.equal(result.ok,true);assert.equal(result.source.accounts[0].items[0].scans[0].type,'CAD');
+ assert.equal(fixtureData.calls.length,4);
+ const listCall=fixtureData.calls.find(call=>call.url.pathname.endsWith('woConsignmentList.p'));
+ assert.equal(listCall.url.searchParams.get('RowNo'),'900');assert.equal(listCall.url.searchParams.get('Type'),'Total');
+ assert.ok(fixtureData.calls.every(call=>call.options.method==='GET'));
+ assert.doesNotMatch(JSON.stringify(result),/DEMO&|session|UID|ConsId/);
+});
+test('wrong account never follows list; wrong detail identity never reads history',async()=>{
+ const other=fixture({wrongAccount:true});const otherResult=await other.run();
+ assert.equal(otherResult.source.accounts[0].error,true);assert.equal(other.calls.length,1);
+ const mismatch=fixture({wrongIdentity:true});const result=await mismatch.run();
+ assert.equal(result.source.accounts[0].items[0].error,true);assert.equal(mismatch.calls.length,3);
+});
+
+test('Pending uses its own token and overlap with Total is inspected only once',async()=>{
+ const fixtureData=fixture({pending:true});const result=await fixtureData.run();
+ assert.equal(result.source.accounts[0].total,1);assert.equal(result.source.accounts[0].items.length,1);
+ const calls=fixtureData.calls.filter(call=>call.url.pathname.endsWith('woConsignmentList.p'));
+ assert.deepEqual(calls.map(call=>[call.url.searchParams.get('Type'),call.url.searchParams.get('RowNo')]),[['Total','900'],['Pending','901']]);
+ assert.equal(fixtureData.calls.length,5);
+});

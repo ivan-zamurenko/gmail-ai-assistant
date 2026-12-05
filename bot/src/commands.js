@@ -107,4 +107,9 @@ export const commands = [
     .addSubcommand(subcommand => subcommand.setName('list').setDescription('Збережені активні задачі та посилання на картки'))
     .addSubcommand(subcommand => subcommand.setName('close').setDescription('Закрити задачу вручну, навіть якщо картка недоступна')
       .addStringOption(option => option.setName('task_id').setDescription('ID задачі з /delivery list').setRequired(true).setMaxLength(36))),
+  new SlashCommandBuilder().setName('senders').setDescription('Їжа та фарма: посилки з CAD нашого депо')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand(subcommand=>subcommand.setName('scan').setDescription('Оновити списки з Total і Pending у каналах')
+      .addStringOption(option=>option.setName('category').setDescription('Категорія; за замовчуванням обидві')
+        .addChoices({name:'Усі',value:'all'},{name:'Їжа',value:'food'},{name:'Фарма',value:'pharma'}))),
 ];

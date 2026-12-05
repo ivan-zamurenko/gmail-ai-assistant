@@ -1342,6 +1342,22 @@
         "bot/src/index.js"
       ],
       "acceptance_count": 5
+    },
+    {
+      "id": "S09-26",
+      "title": "Food and pharma sender lists",
+      "stage": "S09",
+      "depends_on": [
+        "S09-25"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-26.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 5
     }
   ]
 }

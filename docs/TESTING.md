@@ -1448,3 +1448,14 @@ Missing-destination follow-up: synthetic /report and /result regression checks c
 a generic failure and only one original enqueue. Existing nonce/owner/expiry test also changes an already
 rendered destination to verify fresh media and unchanged source data. Retained real results were rendered
 locally in memory before/after; only booleans/counts emitted, no raw fixtures or customer files saved.
+
+S09-26 sender lists: synthetic structural fixtures reflect private saved HTML observations
+(no real HTML/session/customer rows committed). Serialized MAIN adapter regression covers
+plain-text zero counters, different Total/Pending RowNo values, deduplication, exact account
+scope and detail identity before history. Pure projection checks local CAD per physical
+parcel, foreign CAD exclusion, invalid/future dates, latest ties and minimal outbound fields.
+Bot regressions exercise update-in-place, real owner/revision/page/expiry controls,
+restart cleanup, per-entry cleanup isolation and unknown-send no-replay. Command/recovery
+checks protect preflight ordering and no depot replay/find fallback; executor checks
+versioned input, Dashboard targeting and projected fields. No live depot response claimed
+by these tests: filtered GET fragment and fresh Scanning History still need work-PC smoke.

@@ -1,3 +1,5 @@
+import { depotSenderScan } from '../depot/senderScan.js';
+import { projectSenderScan } from '../../shared/senderScan.js';
 import { projectPendingReview } from '../depot/pendingReviewResult.js';
 import { depotDriverRoutes } from '../depot/driverRoutes.js';
 import { validateDriverSnapshot } from '../../shared/driverAssignments.js';
@@ -392,6 +394,21 @@ export function projectFindResult(lookupResult, podBody = '') {
 export async function executeTask(task) {
   if (!task || task.schemaVersion !== TASK_SCHEMA_VERSION) {
     return error('Непідтримувана версія queue task');
+  }
+
+  if (task.command === COMMANDS.SENDER_SCAN) {
+    if (task.args?.senderVersion !== 1 || !Array.isArray(task.args.accounts) || !task.args.accounts.length
+      || task.args.accounts.length > 10 || task.args.accounts.some(account=>typeof account!=='string'||!/^[A-Z0-9]{1,16}$/.test(account))
+      || new Set(task.args.accounts).size!==task.args.accounts.length) return error('Unsupported sender scan request');
+    const tabs = await findDepotTabs();
+    const dashboards = tabs.filter(tab=>/\/woIndex\.p$/i.test(new URL(tab.url).pathname));
+    if (!dashboards.length || new Set(tabs.map(tab=>new URL(tab.url).origin)).size!==1) return error('Open the main depot Dashboard');
+    const tab = dashboards.find(tab=>tab.active) ?? dashboards[0];
+    try {
+      const [injection] = await chrome.scripting.executeScript({target:{tabId:tab.id},func:depotSenderScan,args:[task.args.accounts],world:'MAIN'});
+      if (!injection?.result?.ok) return error('SENDER_SOURCE_UNAVAILABLE');
+      return done('Sender scan completed',{parcel:{senderScan:projectSenderScan(injection.result.source)}});
+    } catch { return error('SENDER_SOURCE_UNAVAILABLE'); }
   }
 
   if (task.command === COMMANDS.PENDING_REVIEW) {

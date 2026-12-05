@@ -1,0 +1,153 @@
+/** Self-contained MAIN-world adapter. Reads only, never evaluates depot scripts. */
+export async function depotSenderScan(accounts) {
+  const failure = () => ({ok:false,code:'SENDER_SOURCE_UNAVAILABLE'});
+  let ownsLock = false;
+  const startedAt = Date.now();
+  const limitMs = 230000;
+  const cleanText = element => (element?.textContent ?? '').replace(/\s+/g,' ').trim();
+  const unavailable = () => { throw new Error('Sender source unavailable'); };
+  try {
+    const here = new URL(window.location.href);
+    if (here.protocol !== 'http:' || !here.hostname.endsWith('.interlink.local') || here.username || here.password
+      || !/\/woIndex\.p$/i.test(here.pathname) || !Array.isArray(accounts) || !accounts.length || accounts.length > 10
+      || accounts.some(account => typeof account !== 'string' || !/^[A-Z0-9]{1,16}$/.test(account))
+      || new Set(accounts).size !== accounts.length || window.__dpdAssistanceRescheduleLock) return failure();
+    const depotNumbers = [...document.querySelectorAll('#menubar ul#depot > li')]
+      .map(element => /^Depot\s+(\d{1,4})$/i.exec(cleanText(element))?.[1]).filter(Boolean);
+    if (depotNumbers.length !== 1) return failure();
+    window.__dpdAssistanceRescheduleLock = true; ownsLock = true;
+    const scripts = [...document.querySelectorAll('script')].map(script => script.textContent ?? '').join('\n');
+    const prefix = '/scripts/cgiip.exe/WService=wsInterlink/';
+    function credentials(functionName,endpoint) {
+      const start = scripts.indexOf(`function ${functionName}(`);
+      if (start < 0) unavailable();
+      const next = scripts.indexOf('\nfunction ',start+9);
+      const body = scripts.slice(start,next < 0 ? start+12000 : next);
+      const literal = body.match(new RegExp(`${endpoint.replace('.', '\\.')}\\?session=([^'"&\\s]+)`));
+      const identifiers = [...new Set([...body.matchAll(/&UID=([^'"&\s]+)/g)].map(match=>match[1]))];
+      if (!literal || identifiers.length !== 1 || /[<>]/.test(literal[1]+identifiers[0])) unavailable();
+      return {session:decodeURIComponent(literal[1]),UID:decodeURIComponent(identifiers[0])};
+    }
+    const dashboardCredentials = credentials('loadDataCS','woCSDashBoard.p');
+    const listCredentials = credentials('lookupConsignmentList','woConsignmentList.p');
+    if (JSON.stringify(dashboardCredentials) !== JSON.stringify(listCredentials)) unavailable();
+    const makeUrl = (endpoint,parameters) => {
+      const url = new URL(prefix+endpoint,here.origin);
+      for (const [key,value] of Object.entries({...dashboardCredentials,...parameters})) url.searchParams.set(key,value);
+      return url;
+    };
+    async function readDocument(endpoint,parameters) {
+      if (Date.now()-startedAt > limitMs) unavailable();
+      const controller = new globalThis.AbortController();
+      const timer = setTimeout(()=>controller.abort(),Math.min(10000,limitMs-(Date.now()-startedAt)));
+      let reader;
+      try {
+        const response = await fetch(makeUrl(endpoint,parameters).href,{method:'GET',credentials:'include',redirect:'error',signal:controller.signal,cache:'no-store'});
+        if (!response.ok || !response.headers.get('content-type')?.includes('text/html') || !response.body
+          || Number(response.headers.get('content-length')) > 2000000) unavailable();
+        const charset = /charset\s*=\s*["']?([^;\s"']+)/i.exec(response.headers.get('content-type'))?.[1] ?? 'utf-8';
+        const decoder = new TextDecoder(charset); reader = response.body.getReader();
+        let html = '', size = 0;
+        while (true) {
+          const chunk = await reader.read(); if (chunk.done) break;
+          size += chunk.value.byteLength; if (size > 2000000) unavailable();
+          html += decoder.decode(chunk.value,{stream:true});
+        }
+        html += decoder.decode();
+        const parsed = new DOMParser().parseFromString(html,'text/html');
+        if (parsed.querySelector('input[type="password"]')) unavailable();
+        return parsed;
+      } finally {clearTimeout(timer);controller.abort();if(reader)void reader.cancel().catch(()=>{});}
+    }
+    async function readAccount(account) {
+      const dashboard = await readDocument('woCSDashBoard.p',{Index:'Customer',Page:'INDEX',FillByCS:account,rnd:String(Date.now())});
+      const filter = dashboard.querySelector('#fillByCS'), mode = dashboard.querySelector('#viewNameCS');
+      if ((filter && filter.value !== account) || (mode && mode.value !== 'Customer')) unavailable();
+      const groups = [...dashboard.querySelectorAll('#MyDepot')];
+      if (groups.length !== 1) unavailable();
+      const accountRows = [...groups[0].querySelectorAll(':scope > #contentMyDepot > table > tbody > tr')];
+      // A filtered fragment must demonstrate exact account membership. An empty,
+      // unrecognised response is unavailable, never evidence of zero parcels.
+      if (accountRows.length !== 1 || accountRows[0].cells.length !== 10
+        || cleanText(accountRows[0].cells[0]).split(/\s+-\s+/)[0] !== account) unavailable();
+      const sources = [];
+      const mapping = {T:'Total',TA:'TotalAlert',P:'Pending',PA:'PendingAlert'};
+      for (const [column,types] of [[6,['T','TA']],[1,['P','PA']]]) {
+        const cell = accountRows[0].cells[column];
+        const counts = /^(\d{1,4})\s*\/\s*(\d{1,4})$/.exec(cleanText(cell));
+        if (!counts) unavailable();
+        const links = [...cell.querySelectorAll('a')];
+        const parsedLinks = links.map(link => ({link,match:/CL\(\s*['"](\d{1,32})['"]\s*,\s*['"]([A-Z]+)['"]\s*\)/.exec(link.getAttribute('href') ?? '')}));
+        if (parsedLinks.some(value=>!types.includes(value.match?.[2]))) unavailable();
+        for (const [position,type] of types.entries()) {
+          const expected = Number(counts[position+1]);
+          const matches = parsedLinks.filter(value=>value.match?.[2]===type);
+          if (matches.length > 1 || (expected > 0 && matches.length !== 1)) unavailable();
+          if (!matches.length) continue; // Account-child zeros are plain text.
+          if (cleanText(matches[0].link) !== String(expected)) unavailable();
+          const rowNumber = matches[0].match[1];
+          if ((expected === 0) !== (rowNumber === '0') || expected > 1000) unavailable();
+          if (expected) sources.push({expected,rowNumber,type:mapping[type]});
+        }
+      }
+      const consignments = new Map(), numbers = new Map();
+      for (const source of sources) {
+        const list = await readDocument('woConsignmentList.p',{RowNo:source.rowNumber,Type:source.type,DashName:'Customer'});
+        if (!list.getElementById('MAINTABLE')) unavailable();
+        const rows = [...list.querySelectorAll('#MAINTABLE tbody tr')];
+        if (rows.length !== source.expected) unavailable();
+        const sourceIds = new Set();
+        for (const row of rows) {
+          if (row.cells.length !== 10) unavailable();
+          const links = [...row.cells[1].querySelectorAll('a')];
+          if (links.length !== 1) unavailable();
+          const consNumber = cleanText(links[0]);
+          const consId = /chooseItem\(\s*['"](\d{1,32})['"]\s*,\s*['"]PopUp['"]\s*\)/.exec(links[0].getAttribute('href') ?? '')?.[1];
+          if (!/^\d{9}(?:\d{5})?$/.test(consNumber) || !consId || sourceIds.has(consId)
+            || (consignments.has(consId) && consignments.get(consId) !== consNumber)
+            || (numbers.has(consNumber) && numbers.get(consNumber) !== consId)) unavailable();
+          sourceIds.add(consId);consignments.set(consId,consNumber);numbers.set(consNumber,consId);
+        }
+      }
+      if (consignments.size > 1000) unavailable();
+      const items = [];
+      for (const [consId,consNumber] of consignments) {
+        if (Date.now()-startedAt > limitMs-10000 || items.length >= 500) break;
+        try {
+          const detail = await readDocument('woConsignmentDetails.p',{Mode:'CS',Type:'PopUp',ConsId:consId});
+          const barcode = detail.getElementById('hiddenConsBarcodeValue')?.value;
+          let actualId = detail.getElementById('hiddenConsIdValue')?.value || detail.querySelector('input[name="ConsId" i]')?.value;
+          if (!actualId) {
+            const ids = new Set([...detail.querySelectorAll('[href*="ConsId="], [action*="ConsId="]')].map(element =>
+              new URLSearchParams((element.getAttribute('href') || element.getAttribute('action') || '').split('?')[1] ?? '').get('ConsId')).filter(Boolean));
+            if(ids.size===1)actualId=[...ids][0];
+          }
+          if (barcode !== consNumber.replace(/^0(?=\d{8}$)/,'') || actualId !== consId) unavailable();
+          const history = await readDocument('woScanningHistoryList.p',{form:'theForm',ConsBarcode:barcode});
+          if (!history.getElementById('MAINTABLE')) unavailable();
+          const historyRows = [...history.querySelectorAll('#MAINTABLE tbody tr')];
+          if (!historyRows.length || historyRows.length > 1000) unavailable();
+          const scans = historyRows.flatMap(row => {
+            const cells = [...row.querySelectorAll('td')]; if (cells.length < 12) unavailable();
+            const parcel = cleanText(cells[7]); if (parcel === '0') return [];
+            const stamp = /^(\d{2}\/\d{2}\/\d{4})\s*(\d{2}:\d{2}(?::\d{2})?)$/.exec(cleanText(cells[4]));
+            const notes = cells[10].getAttribute('title') || cleanText(cells[10]);
+            const bay = /(?:^|[,|]\s*)Bay:\s*([^,|]+)/i.exec(notes)?.[1]?.trim() ?? '';
+            const rawType = cells[3].getAttribute('title')?.trim() || cleanText(cells[3]);
+            return [{parcel,depot:cleanText(cells[2]),route:cleanText(cells[1]),type:rawType.slice(0,48),date:stamp?.[1] ?? '',time:stamp?.[2] ?? '',
+              bay:/^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,23}$/.test(bay)?bay:''}];
+          });
+          items.push({consNumber,scans});
+        } catch {items.push({consNumber,error:true});}
+      }
+      return {account,total:consignments.size,items};
+    }
+    const results = [];
+    for (const account of accounts) {
+      try {results.push(await readAccount(account));}
+      catch {results.push({account,error:true});}
+    }
+    return {ok:true,source:{depot:depotNumbers[0],checkedAt:new Date().toISOString(),accounts:results}};
+  } catch {return failure();}
+  finally {if(ownsLock)window.__dpdAssistanceRescheduleLock=false;}
+}

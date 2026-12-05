@@ -584,3 +584,17 @@ test('pending review uses one main tab and never exports source history or enter
     else assert.doesNotMatch(JSON.stringify(failed),/PRIVATE/);
   }
 });
+
+test('sender scan requires explicit version/account list, uses Dashboard and exports minimal physical-parcel facts',async testContext=>{
+ const original=globalThis.chrome;testContext.after(()=>{globalThis.chrome=original;});let injections=0;
+ globalThis.chrome={tabs:{query:async()=>[{id:1,url:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woIndex.p'}],update:async()=>{}},scripting:{executeScript:async request=>{
+  injections++;assert.equal(request.func.name,'depotSenderScan');assert.deepEqual(request.args,[['DEMO01']]);
+  return [{result:{ok:true,source:{depot:'22',checkedAt:'2026-12-05T12:00:00Z',accounts:[{account:'DEMO01',total:1,items:[{consNumber:'123456789',customer:'PRIVATE',scans:[{parcel:'1',depot:'22',type:'CAD',date:'05/12/2026',time:'08:00:00',route:'V16',bay:'12',notes:'PRIVATE'}]}]}]}}}];
+ }}};
+ const task={schemaVersion:TASK_SCHEMA_VERSION,command:'sender_scan',args:{senderVersion:1,accounts:['DEMO01']}};
+ assert.equal((await executeTask({...task,args:{accounts:['DEMO01']}})).status,'error');assert.equal(injections,0);
+ const result=await executeTask(task);assert.equal(result.status,'done');assert.equal(result.parcel.senderScan.accounts[0].rows.length,1);
+ assert.doesNotMatch(JSON.stringify(result),/PRIVATE|notes|customer|scans/);
+ globalThis.chrome.tabs.query=async()=>[{id:1,url:'http://demo.interlink.local/other'}];
+ assert.equal((await executeTask(task)).status,'error');assert.equal(injections,1);
+});

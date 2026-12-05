@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-26",
+  "outcome": "passed",
+  "base_sha": "4222d7597cfde0043482e7c6cc99c27374251fd6",
+  "branch": "codex",
+  "completed_on": "2026-12-05",
+  "versions": {
+    "root": "1.1.114",
+    "bot": "0.3.24",
+    "extension": "6.3.0.129"
+  },
+  "scope": "Exact-account My Depot sender lists with physical CAD, compact durable Discord publication, private details and 12h cleanup",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test test/depot/senderScan.test.js; node --test test/depot/senderSource.test.js; node --test test/bot/senderLists.test.js",
+      "exit_code": 1,
+      "result": "Missing modules first; actual plain-text zero-counter fixture failed before fix; cross-account expired cleanup regression failed before isolation"
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "378/378 PASS"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint; npm run build; git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs",
+      "exit_code": 0,
+      "result": "68 tasks,138 docs,38 tooling tests PASS"
+    },
+    {
+      "phase": "review",
+      "command": "Independent read-only source and bot reviews",
+      "exit_code": 0,
+      "result": "ACCEPT after zero-anchor and per-entry cleanup fixes; source3/3, bot/recovery4/4 independently passed"
+    }
+  ],
+  "activation": [
+    "Both exact category channel names verified read-only",
+    "11 guild commands registered including senders",
+    "Existing exact Mac LaunchAgent restarted; fresh ready/running, no sender cleanup/fatal startup error"
+  ],
+  "untested": [
+    "Working-PC extension6.3.0.129 installation",
+    "Live filtered Dashboard GET fragment and Scanning History pipeline for these accounts",
+    "Live sender-list publication/pagination/private details and timed Discord deletion; synthetic regression coverage only"
+  ],
+  "privacy": "Only minimal parcel fields in approved category posts; private HTML was read structurally, never committed; no live parcel scan or publication by agent."
+}

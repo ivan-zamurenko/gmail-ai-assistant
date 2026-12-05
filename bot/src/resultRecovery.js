@@ -7,7 +7,7 @@ import { safeErrorMessage } from './errors.js';
 const PAGE_SIZE = 4;
 const button = (id, label) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(ButtonStyle.Secondary);
 
-export function createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderFind, renderReschedule, renderReport, resultMessage, cfg: config, recoverDrivers, recoverPending }) {
+export function createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderFind, renderReschedule, renderReport, resultMessage, cfg: config, recoverDrivers, recoverPending, recoverSenders }) {
   return async function recover(interaction) {
     const actor = { requestedBy: interaction.user.id, guildId: interaction.guildId };
     let id;
@@ -54,6 +54,10 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
       if (!result) {
         await interaction.editReply('Збереженого результату немає або минуло 24 години. Depot-команду не повторено.');
         return;
+      }
+      if (result.command === 'sender_scan') {
+        if (!recoverSenders) throw new Error('Sender recovery unavailable');
+        await recoverSenders(result, interaction); return;
       }
       if (result.command === 'pending_review' && recoverPending) { await recoverPending(result, interaction); return; }
       if (result.command === 'drivers_sync' && recoverDrivers) { await recoverDrivers(result, interaction); return; }

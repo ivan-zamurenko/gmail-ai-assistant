@@ -636,3 +636,30 @@ Owner reported generic /report delivery failure. Two retained ready results repr
 in local picker rendering. All valid ready reports without a usable Eircode now show a private correction
 button before media/rendering; standalone /report, retained /result and direct task reports share this path.
 Existing issued modal prepares PDF from the saved session, without another depot request.
+
+## 2026-12-05 — S09-26 sender lists (owner approved)
+
+Manual `/senders scan [category:all|food|pharma]` reads exact accounts from
+`bot/config/senders.json`; initial HelloFresh/PCO entries are operational account identifiers,
+not credentials. No broad name regex or automatic morning schedule. Authenticated Dashboard
+GET filters Account No, consumes My Depot account-child Total/TotalAlert and nonzero
+Pending/PendingAlert sequentially before changing account. Each link has its own RowNo;
+zero account-child counts may have no anchor. Goods Held and Other Depot are excluded.
+
+Detail identity is checked before Scanning History. Include a physical parcel only with
+CAD at the active depot, then show its latest scan (including Delivered), date, route and
+bay. CAD can be older than today; the list is a timestamped snapshot, not proof the parcel
+is still in the building. Missing/ambiguous history is counted explicitly. Unknown empty
+account markup is unavailable, not zero. Limits: 230s operation, 10s/2MB per response,
+1000 list identities/account, 500 inspected/account, 1000 scans/identity, 2000 projected rows.
+Bounded/incomplete reads never claim a complete clean result.
+
+One colored embed per account in `food-deliveries-🥑` / `pharma-deliveries-🏥`, ten rows/page.
+Pagination edits the same post. Owner/admin selects a physical parcel for fresh private
+find details. No delivery-task creation or depot mutation. First publication expires after
+12h from snapshot time; refresh cannot extend it. Local atomic state keeps message IDs,
+minimal parcel facts and expiry; cleanup runs on restart/every minute. Expired facts are
+purged even if Discord removal fails; metadata remains for safe retry. An uncertain send
+is reconciled by owned marker, never blindly repeated. Source failure keeps the older
+list with its original timestamp. `/result` publishes retained snapshots without depot replay.
+Queue schema2 gains additive `sender_scan` request/result v1; older clients must be updated.

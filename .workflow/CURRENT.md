@@ -1,3 +1,17 @@
+# S09-26 sender lists delivered — 2026-12-05
+
+Root sole writer completed; no active writer. Exact-account My Depot Total/Pending GET,
+physical local CAD, compact category lists, private details, restart-safe12h cleanup.
+Root1.1.114/bot0.3.24/ext6.3.0.129. Test-first source/domain/publication risks;
+378full/lint/build and38tooling/68tasks/138docs PASS. Independent source and bot ACCEPT.
+Both category channels verified read-only;11 guild commands registered; exact bot
+restarted/fresh ready/running with no sender cleanup or fatal startup error.
+Next owner: update work-PC dist extension129, reload authenticated Dashboard,
+run /senders scan and inspect live list/parcel details. No live depot scan or sender
+post performed by agent. Evidence .workflow/evidence/S09-26.json.
+
+---
+
 # S09-19 missing destination repair delivered — 2026-12-04
 
 Root sole writer completed; no active writer. Missing destination now returns correction button

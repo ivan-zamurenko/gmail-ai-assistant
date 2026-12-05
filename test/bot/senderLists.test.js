@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createSenderLists, senderListPayload } from '../../bot/src/senderLists.js';
+const sender={account:'DEMO01',name:'Demo',category:'food',enabled:true};
+const group={account:'DEMO01',total:1,processed:1,failed:0,excluded:0,unchecked:0,rows:[{consNumber:'123456789',parcel:'1',cadDate:'2026-12-05',date:'2026-12-05',time:'08:00:00',status:'CAD',route:'V16',bay:'12'}]};
+const snapshot={version:1,depot:'22',checkedAt:'2026-12-05T10:00:00Z',accounts:[group]};
+const actor={requestedBy:'111111111111111111',guildId:'222222222222222222'};
+test('sender refresh edits one message, navigation updates it, owner/expiry gates survive restart and cleanup',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'sender-test-'));let clock=new Date(snapshot.checkedAt),sends=0,edits=0,deletes=0;
+ let storedMessage;
+ const channel={id:'333333333333333333',guildId:actor.guildId,messages:{fetch:async arg=>typeof arg==='object'?new Map(storedMessage?[[storedMessage.id,storedMessage]]:[]):storedMessage},
+  send:async payload=>{sends++;storedMessage={id:'444444444444444444',author:{id:'555555555555555555'},embeds:payload.embeds,edit:async next=>{edits++;storedMessage.embeds=next.embeds;},delete:async()=>{deletes++;storedMessage=null;}};return storedMessage;}};
+ const options={path:join(directory,'senders.json'),guildId:actor.guildId,registry:[sender],resolveChannel:async()=>channel,botId:()=> '555555555555555555',now:()=>clock};
+ try {
+  const lists=createSenderLists(options);await lists.publish(snapshot,'first',actor);
+  clock=new Date('2026-12-05T11:00:00Z');await lists.publish({...snapshot,checkedAt:clock.toISOString()},'second',actor);
+  assert.equal(sends,1);assert.equal(edits,1);
+  const state=JSON.parse(await readFile(options.path,'utf8'));const entry=state.entries[0];
+  let opened=0,updates=0;
+  const interaction={customId:`senders:open:${entry.token}:${entry.revision}:0`,user:{id:actor.requestedBy},guildId:actor.guildId,channelId:channel.id,message:storedMessage,values:['0'],
+    deferReply:async()=>{},deferUpdate:async()=>{updates++;},editReply:async()=>{},followUp:async()=>{}};
+  const open=async row=>{opened++;assert.equal(row.parcel,'1');};
+  await lists.handle({...interaction,user:{id:'666666666666666666'}},open);assert.equal(opened,0);
+  await lists.handle({...interaction,customId:`senders:open:${entry.token}:ffffffff:0`},open);assert.equal(opened,0);
+  await lists.handle(interaction,open);assert.equal(opened,1);
+  await lists.handle({...interaction,customId:`senders:page:${entry.token}:${entry.revision}:0`},open);assert.equal(updates,1);assert.equal(sends,1);
+
+  const payload=senderListPayload({sender,group,checkedAt:snapshot.checkedAt,depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z',page:0});
+  assert.match(payload.embeds[0].description,/123456789/);assert.doesNotMatch(JSON.stringify(payload),/recipient|address|phone/);
+  clock=new Date('2026-12-05T22:00:01Z');await lists.handle(interaction,open);assert.equal(opened,1);const restarted=createSenderLists(options);await restarted.cleanup();assert.equal(deletes,1);
+  await assert.rejects(restarted.publish(snapshot,'first',actor));assert.equal(sends,1);
+ } finally {await rm(directory,{recursive:true,force:true});}
+});
+test('partial source remains visibly incomplete, with private parcel-detail selector and bounded page size',()=>{
+ const rows=Array.from({length:20},(_,index)=>({...group.rows[0],consNumber:String(123456780+index)}));
+ const payload=senderListPayload({sender,group:{...group,failed:2,unchecked:3,rows},checkedAt:snapshot.checkedAt,depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z',page:0});
+ assert.match(payload.embeds[0].description,/Неповний/);assert.equal(payload.components[0].components[0].options.length,10);
+ assert.equal(payload.components[1].components.length,2);
+});
+
+test('uncertain expired publication cannot block cleanup of another account',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'sender-expiry-'));let deleted=0;
+ const path=join(directory,'state.json'),token='11111111-1111-1111-1111-111111111111';
+ const entry={account:'DEMO01',checkedAt:snapshot.checkedAt,expiresAt:'2026-12-05T22:00:00Z',status:'pending',owner:actor.requestedBy,channelId:'333333333333333333',token,revision:'12345678',depot:'22',group};
+ await writeFile(path,JSON.stringify({version:1,guildId:actor.guildId,entries:[entry,{...entry,account:'DEMO02',status:'posted',messageId:'444444444444444444',group:{...group,account:'DEMO02'}}]}));
+ const lists=createSenderLists({path,guildId:actor.guildId,registry:[sender,{...sender,account:'DEMO02'}],botId:()=> '555555555555555555',now:()=>new Date('2026-12-05T23:00:00Z'),resolveChannel:async()=>({guildId:actor.guildId,messages:{fetch:async value=>typeof value==='object'?new Map():{author:{id:'555555555555555555'},embeds:[{footer:{text:`DPD sender list · ${token}\n`}}],delete:async()=>{deleted++;}}}})});
+ try {await lists.cleanup().catch(()=>{});assert.equal(deleted,1);} finally {await rm(directory,{recursive:true,force:true});}
+});
+
+test('unknown send outcome is retained and recovery never blindly sends a duplicate',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'sender-uncertain-'));let sends=0;
+ const lists=createSenderLists({path:join(directory,'state.json'),guildId:actor.guildId,registry:[sender],now:()=>new Date(snapshot.checkedAt),botId:()=> '555555555555555555',
+  resolveChannel:async()=>({id:'333333333333333333',guildId:actor.guildId,send:async()=>{sends++;throw new Error('timeout');},messages:{fetch:async()=>new Map()}})});
+ try {
+  await assert.rejects(lists.publish(snapshot,'first',actor));
+  await assert.rejects(lists.publish(snapshot,'first',actor));assert.equal(sends,1);
+ } finally {await rm(directory,{recursive:true,force:true});}
+});

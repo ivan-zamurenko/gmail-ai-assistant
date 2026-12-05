@@ -46,3 +46,24 @@ export async function resolveOverviewChannel(client,guildId,channelId) {
     PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks]))throw new Error('Overview permissions unavailable');
   return channel;
 }
+
+/** Only the two owner-selected category channels; no generic fallback. */
+export async function resolveSenderChannel(client,guildId,category,channelId) {
+  const guild=await client.guilds.fetch(guildId);
+  let channel;
+  if(channelId)channel=await guild.channels.fetch(channelId);
+  else {
+    const names={food:'food-deliveries-🥑',pharma:'pharma-deliveries-🏥'};
+    if(!Object.hasOwn(names,category))throw new Error('Unknown sender category');
+    const channels=await guild.channels.fetch();
+    const matches=[...channels.values()].filter(item=>item?.type===ChannelType.GuildText
+      && item.name.replace(/\uFE0F/g,'')===names[category]);
+    if(matches.length!==1)throw new Error('One sender category channel is required');
+    channel=matches[0];
+  }
+  if(!channel || channel.guildId!==guildId || channel.type!==ChannelType.GuildText)throw new Error('Sender channel unavailable');
+  const permissions=channel.permissionsFor(guild.members.me ?? await guild.members.fetchMe());
+  if(!permissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,
+    PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks]))throw new Error('Sender channel permissions unavailable');
+  return channel;
+}

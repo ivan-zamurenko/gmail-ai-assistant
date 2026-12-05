@@ -249,3 +249,16 @@ category counts, omitted findings and bounded minimal findings. Raw scan history
 notes and session data are not exported. Recovery displays this snapshot only.
 No client-rule change required: existing bounded result-map transition applies.
 Older extensions return unsupported command; update122 before running.
+
+### Sender lists — additive v1 (2026-12-05)
+
+Task schema remains2. `command: sender_scan`, args `{senderVersion:1, accounts:string[]}`
+(1–10 unique exact account codes) requires authenticated Dashboard. Consumer returns
+`parcel.senderScan = {version:1,depot,checkedAt,accounts}`. Each account is either
+`{account,error:true}` or `{account,total,processed,failed,excluded,unchecked,rows}`.
+Rows contain only `{consNumber,parcel,cadDate,date,time,status,route,bay}`; dates ISO local
+civil days, `checkedAt` UTC, status allowlisted. `total/processed/failed/unchecked` count
+consignments; `excluded/rows` count physical parcels. Unknown status displays Other.
+No recipients, addresses, notes, session data or internal ConsId cross this boundary.
+This command reads only. Old executors reject it rather than attempting another mode.
+`/result` uses sender publication recovery, never generic find rendering or another scan.

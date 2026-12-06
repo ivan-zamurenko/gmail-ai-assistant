@@ -12,7 +12,7 @@ test('Discord barcode progress renders one bounded progress bar without parcel d
 
   assert.match(message, /DRY RUN/);
   assert.match(message, /3\/8 · 38%/);
-  assert.match(message, /Обробляю фотографії · 12 с/);
+  assert.match(message, /Processing photos · 12 s/);
   assert.doesNotMatch(message, /consignment|ConsId|filename|token/i);
 });
 

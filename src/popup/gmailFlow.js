@@ -43,9 +43,9 @@ export function initGmailFlow({
 
   // Work mailbox for the Discord mail channel; the background owns the auth window.
   mailSigninBtn?.addEventListener('click', async () => {
-    setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'running', 'Вхід у робочу пошту…');
+    setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'running', 'Signing in to work email…');
     const response = await chrome.runtime.sendMessage({ type: 'mail-signin' }).catch(() => null);
-    if (response?.ok) setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'done', 'Робочу пошту підключено');
-    else setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'error', response?.reason || 'Вхід не виконано');
+    if (response?.ok) setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'done', 'Work email connected');
+    else setStatus(gmailStatusDot, gmailStatusLabel, gmailMessage, 'error', response?.reason || 'Sign-in failed');
   });
 }

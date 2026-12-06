@@ -1,8 +1,8 @@
 /** Read-only capability probe. No depot requests, no automatic replay of operations. */
 export const CLIENT_MESSAGES = Object.freeze({
-  outdated:'Робочий клієнт застарів. Онови розширення до 6.3.0.130 і перезавантаж Dashboard.',
-  unavailable:'Робочий клієнт не відповів. Перевір Chrome та розширення на робочому ПК. Операцію не запущено.',
-  dashboard:'Клієнт відповідає. Відкрий авторизований Dashboard одного депо й повтори команду.',
+  outdated:'The work-PC client is outdated. Update the extension and reload the Dashboard.',
+  unavailable:'The work-PC client did not respond. Check Chrome and the extension on the work PC. The operation has not started.',
+  dashboard:'The client is connected. Open the signed-in Dashboard for one depot and try again.',
 });
 export function createClientHealth({enqueueAndWait,acknowledgeResult,guildId,now=Date.now}) {
   let snapshot={state:'unknown',checkedAt:0,lastSeen:0},inFlight;
@@ -22,7 +22,7 @@ export function createClientHealth({enqueueAndWait,acknowledgeResult,guildId,now
           && typeof status.dashboardReady==='boolean' && Array.isArray(status.commands)
           && status.commands.length<=20 && status.commands.every(command=>/^[a-z_]{1,32}$/.test(command))) {
           snapshot={state:'ready',checkedAt:now(),lastSeen,extensionVersion:status.extensionVersion,dashboardReady:status.dashboardReady,commands:status.commands};
-        } else if(result.status==='error' && result.summary==='Невідома queue command') snapshot={state:'outdated',checkedAt:now(),lastSeen};
+        } else if(result.status==='error' && ['Невідома queue command','Unknown queue command'].includes(result.summary)) snapshot={state:'outdated',checkedAt:now(),lastSeen};
         else snapshot={...snapshot,state:'unknown',checkedAt:now()};
         await acknowledgeResult(result.id,actor).catch(()=>{});
       } catch {snapshot={...snapshot,state:'unknown',checkedAt:now()};}
@@ -39,9 +39,9 @@ export function createClientHealth({enqueueAndWait,acknowledgeResult,guildId,now
   return {get,poll,requireReady};
 }
 export function clientHealthText(status) {
-  if(!status)return '⚪ Ще не перевірено';
-  const contact=status.lastSeen?`\nОстання відповідь: <t:${Math.floor(status.lastSeen/1000)}:R>`:'';
-  if(status.state==='outdated')return '🟠 Клієнт відповідає, але потребує оновлення'+contact;
-  if(status.state!=='ready')return '⚪ Немає свіжого підтвердження зв’язку'+contact;
-  return `🟢 Клієнт ${status.extensionVersion} відповідає\n${status.dashboardReady?'Dashboard знайдено':'⚠️ Відкрий Dashboard одного депо'}${contact}`;
+  if(!status)return '⚪ Not checked yet';
+  const contact=status.lastSeen?`\nLast response: <t:${Math.floor(status.lastSeen/1000)}:R>`:'';
+  if(status.state==='outdated')return '🟠 Client connected; update required'+contact;
+  if(status.state!=='ready')return '⚪ No recent connection confirmation'+contact;
+  return `🟢 Client ${status.extensionVersion} connected\n${status.dashboardReady?'Dashboard found':'⚠️ Open the Dashboard for one depot'}${contact}`;
 }

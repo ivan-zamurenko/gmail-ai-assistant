@@ -1,3 +1,4 @@
+import { safeErrorMessage } from '../../bot/src/errors.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
@@ -33,14 +34,14 @@ test('sender refresh edits one message, navigation updates it, owner/expiry gate
   clock=new Date('2026-12-05T21:59:59Z');expireOnFetch=true;
   await assert.rejects(lists.publish({...snapshot,checkedAt:clock.toISOString()},'expiry-during-fetch',actor,{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}));expireOnFetch=false;
   clock=new Date('2026-12-05T22:00:01Z');await lists.handle(interaction,open);assert.equal(opened,1);const restarted=createSenderLists(options);await restarted.cleanup();assert.equal(deletes,1);
-  await assert.rejects(restarted.publish({...snapshot,checkedAt:clock.toISOString()},'late-refresh',actor,{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}));assert.equal(sends,1);
+  await assert.rejects(restarted.publish({...snapshot,checkedAt:clock.toISOString()},'late-refresh',actor,{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}),error=>{assert.match(safeErrorMessage(error),/Run \/senders scan/);return true;});assert.equal(sends,1);
   await assert.rejects(restarted.publish(snapshot,'first',actor));assert.equal(sends,1);
  } finally {await rm(directory,{recursive:true,force:true});}
 });
 test('partial source remains visibly incomplete, with private parcel-detail selector and bounded page size',()=>{
  const rows=Array.from({length:20},(_,index)=>({...group.rows[0],consNumber:String(123456780+index)}));
  const payload=senderListPayload({sender,group:{...group,failed:2,unchecked:3,rows},checkedAt:snapshot.checkedAt,depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z',page:0});
- assert.match(payload.embeds[0].description,/Неповний/);assert.equal(payload.components[0].components[0].options.length,10);
+ assert.match(payload.embeds[0].description,/Partial/);assert.equal(payload.components[0].components[0].options.length,10);
  assert.equal(payload.components[1].components.length,2);
 });
 

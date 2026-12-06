@@ -91,7 +91,7 @@ test('list exposes uncertain work without reposting; explicit owner close can re
  await fixtureData.board.command({...fixtureData.interaction,options:{getSubcommand:()=> 'list'}});
  assert.equal(fixtureData.sent.length,1);
  assert.equal(fixtureData.replies.at(-1).files.length,0);
- assert.match(fixtureData.replies.at(-1).embeds[0].toJSON().description,/Публікацію не підтверджено/);
+ assert.match(fixtureData.replies.at(-1).embeds[0].toJSON().description,/Publication unconfirmed/);
  assert.ok(fixtureData.replies.at(-1).embeds[0].toJSON().footer.text.includes(task.id));
  await fixtureData.board.command({...fixtureData.interaction,options:{getSubcommand:()=> 'close',getString:()=>task.id}});
  assert.equal((await fixtureData.store.list(owner)).length,0);
@@ -105,10 +105,10 @@ test('undelivered find parcel becomes a minimal problem card and shares report-t
  const task=(await fixtureData.store.list(owner))[0];
  assert.equal(task.kind,'attention');assert.equal(task.event,null);assert.equal(task.previousDriver,null);
  const card=fixtureData.sent[0];
- assert.match(card.embeds[0].toJSON().description,/Проблемна посилка/);assert.doesNotMatch(card.embeds[0].toJSON().description,/Повторна доставка|Попередній водій|PRIVATE/);
+ assert.match(card.embeds[0].toJSON().description,/Parcel needs attention/);assert.doesNotMatch(card.embeds[0].toJSON().description,/Redelivery|Previous event|PRIVATE/);
  assert.ok(card.embeds[0].toJSON().description.includes('\\*\\*адресу\\*\\*'));
  assert.deepEqual(card.allowedMentions,{parse:[]});
- assert.ok(card.components[0].toJSON().components.some(button=>button.label==='🔎 Деталі посилки'));
+ assert.ok(card.components[0].toJSON().components.some(button=>button.label==='🔎 Parcel details'));
  await fixtureData.board.addFromReport(parcel,fixtureData.interaction);assert.equal(fixtureData.sent.length,1);
  await fixtureData.board.addFromFind(source,'3','Знайти в депо',fixtureData.interaction);assert.equal(fixtureData.sent.length,1,'unobserved physical parcel cannot create a task');
 });
@@ -124,7 +124,7 @@ test('list navigation is private-owner scoped, paginated and never publishes ano
  assert.equal(fixtureData.replies.at(-1).embeds.length,1);
  assert.match(fixtureData.replies.at(-1).embeds[0].toJSON().title,/123456785/);
  await fixtureData.board.handle({...fixtureData.interaction,user:{id:'52345678901234567'},customId:next});
- assert.match(fixtureData.replies.at(-1).content,/Не вдалося/);
+ assert.match(fixtureData.replies.at(-1).content,/Action failed/);
  assert.equal(fixtureData.sent.length,6,'pagination never reposts cards');
 });
 

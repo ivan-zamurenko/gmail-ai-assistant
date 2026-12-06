@@ -45,6 +45,6 @@ test('grounded reply passes; false date, wrong number or a promise is rejected',
 test('/reply view marks rejected proposals and never claims a send', async () => {
   const { renderReply } = await import('../../bot/src/interactions.js');
   const view = renderReply({ status: 'rejected', reason: 'unsupported_date', model: 'm', factCount: 2, replyText: 'x' }, parcel);
-  assert.match(view, /Відхилено/);
-  assert.match(view, /Нічого не надіслано/);
+  assert.match(view, /Rejected by validation/);
+  assert.match(view, /Nothing was sent/);
 });

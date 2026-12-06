@@ -29,8 +29,8 @@ export function createReportControls({
     owned.add(toolbar);
     status.setAttribute('role', 'status');
     for (const [kind, label, action, success, copied] of [
-      ['image', 'Копіювати картинку', () => copyImage(report.url), 'Картинку скопійовано — встав у WhatsApp.', 'Картинку скопійовано'],
-      ['caption', 'Копіювати підпис', () => copyText(formatWhatsAppCaption(report.caption)), 'Підпис скопійовано — встав у поле під картинкою.', 'Підпис скопійовано'],
+      ['image', 'Copy image', () => copyImage(report.url), 'Image copied — paste it into WhatsApp.', 'Image copied'],
+      ['caption', 'Copy text', () => copyText(formatWhatsAppCaption(report.caption)), 'Text copied — paste it into the image caption.', 'Text copied'],
     ]) {
       const button = documentContext.createElement('button'); button.type = 'button'; button.textContent = label;
       button.className = 'dpd-copy-button';
@@ -44,11 +44,11 @@ export function createReportControls({
       button.addEventListener('click', async event => {
         event?.preventDefault?.(); event?.stopPropagation?.();
         const current = readReport(row);
-        if (!current || current.caption !== report.caption || current.url !== report.url) { status.setAttribute('data-state', 'error'); status.textContent = 'Звіт змінився або недоступний. Спробуй новий /report.'; return; }
-        button.disabled = true; setLabel('Копіювання…');
+        if (!current || current.caption !== report.caption || current.url !== report.url) { status.setAttribute('data-state', 'error'); status.textContent = 'Report changed or is unavailable. Run /report again.'; return; }
+        button.disabled = true; setLabel('Copying…');
         button.setAttribute('data-state', 'busy'); status.setAttribute('data-state', ''); status.textContent = '';
         try { await action(); button.setAttribute('data-state', 'success'); setLabel(copied); status.textContent = success; }
-        catch { button.setAttribute('data-state', ''); setLabel(label); status.setAttribute('data-state', 'error'); status.textContent = 'Не вдалося скопіювати. Перевір дозвіл браузера або спробуй новий /report.'; }
+        catch { button.setAttribute('data-state', ''); setLabel(label); status.setAttribute('data-state', 'error'); status.textContent = 'Could not copy. Check browser permissions or run /report again.'; }
         finally { button.disabled = false; }
       });
       toolbar.append(button);

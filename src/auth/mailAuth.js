@@ -11,9 +11,9 @@ const PROFILE = 'https://gmail.googleapis.com/gmail/v1/users/me/profile';
 const KEY = 'depotMailToken';
 
 export const MAIL_AUTH_MESSAGES = {
-  not_configured: 'Пошта depot не налаштована (gmailClientId/gmailAccount у local.js)',
-  signin_required: 'Потрібен вхід у робочу пошту: popup → Gmail → «Увійти в робочу пошту»',
-  wrong_account: 'Увійшли не в той акаунт — потрібна робоча пошта depot',
+  not_configured: 'Work email is not configured (gmailClientId/gmailAccount in local.js)',
+  signin_required: 'Sign in to work email: extension → Gmail → “Sign in to work email”',
+  wrong_account: 'Wrong account — sign in to the depot work mailbox',
 };
 
 const fail = code => Object.assign(new Error(MAIL_AUTH_MESSAGES[code]), { code });

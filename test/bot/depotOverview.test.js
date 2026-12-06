@@ -49,11 +49,11 @@ test('overview shows aggregate counts and explicit partial freshness, persisting
   await overview.record('pending',{at:'2026-12-03T10:00:00Z',complete:false,consignment:'SECRET'});
   await overview.refresh();
   const serialized=JSON.stringify([...state.messages.values()][0]);
-  assert.match(serialized,/неповна/i);assert.match(serialized,/Не зафіксовано/);
+  assert.match(serialized,/partial/i);assert.match(serialized,/Not recorded/);
   assert.ok(!serialized.includes('SECRET'));
   assert.ok(!(await readFile(state.options.path,'utf8')).includes('SECRET'));
   const payload=overviewPayload({counts:{waiting:0,working:0,problem:0,total:0,overdue:0,unassigned:0},state:{},day:'2026-12-03',boardUrl:'https://discord.com/channels/1/2',now:new Date('2026-12-03T10:00:00Z')});
-  assert.match(JSON.stringify(payload),/Активних задач/);
+  assert.match(JSON.stringify(payload),/Active tasks/);
 });
 
 test('overview controls require guild, administrator and saved message before private queue commands',async()=>{

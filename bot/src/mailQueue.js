@@ -6,13 +6,13 @@ import { validateMailPage } from '../../shared/mailSync.js';
 export const MAIL_ACTOR='mail-watch';
 const DAY_SECONDS=86400;
 export function renderMailPanel(counts,health,sync,marker){
-  const content=[`📥 Неопрацьовані: **${counts.new}** · 🔵 У роботі: **${counts.working}**`,
-    `🕓 Очікуємо: **${counts.waiting}** · ✅ Закрито: **${counts.closed}**`,
-    '',health?.reason==='client_update'?'❌ Онови розширення робочого ПК до 6.3.0.131.':health?.error?'❌ Пошту не оновлено. Перевір робочий клієнт і вхід у пошту.':sync?.nextPageToken?'⏳ Імпорт триває; частина листів уже доступна.':sync?.completedAt?`✅ Перевірено до <t:${sync.completedAt}:f>`:'⏳ Ще не синхронізовано.',
-    'Новий імпорт: останні 7 днів. Старі неопрацьовані листи з кешу також збережено.'];
-  return {content:'',embeds:[new EmbedBuilder().setColor(health?.error?0xed4245:0x5865f2).setTitle('📬 Пошта депо').setDescription(content.join('\n')).setFooter({text:`Mail queue · ${marker}`})],
+  const content=[`📥 Unprocessed: **${counts.new}** · 🔵 In progress: **${counts.working}**`,
+    `🕓 Waiting: **${counts.waiting}** · ✅ Closed: **${counts.closed}**`,
+    '',health?.reason==='client_update'?'❌ Update the work-PC extension to 6.3.0.132.':health?.error?'❌ Mail sync failed. Check the work-PC client and mailbox sign-in.':sync?.nextPageToken?'⏳ Import in progress; some emails are already available.':sync?.completedAt?`✅ Checked through <t:${sync.completedAt}:f>`:'⏳ Not synced yet.',
+    'Initial import: the last 7 days. Older unprocessed emails from the cache are also retained.'];
+  return {content:'',embeds:[new EmbedBuilder().setColor(health?.error?0xed4245:0x5865f2).setTitle('📬 Depot mailbox').setDescription(content.join('\n')).setFooter({text:`Mail queue · ${marker}`})],
     components:[new ActionRowBuilder().addComponents(
-      ...[['new','📥 Неопрацьовані'],['working','🔵 У роботі'],['waiting','🕓 Очікуємо'],['closed','✅ Закриті'],['refresh','🔄 Оновити']].map(([action,label])=>new ButtonBuilder().setCustomId(`mailq:panel:${action}`).setLabel(label).setStyle(ButtonStyle.Secondary)))],allowedMentions:{parse:[]}};
+      ...[['new','📥 Unprocessed'],['working','🔵 In progress'],['waiting','🕓 Waiting'],['closed','✅ Closed'],['refresh','🔄 Refresh']].map(([action,label])=>new ButtonBuilder().setCustomId(`mailq:panel:${action}`).setLabel(label).setStyle(ButtonStyle.Secondary)))],allowedMentions:{parse:[]}};
 }
 export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,getChannel,now=Date.now}){
   let running;let publication=Promise.resolve();

@@ -52,12 +52,12 @@ test('problem form binds exact selected parcel, owner/admin and expiry without n
  const actor={user:{id:'owner'},guildId:'guild',channelId:'channel',memberPermissions:{has:()=>true},createdTimestamp:clock};
  const buttons=value=>value.components.flatMap(row=>row.toJSON().components);
  const overview=await views.open(source,actor);
- assert.equal(buttons(overview).find(button=>button.label.includes('проблемною')).disabled,true,'multi-parcel overview must not guess');
+ assert.equal(buttons(overview).find(button=>button.label.includes('Flag for attention')).disabled,true,'multi-parcel overview must not guess');
  const selected=buttons(overview).find(button=>button.custom_id.endsWith(':2:0'))
    ?? buttons(overview).find(button=>button.custom_id.endsWith(':1:0'));
  const click={...actor,deferUpdate:async()=>{},editReply:async value=>{payload=value;},reply:async()=>{denied++;},showModal:async value=>{modal=value.toJSON();}};
  await views.handle({...click,customId:selected.custom_id});
- const mark=buttons(payload).find(button=>button.label.includes('проблемною'));
+ const mark=buttons(payload).find(button=>button.label.includes('Flag for attention'));
  assert.equal(mark.disabled,false);
  source.scans=[];
  await views.handle({...click,customId:mark.custom_id});
@@ -91,7 +91,7 @@ test('handler admits problem modal and task-card lookup selects only the saved p
  await handler(actor);
  const click={...actor,isChatInputCommand:()=>false,isButton:()=>true};
  await handler({...click,customId:buttons(payload).find(button=>button.custom_id.endsWith(':1:0')).custom_id});
- await handler({...click,customId:buttons(payload).find(button=>button.label.includes('проблемною')).custom_id});
+ await handler({...click,customId:buttons(payload).find(button=>button.label.includes('Flag for attention')).custom_id});
  await handler({...click,isButton:()=>false,isModalSubmit:()=>true,customId:modal.custom_id,fields:{getTextInputValue:()=> 'Знайти в депо'}});
  assert.equal(added,1);assert.equal(enqueued,1);
  await handler({...click,customId:'delivery:open:demo'});

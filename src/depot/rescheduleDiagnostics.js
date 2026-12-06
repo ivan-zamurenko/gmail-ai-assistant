@@ -26,9 +26,9 @@ export function logRescheduleResult(result, logger = console) {
   rows.forEach((row, rowIndex) => {
     const action = row.action === 'CHANGE_DATE' ? (result.dryRun ? 'WOULD_CHANGE' : 'SAVED')
       : ['SKIP', 'ERROR', 'REVIEW'].includes(row.action) ? row.action : 'REVIEW';
-    const number = /^\d{8,9}$|^\d{14}$/.test(String(row.consNumber ?? '')) ? String(row.consNumber) : 'невідомий con_id';
-    const label = { SAVED: '✅ Перенесено', WOULD_CHANGE: '🔎 Буде перенесено', SKIP: '⏭️ Пропущено',
-      ERROR: '❌ Помилка', REVIEW: '⚠️ Потрібна перевірка' }[action];
+    const number = /^\d{8,9}$|^\d{14}$/.test(String(row.consNumber ?? '')) ? String(row.consNumber) : 'unknown con_id';
+    const label = { SAVED: '✅ Rescheduled', WOULD_CHANGE: '🔎 Would reschedule', SKIP: '⏭️ Skipped',
+      ERROR: '❌ Error', REVIEW: '⚠️ Review required' }[action];
     const line = `[DPD reschedule] [${rowIndex + 1}/${rows.length}] ${number} → ${label} (${action}) | ${safeReason(row.reason)}`;
     (action === 'ERROR' ? logger.error : logger.log).call(logger, line);
   });

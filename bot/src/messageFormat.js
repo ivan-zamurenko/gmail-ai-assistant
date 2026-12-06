@@ -8,9 +8,9 @@
 import { escapeMarkdown } from 'discord.js';
 
 const SUMMARY_LABELS = [
-  [/^dry run/i, '🔎'], [/^готово/i, '✅'], [/^дозволено/i, '🟢'], [/^змінено/i, '✅'],
+  [/^dry run/i, '🔎'], [/^готово|^done/i, '✅'], [/^дозволено|^eligible/i, '🟢'], [/^змінено|^changed/i, '✅'],
   [/^пропущено|^skipped/i, '⏭️'], [/^перевірка|^review/i, '⚠️'], [/^помилки|errors/i, '❌'],
-  [/^дата|^date/i, '🗓️'], [/retry/i, '🔁'], [/^фото/i, '📷'], [/^розпізнано/i, '🔍'],
+  [/^дата|^date/i, '🗓️'], [/retry/i, '🔁'], [/^фото|^photos?/i, '📷'], [/^розпізнано|^recognized/i, '🔍'],
   [/^reschedule/i, '📅'], [/targets/i, '🎯'],
 ];
 const ROW = /^(\d{8,14})\s+(\S+)\s+([A-Z_]+)(?: \(([^)]*)\))?(?: — (.*))?$/u;
@@ -52,10 +52,10 @@ export function formatRows(lines) {
 }
 
 const GROUPS = [
-  ['CHANGE_DATE', '✅', 'Перенесено', 'Буде перенесено'],
-  ['REVIEW', '⚠️', 'Перевірка', 'Перевірка'],
-  ['ERROR', '❌', 'Помилки', 'Помилки'],
-  ['SKIP', '⏭️', 'Пропущено', 'Пропущено'],
+  ['CHANGE_DATE', '✅', 'Rescheduled', 'Will reschedule'],
+  ['REVIEW', '⚠️', 'Review', 'Review'],
+  ['ERROR', '❌', 'Errors', 'Errors'],
+  ['SKIP', '⏭️', 'Skipped', 'Skipped'],
 ];
 
 /**
@@ -83,7 +83,7 @@ export function formatReport(summary, lines) {
     const rows = groups.get(action);
     return `${emoji} **${dryRun ? dry : live} (${rows.length})**\n${rows.join('\n')}`;
   });
-  if (other.length) blocks.push(`📝 **Інше (${other.length})**\n${other.join('\n')}`);
+  if (other.length) blocks.push(`📝 **Other (${other.length})**\n${other.join('\n')}`);
   return blocks.length ? `${head}\n\u200b\n${blocks.join('\n\u200b\n')}` : head;
 }
 

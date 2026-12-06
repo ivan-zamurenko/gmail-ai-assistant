@@ -506,10 +506,10 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       // Owner-approved public con_id on outcomes only. Internal ConsId, raw status,
       // Notes, session URL and form/server bodies stay out of diagnostics.
       const prefix = `[DPD reschedule] [${index + 1}/${packages.length}]`;
-      const number = /^\d{8,9}$|^\d{14}$/.test(String(consignment.consNumber ?? '')) ? String(consignment.consNumber) : 'невідомий con_id';
+      const number = /^\d{8,9}$|^\d{14}$/.test(String(consignment.consNumber ?? '')) ? String(consignment.consNumber) : 'unknown con_id';
       const outcome = label => `${number} → ${label}`;
       const progress = (phase, message) => {
-        const label = { SAVED: '✅ Перенесено', WOULD_CHANGE: '🔎 Буде перенесено', SKIPPED: '⏭️ Пропущено' }[phase];
+        const label = { SAVED: '✅ Rescheduled', WOULD_CHANGE: '🔎 Would reschedule', SKIPPED: '⏭️ Skipped' }[phase];
         console.log(`${prefix} ${phase} | ${label ? `${outcome(label)} | ` : ''}${message}`);
       };
       try {
@@ -540,14 +540,14 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
           eligible++;
         } else if (action === 'REVIEW') {
           review++;
-          console.warn(`${prefix} REVIEW | ${outcome('⚠️ Потрібна перевірка')} | ${reason}`);
+          console.warn(`${prefix} REVIEW | ${outcome('⚠️ Review required')} | ${reason}`);
         } else {
           skipped++;
           progress('SKIPPED', reason);
         }
         results.push({ consNumber: consignment.consNumber, consId: consignment.consId, status, action, reason, checkedAt });
       } catch (caughtError) {
-        console.error(`${prefix} ERROR | ${outcome('❌ Помилка')} | ${safeFailure(caughtError, 'Reschedule failed')}`);
+        console.error(`${prefix} ERROR | ${outcome('❌ Error')} | ${safeFailure(caughtError, 'Reschedule failed')}`);
         errors++;
         results.push({ consNumber: consignment.consNumber, consId: consignment.consId, status: 'ERROR', action: 'ERROR', reason: safeFailure(caughtError, 'Reschedule failed') });
       }

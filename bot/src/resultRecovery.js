@@ -25,7 +25,7 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
         if (consignment !== undefined && (typeof consignment !== 'string' || validateConsignmentNumber(consignment))) throw new Error('Invalid recovery request');
       }
     } catch {
-      await interaction.reply({ content: '⚠️ Некоректний запит результату.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: '⚠️ Invalid result request.', flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -44,15 +44,15 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
             return new ActionRowBuilder().addComponents(button(`result:show:${record.id}`, label.slice(0, 80)));
           });
           const navigation = new ActionRowBuilder();
-          if (offset > 0) navigation.addComponents(button(`result:page:${offset - PAGE_SIZE}:${consignment ?? ''}`, 'Назад'));
-          if (offset + PAGE_SIZE < matches.length) navigation.addComponents(button(`result:page:${offset + PAGE_SIZE}:${consignment ?? ''}`, 'Далі'));
+          if (offset > 0) navigation.addComponents(button(`result:page:${offset - PAGE_SIZE}:${consignment ?? ''}`, 'Back'));
+          if (offset + PAGE_SIZE < matches.length) navigation.addComponents(button(`result:page:${offset + PAGE_SIZE}:${consignment ?? ''}`, 'Next'));
           if (navigation.components.length) components.push(navigation);
-          await interaction.editReply({ content: `Збережені результати ${offset + 1}–${Math.min(offset + PAGE_SIZE, matches.length)} з ${matches.length}. Обери результат:`, components });
+          await interaction.editReply({ content: `Saved results ${offset + 1}–${Math.min(offset + PAGE_SIZE, matches.length)} of ${matches.length}. Select a result:`, components });
           return;
         }
       }
       if (!result) {
-        await interaction.editReply('Збереженого результату немає або минуло 24 години. Depot-команду не повторено.');
+        await interaction.editReply('No saved result is available, or its 24-hour retention expired. The depot command was not repeated.');
         return;
       }
       if (result.command === 'sender_scan') {
@@ -74,7 +74,7 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
       }
       catch (error) { console.error('Recovery acknowledgement failed:', safeErrorMessage(error, 'Queue acknowledgement failed')); }
     } catch (error) {
-      try { await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Result recovery failed')}. Результат не підтверджено як доставлений; depot-команду не повторено.`); }
+      try { await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Result recovery failed')}. Result delivery is unconfirmed; the depot command was not repeated.`); }
       catch (failure) { console.error('Recovery delivery failed:', safeErrorMessage(failure, 'Discord operation failed')); }
     }
   };

@@ -15,7 +15,7 @@ test('reschedule pages retain every row, bind actor/channel and expire without d
   let payload = views.open(result, actor), denied = 0;
   const seen = [payload.content];
   const click = { ...actor, reply: async () => { denied++; }, deferUpdate: async () => {}, editReply: async requestPayload => { payload = requestPayload; } };
-  const next = () => payload.components[0]?.toJSON().components.find(button => button.label === 'Далі →')?.custom_id;
+  const next = () => payload.components[0]?.toJSON().components.find(button => button.label === 'Next →')?.custom_id;
   await views.handle({ ...click, customId: next(), user: { id: 'other' } });
   await views.handle({ ...click, customId: next(), channelId: 'other' });
   assert.equal(denied, 2);
@@ -42,10 +42,10 @@ test('reschedule and /result navigate snapshots without enqueue or ACK on page c
   assert.ok(privateFlag); assert.equal(acked, 1);
   const id = payload.components[0].toJSON().components[0].custom_id;
   await handler({ ...base, isChatInputCommand: () => false, isButton: () => true, customId: id, deferUpdate: async () => {} });
-  assert.match(payload.content, /Сторінка 2/); assert.equal(enqueued, 1); assert.equal(acked, 1);
+  assert.match(payload.content, /Page 2/); assert.equal(enqueued, 1); assert.equal(acked, 1);
   let denied = false;
   await handler({ ...base, isChatInputCommand: () => false, isButton: () => true, customId: id, memberPermissions: { has: () => false }, reply: async () => { denied = true; } });
   assert.equal(denied, true);
   await handler({ ...base, isChatInputCommand: () => false, isButton: () => true, customId: 'result:show:synthetic-result' });
-  assert.match(payload.content, /Сторінка 1/); assert.equal(enqueued, 1); assert.equal(acked, 2);
+  assert.match(payload.content, /Page 1/); assert.equal(enqueued, 1); assert.equal(acked, 2);
 });

@@ -14,8 +14,8 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
   let pending = Promise.resolve();
   const serial = operation => {const result=pending.then(operation);pending=result.catch(()=>{});return result;};
   const authorized = interaction => interaction.guildId === guildId && interaction.user?.id && interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
-  const deny = interaction => interaction.reply({...notice('Задача недоступна: перевір права або відкрий /delivery list.'),flags:MessageFlags.Ephemeral});
-  const fail = interaction => interaction.editReply(notice('Не вдалося виконати дію. Перевір канал delivery-tasks-‼️ та /delivery list. Повторної публікації автоматично не буде.'));
+  const deny = interaction => interaction.reply({...notice('Task unavailable: check your permissions or open /delivery list.'),flags:MessageFlags.Ephemeral});
+  const fail = interaction => interaction.editReply(notice('Action failed. Check delivery-tasks-‼️ and /delivery list. The bot will not publish a duplicate automatically.'));
   async function refresh(task, channel) {
     if (!task.messageId) return;
     try {
@@ -35,22 +35,22 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
     const currentPage=Math.max(0,Math.min(page,Math.max(0,Math.ceil(choices.length/25)-1))),offset=currentPage*25;
     const options=choices.slice(offset,offset+25).map(({row,index})=>({label:`${row.driver} · route ${row.route} · depot ${row.depot}`.slice(0,100),value:String(index)}));
     const components=[];
-    if(options.length)components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`delivery:choose:${pickerId}`).setPlaceholder('Обери відповідального водія').addOptions(options)));
+    if(options.length)components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId(`delivery:choose:${pickerId}`).setPlaceholder('Select the assigned driver').addOptions(options)));
     const controls=[];
-    if(currentPage>0)controls.push(button(`delivery:roster:${pickerId}:${currentPage-1}`,'Назад'));
-    if(offset+25<choices.length)controls.push(button(`delivery:roster:${pickerId}:${currentPage+1}`,'Далі'));
+    if(currentPage>0)controls.push(button(`delivery:roster:${pickerId}:${currentPage-1}`,'Back'));
+    if(offset+25<choices.length)controls.push(button(`delivery:roster:${pickerId}:${currentPage+1}`,'Next'));
     if(controls.length)components.push(new ActionRowBuilder().addComponents(controls));
-    components.push(new ActionRowBuilder().addComponents(button(`delivery:search:${pickerId}`,'🔎 Пошук водія / маршруту')));
-    return {...notice(`Водій для ${task.consignment} · Parcel ${task.parcel}\nПризначення за ${picker.date} · знайдено ${choices.length} · сторінка ${currentPage+1}/${Math.max(1,Math.ceil(choices.length/25))}`
-      +(picker.query?`\nФільтр: ${picker.query}`:'')+(!options.length?'\nЗбігів немає. Зміни пошук або залиш поле порожнім.':'')),components};
+    components.push(new ActionRowBuilder().addComponents(button(`delivery:search:${pickerId}`,'🔎 Search driver / route')));
+    return {...notice(`Driver for ${task.consignment} · Parcel ${task.parcel}\nAssignments for ${picker.date} · ${choices.length} matches · page ${currentPage+1}/${Math.max(1,Math.ceil(choices.length/25))}`
+      +(picker.query?`\nFilter: ${picker.query}`:'')+(!options.length?'\nNo matches. Change the search or leave it blank.':'')),components};
   }
   async function publishTask(fields, channel, interaction) {
     const { task, created } = await store.add({ ...fields, guild:guildId, owner:interaction.user.id,
       channel:channel.id, dueDate:irishDay(now()) });
     if (!created) {
       await interaction.editReply(notice(task.publication === 'posted'
-        ? 'Ця посилка вже є у списку задач.'
-        : 'Задача вже збережена; публікація не підтверджена. Перевір канал та /delivery list.'));
+        ? 'This parcel is already on the task board.'
+        : 'The task is saved, but publication is unconfirmed. Check the channel and /delivery list.'));
       return;
     }
     try {
@@ -61,7 +61,7 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
       await store.change(task.id, task.owner, 'uncertain').catch(() => {});
       throw new Error('Publication uncertain');
     }
-    await interaction.editReply(notice('Додано до delivery-tasks-‼️. Обери відповідального кнопкою «Водій».'));
+    await interaction.editReply(notice('Added to delivery-tasks-‼️. Select the assigned driver using the Driver button.'));
   }
   async function addFromReport(parcel, interaction, options = {}) {
     if (!authorized(interaction)) return deny(interaction);
@@ -93,9 +93,9 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
     if(search) {
       const picker=pickers.get(search[1]);
       if(!picker || picker.owner!==interaction.user.id || picker.channel!==interaction.channelId || now().getTime()>=picker.expires)return deny(interaction);
-      const input=new TextInputBuilder().setCustomId('query').setLabel('Маршрут або код водія; порожнє поле — усі').setStyle(TextInputStyle.Short).setMaxLength(64).setRequired(false);
+      const input=new TextInputBuilder().setCustomId('query').setLabel('Route or driver code; leave blank for all').setStyle(TextInputStyle.Short).setMaxLength(64).setRequired(false);
       if(picker.query)input.setValue(picker.query);
-      await interaction.showModal(new ModalBuilder().setCustomId(`delivery:filter:${search[1]}`).setTitle('Знайти водія').addComponents(new ActionRowBuilder().addComponents(input)));return;
+      await interaction.showModal(new ModalBuilder().setCustomId(`delivery:filter:${search[1]}`).setTitle('Find a driver').addComponents(new ActionRowBuilder().addComponents(input)));return;
     }
     const pickerControl = /^delivery:(?:roster|choose|filter):([a-f0-9-]{36})(?::\d{1,2})?$/.exec(interaction.customId ?? '');
     if (pickerControl) {
@@ -127,13 +127,13 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
         if(task.status==='done' && action!=='done')throw new Error('Task closed');
         if(action==='report') {
           if(!onReport)throw new Error('Report unavailable');
-          if(reportsInProgress.has(task.id)) {await interaction.editReply(notice('⏳ Звіт уже готується. Зачекай на попередню відповідь.'));return;}
+          if(reportsInProgress.has(task.id)) {await interaction.editReply(notice('⏳ A report is already being prepared. Wait for the previous request.'));return;}
           reportsInProgress.add(task.id);return task;
         }
         if(action==='assign') {
           const date=irishDay(now());
           const rows=(await driverStore.list(date)).filter(row=>!task.sourceDepot || row.depot===task.sourceDepot);
-          if(!rows.length) {await interaction.editReply(notice('Немає призначень на сьогодні. Виконай /drivers sync, потім знову натисни «Водій».'));return;}
+          if(!rows.length) {await interaction.editReply(notice('No assignments for today. Run /drivers sync, then select Driver again.'));return;}
           while(pickers.size>=32)pickers.delete(pickers.keys().next().value);
           const pickerId=randomUUID();
           pickers.set(pickerId,{taskId:task.id,owner:task.owner,messageId:task.messageId,revision:task.revision,channel:task.channel,date,query:'',rows:globalThis.structuredClone(rows),expires:now().getTime()+5*60_000});
@@ -156,7 +156,7 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
           updated=await store.change(task.id,task.owner,'assign',{...selected,date:picker.date});pickers.delete(match[2]);
         } else updated=await store.change(task.id,task.owner,action);
         await refresh(updated,channel);
-        await interaction.editReply(notice(updated.status==='done'?'Задачу закрито оператором. Статус у depot не змінено.':'Задачу оновлено.'));
+        await interaction.editReply(notice(updated.status==='done'?'Task closed by the operator. Depot status is unchanged.':'Task updated.'));
       } catch {await fail(interaction);}
     });
     if (reportTask) {
@@ -187,7 +187,7 @@ export function createDeliveryBoard({store,driverStore,resolveChannel,guildId,on
           const task=await store.get(interaction.options.getString('task_id'));
           if(!task || task.owner!==interaction.user.id || task.guild!==guildId || task.channel!==channel.id)throw new Error('Unavailable');
           const updated=await store.change(task.id,task.owner,'done');await refresh(updated,channel);
-          await interaction.editReply(notice('Задачу закрито оператором; depot не змінено.'));return;
+          await interaction.editReply(notice('Task closed by the operator; depot status is unchanged.'));return;
         }
         const tasks=(await store.list(interaction.user.id)).filter(task=>task.guild===guildId);
         await interaction.editReply(taskListPayload(tasks,{owner:interaction.user.id}));

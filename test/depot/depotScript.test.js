@@ -451,20 +451,20 @@ test('depot diagnostics show ordered progress with approved con_id, no private f
     previous = index;
   }
   assert.match(log, /DONE.*Changed: 1/);
-  assert.match(log, /123456789 → ✅ Перенесено/);
+  assert.match(log, /123456789 → ✅ Rescheduled/);
   assert.doesNotMatch(log, /7654321|session=|ConsId=/);
   const preview = await runReschedule('labels', { dryRun: true });
   const previewLog = JSON.stringify(preview.diagnostics);
-  assert.match(previewLog, /WOULD_CHANGE.*123456789 → 🔎 Буде перенесено/);
+  assert.match(previewLog, /WOULD_CHANGE.*123456789 → 🔎 Would reschedule/);
   assert.doesNotMatch(previewLog, /\[1\/1\] (?:FORM|RECHECK|SAVE|SAVED) \|/);
   assert.match(previewLog, /DONE.*Eligible: 1.*Changed: 0/);
   const skipped = await runReschedule('labels', { status: 'GOODS HELD' });
-  assert.match(JSON.stringify(skipped.diagnostics), /SKIPPED.*123456789 → ⏭️ Пропущено.*No confirmed delivery-date change/);
+  assert.match(JSON.stringify(skipped.diagnostics), /SKIPPED.*123456789 → ⏭️ Skipped.*No confirmed delivery-date change/);
   const review = await runReschedule('labels', { status: 'SYNTHETIC_PRIVATE_STATUS' });
   assert.match(JSON.stringify(review.diagnostics), /REVIEW/);
   assert.doesNotMatch(JSON.stringify(review.diagnostics), /SYNTHETIC_PRIVATE_STATUS/);
   const rejected = await runReschedule('labels', { saveStatus: 500 });
-  assert.match(JSON.stringify(rejected.diagnostics), /\[1\/1\] ERROR.*123456789 → ❌ Помилка/);
+  assert.match(JSON.stringify(rejected.diagnostics), /\[1\/1\] ERROR.*123456789 → ❌ Error/);
   assert.doesNotMatch(JSON.stringify(rejected.diagnostics), /\[1\/1\] SAVED/);
   const failure = await runReschedule('labels', { fetchError: '<html>synthetic-secret Bearer synthetic-token</html>' });
   assert.equal(failure.result.errors, 1);
@@ -662,7 +662,7 @@ test('a lost response after the date POST is uncertain and stays for a checked r
   assert.equal(lost.result.errors, 1);
   assert.equal(lost.result.results[0].action, 'ERROR');
   assert.equal(lost.result.results[0].reason, 'Reschedule outcome uncertain; check the depot before retrying');
-  assert.doesNotMatch(JSON.stringify(lost.result), /rolled back|Перенесено/);
+  assert.doesNotMatch(JSON.stringify(lost.result), /rolled back|Rescheduled/);
   assert.equal(remainingRecoveryTargets(lost.result.results, lost.result).length, 1);
 });
 
@@ -686,7 +686,7 @@ test('retry reconciles first: a form already at the target date sends nothing', 
   assert.equal(already.result.results[0].action, 'SKIP');
   assert.equal(already.result.results[0].reason, 'Already arranged for the target date; nothing sent');
   assert.equal(remainingRecoveryTargets(already.result.results, already.result).length, 0);
-  assert.doesNotMatch(JSON.stringify(already.diagnostics), /Перенесено/);
+  assert.doesNotMatch(JSON.stringify(already.diagnostics), /Rescheduled/);
 });
 
 test('a second live run in the same tab is refused while one is writing', async () => {

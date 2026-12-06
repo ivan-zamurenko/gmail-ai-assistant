@@ -22,8 +22,8 @@ test('each mail is posted once; a problem is announced once and its recovery onc
   assert.equal(store.get('m1').postedId, null);
   assert.equal(store.open().length, 1, 'cleanup preserves unfinished mail');
   assert.equal(sent.filter(text => text.startsWith('📨')).length, 1);
-  assert.equal(sent.filter(text => text.includes('не перевіряється')).length, 1);
-  assert.equal(sent.filter(text => text.includes('знову перевіряється')).length, 1);
+  assert.equal(sent.filter(text => text.includes('Mailbox checks unavailable')).length, 1);
+  assert.equal(sent.filter(text => text.includes('Mailbox checks have resumed')).length, 1);
 });
 
 test('card offers AI reply only with exactly one consignment number', () => {

@@ -1390,6 +1390,22 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 4
+    },
+    {
+      "id": "S09-29",
+      "title": "English application interface",
+      "stage": "S09",
+      "depends_on": [
+        "S09-28"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-29.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 4
     }
   ]
 }

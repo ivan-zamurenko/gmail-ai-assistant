@@ -29,10 +29,10 @@ export function safeErrorMessage(error, fallback = 'Unexpected error') {
     "Depot script returned no result — check you are on the depot page",
     "Drive Folder ID is missing from local configuration",
     "Depot lookup returned nothing — open the depot page in the active tab",
-    "Задачу скасовано",
-    "Задача прострочена до початку виконання",
-    "Розширення почало виконання, але результат не підтверджено. Не повторюй live-команду автоматично.",
-    "Розширення не відповіло вчасно — перевір його стан і depot session."
+    "Task cancelled",
+    "Task expired before execution",
+    "Extension started execution, but the result is unconfirmed. Do not retry the live command automatically.",
+    "Extension did not respond in time — check its status and depot session."
   ]);
   const raw = typeof error?.message === 'string' ? error.message : '';
   if (known.has(raw)) return raw;

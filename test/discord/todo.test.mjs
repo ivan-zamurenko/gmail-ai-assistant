@@ -84,7 +84,7 @@ test('todo service scopes ownership, preserves displayed IDs, and reports partia
   testHarness.documents.set('no-time', { userId: 'owner', text: 'No time', done: false });
   const listed = await service.listTodos('owner');
   assert.equal(listed.at(-1).id, 'no-time');
-  assert.match(renderList(listed), /без дати/);
+  assert.match(renderList(listed), /no date/);
   service.rememberTodoList('owner', listed);
   testHarness.advance(600001);
   await assert.rejects(service.markDone('owner', 1), { code: 'todo-relist' });

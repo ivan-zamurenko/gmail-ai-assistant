@@ -108,7 +108,7 @@ test('pending timeout cancels without execution; claimed timeout remains uncerta
     const testHarness = fixture({ automatic: false });
     const service = testHarness.service();
     const pending = service.enqueueAndWait(task);
-    const checked = status === 'claimed' ? assert.rejects(pending, /Не повторюй live-команду автоматично/) : pending;
+    const checked = status === 'claimed' ? assert.rejects(pending, /Do not retry the live command automatically/) : pending;
     testHarness.documents.get('synthetic-task').status = status;
     await testHarness.timeout();
     const result = await checked;

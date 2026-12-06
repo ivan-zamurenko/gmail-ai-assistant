@@ -78,14 +78,14 @@ test('private mail pagination edits one reply; foreign sessions rejected; parcel
   assert.match(rendered.embeds[0].toJSON().description,/<t:\d+:f>/,'show actual received date');
   assert.doesNotMatch(rendered.embeds[0].toJSON().description,/<t:\d+:R>/);
   const components=()=>rendered.components.flatMap(row=>row.toJSON().components);
-  const next=components().find(button=>button.label==='Далі →').custom_id;
+  const next=components().find(button=>button.label==='Next →').custom_id;
   await views.handle({...base,customId:next,user:{id:'stranger'}});
-  assert.match(rendered.content,/Відкрий/);
+  assert.match(rendered.content,/Open/);
   await views.handle({...base,customId:next});
   assert.match(rendered.embeds[0].toJSON().title,/2\/2/);
   const select=components().find(component=>component.type===3);
   await views.handle({...base,customId:select.custom_id,values:[select.options[0].value]});
-  const lookup=components().find(button=>button.label==='Посилка').custom_id;
+  const lookup=components().find(button=>button.label==='Parcel').custom_id;
   await views.handle({...base,customId:lookup});assert.deepEqual(lookups,['123456789']);
 });
 

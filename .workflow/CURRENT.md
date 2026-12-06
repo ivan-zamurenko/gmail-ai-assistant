@@ -1,3 +1,17 @@
+# S09-29 English application interface delivered — 2026-12-06
+Root sole writer complete; no active writer. All bot/extension operator strings translated;
+source/customer text and notes preserved. Old unknown-command and summary parser aliases kept.
+Root1.1.118/bot0.3.28/ext6.3.0.132. Existing command test RED→GREEN;387full/lint/build PASS.
+Review found sender-expiry safe-error mismatch, reproduced in existing test and corrected.
+AST audit leaves only deliberate old-client string plus regex aliases; no untranslated UI literals.
+All11 guild commands registered and English choices verified via API. Three existing active task
+cards updated in place while bot stopped; no new task/message created. Exact bot restarted/running.
+Next owner update/reload work-PC132 and refresh Discord for extension copy controls; open fresh
+commands for new private views. Sender scans remain manual; scheduler is a separate next task.
+Evidence .workflow/evidence/S09-29.json. Unrelated journal changes preserved.
+
+---
+
 # S09-28 refresh feedback repair delivered — 2026-12-05
 Root writer complete. Root1.1.117/bot0.3.27; extension remains131.
 Owner screenshot showed legacy cache dates and stale pre-login warning. Live probe confirmed

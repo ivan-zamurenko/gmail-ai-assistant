@@ -44,17 +44,17 @@ export async function executeBarcodeTask(task, ports = {}) {
   if (task?.schemaVersion !== TASK_SCHEMA_VERSION
       || task.command !== COMMANDS.RESCHEDULE
       || task.args?.mode !== RESCHEDULE_MODE.BARCODES) {
-    return error('Некоректна barcode queue task');
+    return error('Invalid barcode queue task');
   }
 
   const { dryRun = true } = task.args;
-  if (typeof dryRun !== 'boolean') return error('Некоректне значення dryRun');
+  if (typeof dryRun !== 'boolean') return error('Invalid dryRun value');
   const progress = (current, total, stage) => {
     try { ports.onProgress?.(current, total, stage); } catch { /* diagnostics must not stop work */ }
   };
 
   const config = (ports.loadConfig ?? loadConfig)();
-  if (!config.driveFolderId) return error('Drive Folder ID не налаштований у розширенні');
+  if (!config.driveFolderId) return error('Drive Folder ID is not configured in the extension');
 
   const lookup = ports.lookup;
   const reschedule = ports.reschedule;
@@ -79,7 +79,7 @@ export async function executeBarcodeTask(task, ports = {}) {
 
   progress(0, 0, 'drive-auth');
   const token = await tokenProvider();
-  if (!token) return error('Google Drive не авторизований — відкрий розширення й увійди один раз');
+  if (!token) return error('Google Drive is not authorized — open the extension and sign in');
   progress(0, 0, 'drive-ready');
 
   const scanLabels = ports.processLabels ?? scanWithDriveAdapter;
@@ -102,7 +102,7 @@ export async function executeBarcodeTask(task, ports = {}) {
     return error(safeErrorMessage(caughtError, 'Drive scan failed'));
   }
 
-  if (results.length === 0) return done('У папці Drive немає фотографій лейблів');
+  if (results.length === 0) return done('No label photos in the Drive folder');
 
   const numbers = results.filter(item => item.number).map(item => item.number);
   const { targets, unresolved } = verifier.targetsFor(numbers);
@@ -110,29 +110,29 @@ export async function executeBarcodeTask(task, ports = {}) {
   const recognized = results.filter(item => item.number).length;
   // Photos filed as unknown with several numbers (G_DRIVE_POLICY) need a person.
   const photoReview = results.filter(item => item.review).length;
-  const reviewNote = photoReview ? ` | Фото на перевірку: ${photoReview}` : '';
+  const reviewNote = photoReview ? ` | Photos to review: ${photoReview}` : '';
   const storage = ports.storage ?? globalThis.chrome?.storage?.local;
   if (!dryRun && targets.length) await addRecoveryTargets(storage, targets);
   const stopped = results.find(item => ['uncertain-write', 'aborted', 'unauthenticated', 'permission-denied'].includes(item.errorCode));
   if (stopped) {
     if (stopped.errorCode === 'unauthenticated') await ports.removeCachedAuthToken?.(token);
-    return error(`Фото: ${results.length - photoErrors}/${results.length} | File errors: ${photoErrors} | Saved targets: ${dryRun ? 0 : targets.length} | ${stopped.error}`);
+    return error(`Photos: ${results.length - photoErrors}/${results.length} | File errors: ${photoErrors} | Saved targets: ${dryRun ? 0 : targets.length} | ${stopped.error}`);
   }
   if (targets.length === 0) {
-    return (photoErrors ? error : done)(`Фото: ${results.length} | Розпізнано: ${recognized} | Exact targets: 0 | File errors: ${photoErrors}${reviewNote}`);
+    return (photoErrors ? error : done)(`Photos: ${results.length} | Recognized: ${recognized} | Exact targets: 0 | File errors: ${photoErrors}${reviewNote}`);
   }
 
 
   progress(0, targets.length, 'reschedule');
   const response = await reschedule({ dryRun, targets });
   if (response?.reason || !response?.result) {
-    return error(`${response?.reason ?? 'Depot не повернув результат'} | Для retry: ${targets.length}`);
+    return error(`${response?.reason ?? 'Depot returned no result'} | For retry: ${targets.length}`);
   }
 
   const depotResult = response.result;
   if (dryRun) {
     return (photoErrors ? error : done)(
-      `Dry run — Фото: ${results.length} | Розпізнано: ${recognized}`
+      `Dry run — Photos: ${results.length} | Recognized: ${recognized}`
       + ` | Reschedule: ${depotResult.eligible ?? depotResult.count ?? 0} | File errors: ${photoErrors}${reviewNote}`
       + (Number.isInteger(depotResult.eligible) ? ` | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Depot errors: ${depotResult.errors}` : '')
       + (depotResult.date ? ` | Date: ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion})` : ''),
@@ -142,9 +142,9 @@ export async function executeBarcodeTask(task, ports = {}) {
 
   const remaining = await applyRecoveryResult(storage, depotResult);
   return (photoErrors ? error : done)(
-    `Фото: ${results.length - photoErrors}/${results.length} | Змінено: ${depotResult.changed}`
+    `Photos: ${results.length - photoErrors}/${results.length} | Changed: ${depotResult.changed}`
     + ` | File errors: ${photoErrors}${reviewNote}`
-    + ` | Пропущено: ${depotResult.skipped} | Перевірка: ${depotResult.review ?? 0} | Помилки: ${depotResult.errors}`
+    + ` | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`
     + ` | Retry: ${remaining.length}`
     + (unresolved ? ` | Unresolved: ${unresolved}` : ''),
     detailsFor(depotResult),

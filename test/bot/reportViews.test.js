@@ -116,7 +116,7 @@ test('direct PDF missing destination can be corrected by one owner-bound modal w
   }});
   const source=parcel();delete source.report.address.postCode;
   const initial=await views.open(source,actor,{defaultFormat:'pdf'});
-  assert.match(initial.content,/немає коректного Eircode/);
+  assert.match(initial.content,/no valid delivery Eircode/);
   const edit={...actor,isButton:()=>true,customId:ids(initial).find(id=>id.endsWith(':address')),showModal:async value=>{modal=value.toJSON();},reply:async()=>{denied++;}};
   await views.handle({...edit,user:{id:'other'}});assert.equal(modal,undefined);
   await views.handle(edit);

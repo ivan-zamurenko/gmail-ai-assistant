@@ -100,7 +100,7 @@ async function claimTask(db, id) {
     if (!expiresAt || expiresAt <= Date.now()) {
       transaction.update(taskReference, {
         status:      STATUS.CANCELLED,
-        summary:     'Задача прострочена до початку виконання',
+        summary:     'Task expired before execution',
         completedAt: serverTimestamp(),
       });
       return null;

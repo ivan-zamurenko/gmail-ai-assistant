@@ -10,7 +10,7 @@ export function resultDetails(lines) {
     shown.push(bounded);
     size = nextSize;
   }
-  if (shown.length < lines.length) shown.push(`… ще ${lines.length - shown.length}`);
+  if (shown.length < lines.length) shown.push(`… ${lines.length - shown.length} more`);
   return shown.length ? shown.join('\n') : undefined;
 }
 

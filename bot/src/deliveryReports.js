@@ -17,7 +17,7 @@ export function createDeliveryReports({store,guildId,resolveChannel}) {
         const channel=await resolveChannel();
         let link=task.reportLink;
         if(link?.status==='pending') {
-          await interaction.editReply(notice('Публікацію переходу не підтверджено. Перевір deliveries; скористайся /report або /find там. Автоматичного повтору не буде.'));return;
+          await interaction.editReply(notice('The report link was not confirmed. Check deliveries and use /report or /find there. The bot will not retry automatically.'));return;
         }
         if(link) {
           if(link.channel!==channel.id)throw new Error('Destination changed');
@@ -31,8 +31,8 @@ export function createDeliveryReports({store,guildId,resolveChannel}) {
         }
         if(!link) {
           await store.change(task.id,task.owner,'report-link-start',{channel:channel.id,previousMessageId:task.reportLink?.messageId});
-          const message=await channel.send({content:'📄 **Приватний перегляд задачі**\nВідкрити може лише оператор, який створив задачу.',allowedMentions:{parse:[]},
-            components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`delivery:open:${task.id}`).setLabel('📄 Відкрити звіт / картку').setStyle(ButtonStyle.Primary))]});
+          const message=await channel.send({content:'📄 **Private task view**\nOnly the operator who created this task can open it.',allowedMentions:{parse:[]},
+            components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`delivery:open:${task.id}`).setLabel('📄 Open report / parcel card').setStyle(ButtonStyle.Primary))]});
           try {
             const saved=await store.change(task.id,task.owner,'report-link-posted',{channel:channel.id,messageId:message.id});
             link=saved.reportLink;
@@ -42,11 +42,11 @@ export function createDeliveryReports({store,guildId,resolveChannel}) {
             throw error;
           }
         }
-        await interaction.editReply(notice(`[📄 Відкрити в deliveries](https://discord.com/channels/${guildId}/${link.channel}/${link.messageId})`));
-      } catch {await interaction.editReply(notice('Не вдалося відкрити deliveries. Перевір канал і права бота. Звіт у delivery-tasks не опубліковано.'));}
+        await interaction.editReply(notice(`[📄 Open in deliveries](https://discord.com/channels/${guildId}/${link.channel}/${link.messageId})`));
+      } catch {await interaction.editReply(notice('Could not open deliveries. Check the channel and bot permissions. No report was posted in delivery-tasks.'));}
     });},
     async handle(interaction,onOpen) {
-      if(!authorized(interaction)) {await interaction.reply({...notice('Перегляд недоступний.'),flags:MessageFlags.Ephemeral});return;}
+      if(!authorized(interaction)) {await interaction.reply({...notice('View unavailable.'),flags:MessageFlags.Ephemeral});return;}
       await interaction.deferReply({flags:MessageFlags.Ephemeral});
       let task;
       try {
@@ -56,7 +56,7 @@ export function createDeliveryReports({store,guildId,resolveChannel}) {
             || task.reportLink.channel!==interaction.channelId || task.reportLink.messageId!==interaction.message?.id)throw new Error('Unavailable');
         const channel=await resolveChannel();
         if(channel.id!==interaction.channelId || !matches(interaction.message,task,channel))throw new Error('Unavailable');
-      } catch {await interaction.editReply(notice('Задачу закрито або перегляд недоступний.'));return;}
+      } catch {await interaction.editReply(notice('Task closed or view unavailable.'));return;}
       await onOpen(task,interaction);
     },
     async remove(task) {

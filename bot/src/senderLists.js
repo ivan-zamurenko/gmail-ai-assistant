@@ -8,7 +8,7 @@ const pageSize = 10;
 const marker = 'DPD sender list';
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
 const discordTime = value => `<t:${Math.floor(Date.parse(value)/1000)}:t>`;
-const labels = {CAD:'📦 CAD',Delivered:'✅ Delivered','Out for delivery':'🚚 OFD',Carded:'⚠️ Carded','Returned to depot':'↩️ Returned','Incorrect Address':'⚠️ Address','Failed Delivery':'❌ Failed',Cancelled:'⛔ Cancelled',Other:'❔ Інший скан'};
+const labels = {CAD:'📦 CAD',Delivered:'✅ Delivered','Out for delivery':'🚚 OFD',Carded:'⚠️ Carded','Returned to depot':'↩️ Returned','Incorrect Address':'⚠️ Address','Failed Delivery':'❌ Failed',Cancelled:'⛔ Cancelled',Other:'❔ Other scan'};
 const escapeText = text => String(text).replace(/([\\`*_~|>])/g,'\\$1');
 export function senderCounts(group) {
   const counts={delivered:0,onDelivery:0,waiting:0,attention:0,unknown:0};
@@ -26,21 +26,21 @@ export function senderListPayload({sender,group,checkedAt,depot,token,revision,e
   const partial = group.failed+group.unchecked;
   const lines = rows.map(row=>`**${row.consNumber}** · P${row.parcel} · ${labels[row.status]}\n${row.date.slice(5).split('-').reverse().join('/')} ${row.time.slice(0,5)} · Route **${escapeText(row.route || '—')}** · Bay ${escapeText(row.bay || '—')}`);
   const counts=senderCounts(group);
-  const description = `✅ ${counts.delivered} · 🚚 ${counts.onDelivery} · 📦 ${counts.waiting} · ⚠️ ${counts.attention} · ❔ ${counts.unknown}\nDepot **${depot}** · З CAD нашого депо: **${group.rows.length}**\nПеревірено відправлень: ${group.processed}/${group.total}`
-    + (partial ? `\n⚠️ **Неповний результат**: помилок ${group.failed}, не перевірено ${group.unchecked}.` : '')
-    + `\n\n${lines.join('\n\n') || 'Немає підтверджених посилок із CAD нашого депо.'}`;
+  const description = `✅ ${counts.delivered} · 🚚 ${counts.onDelivery} · 📦 ${counts.waiting} · ⚠️ ${counts.attention} · ❔ ${counts.unknown}\nDepot **${depot}** · With CAD at our depot: **${group.rows.length}**\nConsignments checked: ${group.processed}/${group.total}`
+    + (partial ? `\n⚠️ **Partial result**: errors ${group.failed}, unchecked ${group.unchecked}.` : '')
+    + `\n\n${lines.join('\n\n') || 'No confirmed parcels with a CAD scan at our depot.'}`;
   const components = [];
-  if(rows.length)components.push({type:1,components:[{type:3,custom_id:`senders:open:${token}:${revision}:${currentPage}`,placeholder:'🔎 Обери посилку — деталі приватно',min_values:1,max_values:1,
-    options:rows.map((row,index)=>({label:`${row.consNumber} · Посилка ${row.parcel}`,description:`${labels[row.status]} · Route ${row.route || '—'}`,value:String(offset+index)}))}]});
+  if(rows.length)components.push({type:1,components:[{type:3,custom_id:`senders:open:${token}:${revision}:${currentPage}`,placeholder:'🔎 Select a parcel — private details',min_values:1,max_values:1,
+    options:rows.map((row,index)=>({label:`${row.consNumber} · Parcel ${row.parcel}`,description:`${labels[row.status]} · Route ${row.route || '—'}`,value:String(offset+index)}))}]});
   if(pageCount>1)components.push({type:1,components:[
-    {type:2,style:2,label:'← Назад',custom_id:`senders:page:${token}:${revision}:${currentPage-1}`,disabled:currentPage===0},
-    {type:2,style:2,label:'Далі →',custom_id:`senders:page:${token}:${revision}:${currentPage+1}`,disabled:currentPage===pageCount-1},
+    {type:2,style:2,label:'← Back',custom_id:`senders:page:${token}:${revision}:${currentPage-1}`,disabled:currentPage===0},
+    {type:2,style:2,label:'Next →',custom_id:`senders:page:${token}:${revision}:${currentPage+1}`,disabled:currentPage===pageCount-1},
   ]});
-  components.push({type:1,components:[{type:2,style:2,label:'🔄 Оновити статуси',custom_id:`senders:refresh:${token}:${revision}:0`}]});
+  components.push({type:1,components:[{type:2,style:2,label:'🔄 Refresh statuses',custom_id:`senders:refresh:${token}:${revision}:0`}]});
   return {content:'',allowedMentions:{parse:[]},embeds:[{title:`${sender.category==='food'?'🥑':'🏥'} ${sender.name} · ${sender.account}`,
     color:sender.category==='food'?0x43A047:0xE53935,description,
-    fields:[{name:'🕒 Знімок',value:`<t:${Math.floor(Date.parse(checkedAt)/1000)}:f> · автоматично не оновлюється\nОчищення ${discordTime(expiresAt)} · ${currentPage+1}/${pageCount}`}],
-    footer:{text:`${marker} · ${token}\nОстанній скан; це не онлайн-статус. Деталі — лише оператору.`}}],components};
+    fields:[{name:'🕒 Snapshot',value:`<t:${Math.floor(Date.parse(checkedAt)/1000)}:f> · not refreshed automatically\nClears at ${discordTime(expiresAt)} · ${currentPage+1}/${pageCount}`}],
+    footer:{text:`${marker} · ${token}\nLatest scan snapshot, not live status. Details are private to the operator.`}}],components};
 }
 /** Local retained view, with intent-before-send and restart-safe expiry. No depot port. */
 export function createSenderLists({path,guildId,registry,resolveChannel,botId,now=()=>new Date()}) {
@@ -122,7 +122,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
         const original=state.entries.find(entry=>entry.account===refreshOrigin.account);
         if(!original || original.status!=='posted' || original.token!==refreshOrigin.token || original.expiresAt!==refreshOrigin.expiresAt
           || Date.parse(original.expiresAt)<=now().getTime() || validated.accounts.length!==1 || validated.accounts[0].account!==original.account)
-          throw Object.assign(new Error('Список уже очищено або замінено. Запусти /senders scan для нового знімка.'),{code:'SENDER_REFRESH_EXPIRED'});
+          throw Object.assign(new Error('This list has expired or been replaced. Run /senders scan for a new snapshot.'),{code:'SENDER_REFRESH_EXPIRED'});
       }};
       guardRefresh();
       await cleanupState(state);
@@ -166,7 +166,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
           const unresolved=summary.onDelivery+summary.waiting+summary.attention+summary.unknown;
           if(!unresolved&&!summary.unread)return [];
           const name=senders.find(sender=>sender.account===entry.account)?.name ?? entry.account;
-          return [`${name}: **${unresolved}** без Delivered · не перевірено **${summary.unread}** (знімок ${entry.checkedAt.slice(0,10)})`];
+          return [`${name}: **${unresolved}** without Delivered · unchecked **${summary.unread}** (snapshot ${entry.checkedAt.slice(0,10)})`];
         });
     });},
     async handle(interaction,openDetails,refresh) {
@@ -194,7 +194,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
         if(selected?.refreshOrigin)await refresh(selected.refreshOrigin,interaction);
         else if(selected)await openDetails(selected,interaction);
       } catch {
-        const payload={content:'⚠️ Список оновлено, завершився його термін або деталі недоступні. Відкрий актуальний список; збережений результат — /result.',flags:MessageFlags.Ephemeral,allowedMentions:{parse:[]}};
+        const payload={content:'⚠️ This list changed, expired or its details are unavailable. Open the current list; saved results are in /result.',flags:MessageFlags.Ephemeral,allowedMentions:{parse:[]}};
         if(match?.[1]==='page')await interaction.followUp(payload);else await interaction.editReply(payload);
       }
     },

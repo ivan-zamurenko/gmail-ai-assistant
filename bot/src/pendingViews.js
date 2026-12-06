@@ -2,64 +2,64 @@ import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapsho
 import { AttachmentBuilder, MessageFlags } from 'discord.js';
 
 const reasons = {
-  'repeated-cad-days':'CAD у кілька різних днів',
-  'previous-day-pending':'Залишилася з попереднього дня',
-  'returned-after-attempt':'Повернулася після спроби доставки',
-  'delivery-constraint-conflicts-with-ofd':'OFD суперечить утриманню або майбутній даті',
-  'current-ofd':'Зараз на доставці',
-  'stale-ofd':'Старий OFD — перевір актуальний стан',
-  'goods-held-scan':'Утримання за останнім сканом',
-  'confirmed-hold':'Підтверджене утримання',
-  'agreed-future-date':'Погоджена майбутня доставка',
-  'unverified-delivery-constraint':'Потрібно перевірити Notes / домовленості',
-  'depot-return-unconfirmed':'Повернення в депо не підтверджено',
-  'depot-location-unconfirmed':'Місцеперебування не підтверджено',
-  'movement-after-delivery':'Є рух після Delivered — перевір історію',
-  'unknown-latest-scan':'Невідомий останній скан',
-  'conflicting-scans':'Суперечливі скани',
-  'latest-scan-other-depot':'Останній скан в іншому депо',
-  'local-cad-missing':'CAD нашого депо відсутній',
-  'aggregate-status-needs-review':'Потрібно перевірити поточний статус',
-  'source-unavailable':'Не вдалося прочитати історію',
-  'invalid-scan-evidence':'Некоректна або неоднозначна дата/історія',
-  'invalid-scan-identity':'Невизначена фізична посилка в історії',
-  'missing-parcel-history':'Історія фізичної посилки відсутня',
-  'missing-or-invalid-history':'Історія недоступна або завелика',
-  'invalid-review-context':'Не вдалося перевірити контекст',
+  'repeated-cad-days':'CAD scans on multiple days',
+  'previous-day-pending':'Still pending from a previous day',
+  'returned-after-attempt':'Returned after a delivery attempt',
+  'delivery-constraint-conflicts-with-ofd':'OFD conflicts with a hold or future delivery date',
+  'current-ofd':'Currently out for delivery',
+  'stale-ofd':'Old OFD scan — check the current status',
+  'goods-held-scan':'Latest scan indicates a hold',
+  'confirmed-hold':'Confirmed hold',
+  'agreed-future-date':'Agreed future delivery',
+  'unverified-delivery-constraint':'Check notes / delivery arrangements',
+  'depot-return-unconfirmed':'Return to depot not confirmed',
+  'depot-location-unconfirmed':'Location not confirmed',
+  'movement-after-delivery':'Movement after Delivered — check history',
+  'unknown-latest-scan':'Unknown latest scan',
+  'conflicting-scans':'Conflicting scans',
+  'latest-scan-other-depot':'Latest scan is at another depot',
+  'local-cad-missing':'No CAD scan at our depot',
+  'aggregate-status-needs-review':'Check the current status',
+  'source-unavailable':'Unable to read scan history',
+  'invalid-scan-evidence':'Invalid or ambiguous date / history',
+  'invalid-scan-identity':'Physical parcel identity is unclear in scan history',
+  'missing-parcel-history':'No history for this physical parcel',
+  'missing-or-invalid-history':'History unavailable or too large',
+  'invalid-review-context':'Unable to verify review context',
 };
-const labels = {attention:'🔴 Важлива',review:'⚠️ Перевірити',on_delivery:'🚚 На доставці',waiting:'⏳ Очікує'};
+const labels = {attention:'🔴 Priority',review:'⚠️ Review',on_delivery:'🚚 Out for delivery',waiting:'⏳ Waiting'};
 const safeText = value => String(value ?? '').replace(/[\r\n\t]/g,' ').replace(/([\\`*_~|>])/g,'\\$1').slice(0,100);
 
 export function pendingReviewPayload(result) {
   if (result?.status !== 'done') {
     const failures = {
-      PENDING_REVIEW_DEPOT:'Не вдалося однозначно визначити активне депо або почати перевірку на Dashboard.',
-      PENDING_REVIEW_LINK:'Не знайдено обидва посилання Pending → My Depot. Онови Dashboard.',
-      PENDING_REVIEW_LIST:'Не вдалося прочитати списки Pending → My Depot. Перевір активну сесію depot.',
-      PENDING_REVIEW_HISTORY:'Не вдалося завершити перевірку історії посилок.',
+      PENDING_REVIEW_DEPOT:'Unable to identify one active depot or start the review from Dashboard.',
+      PENDING_REVIEW_LINK:'Both Pending → My Depot links could not be found. Refresh Dashboard.',
+      PENDING_REVIEW_LIST:'Unable to read Pending → My Depot lists. Check your active depot session.',
+      PENDING_REVIEW_HISTORY:'Unable to finish reviewing parcel history.',
     };
     const detail = Object.hasOwn(failures,result?.summary ?? '')
-      ? `${failures[result.summary]} Код: ${result.summary}.`
-      : 'Перевір авторизовану вкладку Dashboard та версію розширення.';
-    return {content:`⚠️ Pending review не виконано. ${detail}`,allowedMentions:{parse:[]}};
+      ? `${failures[result.summary]} Code: ${result.summary}.`
+      : 'Check the signed-in Dashboard tab and extension version.';
+    return {content:`⚠️ Pending review failed. ${detail}`,allowedMentions:{parse:[]}};
   }
   const review = validatePendingReviewSnapshot(result.parcel?.pendingReview);
   const lines = review.rows.map(row => {
     if (!/^\d{9}$/.test(row.consNumber ?? '') || !(row.parcel === null || /^[1-9]\d{0,5}$/.test(row.parcel ?? ''))
         || !Object.hasOwn(labels,row.category) || !Object.hasOwn(reasons,row.reason)) throw new Error('Pending review result unavailable');
     const cadDates = Array.isArray(row.cadDates) && row.cadDates.every(date => /^\d{4}-\d{2}-\d{2}$/.test(date)) ? row.cadDates.join(', ') : '';
-    const lastDate = /^\d{4}-\d{2}-\d{2}$/.test(row.latest?.date ?? '') ? row.latest.date : 'невідомо';
+    const lastDate = /^\d{4}-\d{2}-\d{2}$/.test(row.latest?.date ?? '') ? row.latest.date : 'unknown';
     const lastTime = /^\d{2}:\d{2}:\d{2}$/.test(row.latest?.time ?? '') ? row.latest.time : '';
-    const lastType = safeText(row.latest?.type || 'невідомо');
-    return `${labels[row.category]} | ${row.consNumber} · Parcel ${row.parcel ?? '?'} | ${reasons[row.reason]}\nCAD: ${cadDates || 'невідомо'} · Остання подія: ${lastType} · ${lastDate} ${lastTime}`;
+    const lastType = safeText(row.latest?.type || 'unknown');
+    return `${labels[row.category]} | ${row.consNumber} · Parcel ${row.parcel ?? '?'} | ${reasons[row.reason]}\nCAD: ${cadDates || 'unknown'} · Latest event: ${lastType} · ${lastDate} ${lastTime}`;
   });
-  const checkedAt = /^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/.test(review.checkedAt ?? '') ? review.checkedAt : 'невідомо';
-  const summary = `📋 Pending review\nПеревірено о ${checkedAt} (UTC)\nПеревірено відправлень: ${review.processed}/${review.total}`
-    + `\n🔴 Важливі: ${review.counts.attention} · ⚠️ Перевірити: ${review.counts.review}`
-    + `\n🚚 На доставці: ${review.counts.on_delivery} · ⏳ Очікують: ${review.counts.waiting}`
-    + `\nНові: ${review.counts.ordinary} · Доставлені: ${review.counts.delivered}`
-    + (review.unchecked || review.failed || review.omitted ? `\n⚠️ Неповний результат: не перевірено відправлень ${review.unchecked}; помилок читання ${review.failed}; не показано знахідок ${review.omitted}.` : '')
-    + '\nДати доставки не змінено. Задачі не створено.';
+  const checkedAt = /^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/.test(review.checkedAt ?? '') ? review.checkedAt : 'unknown';
+  const summary = `📋 Pending review\nChecked at ${checkedAt} (UTC)\nConsignments checked: ${review.processed}/${review.total}`
+    + `\n🔴 Priority: ${review.counts.attention} · ⚠️ Review: ${review.counts.review}`
+    + `\n🚚 Out for delivery: ${review.counts.on_delivery} · ⏳ Waiting: ${review.counts.waiting}`
+    + `\nNew arrivals: ${review.counts.ordinary} · Delivered: ${review.counts.delivered}`
+    + (review.unchecked || review.failed || review.omitted ? `\n⚠️ Partial result: unchecked consignments ${review.unchecked}; read errors ${review.failed}; findings omitted ${review.omitted}.` : '')
+    + '\nDelivery dates unchanged. No tasks created.';
   const preview = lines.slice(0,4).join('\n\n');
   const report = `${summary}\n\n${lines.join('\n\n')}`;
   return {content:summary+(preview ? '\n\n'+preview.slice(0,1100) : ''),allowedMentions:{parse:[]},
@@ -86,7 +86,7 @@ export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async(
         await deliver(result,interaction);
       } catch (error) {
         if(error?.code==='CLIENT_NOT_READY'){await interaction.editReply(error.message);return;}
-        await interaction.editReply({content:'⚠️ Результат перевірки недоступний. Перевір /result — команда не буде повторена автоматично.',allowedMentions:{parse:[]}});
+        await interaction.editReply({content:'⚠️ Review result unavailable. Check /result — the command will not run again automatically.',allowedMentions:{parse:[]}});
       }
     },
   };

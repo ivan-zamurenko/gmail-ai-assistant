@@ -8,7 +8,7 @@ test('task card separates parcel, status, driver and history without changing co
  const description=payload.embeds[0].toJSON().description;
  assert.equal(payload.content,'');
  assert.equal(payload.embeds[0].toJSON().color,0x3498db);
- assert.match(description,/📦.*123456789/);assert.match(description,/🔵.*У роботі/);
+ assert.match(description,/📦.*123456789/);assert.match(description,/🔵.*In progress/);
  assert.match(description,/📅.*01\.12\.2026/);assert.match(description,/\n\n🚚/);
  assert.match(description,/30\.11\.2026/);
  assert.deepEqual(payload.allowedMentions,{parse:[]});
@@ -16,8 +16,8 @@ test('task card separates parcel, status, driver and history without changing co
  const controls=payload.components[0].toJSON().components;
  assert.deepEqual(controls.map(control=>control.custom_id),['assign','report','problem','done'].map(action=>`delivery:${action}:${task.id}`));
  const problem=taskCard({...task,kind:'attention',reason:'**Перевірити** @everyone',assignee:null});
- assert.ok(problem.embeds[0].toJSON().description.includes('\\*\\*Перевірити\\*\\*'));assert.doesNotMatch(problem.embeds[0].toJSON().description,/Попередній/);
- assert.match(problem.embeds[0].toJSON().description,/Не призначено/);
+ assert.ok(problem.embeds[0].toJSON().description.includes('\\*\\*Перевірити\\*\\*'));assert.doesNotMatch(problem.embeds[0].toJSON().description,/Previous/);
+ assert.match(problem.embeds[0].toJSON().description,/Not assigned/);
 });
 test('list paginates all tasks within Discord limits and preserves uncertain-task recovery ID',()=>{
  const tasks=Array.from({length:12},(_,index)=>({...task,id:`11111111-1111-4111-8111-${String(index).padStart(12,'0')}`,consignment:String(123456780+index),kind:'attention',reason:'*'.repeat(240),assignee:{driver:'D'.repeat(64),route:'123456',date:'2026-12-01'}}));
@@ -32,14 +32,14 @@ test('list paginates all tasks within Discord limits and preserves uncertain-tas
  }
  assert.deepEqual(seen,tasks.map(item=>item.consignment));
  const uncertain=taskListPayload([{...task,publication:'uncertain',messageId:null}],{owner});
- const embed=uncertain.embeds[0].toJSON();assert.match(embed.description,/Публікацію не підтверджено/);assert.ok(embed.footer.text.includes(task.id));
+ const embed=uncertain.embeds[0].toJSON();assert.match(embed.description,/Publication unconfirmed/);assert.ok(embed.footer.text.includes(task.id));
  assert.doesNotMatch(embed.description,/https:\/\/discord/);
  assert.equal(taskListPayload([],{owner}).embeds.length,0);
  assert.match(taskListPayload(tasks.slice(0,1),{owner,page:2}).content,/1\/1/,'shrunk list clamps to existing page');
 });
 
 test('card colors and available start action follow the task state',()=>{
- for(const [status,color,label] of [['waiting',0xf1c40f,'▶️ Взяти в роботу'],['working',0x3498db,null],['problem',0xe74c3c,'▶️ Повернути в роботу'],['done',0x2ecc71,null]]) {
+ for(const [status,color,label] of [['waiting',0xf1c40f,'▶️ Start work'],['working',0x3498db,null],['problem',0xe74c3c,'▶️ Resume'],['done',0x2ecc71,null]]) {
   const payload=taskCard({...task,status});
   assert.equal(payload.embeds[0].toJSON().color,color);
   const controls=payload.components.flatMap(row=>row.toJSON().components);

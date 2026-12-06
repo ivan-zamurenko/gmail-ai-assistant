@@ -8,70 +8,70 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 const dryRunOption = (option) =>
   option.setName('dry_run')
-   .setDescription('true = лише перегляд; false = LIVE-перенос (за замовч. true)');
+   .setDescription('true = preview only; false = LIVE rescheduling (default: true)');
 
 export const commands = [
   new SlashCommandBuilder()
     .setName('reschedule')
-    .setDescription('Перенести посилки на майбутню дату')
+    .setDescription('Reschedule parcels to a future date')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand(subcommand =>
       subcommand.setName('all')
-       .setDescription('Перевірити список depot і перенести серії за сканами та Notes')
+       .setDescription('Review the depot list and reschedule batches using scans and Notes')
        .addBooleanOption(dryRunOption))
     .addSubcommand(subcommand =>
       subcommand.setName('parcel')
-       .setDescription('Перенести одну посилку на задану дату')
+       .setDescription('Reschedule one parcel to a selected date')
        .addStringOption(option =>
          option.setName('con_id')
-          .setDescription('Номер посилки (consignment)')
+          .setDescription('Consignment number')
           .setRequired(true))
        .addStringOption(option =>
          option.setName('new_date')
-          .setDescription('Дата YYYY-MM-DD — майбутній робочий день за календарем Ірландії')
+          .setDescription('Date YYYY-MM-DD — a future working day in the Irish calendar')
           .setRequired(true))
        .addBooleanOption(dryRunOption))
     .addSubcommand(subcommand =>
       subcommand.setName('barcodes')
-       .setDescription('Зчитати лейбли з Drive і перенести знайдені посилки')
+       .setDescription('Read labels from Drive and reschedule matched parcels')
        .addBooleanOption(dryRunOption))
     .addSubcommand(subcommand =>
       subcommand.setName('retry')
-       .setDescription('Повторити сьогоднішні server errors без скану Drive')
+       .setDescription('Retry today’s server errors without scanning Drive again')
        .addBooleanOption(dryRunOption)),
 
   new SlashCommandBuilder()
     .setName('find')
-    .setDescription('Знайти посилку і показати її останній статус')
+    .setDescription('Find a parcel and show its latest status')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addStringOption(option =>
       option.setName('con_id')
-       .setDescription('Номер посилки (consignment)')
+       .setDescription('Consignment number')
        .setRequired(true)),
 
   new SlashCommandBuilder()
     .setName('todo')
-    .setDescription('Особистий список задач на день')
+    .setDescription('Your daily task list')
     .addSubcommand(subcommand =>
       subcommand.setName('add')
-       .setDescription('Додати задачу')
+       .setDescription('Add a task')
        .addStringOption(option =>
          option.setName('text')
-          .setDescription('Текст задачі')
+          .setDescription('Task description')
           .setRequired(true)))
     .addSubcommand(subcommand =>
       subcommand.setName('list')
-       .setDescription('Показати список задач'))
+       .setDescription('Show your task list'))
     .addSubcommand(subcommand =>
       subcommand.setName('done')
-       .setDescription('Відмітити задачу виконаною')
+       .setDescription('Mark a task as done')
        .addIntegerOption(option =>
          option.setName('number')
-          .setDescription('Номер задачі зі списку')
+          .setDescription('Task number from the list')
           .setRequired(true)))
     .addSubcommand(subcommand =>
       subcommand.setName('clear')
-       .setDescription('Прибрати всі виконані задачі')),
+       .setDescription('Clear completed tasks')),
   new SlashCommandBuilder()
     .setName('report')
     .setDescription('Create a driver recovery and redelivery report')
@@ -80,18 +80,18 @@ export const commands = [
     .addStringOption(option => option.setName('eircode').setDescription('Correct destination Eircode; omit to use depot value').setMaxLength(12)),
   new SlashCommandBuilder()
     .setName('result')
-    .setDescription('Показати збережений результат без повторної дії в depot')
+    .setDescription('Show a saved result without repeating the depot operation')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-    .addStringOption(option => option.setName('con_id').setDescription('Номер посилки; без номера — список результатів')),
+    .addStringOption(option => option.setName('con_id').setDescription('Consignment number; omit to list saved results')),
   new SlashCommandBuilder()
     .setName('reply')
-    .setDescription('AI-чернетка відповіді клієнту за фактами депо (нічого не надсилає)')
+    .setDescription('Draft an AI customer reply using depot facts (does not send)')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-    .addStringOption(option => option.setName('con_id').setDescription('Номер посилки (consignment)').setRequired(true))
-    .addStringOption(option => option.setName('text').setDescription('Текст листа клієнта').setRequired(true).setMaxLength(4000)),
+    .addStringOption(option => option.setName('con_id').setDescription('Consignment number').setRequired(true))
+    .addStringOption(option => option.setName('text').setDescription('Customer email text').setRequired(true).setMaxLength(4000)),
   new SlashCommandBuilder()
     .setName('mail')
-    .setDescription('Перевірити пошту depot22 і показати необроблені листи')
+    .setDescription('Check the work mailbox and show unprocessed emails')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   new SlashCommandBuilder().setName('drivers').setDescription('Daily route and driver assignments')
@@ -102,14 +102,14 @@ export const commands = [
   new SlashCommandBuilder().setName('pending').setDescription('Read-only review of undelivered parcels')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand(subcommand => subcommand.setName('review').setDescription('Check Pending scan history without changing delivery dates')),
-  new SlashCommandBuilder().setName('delivery').setDescription('Обов’язкові доставки та повторні доставки')
+  new SlashCommandBuilder().setName('delivery').setDescription('Priority deliveries and redeliveries')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-    .addSubcommand(subcommand => subcommand.setName('list').setDescription('Збережені активні задачі та посилання на картки'))
-    .addSubcommand(subcommand => subcommand.setName('close').setDescription('Закрити задачу вручну, навіть якщо картка недоступна')
-      .addStringOption(option => option.setName('task_id').setDescription('ID задачі з /delivery list').setRequired(true).setMaxLength(36))),
-  new SlashCommandBuilder().setName('senders').setDescription('Їжа та фарма: посилки з CAD нашого депо')
+    .addSubcommand(subcommand => subcommand.setName('list').setDescription('Saved active tasks and links to their cards'))
+    .addSubcommand(subcommand => subcommand.setName('close').setDescription('Close a task manually, even if its card is unavailable')
+      .addStringOption(option => option.setName('task_id').setDescription('Task ID from /delivery list').setRequired(true).setMaxLength(36))),
+  new SlashCommandBuilder().setName('senders').setDescription('Food and pharma parcels with a CAD scan at our depot')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-    .addSubcommand(subcommand=>subcommand.setName('scan').setDescription('Оновити списки з Total і Pending у каналах')
-      .addStringOption(option=>option.setName('category').setDescription('Категорія; за замовчуванням обидві')
-        .addChoices({name:'Усі',value:'all'},{name:'Їжа',value:'food'},{name:'Фарма',value:'pharma'}))),
+    .addSubcommand(subcommand=>subcommand.setName('scan').setDescription('Refresh channel lists using Total and Pending')
+      .addStringOption(option=>option.setName('category').setDescription('Category; defaults to both')
+        .addChoices({name:'All',value:'all'},{name:'Food',value:'food'},{name:'Pharma',value:'pharma'}))),
 ];

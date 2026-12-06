@@ -24,7 +24,7 @@ test('review renders constraint conflicts and timestamped last scan evidence', (
 
 test('inconsistent retained snapshots are rejected without ACK while valid partial counts render', async () => {
   const valid={version:1,total:2,processed:1,unchecked:1,failed:0,omitted:1,checkedAt:'2026-12-01T12:00:00Z',counts:{attention:1,review:0,on_delivery:0,waiting:0,ordinary:0,delivered:0},rows:[]};
-  assert.match(pendingReviewPayload({status:'done',parcel:{pendingReview:valid}}).content,/Неповний/);
+  assert.match(pendingReviewPayload({status:'done',parcel:{pendingReview:valid}}).content,/Partial/);
   const malformed=[{omitted:0,counts:{attention:0,review:0,on_delivery:0,waiting:0,ordinary:0,delivered:0}}, {processed:3},{unchecked:0},{failed:2},{omitted:0},{checkedAt:'2026-02-30T12:00:00Z'},
     {rows:[{consNumber:'123456789',parcel:'1',category:'review',reason:'unverified-delivery-constraint',cadDates:[]}],omitted:0}];
   for(const changes of malformed) {

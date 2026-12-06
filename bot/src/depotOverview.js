@@ -9,28 +9,28 @@ const timestamp = value => typeof value === 'string' && Number.isFinite(Date.par
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
 const discordTime = value => `<t:${Math.floor(Date.parse(value)/1000)}:f>`;
 export function overviewPayload({counts,state,day,boardUrl,now,clientStatus,senderSummary=[]}) {
-  const freshness = (value, pending=false) => !value ? 'Не зафіксовано'
-    : `${discordTime(value.at)}${pending ? (value.complete ? ' · повна' : ' · ⚠️ неповна') : ''}`;
+  const freshness = (value, pending=false) => !value ? 'Not recorded'
+    : `${discordTime(value.at)}${pending ? (value.complete ? ' · complete' : ' · ⚠️ partial') : ''}`;
   return {content:'',allowedMentions:{parse:[]},embeds:[{
-    title:`🔖 Огляд роботи депо · ${day.split('-').reverse().join('.')}`,color:0x3498DB,
-    description:`**Активних задач: ${counts.total}**\nЗадачі оператора, включно з незавершеними за попередні дні.`,
+    title:`🔖 Depot overview · ${day.split('-').reverse().join('.')}`,color:0x3498DB,
+    description:`**Active tasks: ${counts.total}**\nOperator tasks, including unfinished work from previous days.`,
     fields:[
-      ...(senderSummary.length?[{name:'⚠️ Незавершені на момент очищення',value:senderSummary.join('\n').slice(0,1000)+'\nЦе попередній знімок. Перевір актуальні скани.'}]:[]),
-      ...(clientStatus?[{name:'🖥️ Робочий клієнт',value:clientHealthText(clientStatus)}]:[]),
-      {name:'⏳ Очікують',value:String(counts.waiting),inline:true},
-      {name:'🚚 У роботі',value:String(counts.working),inline:true},
-      {name:'⚠️ Проблема',value:String(counts.problem),inline:true},
-      {name:'📅 Прострочені',value:String(counts.overdue),inline:true},
-      {name:'👤 Без водія',value:String(counts.unassigned),inline:true},
-      {name:'🕒 Останні успішні результати',value:`**Імпорт водіїв:** ${freshness(state.drivers)}${state.drivers?.date ? ' · архів за '+state.drivers.date : ''}\n**Pending review:** ${freshness(state.pending,true)}`},
+      ...(senderSummary.length?[{name:'⚠️ Unresolved when the list expired',value:senderSummary.join('\n').slice(0,1000)+'\nThis is a previous snapshot. Check the latest scans.'}]:[]),
+      ...(clientStatus?[{name:'🖥️ Work-PC client',value:clientHealthText(clientStatus)}]:[]),
+      {name:'⏳ Waiting',value:String(counts.waiting),inline:true},
+      {name:'🚚 In progress',value:String(counts.working),inline:true},
+      {name:'⚠️ Problem',value:String(counts.problem),inline:true},
+      {name:'📅 Overdue',value:String(counts.overdue),inline:true},
+      {name:'👤 Unassigned',value:String(counts.unassigned),inline:true},
+      {name:'🕒 Latest successful results',value:`**Driver import:** ${freshness(state.drivers)}${state.drivers?.date ? ' · archive for '+state.drivers.date : ''}\n**Pending review:** ${freshness(state.pending,true)}`},
     ],
-    footer:{text:`${marker} · ${state.publication?.token ?? ''}\nПрострочені та без водія входять до активних. Дата задач — Europe/Dublin.`},
+    footer:{text:`${marker} · ${state.publication?.token ?? ''}\nOverdue and unassigned tasks are included in active tasks. Task dates use Europe/Dublin.`},
     timestamp:now.toISOString(),
   }],components:[{type:1,components:[
-    {type:2,style:5,label:'📋 Відкрити задачі',url:boardUrl},
-    {type:2,style:1,label:'🔎 Перевірити Pending',custom_id:'overview:pending'},
-    {type:2,style:2,label:'🚚 Оновити водіїв',custom_id:'overview:drivers'},
-    {type:2,style:2,label:'🔄 Оновити зведення',custom_id:'overview:refresh'},
+    {type:2,style:5,label:'📋 Open tasks',url:boardUrl},
+    {type:2,style:1,label:'🔎 Review Pending',custom_id:'overview:pending'},
+    {type:2,style:2,label:'🚚 Sync drivers',custom_id:'overview:drivers'},
+    {type:2,style:2,label:'🔄 Refresh overview',custom_id:'overview:refresh'},
   ]}]};
 }
 export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBoardChannel,taskStore,clientStatus,senderSummary=async()=>[],now=()=>new Date()}) {

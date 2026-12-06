@@ -17,8 +17,8 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
   const sweep = () => { for (const [id, state] of sessions) if (now() >= state.expires) drop(id); };
   const alternatives = (id, format) => [new ActionRowBuilder().addComponents(
     ...(format !== 'pdf' ? [new ButtonBuilder().setCustomId(`report:format:${id}:pdf`).setLabel('📄 PDF').setStyle(ButtonStyle.Primary)] : []),
-    ...(format !== 'image' ? [new ButtonBuilder().setCustomId(`report:format:${id}:image`).setLabel('🖼 Картинка + текст').setStyle(ButtonStyle.Secondary)] : []),
-    new ButtonBuilder().setCustomId(`report:format:${id}:address`).setLabel('📍 Змінити Eircode').setStyle(ButtonStyle.Secondary),
+    ...(format !== 'image' ? [new ButtonBuilder().setCustomId(`report:format:${id}:image`).setLabel('🖼 Image + text').setStyle(ButtonStyle.Secondary)] : []),
+    new ButtonBuilder().setCustomId(`report:format:${id}:address`).setLabel('📍 Change Eircode').setStyle(ButtonStyle.Secondary),
   )];
   async function renderFormat(id,state,format) {
     const options = { eircode:state.eircode, apiKey, generatedAt:new Date(now()) };
@@ -43,16 +43,16 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       if (parcel.report.version === 1 && ['Delivered','Carded'].includes(parcel.report.event?.type)
           && !effectiveEircode(parcel.report,options.eircode)) {
         state.direct=true;
-        return {content:'📍 У даних посилки немає коректного Eircode для доставки. Натисни «Вказати Eircode» — підготую PDF із уже отриманих даних.',
+        return {content:'📍 This parcel has no valid delivery Eircode. Select “Enter Eircode” to prepare the PDF from the existing data.',
           files:[],embeds:[],attachments:[],allowedMentions:{parse:[]},components:[new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId(`report:format:${id}:address`).setLabel('📍 Вказати Eircode').setStyle(ButtonStyle.Primary))]};
+            new ButtonBuilder().setCustomId(`report:format:${id}:address`).setLabel('📍 Enter Eircode').setStyle(ButtonStyle.Primary))]};
       }
       if (state.direct) {
         state.busy=true;
         try {return await renderFormat(id,state,'pdf');}
         catch {
           if(now()>=state.expires || sessions.get(id)!==state)throw new Error('Report expired');
-          return {content:'⚠️ PDF не вдалося підготувати. Спробуй ще раз або обери картинку з текстом.',
+          return {content:'⚠️ Unable to prepare the PDF. Try again or choose Image + text.',
             files:[],embeds:[],attachments:[],allowedMentions:{parse:[]},components:alternatives(id,null)};
         } finally {state.busy=false;}
       }
@@ -74,7 +74,7 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       const button = (format, label, style) => new ButtonBuilder().setCustomId(`report:format:${id}:${format}`).setLabel(label).setStyle(style);
       return { content: '', embeds: [embed], files: [], attachments: [], allowedMentions: { parse: [] }, components: [new ActionRowBuilder().addComponents(
         button('pdf', '📄 PDF report', ButtonStyle.Primary), button('image', '📷 Image + text', ButtonStyle.Secondary),
-        ...(addTask ? [button('task', '‼️ Додати задачу', ButtonStyle.Success)] : []))] };
+        ...(addTask ? [button('task', '‼️ Add task', ButtonStyle.Success)] : []))] };
     },
     async handle(interaction) {
       sweep();
@@ -91,17 +91,17 @@ export function createReportViews({ apiKey = '', now = Date.now, prepareMedia = 
       }
       if(match?.[2]==='address' && state.direct) {
         const formId=randomUUID();state.addressFormId=formId;
-        const input=new TextInputBuilder().setCustomId('eircode').setLabel('Новий Eircode (лише для цього звіту)')
+        const input=new TextInputBuilder().setCustomId('eircode').setLabel('New Eircode (this report only)')
           .setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(8);
         if(state.eircode)input.setValue(state.eircode);
         await interaction.showModal(new ModalBuilder().setCustomId(`report:address:${sessionId}:${formId}`)
-          .setTitle('Адреса доставки у звіті').addComponents(new ActionRowBuilder().addComponents(input)));
+          .setTitle('Report delivery address').addComponents(new ActionRowBuilder().addComponents(input)));
         return;
       }
       if(addressForm) {
         const eircode=normEircode(interaction.fields.getTextInputValue('eircode'));
         if(!state.direct || state.addressFormId!==addressForm[2] || !eircode) {
-          await interaction.reply({content:'Некоректний Eircode або форма вже недоступна.',flags:MessageFlags.Ephemeral});return;
+          await interaction.reply({content:'Invalid Eircode or this form is no longer available.',flags:MessageFlags.Ephemeral});return;
         }
         state.addressFormId=null;state.eircode=eircode;state.media=null;
       }

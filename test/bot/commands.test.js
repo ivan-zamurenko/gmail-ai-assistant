@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { commands } from '../../bot/src/commands.js';
 
 test('Discord command schema includes depot, todo and retained-result recovery commands', () => {
+  assert.doesNotMatch(JSON.stringify(commands.map(command=>command.toJSON())), /[\u0400-\u04ff]/, 'all operator command labels are English');
   assert.deepEqual(commands.map((command) => command.toJSON().name), [
     'reschedule', 'find', 'todo', 'report', 'result', 'reply', 'mail', 'drivers', 'pending', 'delivery', 'senders',
   ]);

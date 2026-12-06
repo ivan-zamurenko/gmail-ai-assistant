@@ -23,7 +23,7 @@ test('diagnostics expose only controlled reason, code and HTTP status', () => {
     assert.equal(sanitize(new Error(sanitize(raw)), 'Queue failed'), 'Queue failed [permission-denied]');
     assert.equal(sanitize(new Error('HTTP 403: synthetic-secret'), 'Drive failed'), 'Drive failed (HTTP 403)');
     assert.equal(sanitize(new Error('unknown synthetic-secret'), 'Lookup failed'), 'Lookup failed');
-    const guidance = 'Розширення почало виконання, але результат не підтверджено. Не повторюй live-команду автоматично.';
+    const guidance = 'Extension started execution, but the result is unconfirmed. Do not retry the live command automatically.';
     assert.equal(sanitize(new Error(guidance)), guidance);
   }
 });

@@ -1477,3 +1477,12 @@ lookup, and uncertain aggregate-panel send recovery without duplicate publicatio
 `test/gmail/inbox.test.js` adds the versioned read-Inbox page/continuation/no-write case.
 These are local DB/provider-stub checks, not evidence that OAuth, live Gmail pagination,
 Discord account links, or the work-PC executor work end-to-end. Existing legacy tests remain.
+
+
+## S09-29 English presentation
+Existing command schema regression now rejects Cyrillic command descriptions/choices.
+Existing output/selector assertions use English; customer notes, MIME Unicode data and
+legacy result fixtures remain unchanged. Existing sender TTL regression additionally checks
+that translated expiry guidance survives safe-error filtering. No extra test cases added.
+Source AST audit excludes comments/regex and retains only one intentional old-client error
+comparison. This verifies app-controlled text, not customer data or Discord client locale.

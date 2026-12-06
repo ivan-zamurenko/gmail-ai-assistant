@@ -30,7 +30,7 @@ export function createInteractionHandler({
     catch (error) { console.error('Result acknowledgement failed:', safeErrorMessage(error, 'Queue acknowledgement failed')); }
   }
   async function deliveryError(interaction, error, retained = false) {
-    try { await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Discord operation failed')}${retained ? '\nЗбережений результат можна знайти через /result; не повторюй depot-команду.' : ''}`); }
+    try { await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Discord operation failed')}${retained ? '\nFind the saved result using /result; do not repeat the depot command.' : ''}`); }
     catch (failure) { console.error('Result delivery failed:', safeErrorMessage(failure, 'Discord operation failed')); }
   }
 
@@ -69,7 +69,7 @@ export function createInteractionHandler({
     }
 
     if (senderControl || interaction.commandName === 'senders') {
-      if (!senderViews) {await interaction.reply({content:'Списки відправників недоступні.',flags:MessageFlags.Ephemeral});return;}
+      if (!senderViews) {await interaction.reply({content:'Sender lists are unavailable.',flags:MessageFlags.Ephemeral});return;}
       if (senderControl) await senderLists.handle(interaction,(row,response)=>handleFind(response,row.consNumber,{deferred:true,parcelNumber:row.parcel}),(account,response)=>senderViews.command(response,account));
       else await senderViews.command(interaction);
       return;
@@ -78,22 +78,22 @@ export function createInteractionHandler({
       await interaction.deferReply({flags:MessageFlags.Ephemeral});
       try {
         if (!overview || !await overview.matches(interaction)) {
-          await interaction.editReply('Зведення недоступне. Відкрий актуальне повідомлення.');return;
+          await interaction.editReply('Overview unavailable. Open the current message.');return;
         }
         if(interaction.customId==='overview:pending')await pendingViews.command(interaction,'review');
         else if(interaction.customId==='overview:drivers')await driverViews.command(interaction,'sync');
         else if(interaction.customId==='overview:refresh') {
           await clientHealth?.poll(true);
-          await overview.refresh();await interaction.editReply('✅ Зведення оновлено.');
-        } else await interaction.editReply('Невідома дія.');
+          await overview.refresh();await interaction.editReply('✅ Overview refreshed.');
+        } else await interaction.editReply('Unknown action.');
       } catch {
-        if(interaction.deferred)await interaction.editReply('⚠️ Зведення не оновлено. Спробуй пізніше.');
-        else await interaction.reply({content:'⚠️ Зведення недоступне.',flags:MessageFlags.Ephemeral});
+        if(interaction.deferred)await interaction.editReply('⚠️ Overview could not be refreshed. Try again later.');
+        else await interaction.reply({content:'⚠️ Overview unavailable.',flags:MessageFlags.Ephemeral});
       }
       return;
     }
     if (deliveryControl && interaction.customId.startsWith('delivery:open:')) {
-      if (!deliveryReports) {await interaction.reply({content:'Перегляд недоступний.',flags:MessageFlags.Ephemeral});return;}
+      if (!deliveryReports) {await interaction.reply({content:'View unavailable.',flags:MessageFlags.Ephemeral});return;}
       await deliveryReports.handle(interaction,openTaskReport);return;
     }
     if (deliveryControl || interaction.commandName === 'delivery') {
@@ -108,10 +108,10 @@ export function createInteractionHandler({
     }
     if (mailButton || interaction.commandName === 'mail') {
       if (!mailViews) {
-        await interaction.reply({ content: '⚠️ Канал пошти не налаштовано (mailChannelId).', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: '⚠️ The mail channel is not configured (mailChannelId).', flags: MessageFlags.Ephemeral });
         return;
       }
-      if (interaction.customId?.startsWith('mail:')) { await interaction.reply({content:'Відкрий /mail — доступна нова черга звернень.',flags:MessageFlags.Ephemeral});return; }
+      if (interaction.customId?.startsWith('mail:')) { await interaction.reply({content:'Open /mail to use the new email queue.',flags:MessageFlags.Ephemeral});return; }
       await (mailButton ? mailViews.handle(interaction) : mailViews.command(interaction));
       return;
     }
@@ -140,7 +140,7 @@ export function createInteractionHandler({
     try {
       request = readRequest(interaction);
     } catch {
-      request = { error: 'Некоректна команда або параметри.' };
+      request = { error: 'Invalid command or parameters.' };
     }
     if (request.error) {
       await interaction.reply({ content: `⚠️ ${request.error}`, flags: MessageFlags.Ephemeral });
@@ -161,7 +161,7 @@ export function createInteractionHandler({
   }
 
   function readRequest(interaction) {
-    const invalid = { error: 'Некоректна команда або параметри.' };
+    const invalid = { error: 'Invalid command or parameters.' };
     if (typeof interaction.user?.id !== 'string' || !interaction.user.id.trim()) return invalid;
     const command = interaction.commandName;
     if (command === 'todo') {
@@ -224,19 +224,19 @@ export function createInteractionHandler({
     try {
       if (sub === 'add') {
         await addTodo(userId, text);
-        await send(`✅ Додано: ${todoDisplayText(text.trim())}`);
+        await send(`✅ Added: ${todoDisplayText(text.trim())}`);
       } else if (sub === 'list') {
         const todos = await listTodos(userId);
         await send(renderList(todos));
         rememberTodoList(userId, todos);
       } else if (sub === 'done') {
         const todo = await markDone(userId, number);
-        await send(todo ? `✅ Виконано: ${todoDisplayText(todo.text)}` : `⚠️ Немає задачі №${number}`);
+        await send(todo ? `✅ Done: ${todoDisplayText(todo.text)}` : `⚠️ No task #${number}`);
       } else if (sub === 'clear') {
         const { removed, failed, hasMore } = await clearDone(userId);
-        await send(`🧹 Підтверджено видалення: ${removed}`
-          + (failed ? `\n⚠️ Не підтверджено: ${failed}. Онови список через /todo list.` : '')
-          + (hasMore ? '\n⚠️ Перевірено лише перші 100 записів; очищення часткове.' : ''));
+        await send(`🧹 Confirmed removals: ${removed}`
+          + (failed ? `\n⚠️ Unconfirmed: ${failed}. Refresh using /todo list.` : '')
+          + (hasMore ? '\n⚠️ Only the first 100 entries were checked; cleanup is partial.' : ''));
       }
     } catch (error) {
       await send(`⚠️ ${todoErrorMessage(error) ?? safeErrorMessage(error, 'Discord operation failed')}`);
@@ -255,7 +255,7 @@ export function createInteractionHandler({
     try {
       if (mode === RESCHEDULE_MODE.BARCODES) {
         await interaction.editReply(
-          `⏳ Scan Drive Labels запускається (${dryRun ? 'DRY RUN' : 'LIVE'})…`,
+          `⏳ Starting Scan Drive Labels (${dryRun ? 'DRY RUN' : 'LIVE'})…`,
         );
 
         let published = null;
@@ -293,7 +293,7 @@ export function createInteractionHandler({
             }
             delivered = true;
             await acknowledge(interaction, result);
-            if (!interaction.autoCleanupExpired) await interaction.editReply('✅ Scan Drive Labels завершено — звіт у каналі.');
+            if (!interaction.autoCleanupExpired) await interaction.editReply('✅ Scan Drive Labels completed — report posted in the channel.');
           },
           async (error) => {
             await edits;
@@ -332,7 +332,7 @@ export function createInteractionHandler({
   }
 
   async function openTaskReport(task,response) {
-    await response.editReply(task.kind === 'attention' ? '⏳ Завантажую деталі посилки…' : '⏳ Готую звіт водію…');
+    await response.editReply(task.kind === 'attention' ? '⏳ Loading parcel details…' : '⏳ Preparing the driver report…');
     return task.kind === 'attention'
       ? handleFind(response,task.consignment,{deferred:true,parcelNumber:task.parcel})
       : handleReport(response,{conId:task.consignment,selection:task.event,...(task.eircode ? {eircode:task.eircode} : {})},undefined,true,'pdf');
@@ -433,7 +433,7 @@ export function createInteractionHandler({
   /** One place that turns an extension result into the Discord reply. */
   function resultMessage(result) {
     const icon    = result.status === STATUS.CANCELLED ? '⚠️' : result.status === STATUS.ERROR ? '❌' : '✅';
-    const summary = result.summary ?? (result.status === STATUS.ERROR ? 'Помилка виконання' : 'Готово');
+    const summary = result.summary ?? (result.status === STATUS.ERROR ? 'Execution failed' : 'Done');
     const body = formatSummary(summary);
     const lead = result.status === STATUS.DONE && !body.startsWith('**') ? '' : `${icon} `;
     const spaced = `${lead}${body}${result.details ? `\n\u200b\n${formatRows(result.details)}` : ''}`;
@@ -451,23 +451,23 @@ export function createInteractionHandler({
 }
 
 const REPLY_REASONS = {
-  model_unavailable: 'локальна модель недоступна (Ollama не запущений?)',
-  invalid_output: 'модель повернула некоректну відповідь',
-  unsupported_date: 'у відповіді дата, якої немає у сканах',
-  unsupported_number: 'у відповіді номер, якого немає в запиті',
-  unsupported_commitment: 'відповідь обіцяє доставку/гарантію',
-  action_claim: 'відповідь стверджує, що дію вже виконано',
-  auto_send: 'відповідь згадує автоматичну відправку',
+  model_unavailable: 'local model unavailable (is Ollama running?)',
+  invalid_output: 'the model returned an invalid response',
+  unsupported_date: 'the reply includes a date not found in the scans',
+  unsupported_number: 'the reply includes a number not found in the request',
+  unsupported_commitment: 'the reply promises delivery or a guarantee',
+  action_claim: 'the reply claims an action was completed',
+  auto_send: 'the reply mentions automatic sending',
 };
 
 /** Ephemeral owner view of a reply proposal; never a send. */
 export function renderReply(result, parcel) {
-  const head = `✉️ **AI-чернетка відповіді** · 📦 ${parcel?.consNumber ?? '—'}`;
+  const head = `✉️ **AI reply draft** · 📦 ${parcel?.consNumber ?? '—'}`;
   if (result.status === 'error') return `${head}\n⛔ ${REPLY_REASONS[result.reason] ?? result.reason}`;
-  const meta = `🧠 ${result.model} · 📋 фактів зі сканів: ${result.factCount ?? 0}`;
+  const meta = `🧠 ${result.model} · 📋 scan facts: ${result.factCount ?? 0}`;
   const body = `\`\`\`\n${String(result.replyText ?? '').replace(/```/g, "'''").slice(0, 1500)}\n\`\`\``;
   const verdict = result.status === 'rejected'
-    ? `🟥 **Відхилено перевіркою:** ${REPLY_REASONS[result.reason] ?? result.reason}. Не використовуй цей текст.`
-    : result.needsHuman ? '🟨 **Потрібна ваша перевірка:** фактів недостатньо для повної відповіді.' : '🟩 Перевірку фактів пройдено.';
-  return [head, meta, '', body, verdict, '📭 Нічого не надіслано — це лише пропозиція.'].join('\n');
+    ? `🟥 **Rejected by validation:** ${REPLY_REASONS[result.reason] ?? result.reason}. Do not use this text.`
+    : result.needsHuman ? '🟨 **Your review is required:** there are not enough facts for a complete reply.' : '🟩 Fact check passed.';
+  return [head, meta, '', body, verdict, '📭 Nothing was sent — this is a suggestion only.'].join('\n');
 }

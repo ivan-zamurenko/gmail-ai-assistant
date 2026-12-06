@@ -249,7 +249,7 @@ test('retry task deletes a previous-day batch without reaching the depot', async
     });
 
     assert.equal(result.status, 'done');
-    assert.match(result.summary, /Немає server errors/);
+    assert.match(result.summary, /No server errors/);
     assert.equal(stored[LABEL_RESCHEDULE_RECOVERY_KEY], undefined);
   } finally {
     if (originalChrome === undefined) delete globalThis.chrome;
@@ -362,10 +362,10 @@ test('all mode defaults an omitted dryRun to a depot preview', async (testContex
     schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all' },
   });
   assert.equal(result.status, 'done');
-  assert.match(result.summary, /Дозволено: 0/);
+  assert.match(result.summary, /Eligible: 0/);
   assert.match(result.details, /No eligible physical parcel/);
   assert.ok(result.details.length <= 2000, 'details must fit Firestore and Discord limits');
-  assert.match(result.details, /ще/);
+  assert.match(result.details, /more/);
   assert.equal(result.parcel.rescheduleResults.version, 1);
   assert.equal(result.parcel.rescheduleResults.lines.length, 30);
   assert.deepEqual(injections, [{ name: 'depotMain', args: [prepareDepotArgs({ dryRun: true, mode: 'cad' })] }]);
@@ -389,7 +389,7 @@ test('live ambiguous injection stops; dry-run and explicit preflight rejection m
     const result = await executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all', dryRun: mode === 'preview' } });
     if (mode === 'throw' || mode === 'empty') {
       assert.equal(result.status, 'error');
-      assert.match(result.summary, /uncertain|не підтверджено/i);
+      assert.match(result.summary, /uncertain|unconfirmed/i);
       assert.deepEqual(calls, [1]);
     } else assert.deepEqual(calls, [1, 2]);
   }
@@ -465,7 +465,7 @@ test('reschedule summaries count needs-review separately from errors', async (te
   const preview = await executeTask({
     schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all', dryRun: true },
   });
-  assert.match(preview.summary, /Дозволено: 1 \| Пропущено: 0 \| Перевірка: 1 \| Помилки: 1/);
+  assert.match(preview.summary, /Eligible: 1 \| Skipped: 0 \| Review: 1 \| Errors: 1/);
   assert.match(preview.details, /⚠️ REVIEW/);
   assert.match(preview.details, /❌ ERROR/);
 
@@ -473,7 +473,7 @@ test('reschedule summaries count needs-review separately from errors', async (te
   const live = await executeTask({
     schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all', dryRun: false },
   });
-  assert.match(live.summary, /Змінено: 1 \| Пропущено: 0 \| Перевірка: 1 \| Помилки: 1/);
+  assert.match(live.summary, /Changed: 1 \| Skipped: 0 \| Review: 1 \| Errors: 1/);
 });
 
 test('live CAD never reuses a preview list; a busy tab stops live without trying another tab', async (testContext) => {
@@ -539,7 +539,7 @@ test('parcel: unusable lookups and dates never reach a depot date change (fixed 
   }
 
   lookup = { query: '123456789', ok: true, consNumber: '123456789', consId: '7654321' };
-  for (const [date, message] of [['2026-11-04', /пізніше/], ['2026-11-07', /суботою|неділею/], ['2026-12-25', /святковим/], ['05/11/2026', /YYYY-MM-DD/]]) {
+  for (const [date, message] of [['2026-11-04', /after today/], ['2026-11-07', /weekends/], ['2026-12-25', /bank holidays/], ['05/11/2026', /YYYY-MM-DD/]]) {
     calls.length = 0;
     const outcome = await parcel(date);
     assert.equal(outcome.status, 'error', date);

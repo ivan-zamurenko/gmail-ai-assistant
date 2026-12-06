@@ -54,13 +54,13 @@ test('controls are unique, copy fresh paired data and reject recycled or removed
  mount(testHarness.row);mount(testHarness.row);assert.equal(testHarness.row.children.length,2);
  assert.equal(legacy.getAttribute('data-dpd-copy-obsolete'),'true','legacy controls cannot remain visible after activation');
  let controls=testHarness.row.children[1].children;
- assert.equal(controls[0].getAttribute('aria-label'),'Копіювати картинку');
- assert.equal(controls[1].getAttribute('title'),'Копіювати підпис');
+ assert.equal(controls[0].getAttribute('aria-label'),'Copy image');
+ assert.equal(controls[1].getAttribute('title'),'Copy text');
  await controls[0].callbacks.click();await controls[1].callbacks.click();
  assert.deepEqual(calls,[['image',url],['text',caption.replace('Parcel recovery & redelivery','*Parcel recovery & redelivery*').replace('Consignment:','*Consignment:*').replace('Deliver to','🏠 *Deliver to*')]]);
- assert.equal(controls[0].textContent,'Картинку скопійовано');
- assert.equal(controls[1].textContent,'Підпис скопійовано');
- assert.equal(controls[1].getAttribute('title'),'Підпис скопійовано');
+ assert.equal(controls[0].textContent,'Image copied');
+ assert.equal(controls[1].textContent,'Text copied');
+ assert.equal(controls[1].getAttribute('title'),'Text copied');
  testHarness.row.children[1].remove();mount(testHarness.row);assert.equal(testHarness.row.children.length,3,'restore controls removed by Discord re-render');
  controls=testHarness.row.children[2].children;
  testHarness.content.innerText='Another message';await controls[1].callbacks.click();assert.equal(calls.length,2);

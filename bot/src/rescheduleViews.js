@@ -19,9 +19,9 @@ export function createRescheduleViews({ now = Date.now } = {}) {
   function render(id, state, page) {
     const row = new ActionRowBuilder();
     const button = (target, label) => new ButtonBuilder().setCustomId(`reschedule:${id}:${target}`).setLabel(label).setStyle(ButtonStyle.Secondary);
-    if (page > 0) row.addComponents(button(page - 1, '← Назад'));
-    if (page + 1 < state.pages.length) row.addComponents(button(page + 1, 'Далі →'));
-    return { content: `${state.summary}\n\n📄 Сторінка ${page + 1}/${state.pages.length}\n\u200b\n${state.pages[page]}`,
+    if (page > 0) row.addComponents(button(page - 1, '← Back'));
+    if (page + 1 < state.pages.length) row.addComponents(button(page + 1, 'Next →'));
+    return { content: `${state.summary}\n\n📄 Page ${page + 1}/${state.pages.length}\n\u200b\n${state.pages[page]}`,
       components: row.components.length ? [row] : [], allowedMentions: { parse: [] } };
   }
   return {
@@ -30,7 +30,7 @@ export function createRescheduleViews({ now = Date.now } = {}) {
       if (!lines?.length) return null;
       sweep();
       while (sessions.size >= 16) drop(sessions.keys().next().value);
-      const summary = formatSummary(String(result.summary ?? 'Результат reschedule').slice(0, 500));
+      const summary = formatSummary(String(result.summary ?? 'Reschedule result').slice(0, 500));
       // Leave room for the summary and page line inside Discord's 2000 characters.
       const budget = Math.max(600, 1900 - summary.length - 40);
       const pages = []; let current = '';
@@ -55,7 +55,7 @@ export function createRescheduleViews({ now = Date.now } = {}) {
       const page = Number(match?.[2]);
       if (!state || state.owner !== interaction.user.id || state.guild !== interaction.guildId
           || state.channel !== interaction.channelId || page >= state.pages.length) {
-        await interaction.reply({ content: 'Перегляд недоступний або прострочений. Відкрий збережений результат через /result.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: 'This view is unavailable or expired. Open the saved result through /result.', flags: MessageFlags.Ephemeral });
         return;
       }
       if (state.busy) { await interaction.deferUpdate(); return; }

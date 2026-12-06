@@ -1,11 +1,11 @@
 const STAGE_LABELS = {
-  'depot-probe': 'Перевіряю з’єднання з depot',
-  'depot-ready': 'Depot відповідає',
-  'drive-auth': 'Перевіряю Google Drive',
-  'drive-ready': 'Google Drive підключено',
-  listing: 'Отримую список фотографій',
-  done: 'Обробляю фотографії',
-  reschedule: 'Переношу знайдені посилки',
+  'depot-probe': 'Checking depot connection',
+  'depot-ready': 'Depot connected',
+  'drive-auth': 'Checking Google Drive',
+  'drive-ready': 'Google Drive connected',
+  listing: 'Loading photo list',
+  done: 'Processing photos',
+  reschedule: 'Rescheduling matched parcels',
 };
 
 const BAR_WIDTH = 12;
@@ -18,11 +18,11 @@ export function renderBarcodeProgress(progress, dryRun) {
   const bar = `${'█'.repeat(filled)}${'░'.repeat(BAR_WIDTH - filled)}`;
   const count = total ? ` ${current}/${total} · ${percent}%` : '';
   const seconds = Math.max(0, Math.round((Number(progress.elapsedMs) || 0) / 1000));
-  const stage = STAGE_LABELS[progress.stage] ?? 'Виконую задачу';
+  const stage = STAGE_LABELS[progress.stage] ?? 'Processing task';
 
   return `⏳ Scan Drive Labels (${dryRun ? 'DRY RUN' : 'LIVE'})\n`
     + `\`[${bar}]${count}\`\n`
-    + `${stage} · ${seconds} с`;
+    + `${stage} · ${seconds} s`;
 }
 
 /** Limits Discord edits while always allowing the final photo and reschedule phase. */

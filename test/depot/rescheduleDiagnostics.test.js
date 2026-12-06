@@ -10,15 +10,15 @@ test('extension console includes every outcome and safe reasons with owner-appro
     { action: 'ERROR', reason: 'Consignment identity mismatch; manual review required' },
     { consNumber: 'SECRET session=private', action: 'PRIVATE', reason: 'SECRET session=private' },
   ] }, logger);
-  assert.match(lines.join('\n'), /123456789 → 🔎 Буде перенесено \(WOULD_CHANGE\).*CAD today/);
-  assert.match(lines.join('\n'), /❌ Помилка \(ERROR\).*identity mismatch/);
-  assert.match(lines.join('\n'), /⚠️ Потрібна перевірка \(REVIEW\)/);
+  assert.match(lines.join('\n'), /123456789 → 🔎 Would reschedule \(WOULD_CHANGE\).*CAD today/);
+  assert.match(lines.join('\n'), /❌ Error \(ERROR\).*identity mismatch/);
+  assert.match(lines.join('\n'), /⚠️ Review required \(REVIEW\)/);
   assert.doesNotMatch(lines.join('\n'), /PRIVATE|SECRET|session=/);
   logRescheduleResult({ results: [{ consNumber: '123456789', action: 'CHANGE_DATE', reason: 'CAD today; parcel remains in depot' }, { consNumber: '123456780', action: 'SKIP', reason: 'No eligible physical parcel in depot' }] }, logger);
-  assert.match(lines.at(-2), /123456789 → ✅ Перенесено \(SAVED\)/);
-  assert.match(lines.at(-1), /123456780 → ⏭️ Пропущено/);
+  assert.match(lines.at(-2), /123456789 → ✅ Rescheduled \(SAVED\)/);
+  assert.match(lines.at(-1), /123456780 → ⏭️ Skipped/);
   logRescheduleResult({ dryRun: true, results: [{ consNumber: '123456789', action: 'CHANGE_DATE', reason: 'NearRoute today; parcel remains in depot' }] }, logger);
-  assert.match(lines.at(-1), /🔎 Буде перенесено.*NearRoute today/);
+  assert.match(lines.at(-1), /🔎 Would reschedule.*NearRoute today/);
   logRescheduleResult({ __error: 'Reschedule rejected by server' }, logger);
   assert.match(lines.at(-1), /FATAL.*rejected/);
 });

@@ -83,10 +83,10 @@ export function manualDateMessage(value, now = new Date()) {
   const reason = validateManualDate(value, now);
   if (!reason) return null;
   return {
-    'Manual date must use YYYY-MM-DD': 'Дата має бути у форматі YYYY-MM-DD',
-    'Manual date is not a valid calendar date': 'Некоректна календарна дата',
-    'Manual date must be in the future': 'Дата має бути пізніше за сьогодні (час Ірландії)',
-    'Manual date must be a working day (no weekends or holidays)': 'Дата не може бути суботою, неділею або святковим/банківським вихідним',
-    'Calendar coverage unavailable; update the Irish calendar': 'Для цієї дати немає перевіреного календаря Ірландії; потрібне оновлення',
-  }[reason] ?? 'Некоректна дата';
+    'Manual date must use YYYY-MM-DD': 'Date must use YYYY-MM-DD',
+    'Manual date is not a valid calendar date': 'Invalid calendar date',
+    'Manual date must be in the future': 'Date must be after today (Irish time)',
+    'Manual date must be a working day (no weekends or holidays)': 'Date must be a working day, excluding weekends and bank holidays',
+    'Calendar coverage unavailable; update the Irish calendar': 'Verified Irish calendar coverage is unavailable for this date; update required',
+  }[reason] ?? 'Invalid date';
 }

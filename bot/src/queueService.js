@@ -122,7 +122,7 @@ export function createQueueService({
               const cancelled = {
                 ...current,
                 status: STATUS.CANCELLED,
-                summary: 'Задача прострочена до початку виконання',
+                summary: 'Task expired before execution',
               };
               transaction.update(taskReference, {
                 status:      STATUS.CANCELLED,
@@ -137,8 +137,8 @@ export function createQueueService({
           if (data && TERMINAL.has(data.status)) finishWithResult(data);
           else finishWithError(new Error(
             data?.status === STATUS.CLAIMED
-              ? 'Розширення почало виконання, але результат не підтверджено. Не повторюй live-команду автоматично.'
-              : 'Розширення не відповіло вчасно — перевір його стан і depot session.',
+              ? 'Extension started execution, but the result is unconfirmed. Do not retry the live command automatically.'
+              : 'Extension did not respond in time — check its status and depot session.',
           ));
         } catch (error) {
           finishWithError(new Error(safeErrorMessage(error)));

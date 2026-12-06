@@ -1,40 +1,40 @@
 /** Discord presentation only: no task transitions or source-data reads. */
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, escapeMarkdown } from 'discord.js';
 const states = {
-  waiting:{label:'Очікує роботи',icon:'⏳',color:0xf1c40f},
-  working:{label:'У роботі',icon:'🔵',color:0x3498db},
-  problem:{label:'Проблема',icon:'🔴',color:0xe74c3c},
-  done:{label:'Закрито оператором',icon:'✅',color:0x2ecc71},
+  waiting:{label:'Waiting',icon:'⏳',color:0xf1c40f},
+  working:{label:'In progress',icon:'🔵',color:0x3498db},
+  problem:{label:'Problem',icon:'🔴',color:0xe74c3c},
+  done:{label:'Closed by operator',icon:'✅',color:0x2ecc71},
 };
 const stateOf = task => states[task.status] ?? states.waiting;
-const dateText = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? value.split('-').reverse().join('.') : 'Не вказано';
-const kindText = task => task.kind === 'attention' ? '‼️ Проблемна посилка' : '🔁 Повторна доставка';
-const driverText = task => task.assignee ? `\`${task.assignee.driver}\` · маршрут **${task.assignee.route}**` : 'Не призначено';
+const dateText = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? value.split('-').reverse().join('.') : 'Not specified';
+const kindText = task => task.kind === 'attention' ? '‼️ Parcel needs attention' : '🔁 Redelivery';
+const driverText = task => task.assignee ? `\`${task.assignee.driver}\` · route **${task.assignee.route}**` : 'Not assigned';
 const button = (id,label,style=ButtonStyle.Secondary) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
 export function taskCard(task) {
   const state = stateOf(task);
   const history = task.kind === 'attention' ? null : [
-    '🕘 **Попередня подія**',
-    `Водій: ${task.previousDriver ? `\`${task.previousDriver}\`` : 'немає в архіві'}`,
-    [task.sourceRoute ? `Маршрут **${task.sourceRoute}**` : '',task.sourceDate ? dateText(task.sourceDate) : ''].filter(Boolean).join(' · '),
+    '🕘 **Previous event**',
+    `Driver: ${task.previousDriver ? `\`${task.previousDriver}\`` : 'not in the archive'}`,
+    [task.sourceRoute ? `Route **${task.sourceRoute}**` : '',task.sourceDate ? dateText(task.sourceDate) : ''].filter(Boolean).join(' · '),
   ].filter(Boolean).join('\n');
   const blocks = [
-    `**${kindText(task)}**\n📦 **${task.consignment}** · Посилка **${task.parcel}**`,
-    `${state.icon} **${state.label}**\n📅 Виконати до **${dateText(task.dueDate)}**`,
-    task.kind === 'attention' ? `📝 **Причина**\n${escapeMarkdown(task.reason)}` : null,
-    `🚚 **Відповідальний водій**\n${driverText(task)}${task.assignee ? `\nПризначення за ${dateText(task.assignee.date)}` : ''}`,
+    `**${kindText(task)}**\n📦 **${task.consignment}** · Parcel **${task.parcel}**`,
+    `${state.icon} **${state.label}**\n📅 Due by **${dateText(task.dueDate)}**`,
+    task.kind === 'attention' ? `📝 **Reason**\n${escapeMarkdown(task.reason)}` : null,
+    `🚚 **Assigned driver**\n${driverText(task)}${task.assignee ? `\nAssignments for ${dateText(task.assignee.date)}` : ''}`,
     history,
-    '-# ✅ Закрити задачу · статус у depot не змінюється.',
+    '-# ✅ Close task · depot status remains unchanged.',
   ];
-  const controls = [button(`delivery:assign:${task.id}`,'🚚 Водій')];
+  const controls = [button(`delivery:assign:${task.id}`,'🚚 Driver')];
   if (task.status === 'waiting' || task.status === 'problem') {
-    controls.push(button(`delivery:start:${task.id}`,task.status === 'problem' ? '▶️ Повернути в роботу' : '▶️ Взяти в роботу'));
+    controls.push(button(`delivery:start:${task.id}`,task.status === 'problem' ? '▶️ Resume' : '▶️ Start work'));
   }
-  controls.push(button(`delivery:report:${task.id}`,task.kind === 'attention' ? '🔎 Деталі посилки' : '📄 Звіт водію'),
-    button(`delivery:problem:${task.id}`,'⚠️ Проблема'),button(`delivery:done:${task.id}`,'✅ Виконано',ButtonStyle.Success));
+  controls.push(button(`delivery:report:${task.id}`,task.kind === 'attention' ? '🔎 Parcel details' : '📄 Driver report'),
+    button(`delivery:problem:${task.id}`,'⚠️ Problem'),button(`delivery:done:${task.id}`,'✅ Done',ButtonStyle.Success));
   const embed = new EmbedBuilder().setColor(state.color)
     .setDescription(blocks.filter(Boolean).slice(0,-1).join('\n\n'))
-    .setFooter({text:'✅ Закрити задачу · статус у depot не змінюється.'});
+    .setFooter({text:'✅ Close task · depot status remains unchanged.'});
   return {content:'',allowedMentions:{parse:[]},embeds:[embed],
     components:task.status === 'done' ? [] : [new ActionRowBuilder().addComponents(controls)]};
 }
@@ -50,23 +50,23 @@ export function taskListPayload(tasks,{owner,page=0}) {
     const state=stateOf(task);
     const lines=[
       kindText(task),`${state.icon} **${state.label}**`,
-      `📅 До **${dateText(task.dueDate)}**`,
+      `📅 Due by **${dateText(task.dueDate)}**`,
       `🚚 ${driverText(task)}`,
       task.kind==='attention' ? `\n📝 ${escapeMarkdown(task.reason)}` : null,
       task.publication==='posted' && task.messageId
-        ? `\n[↗ Відкрити задачу](https://discord.com/channels/${task.guild}/${task.channel}/${task.messageId})`
-        : '\n⚠️ Публікацію не підтверджено. Перевір канал перед повторним додаванням.',
+        ? `\n[↗ Open task](https://discord.com/channels/${task.guild}/${task.channel}/${task.messageId})`
+        : '\n⚠️ Publication unconfirmed. Check the channel before adding again.',
     ];
-    return new EmbedBuilder().setColor(state.color).setTitle(`📦 ${task.consignment} · Посилка ${task.parcel}`)
-      .setDescription(lines.filter(Boolean).join('\n')).setFooter({text:`ID для ручного закриття: ${task.id}`});
+    return new EmbedBuilder().setColor(state.color).setTitle(`📦 ${task.consignment} · Parcel ${task.parcel}`)
+      .setDescription(lines.filter(Boolean).join('\n')).setFooter({text:`Manual close ID: ${task.id}`});
   });
   const navigation=[];
-  if(currentPage>0)navigation.push(button(`delivery:list:${owner}:${currentPage-1}`,'← Назад'));
-  if(currentPage+1<pages)navigation.push(button(`delivery:list:${owner}:${currentPage+1}`,'Далі →'));
+  if(currentPage>0)navigation.push(button(`delivery:list:${owner}:${currentPage-1}`,'← Back'));
+  if(currentPage+1<pages)navigation.push(button(`delivery:list:${owner}:${currentPage+1}`,'Next →'));
   const content=tasks.length ? [
-    `📋 **Задачі доставки — ${tasks.length}**`,counts.join(' · '),
-    `Сторінка **${currentPage+1}/${pages}** · відкрий потрібну картку за посиланням.`,
-    '-# Якщо картка недоступна: /delivery close task_id:<ID знизу картки>.',
-  ].join('\n\n') : '✅ **Активних задач немає**\n\nНову задачу можна додати через /find або /report.';
+    `📋 **Delivery tasks — ${tasks.length}**`,counts.join(' · '),
+    `Page **${currentPage+1}/${pages}** · open a task using its link.`,
+    '-# If the card is unavailable: /delivery close task_id:<ID from the card footer>.',
+  ].join('\n\n') : '✅ **No active tasks**\n\nAdd a task from /find or /report.';
   return {content,embeds,files:[],attachments:[],allowedMentions:{parse:[]},components:navigation.length?[new ActionRowBuilder().addComponents(navigation)]:[]};
 }

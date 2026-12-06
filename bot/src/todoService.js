@@ -12,10 +12,10 @@ const fail = code => { const error = new Error('Todo operation unavailable'); er
 
 export function todoErrorMessage(error) {
   const messages = {
-    'todo-text-invalid': 'Текст задачі має містити від 1 до 500 символів.',
-    'todo-relist': 'Список змінився або застарів. Виконай /todo list і вибери номер ще раз.',
-    'todo-limit': 'Забагато задач. Спочатку прибери виконані через /todo clear.',
-    'todo-record-invalid': 'Запис задачі має некоректні дані. Зміни не виконані.',
+    'todo-text-invalid': 'Task text must contain 1 to 500 characters.',
+    'todo-relist': 'This list changed or expired. Run /todo list and select the task number again.',
+    'todo-limit': 'Too many tasks. Remove completed tasks with /todo clear first.',
+    'todo-record-invalid': 'This task contains invalid data. No changes were made.',
   };
   return Object.hasOwn(messages, error?.code) ? messages[error.code] : null;
 }
@@ -27,10 +27,10 @@ export function todoDisplayText(text, limit = 500) {
 }
 
 export function renderList(todos) {
-  if (todos.length === 0) return '📭 Список порожній. Додай задачу: `/todo add`';
+  if (todos.length === 0) return '📭 The list is empty. Add a task with `/todo add`.';
   const rows = todos.slice(0, SHOWN_ITEMS).map((todo, index) =>
-    `${index + 1}. ${todo.done ? '✅' : '⬜'} ${todoDisplayText(todo.text, 65)}${todo.createdAt === null ? ' (без дати)' : ''}`);
-  if (todos.length > SHOWN_ITEMS || todos.hasMore) rows.push(`Показано ${Math.min(todos.length, SHOWN_ITEMS)} із ${todos.length}${todos.hasMore ? '+' : ''}. Прибери виконані через /todo clear.`);
+    `${index + 1}. ${todo.done ? '✅' : '⬜'} ${todoDisplayText(todo.text, 65)}${todo.createdAt === null ? ' (no date)' : ''}`);
+  if (todos.length > SHOWN_ITEMS || todos.hasMore) rows.push(`Showing ${Math.min(todos.length, SHOWN_ITEMS)} of ${todos.length}${todos.hasMore ? '+' : ''}. Remove completed tasks with /todo clear.`);
   return rows.join('\n');
 }
 

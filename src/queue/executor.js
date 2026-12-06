@@ -73,10 +73,10 @@ function summarize(depotResult) {
   // Order matters: an empty scan returns a warning with no count, so it must be
   // checked before the dry-run line that reads depotResult.count.
   if (depotResult.warning) return depotResult.warning;
-  if (depotResult.dryRun)  return `Dry run: перевірено ${depotResult.count} серій` + (Number.isInteger(depotResult.eligible)
-    ? ` | Дозволено: ${depotResult.eligible} | Пропущено: ${depotResult.skipped} | Перевірка: ${depotResult.review ?? 0} | Помилки: ${depotResult.errors}` : '')
-    + (depotResult.date ? ` | Дата: ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion})` : '');
-  return `Готово — Змінено: ${depotResult.changed} | Пропущено: ${depotResult.skipped} | Перевірка: ${depotResult.review ?? 0} | Помилки: ${depotResult.errors}`;
+  if (depotResult.dryRun)  return `Dry run: checked ${depotResult.count} batches` + (Number.isInteger(depotResult.eligible)
+    ? ` | Eligible: ${depotResult.eligible} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}` : '')
+    + (depotResult.date ? ` | Date: ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion})` : '');
+  return `Done — Changed: ${depotResult.changed} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`;
 }
 
 /**
@@ -91,11 +91,11 @@ function summarize(depotResult) {
  * `{ ok, value }` to accept, `{ wrongPage, reason }` to try the next tab, or
  * `{ reason }` for a genuine depot error that should stop the search.
  */
-const UNCERTAIN = 'Результат зміни не підтверджено. Перевір depot перед повтором [uncertain-write]';
+const UNCERTAIN = 'Change result unconfirmed. Check the depot before retrying [uncertain-write]';
 
 async function runInDepotTabs(func, args, classify, mutation = false) {
   const tabs = await findDepotTabs();
-  if (!tabs.length) return { reason: 'Відкрий вкладку депо й залогінься' };
+  if (!tabs.length) return { reason: 'Open the depot tab and sign in' };
 
   let lastReason = null;
   const tabDiagnostics = []; // per-tab inject cost — a discarded/frozen tab is slow to wake
@@ -118,8 +118,8 @@ async function runInDepotTabs(func, args, classify, mutation = false) {
       const safeMessage = safeErrorMessage(caughtError, 'Depot injection failed');
       tabDiagnostics.push({ id: tab.id, discarded: tab.discarded, ms: Date.now() - injectionStartedAt, err: safeMessage });
       lastReason = /error page/i.test(caughtError?.message ?? '')
-        ? 'Депо-вкладка показує помилку — онови її (F5), перевір мережу депо й залогінься'
-        : `Не дістатися депо-вкладки — ${safeMessage}`;
+        ? 'The depot tab shows an error — refresh it (F5), check the depot network and sign in'
+        : `Cannot access the depot tab — ${safeMessage}`;
       continue;
     }
     tabDiagnostics.push({ id: tab.id, discarded: tab.discarded, ms: Date.now() - injectionStartedAt });
@@ -131,14 +131,14 @@ async function runInDepotTabs(func, args, classify, mutation = false) {
     return verdict.ok ? { result: verdict.value } : { reason: verdict.reason };
   }
 
-  return { reason: lastReason ?? 'Не знайдено робочої вкладки депо' };
+  return { reason: lastReason ?? 'No usable depot tab found' };
 }
 
 // depotMain reports a wrong page through __error; only these mean "try elsewhere".
 const WRONG_PAGE = /trigger link not found|correct depot page/i;
 
 function classifyDepot(depotResult) {
-  if (!depotResult) return { wrongPage: true, reason: 'Депо-скрипт не повернув результат — ти на сторінці депо?' };
+  if (!depotResult) return { wrongPage: true, reason: 'Depot script returned no result — are you on the depot page?' };
   if (depotResult.__error) {
     return WRONG_PAGE.test(depotResult.__error)
       ? { wrongPage: true, reason: depotResult.__error }
@@ -151,7 +151,7 @@ function classifyDepot(depotResult) {
 // tab is wrong. "0 matches" / "no scans" are honest answers, not wrong pages.
 function classifyLookup(lookupResults) {
   if (!Array.isArray(lookupResults) || !lookupResults.length) {
-    return { wrongPage: true, reason: 'Депо-пошук нічого не повернув — ти на сторінці депо?' };
+    return { wrongPage: true, reason: 'Depot lookup returned no result — are you on the depot page?' };
   }
   const [lookupResult] = lookupResults;
   if (!lookupResult.ok && /depot page/i.test(lookupResult.reason ?? '')) return { wrongPage: true, reason: lookupResult.reason };
@@ -175,7 +175,7 @@ const injectLookup = (conId, options) => runInDepotTabs(
 /** Internal offscreen bridge: exact depot lookup for a decoded label number. */
 export async function lookupLabelTarget(conId) {
   if (typeof conId !== 'string' || !/^\d{9}$/.test(conId)) {
-    return { reason: 'Некоректний номер лейбла' };
+    return { reason: 'Invalid label number' };
   }
   return injectLookup(conId, { identityOnly: true });
 }
@@ -183,7 +183,7 @@ export async function lookupLabelTarget(conId) {
 /** Internal offscreen bridge: apply the shared label reschedule rules. */
 export async function rescheduleLabelTargets({ dryRun, targets }) {
   if (typeof dryRun !== 'boolean' || !Array.isArray(targets)) {
-    return { reason: 'Некоректний label reschedule batch' };
+    return { reason: 'Invalid label reschedule batch' };
   }
   return injectDepot({ dryRun, mode: 'labels', targets });
 }
@@ -201,7 +201,7 @@ async function runParcel({ conId, newDate, dryRun }) {
   if (lookupReason) return error(lookupReason);
   // Only one confirmed consignment may continue; "no scans" still carries a number.
   if (!lookup?.ok || !lookup.consNumber) return error(findFailure(lookup ?? {}));
-  if (!lookup.consId) return error('Depot lookup не повернув точний внутрішній ConsId');
+  if (!lookup.consId) return error('Depot lookup did not return an exact internal ConsId');
 
   const targetNumber = /^0\d{8}$/.test(conId) ? conId : lookup.consNumber;
   const { result: depotResult, reason } = await injectDepot({
@@ -211,25 +211,25 @@ async function runParcel({ conId, newDate, dryRun }) {
     targets: [{ consNumber: targetNumber, consId: lookup.consId, type: 'PopUp' }],
   });
   if (reason) return error(reason);
-  return done(`${summarize(depotResult)} | Дата: ${newDate}`, detailsFor(depotResult));
+  return done(`${summarize(depotResult)} | Date: ${newDate}`, detailsFor(depotResult));
 }
 
 async function runRetry(dryRun) {
   const expectedDay = irishDay();
   const targets = await loadRecoveryTargets(chrome.storage.local);
   if (targets.length === 0) {
-    return done('Немає server errors із сьогоднішнього Scan Drive Labels');
+    return done('No server errors from today’s Scan Drive Labels');
   }
 
   const { result: depotResult, reason } = await injectDepot({ dryRun, mode: 'labels', targets, expectedDay });
-  if (reason) return error(`${reason} | ${targets.length} посилок залишено для retry`);
+  if (reason) return error(`${reason} | ${targets.length} parcels retained for retry`);
 
   if (dryRun) {
-    return done(`${summarize(depotResult)} | Збережено для retry: ${targets.length}`, detailsFor(depotResult));
+    return done(`${summarize(depotResult)} | Saved for retry: ${targets.length}`, detailsFor(depotResult));
   }
 
   const remaining = await applyRecoveryResult(chrome.storage.local, depotResult);
-  return done(`${summarize(depotResult)} | Залишилось для retry: ${remaining.length}`, detailsFor(depotResult));
+  return done(`${summarize(depotResult)} | Remaining for retry: ${remaining.length}`, detailsFor(depotResult));
 }
 
 // ── Find one consignment ───────────────────────────────────────────────────────
@@ -249,7 +249,7 @@ function findFailure(lookupResult) {
 
 async function runFind(args) {
   const conId = args?.conId;
-  if (!conId) return error('Не вказано номер посилки');
+  if (!conId) return error('Consignment number is missing');
 
   const { result: lookupResult, reason } = await injectLookup(conId);
   if (reason)  return error(reason);
@@ -393,7 +393,7 @@ export function projectFindResult(lookupResult, podBody = '') {
 /** @returns {Promise<{status: string, summary: string}>} */
 export async function executeTask(task, {onProgress} = {}) {
   if (!task || task.schemaVersion !== TASK_SCHEMA_VERSION) {
-    return error('Непідтримувана версія queue task');
+    return error('Unsupported queue task version');
   }
 
   if (task.command === COMMANDS.CLIENT_STATUS) {
@@ -462,7 +462,7 @@ export async function executeTask(task, {onProgress} = {}) {
   if (task.command === COMMANDS.FIND || task.command === COMMANDS.REPORT) {
     const conId = task.args?.conId;
     if (typeof conId !== 'string' || !/^\d{9}(?:\d{5})?$/.test(conId)) {
-      return error('Некоректний номер посилки');
+      return error('Invalid consignment number');
     }
     return task.command === COMMANDS.REPORT ? runReport(task.args) : runFind(task.args);
   }
@@ -471,40 +471,40 @@ export async function executeTask(task, {onProgress} = {}) {
     if (task.args?.version != null) {
       try {
         const mailPage=await readInboxPage({token,args:task.args});
-        return done('Сторінку пошти прочитано', {parcel:{mailPage:{...mailPage,mailbox:config.gmailAccount.trim().toLowerCase()}}});
+        return done('Email page retrieved', {parcel:{mailPage:{...mailPage,mailbox:config.gmailAccount.trim().toLowerCase()}}});
       } catch(caughtError) {
-        if(caughtError?.status===400 && task.args.pageToken) return {status:STATUS.ERROR,summary:'Потрібно перечитати сторінки пошти',parcel:{mailSyncError:'cursor_invalid'}};
+        if(caughtError?.status===400 && task.args.pageToken) return {status:STATUS.ERROR,summary:'Email pages need to be read again',parcel:{mailSyncError:'cursor_invalid'}};
         throw caughtError;
       }
     }
     const mail = await checkInbox({ token });
-    return done(`Нових листів: ${mail.length}`, { parcel: { mail } });
+    return done(`New messages: ${mail.length}`, { parcel: { mail } });
   });
   if (task.command === COMMANDS.MAIL_MARK) {
     const messageId = task.args?.messageId;
-    if (typeof messageId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(messageId)) return error('Некоректний ID листа');
-    return runMail(async token => { await markHandled({ token, messageId }); return done('Мітку AI-Read додано'); });
+    if (typeof messageId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(messageId)) return error('Invalid message ID');
+    return runMail(async token => { await markHandled({ token, messageId }); return done('AI-Read label added'); });
   }
 
   if (task.command !== COMMANDS.RESCHEDULE) {
-    return error('Невідома queue command');
+    return error('Unknown queue command');
   }
 
   const { mode, dryRun = true } = task.args ?? {};
-  if (typeof dryRun !== 'boolean') return error('Некоректне значення dryRun');
+  if (typeof dryRun !== 'boolean') return error('Invalid dryRun value');
   if (mode === RESCHEDULE_MODE.ALL) return runCad(dryRun);
   if (mode === RESCHEDULE_MODE.RETRY) return runRetry(dryRun);
   if (mode === RESCHEDULE_MODE.PARCEL) {
     const { conId, newDate } = task.args ?? {};
     if (typeof conId !== 'string' || !/^\d{9}(?:\d{5})?$/.test(conId)) {
-      return error('Некоректний номер посилки');
+      return error('Invalid consignment number');
     }
     const dateError = manualDateError(newDate);
     if (dateError) return error(dateError);
     return runParcel({ conId, newDate, dryRun });
   }
 
-  return error(`Режим "${mode}" ще не під'єднано в розширенні`);
+  return error(`Mode "${mode}" is not yet available in the extension`);
 }
 
 /** Work mailbox for the mail channel; account-checked, never interactive from the queue. */
@@ -517,11 +517,11 @@ export const mailAuth = createMailAuth({
 async function runMail(work) {
   let token;
   try { token = await mailAuth.getToken({ interactive: false }); }
-  catch (caughtError) { return error(caughtError?.message || 'Gmail не авторизовано'); }
+  catch (caughtError) { return error(caughtError?.message || 'Gmail is not authorized'); }
   try {
     return await work(token);
   } catch (caughtError) {
     if (caughtError?.status === 401) await mailAuth.forget().catch(() => {});
-    return error(caughtError?.code === 'http' ? `Gmail відповів HTTP ${caughtError.status}` : safeErrorMessage(caughtError, 'Gmail недоступний'));
+    return error(caughtError?.code === 'http' ? `Gmail returned HTTP ${caughtError.status}` : safeErrorMessage(caughtError, 'Gmail unavailable'));
   }
 }

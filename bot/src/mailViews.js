@@ -47,19 +47,19 @@ export function renderNotice(content) {
 export function renderMailCard(entry, { handled = null, expanded = false } = {}) {
   const numbers = consignmentsIn(entry);
   const head = `📨 **${senderName(entry.from)}** · <t:${Math.floor((entry.date || entry.seenAt) / 1000)}:R>`;
-  const subject = `**${line(entry.subject) || '(без теми)'}**${numbers.length ? ` · 📦 ${numbers.join(', ')}` : ''}`;
+  const subject = `**${line(entry.subject) || '(no subject)'}**${numbers.length ? ` · 📦 ${numbers.join(', ')}` : ''}`;
   const body = expanded
-    ? [`✉️ ${line(entry.from)}`, '', String(entry.text ?? '').trim().slice(0, 1600) || '_(текст лише в HTML — відкрийте в Gmail)_'].join('\n')
-    : `> ${preview(entry.text) || '_(текст лише в HTML — відкрийте в Gmail)_'}`;
-  const content = [head, subject, body, ...(handled ? [`✅ Оброблено · ${stamp(handled)}`] : [])].join('\n').slice(0, 1990);
+    ? [`✉️ ${line(entry.from)}`, '', String(entry.text ?? '').trim().slice(0, 1600) || '_(HTML-only email — open in Gmail)_'].join('\n')
+    : `> ${preview(entry.text) || '_(HTML-only email — open in Gmail)_'}`;
+  const content = [head, subject, body, ...(handled ? [`✅ Handled · ${stamp(handled)}`] : [])].join('\n').slice(0, 1990);
   const toggle = new ButtonBuilder().setCustomId(`mail:${expanded ? 'less' : 'more'}:${entry.id}`)
-    .setLabel(expanded ? 'Згорнути' : 'Розгорнути').setEmoji(expanded ? '🔼' : '📖').setStyle(ButtonStyle.Secondary);
+    .setLabel(expanded ? 'Collapse' : 'Expand').setEmoji(expanded ? '🔼' : '📖').setStyle(ButtonStyle.Secondary);
   if (handled) return { content, components: [new ActionRowBuilder().addComponents(toggle, hideButton(entry.id))] };
   const row = new ActionRowBuilder().addComponents(
     toggle,
-    new ButtonBuilder().setCustomId(`mail:reply:${entry.id}`).setLabel('AI-відповідь').setEmoji('✉️').setStyle(ButtonStyle.Primary)
+    new ButtonBuilder().setCustomId(`mail:reply:${entry.id}`).setLabel('AI reply').setEmoji('✉️').setStyle(ButtonStyle.Primary)
       .setDisabled(numbers.length !== 1),
-    new ButtonBuilder().setCustomId(`mail:done:${entry.id}`).setLabel('Оброблено').setEmoji('✅').setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId(`mail:done:${entry.id}`).setLabel('Handled').setEmoji('✅').setStyle(ButtonStyle.Success),
     hideButton(entry.id),
   );
   return { content, components: [row] };
@@ -76,7 +76,7 @@ export function createMailViews({ store, enqueueAndWait, acknowledge, propose, r
     }
     const entry = ID.test(id ?? '') ? store.get(id) : null;
     if (!entry) {
-      await interaction.reply({ content: '⚠️ Лист уже не в кеші (зберігається 7 днів). Відкрийте його в Gmail.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: '⚠️ This email is no longer cached (7-day retention). Open it in Gmail.', flags: MessageFlags.Ephemeral });
       return;
     }
     if (action === 'more' || action === 'less') {
@@ -87,10 +87,10 @@ export function createMailViews({ store, enqueueAndWait, acknowledge, propose, r
     try {
       if (action === 'reply') {
         const numbers = consignmentsIn(entry);
-        if (numbers.length !== 1) { await interaction.editReply('⚠️ Потрібен рівно один номер посилки — використайте `/reply`.'); return; }
+        if (numbers.length !== 1) { await interaction.editReply('⚠️ Exactly one parcel number is required — use `/reply`.'); return; }
         const result = await enqueueAndWait({ command: COMMANDS.FIND, args: { conId: numbers[0] }, requestedBy: interaction.user.id });
         await acknowledge(interaction, result);
-        if (!result.parcel) { await interaction.editReply(`⚠️ ${result.summary || 'Посилку не знайдено'}`); return; }
+        if (!result.parcel) { await interaction.editReply(`⚠️ ${result.summary || 'Parcel not found'}`); return; }
         await interaction.editReply(renderReply(await propose({ parcel: result.parcel, query: numbers[0], text: entry.text ?? '' }), result.parcel));
         return;
       }
@@ -98,14 +98,14 @@ export function createMailViews({ store, enqueueAndWait, acknowledge, propose, r
         const result = await enqueueAndWait({ command: COMMANDS.MAIL_MARK, args: { messageId: entry.id }, requestedBy: interaction.user.id },
           { timeoutMs: 90_000 });
         await acknowledge(interaction, result);
-        if (result.status !== 'done') { await interaction.editReply(`⚠️ ${result.summary || 'Мітку не додано'}`); return; }
+        if (result.status !== 'done') { await interaction.editReply(`⚠️ ${result.summary || 'Label not added'}`); return; }
         const handled = Date.now();
         store.update(entry.id, { handled });
         await interaction.message?.edit(renderMailCard(entry, { handled })).catch(() => {});
-        await interaction.editReply('✅ Позначено міткою **AI-Read** у Gmail.');
+        await interaction.editReply('✅ Added the **AI-Read** label in Gmail.');
       }
     } catch (error) {
-      await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Операцію не виконано')}`).catch(() => {});
+      await interaction.editReply(`⚠️ ${safeErrorMessage(error, 'Operation failed')}`).catch(() => {});
     }
   }
 
@@ -113,10 +113,10 @@ export function createMailViews({ store, enqueueAndWait, acknowledge, propose, r
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     await poll().catch(() => {});
     const open = store.open().slice(0, 10);
-    if (!open.length) { await interaction.editReply('📭 Необроблених листів немає.'); return; }
-    const rows = open.map(entry => `• **${senderName(entry.from).slice(0, 40)}** — ${line(entry.subject).slice(0, 70) || '(без теми)'}`
+    if (!open.length) { await interaction.editReply('📭 No unprocessed emails.'); return; }
+    const rows = open.map(entry => `• **${senderName(entry.from).slice(0, 40)}** — ${line(entry.subject).slice(0, 70) || '(no subject)'}`
       + (entry.postedId ? ` · [↗](https://discord.com/channels/${guildId}/${channelId}/${entry.postedId})` : ''));
-    await interaction.editReply([`📬 **Необроблені листи: ${store.open().length}**`, '', ...rows].join('\n').slice(0, 1990));
+    await interaction.editReply([`📬 **Unprocessed emails: ${store.open().length}**`, '', ...rows].join('\n').slice(0, 1990));
   }
 
   return { handle, command };

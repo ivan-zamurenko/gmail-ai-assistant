@@ -43,7 +43,7 @@ test('reschedule pages use the spaced format and stay within the Discord limit',
   const lines = Array.from({ length: 40 }, (_, rowIndex) => `${String(100000000 + rowIndex)}   ⏭️ SKIP (PENDING) — ${'reason '.repeat(12)}`);
   const payload = views.open({ summary: SUMMARY, parcel: { rescheduleResults: { version: 1, lines } } }, actor);
   assert.match(payload.content, /^🔎 \*\*Dry run/);
-  assert.match(payload.content, /📄 Сторінка 1\/\d+/);
+  assert.match(payload.content, /📄 Page 1\/\d+/);
   assert.doesNotMatch(payload.content, /```/);
   assert.match(payload.content, /\*\*100000000\*\* ⏭️ SKIP · PENDING\n↳ reason/);
   assert.ok(payload.content.length <= 2000);
@@ -85,7 +85,7 @@ test('final report keeps only non-zero groups, with emoji and parcels grouped by
   assert.equal(formatReport(summary, rows), [
     '🔎 **Dry run — Фото: 4**', '', '🔍 Розпізнано: 3', '⏭️ Skipped: 3', '🗓️ Date: 05/11/2026',
     '\u200b',
-    '⏭️ **Пропущено (2)**',
+    '⏭️ **Skipped (2)**',
     '**749164969** · GOODS HELD\n↳ No confirmed delivery-date change to today',
     '**929176034** · GOODS HELD\n↳ No confirmed delivery-date change to today',
   ].join('\n'));

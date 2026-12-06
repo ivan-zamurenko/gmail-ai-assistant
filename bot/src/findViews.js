@@ -36,7 +36,7 @@ export function createFindViews({ buildParcelEmbed, apiKey = '', now = Date.now,
       const exactParcel = parcelNumber ?? (state.numbers.length === 1 ? state.numbers[0] : null);
       components.push(new ActionRowBuilder().addComponents(new ButtonBuilder()
         .setCustomId(`find:mark:${id}:${exactParcel ?? 'all'}`)
-        .setLabel('‼️ Позначити проблемною').setStyle(ButtonStyle.Danger).setDisabled(!exactParcel)));
+        .setLabel('‼️ Flag for attention').setStyle(ButtonStyle.Danger).setDisabled(!exactParcel)));
     }
     return { ...payload, components, attachments: [] };
   }
@@ -66,14 +66,14 @@ export function createFindViews({ buildParcelEmbed, apiKey = '', now = Date.now,
             || state.channel !== interaction.channelId || !state.numbers.includes(parcelNumber)
             || !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)
             || (action === 'problem' && (!interaction.isModalSubmit?.() || !state.forms.has(parcelNumber)))) {
-          await interaction.reply({ content:'Форма недоступна або прострочена. Виконай /find знову.', flags:MessageFlags.Ephemeral }); return;
+          await interaction.reply({ content:'Form unavailable or expired. Run /find again.', flags:MessageFlags.Ephemeral }); return;
         }
         if (action === 'mark') {
-          const reason = new TextInputBuilder().setCustomId('reason').setLabel('Причина — видима в каналі задач')
+          const reason = new TextInputBuilder().setCustomId('reason').setLabel('Reason — visible in the task channel')
             .setStyle(TextInputStyle.Paragraph).setMinLength(1).setMaxLength(240).setRequired(true)
-            .setPlaceholder('Затримка доставки / Перевірити адресу / Знайти в депо');
+            .setPlaceholder('Delivery delay / Check address / Locate at depot');
           await interaction.showModal(new ModalBuilder().setCustomId(`find:problem:${id}:${parcelNumber}`)
-            .setTitle(`Проблемна посилка · Parcel ${parcelNumber}`).addComponents(new ActionRowBuilder().addComponents(reason)));
+            .setTitle(`Parcel needs attention · Parcel ${parcelNumber}`).addComponents(new ActionRowBuilder().addComponents(reason)));
           state.forms.add(parcelNumber); return;
         }
         let reason;
@@ -81,7 +81,7 @@ export function createFindViews({ buildParcelEmbed, apiKey = '', now = Date.now,
           reason = problemReason(interaction.fields.getTextInputValue('reason'));
           problemTaskFromFind(state.parcel, parcelNumber, reason);
         } catch {
-          await interaction.reply({ content:'Вкажи причину від 1 до 240 символів для конкретної посилки.', flags:MessageFlags.Ephemeral }); return;
+          await interaction.reply({ content:'Enter a reason of 1–240 characters for this parcel.', flags:MessageFlags.Ephemeral }); return;
         }
         state.forms.delete(parcelNumber);
         await addProblemTask(state.parcel, parcelNumber, reason, interaction); return;

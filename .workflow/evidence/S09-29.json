@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-29",
+  "outcome": "passed",
+  "base_sha": "9c5dc839c187ca4869905336e7351289bef7d468",
+  "branch": "codex",
+  "completed_on": "2026-12-06",
+  "versions": {
+    "root": "1.1.118",
+    "bot": "0.3.28",
+    "extension": "6.3.0.132"
+  },
+  "scope": "English operator UI across bot/extension with stable IDs, parser compatibility and original customer data",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "existing commands.test.js English schema assertion",
+      "exit_code": 1,
+      "result": "Ukrainian descriptions/choices rejected before translation"
+    },
+    {
+      "phase": "red",
+      "command": "existing senderLists.test.js expiry guidance assertion",
+      "exit_code": 1,
+      "result": "Review found translated throw/allowlist mismatch;4pass1fail"
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "387passed; existing expectations updated, no added test cases"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint; npm run build; git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "review",
+      "command": "bounded read-only translator and final source review",
+      "exit_code": 0,
+      "result": "Parser/IDs/business behavior retained; safe-error canonical wording aligned; deliberate legacy comparisons preserved"
+    },
+    {
+      "phase": "review",
+      "command": "acorn source string/template audit",
+      "exit_code": 0,
+      "result": "Only1 intentional Ukrainian legacy client error comparison remains; no UI literals"
+    }
+  ],
+  "real_evidence": [
+    "11existing guild commands registered; read-only Discord API confirms English descriptions and All/Food/Pharma choices",
+    "3existing active delivery cards edited in place, no failures or new messages; bot stopped during update",
+    "Exact existing LaunchAgent restarted and running"
+  ],
+  "untested": [
+    "Work-PC132 install/reload and real extension popup/copy click smoke",
+    "Historical private interaction snapshots may retain old text until opened again"
+  ],
+  "privacy": "No new permissions/OAuth/data scopes; raw source/customer text and notes preserved. Runtime verification outputs counts/booleans only. No depot mutation or scheduler activation."
+}

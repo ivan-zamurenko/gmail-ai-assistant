@@ -67,7 +67,7 @@ test('Discord barcode live scan saves depot errors for same-day retry', async ()
 
   const target = { consNumber: '123456789', consId: '7654321', type: 'PopUp' };
   assert.equal(result.status, 'done');
-  assert.match(result.summary, /Помилки: 1.*Retry: 1/);
+  assert.match(result.summary, /Errors: 1.*Retry: 1/);
   assert.deepEqual(rescheduleCalls, [{ dryRun: false, targets: [target] }]);
   assert.deepEqual(storage.values[LABEL_RESCHEDULE_RECOVERY_KEY].targets, [target]);
 });
@@ -198,7 +198,7 @@ test('photos filed as unknown for review are counted and never become targets', 
   });
   assert.equal(rescheduled, 0);
   assert.match(only.summary, /Exact targets: 0/);
-  assert.match(only.summary, /Фото на перевірку: 1/);
+  assert.match(only.summary, /Photos to review: 1/);
 
   const mixed = await executeBarcodeTask(task(true), {
     loadConfig: () => ({ driveFolderId: 'synthetic-folder' }), getAuthToken: async () => 'synthetic-token', lookup,
@@ -210,5 +210,5 @@ test('photos filed as unknown for review are counted and never become targets', 
     },
   });
   assert.equal(rescheduled, 1);
-  assert.match(mixed.summary, /Фото на перевірку: 1/);
+  assert.match(mixed.summary, /Photos to review: 1/);
 });

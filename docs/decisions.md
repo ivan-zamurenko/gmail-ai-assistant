@@ -721,3 +721,13 @@ S09-28 follow-up2026-12-05: explicit refresh and /mail await the shared bounded 
 before final private rendering, with a progress message. New is labelled Unprocessed;
 absolute received dates replace relative age. Legacy cache remains visible, never silently
 closed. Live131 Gmail page succeeded and background ingestion resumed; full import not claimed.
+
+
+## S09-29 English UI — 2026-12-06
+Owner requests the entire application interface in English. Bot labels, descriptions,
+choices, cards, reports, errors, extension popup/copy controls and queue summaries now use
+English. Command names/option values/custom IDs are unchanged. Existing channels keep
+names; original customer/operator/source data is not translated. Historical source-result
+parsing accepts Ukrainian and English. Conversation and project working docs may remain
+Ukrainian. Register11 existing guild commands; refresh existing active cards in place.
+This translation release does not add scheduled sender scanning.

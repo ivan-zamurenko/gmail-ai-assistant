@@ -746,3 +746,11 @@ No fuzzy sender matching or inference from empty lists. Monitoring off never dis
 Registry edits require rebuild/reload extension; bot reschedule preflight requires >=6.3.0.133.
 This blocks all app date changes for those accounts, not manual changes in the depot UI.
 No automatic reschedule/scheduler, live depot mutation or new queue payload fields.
+
+
+S09-30 readability follow-up2026-12-07: owner approved behavior-preserving cleanup.
+Account extraction and sender decision are separate nested functions (injected MAIN stays
+self-contained). Decisions use one internal category; public results unchanged. Final
+outcomes counted once in recordResult, including initial/pre-Save skips and errors.
+No new framework, requests, rules or test cases. Client133 protection remains sufficient;
+client134 is the refactored build. Bot compatibility minimum stays133.

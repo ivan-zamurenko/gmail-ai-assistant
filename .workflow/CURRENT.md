@@ -1,3 +1,14 @@
+# S09-30 readability follow-up delivered — 2026-12-07
+Root writer complete; no active writer. Root1.1.120/ext6.3.0.134; bot unchanged0.3.29.
+Separate readSenderAccount/evaluateSender, uniform internal category, one recordResult
+for final counts. Same request order, decisions, public result/queue fields and pre-Save guard.
+Existing characterization strengthened before refactor;35focused and388full/lint/build PASS.
+Independent read-only review ACCEPT35/35. No new test cases, no live depot operations.
+Evidence .workflow/evidence/S09-30-REFACTOR.json. Work-PC134 build ready; bot restart not needed.
+Client133 already has the protection;134 contains this readability-only refactor.
+
+---
+
 # S09-30 protected sender rescheduling delivered — 2026-12-07
 Root sole writer complete; no active writer. Root1.1.119/bot0.3.29/ext6.3.0.133.
 Shared registry protects HelloFresh/PCO independently of monitoring/CAD/channel snapshots.

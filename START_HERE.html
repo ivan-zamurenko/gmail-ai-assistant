@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-30 protected sender rescheduling delivered — 2026-12-07<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-30 readability follow-up delivered — 2026-12-07<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2140,7 +2140,18 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-30 protected sender rescheduling delivered — 2026-12-07</h1><pre class="markdown"># S09-30 protected sender rescheduling delivered — 2026-12-07
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-30 readability follow-up delivered — 2026-12-07</h1><pre class="markdown"># S09-30 readability follow-up delivered — 2026-12-07
+Root writer complete; no active writer. Root1.1.120/ext6.3.0.134; bot unchanged0.3.29.
+Separate readSenderAccount/evaluateSender, uniform internal category, one recordResult
+for final counts. Same request order, decisions, public result/queue fields and pre-Save guard.
+Existing characterization strengthened before refactor;35focused and388full/lint/build PASS.
+Independent read-only review ACCEPT35/35. No new test cases, no live depot operations.
+Evidence .workflow/evidence/S09-30-REFACTOR.json. Work-PC134 build ready; bot restart not needed.
+Client133 already has the protection;134 contains this readability-only refactor.
+
+---
+
+# S09-30 protected sender rescheduling delivered — 2026-12-07
 Root sole writer complete; no active writer. Root1.1.119/bot0.3.29/ext6.3.0.133.
 Shared registry protects HelloFresh/PCO independently of monitoring/CAD/channel snapshots.
 All reschedule modes check exact Account No. initially and before Save. Unknown =&gt; REVIEW.
@@ -3876,6 +3887,8 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-07 root — S09-30: owner-approved protected senders in all reschedule modes; shared registry and fresh pre-Save check, missing account REVIEW, old-client gate133. Initial regression30/31 RED; review found uppercase-company empty-account bypass, reproduced30/31 RED and fixed using source NBSP delimiter. Three saved field structures verified without values. Next release gates/restart and work-PC update; no depot mutation.
 
 - 2026-12-07 root — S09-30 delivered:388full/lint/build,72tasks142docs PASS; independent ACCEPT. Root119/bot29/ext133. Exact bot restarted/running/fresh ready, no startup error. Next owner install/reload work-PC133, refresh Dashboard and dry-run; no live date writes.
+
+- 2026-12-07 root — S09-30 readability follow-up complete: account parsing separated from decision, uniform internal category, centralized final counters; IO/API/guard behavior preserved. Characterization35/35 before/after,388full/lint/build PASS, independent ACCEPT35/35. Root120/ext134, bot unchanged29; no restart or live depot mutation. Next owner install latest134 when updating work PC;133 already protects senders.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5721,6 +5734,14 @@ No fuzzy sender matching or inference from empty lists. Monitoring off never dis
 Registry edits require rebuild/reload extension; bot reschedule preflight requires &gt;=6.3.0.133.
 This blocks all app date changes for those accounts, not manual changes in the depot UI.
 No automatic reschedule/scheduler, live depot mutation or new queue payload fields.
+
+
+S09-30 readability follow-up2026-12-07: owner approved behavior-preserving cleanup.
+Account extraction and sender decision are separate nested functions (injected MAIN stays
+self-contained). Decisions use one internal category; public results unchanged. Final
+outcomes counted once in recordResult, including initial/pre-Save skips and errors.
+No new framework, requests, rules or test cases. Client133 protection remains sufficient;
+client134 is the refactored build. Bot compatibility minimum stays133.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 

@@ -378,3 +378,5 @@
 - 2026-12-07 root — S09-30: owner-approved protected senders in all reschedule modes; shared registry and fresh pre-Save check, missing account REVIEW, old-client gate133. Initial regression30/31 RED; review found uppercase-company empty-account bypass, reproduced30/31 RED and fixed using source NBSP delimiter. Three saved field structures verified without values. Next release gates/restart and work-PC update; no depot mutation.
 
 - 2026-12-07 root — S09-30 delivered:388full/lint/build,72tasks142docs PASS; independent ACCEPT. Root119/bot29/ext133. Exact bot restarted/running/fresh ready, no startup error. Next owner install/reload work-PC133, refresh Dashboard and dry-run; no live date writes.
+
+- 2026-12-07 root — S09-30 readability follow-up complete: account parsing separated from decision, uniform internal category, centralized final counters; IO/API/guard behavior preserved. Characterization35/35 before/after,388full/lint/build PASS, independent ACCEPT35/35. Root120/ext134, bot unchanged29; no restart or live depot mutation. Next owner install latest134 when updating work PC;133 already protects senders.

@@ -835,6 +835,10 @@ test('protected sender policy blocks all reschedule modes before writes, includi
     assert.equal(run.saveWrites,0,'fresh protected/unknown account must block Save');
     assert.equal(run.result.results[0].action,afterAccount ? 'SKIP' : 'REVIEW');
     assert.equal(run.result.protectedSkipped.pharma,afterAccount ? 1 : 0);
+    assert.equal(run.result.skipped,afterAccount ? 1 : 0);
+    assert.equal(run.result.review,afterAccount ? 0 : 1);
+    assert.equal(run.result.changed,0);
+    assert.equal(run.result.errors,0);
   }
   const prefix=await runReschedule('cad',{account:'8763L3X',serialized:true});
   assert.equal(prefix.saveWrites,1,'prefix is not an exact protected account');

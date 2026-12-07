@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-30",
+  "outcome": "passed",
+  "base_sha": "167c06e",
+  "branch": "codex",
+  "completed_on": "2026-12-07",
+  "versions": {
+    "root": "1.1.120",
+    "extension": "6.3.0.134",
+    "bot": "0.3.29 unchanged"
+  },
+  "scope": "Behavior-preserving sender parsing/decision/counting refactor",
+  "checks": [
+    {
+      "command": "node --test test/depot/depotScript.test.js test/depot/calendar.test.js",
+      "phase": "characterization",
+      "exit_code": 0,
+      "result": "35/35 before and after refactor; existing assertions strengthened before implementation, no invented RED"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "388/388 including tooling tests; no new cases",
+      "phase": "green"
+    },
+    {
+      "command": "npm run lint; npm run build; git diff --check",
+      "exit_code": 0,
+      "result": "PASS",
+      "phase": "green"
+    },
+    {
+      "command": "Independent read-only review and focused tests",
+      "exit_code": 0,
+      "result": "ACCEPT35/35; same IO/API/decisions/counters",
+      "phase": "green"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs",
+      "exit_code": 0,
+      "result": "PASS 72tasks142docs",
+      "phase": "green"
+    }
+  ],
+  "untested": [
+    "Live authenticated depot behavior",
+    "Work-PC134 update"
+  ],
+  "deployment": "dist134 rebuilt; no bot change/restart required. Client133 retains original protection."
+}

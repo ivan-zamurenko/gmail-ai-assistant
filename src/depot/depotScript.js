@@ -364,16 +364,20 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     return [];
   }
 
-  function senderEligibility(consignmentDocument) {
+  function readSenderAccount(consignmentDocument) {
     const labels = [...consignmentDocument.querySelectorAll('label[for="account-no"]')];
     const accountMatch = labels.length === 1
       // Observed depot field: Account No. + account + NBSP separator + company.
       // Do not collapse that separator: an empty account must not become the company.
       && /^Account No\.[ \t\r\n]*([A-Z0-9]{1,16})[ \t\r\n]*\u00a0/.exec(String(labels[0].parentElement?.textContent ?? '').trim());
-    if (!accountMatch) return {action:'REVIEW',reason:'Sender account unavailable or ambiguous; manual review required',senderUncertain:true};
-    const protectedSender = senderPolicy.senders.find(sender => sender.account === accountMatch[1]);
+    return accountMatch ? accountMatch[1] : null;
+  }
+
+  function evaluateSender(account) {
+    if (!account) return {action:'REVIEW',reason:'Sender account unavailable or ambiguous; manual review required',category:'unknown-sender'};
+    const protectedSender = senderPolicy.senders.find(sender => sender.account === account);
     return protectedSender ? {action:'SKIP',reason:`Protected ${protectedSender.category} shipment; date unchanged`,
-      protectedCategory:protectedSender.category} : null;
+      category:protectedSender.category} : null;
   }
 
   async function readEligibility(consignment) {
@@ -399,7 +403,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     const status = normalize(consignmentDocument.querySelectorAll('h1 b')[1]?.textContent).toUpperCase();
     if (!status) throw new Error('Status not found — depot page structure may have changed');
     if (mode !== 'pending_review') {
-      const protection = senderEligibility(consignmentDocument);
+      const protection = evaluateSender(readSenderAccount(consignmentDocument));
       if (protection) return {status,...protection};
     }
     let notes = [], scans = [];
@@ -432,7 +436,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       const deliveryConstraint = status === STATUS.GOODS_HELD ? {kind:'held'} : {kind:'unknown'};
       return {status,scans,deliveryConstraint,checkedAt:new Date().toISOString()};
     }
-    return { status, ...classify(status, notes, scans, plan.today) };
+    return { status, ...classify(status, notes, scans, plan.today), category:null };
   }
 
   // ── Actions ────────────────────────────────────────────────────────────────────
@@ -481,7 +485,8 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     assertCalendarPlan();
     progress('RECHECK', 'Checking fresh identity and eligibility before Save');
     const freshEligibility = await recheck();
-    if (freshEligibility?.protectedCategory || freshEligibility?.senderUncertain) return {blockedEligibility:freshEligibility};
+    if (freshEligibility.category !== null) return {blockedEligibility:freshEligibility};
+    if (freshEligibility.action !== 'CHANGE_DATE') throw new Error('Eligibility changed before save; manual review required');
     assertCalendarPlan();
     progress('SAVE', 'POST date form; waiting for server confirmation');
     let response;
@@ -518,9 +523,26 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   // ── Process loop ───────────────────────────────────────────────────────────────
 
   async function processPackages(packages, arrangedDate) {
-    let changed = 0, skipped = 0, review = 0, errors = 0, eligible = 0;
+    const counts = {changed:0,skipped:0,review:0,errors:0,eligible:0};
     const results = [];
     const protectedSkipped = {food:0,pharma:0};
+
+    // Count each final outcome once, whether decided initially or before Save.
+    // Category is internal; keep the existing public result/queue shape unchanged.
+    function recordResult(result, category = null) {
+      switch (result.action) {
+        case 'CHANGE_DATE':
+          counts.eligible++;
+          if (!dryRun) counts.changed++;
+          break;
+        case 'REVIEW': counts.review++; break;
+        case 'ERROR': counts.errors++; break;
+        default: counts.skipped++;
+      }
+      if (result.action === 'SKIP' && (category === 'food' || category === 'pharma')) protectedSkipped[category]++;
+      results.push(result);
+    }
+
     for (const [index, consignment] of packages.entries()) {
       // Owner-approved public con_id on outcomes only. Internal ConsId, raw status,
       // Notes, session URL and form/server bodies stay out of diagnostics.
@@ -536,48 +558,38 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
         const initial = await readEligibility(consignment);
         const checkedAt = new Date().toISOString();
         const { status } = initial;
-        let { reason, action, protectedCategory } = initial;
+        let { reason, action, category } = initial;
         if (action === 'CHANGE_DATE') {
           if (!dryRun) {
             assertCalendarPlan();
-            const saved = await submitReschedule(consignment.consId, arrangedDate, async () => {
-              const fresh = await readEligibility(consignment);
-              if (fresh.protectedCategory || fresh.senderUncertain) return fresh;
-              if (fresh.action !== 'CHANGE_DATE') throw new Error('Eligibility changed before save; manual review required');
-            }, progress);
+            const saved = await submitReschedule(consignment.consId, arrangedDate,
+              () => readEligibility(consignment), progress);
             if (saved?.blockedEligibility) {
-              ({action,reason,protectedCategory} = saved.blockedEligibility);
-              if (action === 'SKIP') skipped++; else review++;
+              ({action,reason,category} = saved.blockedEligibility);
               progress(action === 'REVIEW' ? 'REVIEW' : 'SKIPPED',reason);
             } else if (saved?.already) {
               action = 'SKIP';
               reason = 'Already arranged for the target date; nothing sent';
-              skipped++;
               progress('SKIPPED', reason);
             } else {
-              changed++;
               progress('SAVED', 'Date change confirmed by server');
             }
           } else {
             progress('WOULD_CHANGE', reason);
           }
-          if (action === 'CHANGE_DATE') eligible++;
         } else if (action === 'REVIEW') {
-          review++;
           console.warn(`${prefix} REVIEW | ${outcome('⚠️ Review required')} | ${reason}`);
         } else {
-          skipped++;
           progress('SKIPPED', reason);
         }
-        if (protectedCategory) protectedSkipped[protectedCategory]++;
-        results.push({ consNumber: consignment.consNumber, consId: consignment.consId, status, action, reason, checkedAt });
+        recordResult({ consNumber: consignment.consNumber, consId: consignment.consId, status, action, reason, checkedAt }, category);
       } catch (caughtError) {
         console.error(`${prefix} ERROR | ${outcome('❌ Error')} | ${safeFailure(caughtError, 'Reschedule failed')}`);
-        errors++;
-        results.push({ consNumber: consignment.consNumber, consId: consignment.consId, status: 'ERROR', action: 'ERROR', reason: safeFailure(caughtError, 'Reschedule failed') });
+        recordResult({ consNumber: consignment.consNumber, consId: consignment.consId, status: 'ERROR', action: 'ERROR', reason: safeFailure(caughtError, 'Reschedule failed') });
       }
     }
-    return { changed, skipped, review, errors, protectedSkipped, results, ...(dryRun && { eligible }) };
+    const {eligible,...totals} = counts;
+    return { ...totals, protectedSkipped, results, ...(dryRun && { eligible }) };
   }
 
   // ── Entry point ────────────────────────────────────────────────────────────────

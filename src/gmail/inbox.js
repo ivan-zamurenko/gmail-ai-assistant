@@ -1,3 +1,4 @@
+import { mailDisplayHeaders } from './displayHeaders.js';
 import { MAIL_SYNC_VERSION, MAIL_PAGE_SIZE, validateMailRequest, validateMailPage } from '../../shared/mailSync.js';
 /**
  * src/gmail/inbox.js
@@ -35,11 +36,12 @@ export async function checkInbox({ token, fetchImpl = globalThis.fetch, max = 10
     const raw = await call(fetchImpl, token, `${API}/messages/${encodeURIComponent(id)}?format=full`);
     if (raw?.id !== id) continue;
     if(!unreadInbox(raw))continue;
+    const headers=mailDisplayHeaders(raw);
     const message = normalizeMessage(raw);
     const date = Number(raw.internalDate);
     mail.push({
       id, threadId: identifier(raw.threadId) ? raw.threadId : '',
-      from: clip(message.headers.from[0], 200), subject: clip(message.headers.subject[0], 200),
+      from: clip(headers.from, 200), subject: clip(headers.subject, 200),
       date: Number.isSafeInteger(date) && date > 0 ? date : 0,
       text: clip(message.text, 3500), noText: !message.text,
     });
@@ -73,9 +75,10 @@ export async function readInboxPage({ token, fetchImpl = globalThis.fetch, args 
     const raw=await call(fetchImpl,token,`${API}/messages/${encodeURIComponent(entry.id)}?format=full`);
     if (raw?.id !== entry.id) throw new Error('Mail message mismatch');
     if(!unreadInbox(raw))continue;
+    const headers=mailDisplayHeaders(raw);
     const normalized=normalizeMessage(raw);
-    mail.push({id:raw.id,threadId:raw.threadId,date:Number(raw.internalDate),from:clip(normalized.headers.from[0],200),
-      subject:clip(normalized.headers.subject[0],200),text:clip(normalized.text,3500),noText:!normalized.text});
+    mail.push({id:raw.id,threadId:raw.threadId,date:Number(raw.internalDate),from:clip(headers.from,200),
+      subject:clip(headers.subject,200),text:clip(normalized.text,3500),noText:!normalized.text});
   }
   return validateMailPage({version:MAIL_SYNC_VERSION,mail,nextPageToken:list.nextPageToken ?? null});
 }

@@ -752,3 +752,11 @@ summary/transitions and old Find controls. No OAuth scope, Firebase rules, Gmail
 or sending permissions changed. Local regressions/review passed. Authorized bot restart
 followed read-only active-reschedule count0; fresh ready verified without raw logs.
 Live mailbox contents and work-PC137 synchronization remain unverified.
+
+
+### 2026-12-07 — root — S09-33 display header isolation
+Inbox exports only bounded unambiguous root Subject/From for display independently of
+body decoding. Strict MIME review/error behavior unchanged; no partial body, nested header
+substitution, extra Gmail request, scope change or mutation. UI numeric fallback contains
+digits only and leaves exact lookup validation unchanged. Tests/review passed. Exact bot
+restart after active-reschedule count0 verified fresh ready; no raw mailbox/log output.

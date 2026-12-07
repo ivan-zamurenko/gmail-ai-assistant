@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-33",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test test/gmail/inbox.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "3/4 passed; supported root Subject unexpectedly empty on rejected child charset."
+    },
+    {
+      "command": "node --test test/gmail/inbox.test.js test/gmail/mime.test.js test/bot/mailCases.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "11/11 PASS"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "398 passing"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "dist extension6.3.0.138 built"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "75tasks,145docs PASS"
+    },
+    {
+      "command": "Independent read-only inbox_scope_review",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT;11/11 with network blocked; same-message cache snapshot repair verified in source."
+    },
+    {
+      "command": "dpd-bot restart/status",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Active reschedules0 before restart; running/fresh ready, no startup failure."
+    }
+  ],
+  "untested": [
+    "Actual failing emails MIME structure",
+    "End-to-end Refresh after work-PC138 update"
+  ],
+  "versions": {
+    "root": "1.1.125",
+    "bot": "0.3.34",
+    "extension": "6.3.0.138"
+  }
+}

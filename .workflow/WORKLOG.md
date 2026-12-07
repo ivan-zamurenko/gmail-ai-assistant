@@ -405,3 +405,12 @@ case statuses. Existing Gmail test RED2/3;397full/lint/build and independent8/8 
 Commands registered; exact bot restarted/running/fresh ready. No email mutations or live
 mail-content verification. Next owner updates/reloads client137 and runs /mail.
 Root1.1.124/bot0.3.33/ext137; evidence S09-33.json.
+
+
+### 2026-12-07 — root — S09-33 header repair delivered
+Reproduced missing Subject/From when strict MIME rejects a body; Inbox display now uses
+bounded independent root headers without relaxing MIME or importing forwarded headers.
+Unsupported subject numbers are visible but never shortened into lookup targets. RED3/4
+then398full/lint/build and independent11/11 ACCEPT. Bot restarted/running/fresh ready.
+Root1.1.125/bot0.3.34/ext138; next owner updates work-PC138 and Refresh /mail to repair
+existing snapshots. Live affected MIME not inspected. Evidence S09-33-HEADERS.json.

@@ -1,3 +1,4 @@
+import { mailParcelSummary, consignmentsIn } from '../../bot/src/mailViews.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
@@ -63,6 +64,9 @@ test('page persists before ACK; partial sync resumes and legacy reply never adva
 });
 
 test('private mail pagination edits one reply; foreign sessions rejected; parcel lookup is explicit', async context => {
+  const unsupported={subject:'Consignment number: 1234567890',text:''};
+  assert.deepEqual(consignmentsIn(unsupported),[],'never silently shorten an unsupported number for lookup');
+  assert.match(mailParcelSummary(unsupported),/1234567890.*check number format/);
   const store=createMailCases({path:await database(context),now:()=>10000});
   await store.ingest(page(Array.from({length:7},(_,index)=>({...message(`m${index}`,1000+index),threadId:`t${index}`}))),{runId:'snapshot',since:0,until:10});
   let rendered;const lookups=[];

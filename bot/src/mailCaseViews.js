@@ -1,7 +1,7 @@
 /** Private, owner-bound case UI; no email generation or Gmail mutations. */
 import { randomBytes } from 'node:crypto';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder, MessageFlags, PermissionFlagsBits, escapeMarkdown } from 'discord.js';
-import { consignmentsIn, preview, senderName } from './mailViews.js';
+import { consignmentsIn, preview, senderName, mailParcelSummary } from './mailViews.js';
 const STATE={new:['📥 Unprocessed',0xfee75c],working:['🔵 In progress',0x3498db],waiting:['🕓 Waiting',0xe67e22],closed:['✅ Closed',0x57f287]};
 const safe=value=>escapeMarkdown(String(value??'').replace(/@/g,'＠'));
 const button=(id,label,style=ButtonStyle.Secondary)=>new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
@@ -20,7 +20,7 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
     const pages=Math.max(1,Math.ceil(counts[session.status]/5));session.page=Math.min(Math.max(0,session.page),pages-1);
     const offset=session.page*5;const visible=await store.list(session.status,{offset,limit:5});session.entries=visible;
     const sync=await store.meta('sync');const health=await store.meta('health');
-    const description=visible.map((entry,index)=>`**${offset+index+1}. ${safe(entry.subject).slice(0,160)||'No subject'}**\n${safe(senderName(entry.from)).slice(0,80)} · received <t:${Math.floor(entry.date/1000)}:f>\n📦 ${consignmentsIn(entry).slice(0,3).join(', ')||'No parcel number found'}`).join('\n\n');
+    const description=visible.map((entry,index)=>`**${offset+index+1}. ${safe(entry.subject).slice(0,160)||'No subject'}**\n${safe(senderName(entry.from)).slice(0,80)} · received <t:${Math.floor(entry.date/1000)}:f>\n${mailParcelSummary(entry)}`).join('\n\n');
     const components=[row(...Object.entries(STATE).map(([state,[label]])=>button(`mailq:${session.key}:filter:${state}`,label,state===session.status?ButtonStyle.Primary:ButtonStyle.Secondary)))];
     if(visible.length)components.push(row(new StringSelectMenuBuilder().setCustomId(`mailq:${session.key}:select`).setPlaceholder('Select a conversation').addOptions(visible.map((entry,index)=>({label:(entry.subject||'No subject').slice(0,95),value:String(offset+index)})))));
     components.push(row(button(`mailq:${session.key}:page:-1`,'← Back').setDisabled(session.page===0),button(`mailq:${session.key}:page:1`,'Next →').setDisabled(session.page===pages-1),button(`mailq:${session.key}:refresh`,'🔄 Refresh')));
@@ -37,7 +37,7 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
     actions.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('✉️ Gmail').setURL(session.mailbox?`https://mail.google.com/mail/?authuser=${encodeURIComponent(session.mailbox)}#all/${encodeURIComponent(entry.threadId)}`:`https://accounts.google.com/AccountChooser?continue=${encodeURIComponent('https://mail.google.com/mail/#all/'+entry.threadId)}`));
     const components=[row(...actions),row(button(`mailq:${session.key}:back`,'← Back to list'),button(`mailq:${session.key}:text`,'📖 Read email'))];
     if(session.candidates.length>1)components.push(row(new StringSelectMenuBuilder().setCustomId(`mailq:${session.key}:parcel`).setPlaceholder('Select a parcel number to check').addOptions(session.candidates.slice(0,25).map(number=>({label:number,value:number})))));
-    return {content:'',embeds:[new EmbedBuilder().setTitle((entry.subject||'No subject').slice(0,180)).setColor(STATE[entry.status][1]).setDescription(`**${STATE[entry.status][0]}**\n👤 ${safe(senderName(entry.from))}\n🕒 <t:${Math.floor(entry.date/1000)}:f>\n📦 ${session.candidates.slice(0,5).join(', ')||'No parcel number found — use /find'}\n\n${safe(preview(entry.text,700))||'Email text unavailable — open Gmail.'}`).setFooter({text:'Closing updates this conversation only. Gmail and delivery status stay unchanged.'})],components,allowedMentions:{parse:[]}};
+    return {content:'',embeds:[new EmbedBuilder().setTitle((entry.subject||'No subject').slice(0,180)).setColor(STATE[entry.status][1]).setDescription(`**${STATE[entry.status][0]}**\n👤 ${safe(senderName(entry.from))}\n🕒 <t:${Math.floor(entry.date/1000)}:f>\n${mailParcelSummary(entry)}\n\n${safe(preview(entry.text,700))||'Email text unavailable — open Gmail.'}`).setFooter({text:'Closing updates this conversation only. Gmail and delivery status stay unchanged.'})],components,allowedMentions:{parse:[]}};
   }
   const allowed=interaction=>interaction.guildId===guildId && interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
   const unavailable=interaction=>interaction.reply({content:'Open /mail again — this view is unavailable.',flags:MessageFlags.Ephemeral});

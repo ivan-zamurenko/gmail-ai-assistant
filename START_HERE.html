@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-33 — unread Inbox delivered — 2026-12-07<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-33 header repair delivered — 2026-12-07<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2196,7 +2196,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-33 — unread Inbox delivered — 2026-12-07</h1><pre class="markdown"># S09-33 — unread Inbox delivered — 2026-12-07
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-33 header repair delivered — 2026-12-07</h1><pre class="markdown"># S09-33 header repair delivered — 2026-12-07
+Root sole writer complete; no active writer. Root1.1.125/bot0.3.34/ext6.3.0.138.
+MIME failure clearing Subject/From reproduced. Independent bounded root display headers
+repair Inbox metadata; strict MIME unchanged, no nested forwarded-header substitution.
+Unsupported subject numbers shown as check-format, exact9/14 lookup unchanged.
+RED3/4 then398full/lint/build; independent review ACCEPT11/11. Exact bot running/fresh ready.
+Next owner update/reload client138, /mail Refresh; same-ID snapshots update automatically.
+No live affected-email MIME inspected, no Gmail mutation. Evidence S09-33-HEADERS.json.
+Unrelated pre-existing journal edits preserved.
+
+---
+
+# S09-33 — unread Inbox delivered — 2026-12-07
 Root sole writer complete; no active writer. Root1.1.124/bot0.3.33/ext6.3.0.137.
 Only Inbox+Unread, all ages; raw labels rechecked before export. Mail sync v2 and resumable
 full snapshots; SQLite latest-eligible membership hides unverified/read/archive cache.
@@ -4022,6 +4034,15 @@ case statuses. Existing Gmail test RED2/3;397full/lint/build and independent8/8 
 Commands registered; exact bot restarted/running/fresh ready. No email mutations or live
 mail-content verification. Next owner updates/reloads client137 and runs /mail.
 Root1.1.124/bot0.3.33/ext137; evidence S09-33.json.
+
+
+### 2026-12-07 — root — S09-33 header repair delivered
+Reproduced missing Subject/From when strict MIME rejects a body; Inbox display now uses
+bounded independent root headers without relaxing MIME or importing forwarded headers.
+Unsupported subject numbers are visible but never shortened into lookup targets. RED3/4
+then398full/lint/build and independent11/11 ACCEPT. Bot restarted/running/fresh ready.
+Root1.1.125/bot0.3.34/ext138; next owner updates work-PC138 and Refresh /mail to repair
+existing snapshots. Live affected MIME not inspected. Evidence S09-33-HEADERS.json.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5949,6 +5970,19 @@ failed sync honestly labels the last known snapshot. A full empty result hides a
 Legacy cache is retained but hidden until source-confirmed; local status/history is not
 closed/deleted by read/archive membership changes. Cursor restart starts a new membership
 run. Old UI actions cannot bypass membership. Client137 required, no OAuth scope/rules change.
+
+S09-33 header repair2026-12-07: owner screenshots show Gmail subjects while Discord loses
+both Subject and From. Source defect reproduced: strict MIME failure clears all normalized
+headers. Inbox display now extracts bounded, unambiguous root Subject/From independently;
+strict normalization for body/reply policy stays unchanged and returns no partial body.
+Nested forwarded headers are never substituted. Missing/malformed/ambiguous display header
+containers fail instead of inventing metadata. No extra Gmail requests or thread-history
+reads. Per-message subject remains distinct from Gmail&#39;s conversation title (e.g. delivery
+failure inside a shipment thread); no unverified title substitution.
+UI displays unsupported-length subject numbers as numbers requiring format review; exact
+9/14-digit lookup validation remains unchanged. Refreshed membership overwrites display
+snapshots for the same message IDs without resetting case status. Client138 required to
+repair prior missing headers through a fresh /mail scan.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -8535,6 +8569,13 @@ empty full snapshot, stale transition rejection and reappearance. Existing migra
 partial cursor/restart, private paging and ACK tests now use explicit v2 snapshot identities.
 Independent read-only review: ACCEPT,8/8 focused cases with network blocked. Live mailbox
 contents and updated work-PC137 sync are not established by these local tests.
+
+S09-33 headers: one integration regression reproduces root Subject/From loss when a child
+body uses an unsupported charset (RED3/4). Both legacy and v2 Inbox readers now preserve
+those display fields, keep text empty, and never borrow nested forwarded headers. Existing
+strict MIME regression remains unchanged. Existing private-view test checks unsupported
+subject numbers are visible without becoming exact lookup candidates. No claim that a
+particular live email&#39;s MIME failure was independently inspected.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

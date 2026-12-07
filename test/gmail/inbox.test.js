@@ -61,3 +61,22 @@ test('versioned Inbox page includes only unread Inbox mail and exposes continuat
   assert.ok(calls.every(request=>request.method==='GET'));
   for(labels of [undefined,['INBOX',42]])await assert.rejects(readInboxPage({token:'t',fetchImpl,args:{version:2,since:0,until:100}}),/labels unavailable/);
 });
+
+test('Inbox display headers survive rejected MIME bodies and never use nested forwarded headers',async()=>{
+ const {readInboxPage}=await import('../../src/gmail/inbox.js');
+ const payload={mimeType:'multipart/mixed',headers:[{name:'Subject',value:'Parcel 123456789'},{name:'From',value:'Demo <sender@example.invalid>'}],
+   parts:[{mimeType:'text/plain',headers:[{name:'Content-Type',value:'text/plain; charset=iso-8859-1'},{name:'Subject',value:'Nested unrelated subject'}],body:{data:body('Hello')}}]};
+ const {fetchImpl}=gmail([
+   [/messages\?/,()=>({messages:[{id:'m1'}]})],
+   [/messages\/m1\?/,()=>({id:'m1',threadId:'t1',labelIds:['INBOX','UNREAD'],internalDate:'1000',payload})],
+ ]);
+ for(const read of [()=>checkInbox({token:'t',fetchImpl}),async()=>(await readInboxPage({token:'t',fetchImpl,args:{version:2,since:0,until:100}})).mail]) {
+   const [message]=await read();
+   assert.equal(message.subject,'Parcel 123456789');
+   assert.equal(message.from,'Demo <sender@example.invalid>');
+   assert.equal(message.text,'','do not relax strict MIME validation or return partial body');
+   assert.equal(message.noText,true);
+ }
+ payload.headers=[];
+ assert.equal((await checkInbox({token:'t',fetchImpl}))[0].subject,'','never borrow a forwarded Subject');
+});

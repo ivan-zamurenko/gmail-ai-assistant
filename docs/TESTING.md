@@ -1530,3 +1530,10 @@ empty full snapshot, stale transition rejection and reappearance. Existing migra
 partial cursor/restart, private paging and ACK tests now use explicit v2 snapshot identities.
 Independent read-only review: ACCEPT,8/8 focused cases with network blocked. Live mailbox
 contents and updated work-PC137 sync are not established by these local tests.
+
+S09-33 headers: one integration regression reproduces root Subject/From loss when a child
+body uses an unsupported charset (RED3/4). Both legacy and v2 Inbox readers now preserve
+those display fields, keep text empty, and never borrow nested forwarded headers. Existing
+strict MIME regression remains unchanged. Existing private-view test checks unsupported
+subject numbers are visible without becoming exact lookup candidates. No claim that a
+particular live email's MIME failure was independently inspected.

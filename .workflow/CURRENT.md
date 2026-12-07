@@ -1,3 +1,15 @@
+# S09-33 header repair delivered — 2026-12-07
+Root sole writer complete; no active writer. Root1.1.125/bot0.3.34/ext6.3.0.138.
+MIME failure clearing Subject/From reproduced. Independent bounded root display headers
+repair Inbox metadata; strict MIME unchanged, no nested forwarded-header substitution.
+Unsupported subject numbers shown as check-format, exact9/14 lookup unchanged.
+RED3/4 then398full/lint/build; independent review ACCEPT11/11. Exact bot running/fresh ready.
+Next owner update/reload client138, /mail Refresh; same-ID snapshots update automatically.
+No live affected-email MIME inspected, no Gmail mutation. Evidence S09-33-HEADERS.json.
+Unrelated pre-existing journal edits preserved.
+
+---
+
 # S09-33 — unread Inbox delivered — 2026-12-07
 Root sole writer complete; no active writer. Root1.1.124/bot0.3.33/ext6.3.0.137.
 Only Inbox+Unread, all ages; raw labels rechecked before export. Mail sync v2 and resumable

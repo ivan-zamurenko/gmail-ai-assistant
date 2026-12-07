@@ -828,3 +828,16 @@ failed sync honestly labels the last known snapshot. A full empty result hides a
 Legacy cache is retained but hidden until source-confirmed; local status/history is not
 closed/deleted by read/archive membership changes. Cursor restart starts a new membership
 run. Old UI actions cannot bypass membership. Client137 required, no OAuth scope/rules change.
+
+S09-33 header repair2026-12-07: owner screenshots show Gmail subjects while Discord loses
+both Subject and From. Source defect reproduced: strict MIME failure clears all normalized
+headers. Inbox display now extracts bounded, unambiguous root Subject/From independently;
+strict normalization for body/reply policy stays unchanged and returns no partial body.
+Nested forwarded headers are never substituted. Missing/malformed/ambiguous display header
+containers fail instead of inventing metadata. No extra Gmail requests or thread-history
+reads. Per-message subject remains distinct from Gmail's conversation title (e.g. delivery
+failure inside a shipment thread); no unverified title substitution.
+UI displays unsupported-length subject numbers as numbers requiring format review; exact
+9/14-digit lookup validation remains unchanged. Refreshed membership overwrites display
+snapshots for the same message IDs without resetting case status. Client138 required to
+repair prior missing headers through a fresh /mail scan.

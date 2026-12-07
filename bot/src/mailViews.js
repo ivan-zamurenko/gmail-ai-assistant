@@ -15,6 +15,15 @@ export function consignmentsIn(entry) {
   return [...new Set(`${entry.subject ?? ''}\n${entry.text ?? ''}`.match(/\b(?:\d{14}|\d{9})\b/g) ?? [])];
 }
 
+/** Show unsupported subject numbers honestly without turning them into lookup targets. */
+export function mailParcelSummary(entry) {
+  const supported=consignmentsIn(entry);
+  if(supported.length)return `📦 ${supported.slice(0,5).join(', ')}`;
+  const subjectNumbers=[...new Set(String(entry.subject ?? '').match(/\b\d{8,14}\b/g) ?? [])];
+  return subjectNumbers.length?`🔎 Number in subject: ${subjectNumbers.slice(0,3).join(', ')} · check number format`
+    :'📦 No parcel number found';
+}
+
 /** Display name only ("Jane <j@x>" → "Jane"); the address shows when expanded. */
 export function senderName(from) {
   const value = line(from);

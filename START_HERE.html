@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 141 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 142 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">DPD Assistance<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-29 English application interface delivered — 2026-12-06<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-30 protected sender rescheduling delivered — 2026-12-07<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -139,8 +139,9 @@
 <a class="nav" href="#doc-136" data-target="doc-136">S09-27 — Operator readiness and channel usability<small>roadmap/tasks/S09-27.md</small></a>
 <a class="nav" href="#doc-137" data-target="doc-137">S09-28 — Persistent email cases<small>roadmap/tasks/S09-28.md</small></a>
 <a class="nav" href="#doc-138" data-target="doc-138">S09-29 — English application interface<small>roadmap/tasks/S09-29.md</small></a>
-<a class="nav" href="#doc-139" data-target="doc-139">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-140" data-target="doc-140">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-139" data-target="doc-139">S09-30 — Protect food and pharma from rescheduling<small>roadmap/tasks/S09-30.md</small></a>
+<a class="nav" href="#doc-140" data-target="doc-140">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-141" data-target="doc-141">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -220,7 +221,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 - **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
-- **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day.
+- **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day. Configured food and pharma senders are protected from date changes.
 - **Label scanning:** read barcodes from photos in Google Drive and match them to depot records.
 
 ## A typical day
@@ -1215,7 +1216,7 @@ channel hop. Old deliveries entry buttons still work. Standalone /report keeps i
 
 `/senders scan` (administrator) reads both enabled categories; optional `category:food`
 or `category:pharma` narrows it. Keep the authenticated main Dashboard open on the work
-PC with extension6.3.0.129 or newer. Registry: `bot/config/senders.json` (account, name,
+PC with extension6.3.0.129 or newer. Registry: `shared/senders.json` (account, name,
 category, enabled); restart bot after editing. Exact channels: `food-deliveries-🥑` and
 `pharma-deliveries-🏥`; bot needs ViewChannel, SendMessages, ReadMessageHistory, EmbedLinks.
 Lists are visible to channel members; full parcel details remain private to the initiating
@@ -1240,6 +1241,14 @@ Sender lists now show counters, attention-first order, snapshot freshness and an
 owner-bound Update statuses button. It updates that account only, preserving original12h
 expiry. Expired unresolved counts remain in overview for24h as a historical warning.
 Driver picker Search accepts a route/code; empty text restores all saved rows for today.
+
+
+### Protected sender rescheduling
+Work-PC extension6.3.0.133+ is required for /reschedule. Shared registry
+`shared/senders.json` adds `excludeFromReschedule`; it is independent of monitoring `enabled`.
+HelloFresh/PCO are skipped before date changes, including manual dates and retries.
+Unknown sender accounts need review. Counts appear as Protected skipped, split Food/Pharma.
+Changing registry protection requires rebuilding and reloading the extension on the work PC.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -2131,7 +2140,21 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-29 English application interface delivered — 2026-12-06</h1><pre class="markdown"># S09-29 English application interface delivered — 2026-12-06
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-30 protected sender rescheduling delivered — 2026-12-07</h1><pre class="markdown"># S09-30 protected sender rescheduling delivered — 2026-12-07
+Root sole writer complete; no active writer. Root1.1.119/bot0.3.29/ext6.3.0.133.
+Shared registry protects HelloFresh/PCO independently of monitoring/CAD/channel snapshots.
+All reschedule modes check exact Account No. initially and before Save. Unknown =&gt; REVIEW.
+Protected counts in popup/queue; bot requires work-PC133 for reschedule. No command schema change.
+Regression RED30/31, empty-account uppercase bypass RED30/31, then388full/lint/build PASS.
+Source structure verified on3private saved documents, no values copied. Independent review ACCEPT.
+Exact bot restarted: running and fresh ready, no startup failure. No live depot date changes.
+Next owner: replace/reload dist133 on work PC, refresh Dashboard, run dry-run first.
+Live authenticated source/POST behavior not verified. Evidence .workflow/evidence/S09-30.json.
+Unrelated pre-existing journal changes preserved; category filters/scheduler remain separate.
+
+---
+
+# S09-29 English application interface delivered — 2026-12-06
 Root sole writer complete; no active writer. All bot/extension operator strings translated;
 source/customer text and notes preserved. Old unknown-command and summary parser aliases kept.
 Root1.1.118/bot0.3.28/ext6.3.0.132. Existing command test RED→GREEN;387full/lint/build PASS.
@@ -3849,6 +3872,10 @@ Discord send/ACK boundaries винесені з index. Конкретний reco
 - 2026-12-05 root — S09-28 stale refresh repair: live131/version1 Gmail read succeeds; background129cases/healthy partial. UI now waits for poll and replaces progress with current list, absolute received dates and Unprocessed label. Existing test RED3/4→GREEN4/4;387full/lint/build pass; exact bot restarted. Next fresh /mail; no full-import claim.
 
 - 2026-12-06 root — S09-29 English UI delivered: bot/extension labels and errors translated with unchanged IDs/source parsers. Existing command/TTL expectations RED→GREEN;387full/lint/build, AST audit and bounded review pass. Root118/bot28/ext132. Registered11 English commands, edited3existing active cards with bot stopped, restarted exact bot. Next owner work-PC132/Discord refresh; scans still manual.
+
+- 2026-12-07 root — S09-30: owner-approved protected senders in all reschedule modes; shared registry and fresh pre-Save check, missing account REVIEW, old-client gate133. Initial regression30/31 RED; review found uppercase-company empty-account bypass, reproduced30/31 RED and fixed using source NBSP delimiter. Three saved field structures verified without values. Next release gates/restart and work-PC update; no depot mutation.
+
+- 2026-12-07 root — S09-30 delivered:388full/lint/build,72tasks142docs PASS; independent ACCEPT. Root119/bot29/ext133. Exact bot restarted/running/fresh ready, no startup error. Next owner install/reload work-PC133, refresh Dashboard and dry-run; no live date writes.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -5588,7 +5615,7 @@ Existing issued modal prepares PDF from the saved session, without another depot
 ## 2026-12-05 — S09-26 sender lists (owner approved)
 
 Manual `/senders scan [category:all|food|pharma]` reads exact accounts from
-`bot/config/senders.json`; initial HelloFresh/PCO entries are operational account identifiers,
+`shared/senders.json`; initial HelloFresh/PCO entries are operational account identifiers,
 not credentials. No broad name regex or automatic morning schedule. Authenticated Dashboard
 GET filters Account No, consumes My Depot account-child Total/TotalAlert and nonzero
 Pending/PendingAlert sequentially before changing account. Each link has its own RowNo;
@@ -5679,6 +5706,21 @@ names; original customer/operator/source data is not translated. Historical sour
 parsing accepts Ukrainian and English. Conversation and project working docs may remain
 Ukrainian. Register11 existing guild commands; refresh existing active cards in place.
 This translation release does not add scheduled sender scanning.
+
+
+## S09-30 protected food/pharma — 2026-12-07
+Owner approved excluding protected sender accounts from date changes, independently
+of channel snapshots and CAD. Single shared/senders.json registry; enabled controls
+monitoring only, excludeFromReschedule explicitly controls protection. Initial entries
+HelloFresh and PCO protected. Trusted extension prepares a validated policy and injected
+MAIN requires it for cad/labels/manual, including retry; pending_review remains read-only.
+Exact Account No. field read after identity validation, preserving observed NBSP separator
+before company. Missing/malformed/ambiguous field =&gt; REVIEW without write; exact protected
+account =&gt; SKIP. Fresh pre-Save eligibility repeats the rule, with protected counts.
+No fuzzy sender matching or inference from empty lists. Monitoring off never disables protection.
+Registry edits require rebuild/reload extension; bot reschedule preflight requires &gt;=6.3.0.133.
+This blocks all app date changes for those accounts, not manual changes in the depot UI.
+No automatic reschedule/scheduler, live depot mutation or new queue payload fields.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -8221,6 +8263,16 @@ legacy result fixtures remain unchanged. Existing sender TTL regression addition
 that translated expiry guidance survives safe-error filtering. No extra test cases added.
 Source AST audit excludes comments/regex and retains only one intentional old-client error
 comparison. This verifies app-controlled text, not customer data or Discord client locale.
+
+
+## S09-30 sender protection
+One grouped serialized reschedule regression covers both protected accounts in cad/labels/
+manual, dry/live, no history/form/POST for initial skips, missing/duplicate/malformed account,
+empty account with uppercase company, exact-token separation and protection/unknown arising
+at fresh recheck. Existing calendar harness rejects missing policy before IO; existing health
+test blocks an old client even when it advertises reschedule. Summary counts tested directly.
+Saved private detail HTML: three Account No. field structures matched without copying values
+or source into fixtures. This is structural evidence, not a live Chrome/depot mutation test.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -13875,7 +13927,16 @@ Owner approved2026-12-06. Root sole writer; bounded translation reviews read-onl
 This task does not introduce scheduled sender scans. Conversation/docs may remain Ukrainian.
 Customer/source text and operator notes retain their original language.
 </pre></article>
-<article id="doc-139" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-139" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-30.md">roadmap/tasks/S09-30.md</a></p><h1>S09-30 — Protect food and pharma from rescheduling</h1><pre class="markdown"># S09-30 — Protect food and pharma from rescheduling
+Owner approved2026-12-07; root sole writer.
+
+## Acceptance
+1. Shared JSON registry explicitly excludes configured accounts independently of monitoring.
+2. Initial and pre-save eligibility skip protected senders in every reschedule mode; unknown account needs review.
+3. English protected-skip counts and minimal serialized no-write regression evidence.
+4. Release artifacts/documentation and honest work-PC rollout boundary; no live date writes.
+</pre></article>
+<article id="doc-140" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -13944,7 +14005,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-140" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-141" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

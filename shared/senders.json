@@ -1,0 +1,16 @@
+[
+  {
+    "account": "8763L3",
+    "name": "HelloFresh",
+    "category": "food",
+    "enabled": true,
+    "excludeFromReschedule": true
+  },
+  {
+    "account": "6339L3",
+    "name": "PCO Manufacturing",
+    "category": "pharma",
+    "enabled": true,
+    "excludeFromReschedule": true
+  }
+]

@@ -67,14 +67,15 @@ test('serialized depot preview uses dated calendar plan and rejects missing/stal
       return { ok: true, text: async () => String(url).includes('woScanningHistoryList') ? 'scans' : 'detail' };
     },
     DOMParser: class { parseFromString(kind) {
-      return kind === 'detail' ? { querySelectorAll: () => [{}, { textContent: 'PENDING' }],
+      return kind === 'detail' ? { querySelectorAll: selector => selector === 'label[for="account-no"]'
+        ? [{parentElement:{textContent:'Account No. DEMO01\u00a0\u00a0 Example'}}] : [{}, { textContent: 'PENDING' }],
         getElementById: id => ({ value: id === 'hiddenConsBarcodeValue' ? '123456789' : '7654321' }) }
         : { getElementById: () => ({}), querySelectorAll: () => [{ querySelectorAll: () =>
           Array.from({ length: 12 }, (_, cellIndex) => ({ textContent: ({ 3: 'CAD scan', 4: '24/12/2026 09:00:00', 7: '1' })[cellIndex] ?? '', getAttribute: () => null })) }] };
     } },
   });
   const run = vm.runInContext(`(${depotMain.toString()})`, context);
-  const args = { mode: 'labels', dryRun: true, calendar: plan,
+  const args = { mode: 'labels', dryRun: true, calendar: plan, senderPolicy:prepareDepotArgs({}, now).senderPolicy,
     targets: [{ consNumber: '123456789', consId: '7654321' }] };
   const result = await run(args);
   assert.equal(result.date, '30/12/2026');
@@ -86,6 +87,9 @@ test('serialized depot preview uses dated calendar plan and rejects missing/stal
     assert.match((await run({ ...args, calendar })).__error, /Calendar plan/);
   }
   assert.match((await run({ ...args, mode: 'manual', date: '2026-12-31' })).__error, /Calendar plan/);
+  for (const senderPolicy of [undefined,{version:1,senders:[{account:'BAD/ACCOUNT',category:'food'}]}]) {
+    assert.match((await run({...args,senderPolicy})).__error,/Sender protection policy/);
+  }
   assert.equal(requests, 2, 'invalid/stale plans must not add any requests');
 });
 

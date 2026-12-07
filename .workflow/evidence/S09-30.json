@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-07",
+  "status": "done",
+  "versions": {
+    "root": "1.1.119",
+    "bot": "0.3.29",
+    "extension": "6.3.0.133"
+  },
+  "checks": [
+    {
+      "command": "initial_red",
+      "result": "30/31 passed; protected sender incorrectly reached POST",
+      "phase": "red",
+      "exit_code": 1
+    },
+    {
+      "command": "review_red",
+      "result": "30/31 passed; empty account with uppercase company incorrectly reached POST",
+      "phase": "red",
+      "exit_code": 1
+    },
+    {
+      "command": "focused",
+      "result": "36/36 passed",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "result": "388/388 passed (including tooling tests)",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run lint",
+      "result": "PASS",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "result": "PASS",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "node tools/roadmap.mjs validate",
+      "result": "PASS 72 tasks",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "node tools/check-docs.mjs",
+      "result": "PASS 142 documents",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS",
+      "phase": "green",
+      "exit_code": 0
+    }
+  ],
+  "sourceEvidence": "Account No. field/NBSP separator matched in three private saved detail HTML documents; no values or raw source copied into repo or logs",
+  "review": "reschedule_review ACCEPT after empty-account separator fix",
+  "runtime": "Exact LaunchAgent restarted; running, fresh Bot online marker, no startup failure",
+  "unverified": [
+    "Work-PC133 installation",
+    "Authenticated depot dry-run",
+    "Live date writes intentionally not performed"
+  ],
+  "scope": "Protected sender guard in cad/labels/manual/retry, English counts, old-client reschedule gate. No category filters/scheduler.",
+  "schema_version": 1,
+  "task_id": "S09-30",
+  "outcome": "passed",
+  "base_sha": "f69d72c",
+  "branch": "codex"
+}

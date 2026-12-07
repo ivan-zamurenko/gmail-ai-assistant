@@ -1,3 +1,4 @@
+import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
 import { safeErrorMessage } from '../utils/errors.js';
 import { resultReport } from './resultDetails.js';
 /**
@@ -134,7 +135,7 @@ export async function executeBarcodeTask(task, ports = {}) {
     return (photoErrors ? error : done)(
       `Dry run — Photos: ${results.length} | Recognized: ${recognized}`
       + ` | Reschedule: ${depotResult.eligible ?? depotResult.count ?? 0} | File errors: ${photoErrors}${reviewNote}`
-      + (Number.isInteger(depotResult.eligible) ? ` | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Depot errors: ${depotResult.errors}` : '')
+      + (Number.isInteger(depotResult.eligible) ? ` | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Depot errors: ${depotResult.errors}${protectedSenderSummary(depotResult)}` : '')
       + (depotResult.date ? ` | Date: ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion})` : ''),
       detailsFor(depotResult),
     );
@@ -144,7 +145,7 @@ export async function executeBarcodeTask(task, ports = {}) {
   return (photoErrors ? error : done)(
     `Photos: ${results.length - photoErrors}/${results.length} | Changed: ${depotResult.changed}`
     + ` | File errors: ${photoErrors}${reviewNote}`
-    + ` | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`
+    + ` | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}${protectedSenderSummary(depotResult)}`
     + ` | Retry: ${remaining.length}`
     + (unresolved ? ` | Unresolved: ${unresolved}` : ''),
     detailsFor(depotResult),

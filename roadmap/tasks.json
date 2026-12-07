@@ -1406,6 +1406,22 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 4
+    },
+    {
+      "id": "S09-30",
+      "title": "Protect food and pharma from rescheduling",
+      "stage": "S09",
+      "depends_on": [
+        "S09-26"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-30.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 4
     }
   ]
 }

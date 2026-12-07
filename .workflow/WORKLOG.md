@@ -374,3 +374,7 @@
 - 2026-12-05 root — S09-28 stale refresh repair: live131/version1 Gmail read succeeds; background129cases/healthy partial. UI now waits for poll and replaces progress with current list, absolute received dates and Unprocessed label. Existing test RED3/4→GREEN4/4;387full/lint/build pass; exact bot restarted. Next fresh /mail; no full-import claim.
 
 - 2026-12-06 root — S09-29 English UI delivered: bot/extension labels and errors translated with unchanged IDs/source parsers. Existing command/TTL expectations RED→GREEN;387full/lint/build, AST audit and bounded review pass. Root118/bot28/ext132. Registered11 English commands, edited3existing active cards with bot stopped, restarted exact bot. Next owner work-PC132/Discord refresh; scans still manual.
+
+- 2026-12-07 root — S09-30: owner-approved protected senders in all reschedule modes; shared registry and fresh pre-Save check, missing account REVIEW, old-client gate133. Initial regression30/31 RED; review found uppercase-company empty-account bypass, reproduced30/31 RED and fixed using source NBSP delimiter. Three saved field structures verified without values. Next release gates/restart and work-PC update; no depot mutation.
+
+- 2026-12-07 root — S09-30 delivered:388full/lint/build,72tasks142docs PASS; independent ACCEPT. Root119/bot29/ext133. Exact bot restarted/running/fresh ready, no startup error. Next owner install/reload work-PC133, refresh Dashboard and dry-run; no live date writes.

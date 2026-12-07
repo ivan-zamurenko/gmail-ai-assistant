@@ -1,3 +1,17 @@
+# S09-30 protected sender rescheduling delivered — 2026-12-07
+Root sole writer complete; no active writer. Root1.1.119/bot0.3.29/ext6.3.0.133.
+Shared registry protects HelloFresh/PCO independently of monitoring/CAD/channel snapshots.
+All reschedule modes check exact Account No. initially and before Save. Unknown => REVIEW.
+Protected counts in popup/queue; bot requires work-PC133 for reschedule. No command schema change.
+Regression RED30/31, empty-account uppercase bypass RED30/31, then388full/lint/build PASS.
+Source structure verified on3private saved documents, no values copied. Independent review ACCEPT.
+Exact bot restarted: running and fresh ready, no startup failure. No live depot date changes.
+Next owner: replace/reload dist133 on work PC, refresh Dashboard, run dry-run first.
+Live authenticated source/POST behavior not verified. Evidence .workflow/evidence/S09-30.json.
+Unrelated pre-existing journal changes preserved; category filters/scheduler remain separate.
+
+---
+
 # S09-29 English application interface delivered — 2026-12-06
 Root sole writer complete; no active writer. All bot/extension operator strings translated;
 source/customer text and notes preserved. Old unknown-command and summary parser aliases kept.

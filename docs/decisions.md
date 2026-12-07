@@ -640,7 +640,7 @@ Existing issued modal prepares PDF from the saved session, without another depot
 ## 2026-12-05 — S09-26 sender lists (owner approved)
 
 Manual `/senders scan [category:all|food|pharma]` reads exact accounts from
-`bot/config/senders.json`; initial HelloFresh/PCO entries are operational account identifiers,
+`shared/senders.json`; initial HelloFresh/PCO entries are operational account identifiers,
 not credentials. No broad name regex or automatic morning schedule. Authenticated Dashboard
 GET filters Account No, consumes My Depot account-child Total/TotalAlert and nonzero
 Pending/PendingAlert sequentially before changing account. Each link has its own RowNo;
@@ -731,3 +731,18 @@ names; original customer/operator/source data is not translated. Historical sour
 parsing accepts Ukrainian and English. Conversation and project working docs may remain
 Ukrainian. Register11 existing guild commands; refresh existing active cards in place.
 This translation release does not add scheduled sender scanning.
+
+
+## S09-30 protected food/pharma — 2026-12-07
+Owner approved excluding protected sender accounts from date changes, independently
+of channel snapshots and CAD. Single shared/senders.json registry; enabled controls
+monitoring only, excludeFromReschedule explicitly controls protection. Initial entries
+HelloFresh and PCO protected. Trusted extension prepares a validated policy and injected
+MAIN requires it for cad/labels/manual, including retry; pending_review remains read-only.
+Exact Account No. field read after identity validation, preserving observed NBSP separator
+before company. Missing/malformed/ambiguous field => REVIEW without write; exact protected
+account => SKIP. Fresh pre-Save eligibility repeats the rule, with protected counts.
+No fuzzy sender matching or inference from empty lists. Monitoring off never disables protection.
+Registry edits require rebuild/reload extension; bot reschedule preflight requires >=6.3.0.133.
+This blocks all app date changes for those accounts, not manual changes in the depot UI.
+No automatic reschedule/scheduler, live depot mutation or new queue payload fields.

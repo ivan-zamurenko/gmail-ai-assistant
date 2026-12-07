@@ -72,7 +72,7 @@ const deliveryBoard = createDeliveryBoard({ store:deliveryStore, driverStore, gu
 client.on(Events.MessageReactionAdd, (reaction,user) => {
   void deliveryBoard.reaction(reaction,user).catch(() => console.warn('[delivery] REACTION_FAILED'));
 });
-const senderRegistry = JSON.parse(readFileSync(new globalThis.URL('../config/senders.json',import.meta.url),'utf8'));
+const senderRegistry = JSON.parse(readFileSync(new globalThis.URL('../../shared/senders.json',import.meta.url),'utf8'));
 const senderLists = createSenderLists({
   path:fileURLToPath(new globalThis.URL(`../data/senders-${config.guildId}.json`,import.meta.url)),
   guildId:config.guildId,registry:senderRegistry,botId:()=>client.user.id,

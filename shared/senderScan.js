@@ -1,3 +1,4 @@
+export { validateSenderRegistry } from './senderRegistry.js';
 /** Minimal sender-list boundary: no addresses, names of recipients or depot notes. */
 import { irishDay } from './depotCalendar.js';
 const accountPattern = /^[A-Z0-9]{1,16}$/;
@@ -16,17 +17,6 @@ function scanDate(value) {
   return calendarDate(date) ? date : invalid();
 }
 const timeValid = value => typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(value);
-export function validateSenderRegistry(registry) {
-  if (!Array.isArray(registry) || !registry.length || registry.length > 10) invalid();
-  const accounts = new Set();
-  return registry.map(sender => {
-    if (!accountPattern.test(sender?.account ?? '') || accounts.has(sender.account)
-      || !['food','pharma'].includes(sender.category) || typeof sender.enabled !== 'boolean'
-      || typeof sender.name !== 'string' || !/^[\p{L}\p{N} ()&.-]{1,64}$/u.test(sender.name)) invalid();
-    accounts.add(sender.account);
-    return {account:sender.account,name:sender.name,category:sender.category,enabled:sender.enabled};
-  });
-}
 export function validateSenderSnapshot(snapshot) {
   if (snapshot?.version !== 1 || !/^\d{1,4}$/.test(snapshot.depot ?? '')
     || typeof snapshot.checkedAt !== 'string' || !Number.isFinite(Date.parse(snapshot.checkedAt))

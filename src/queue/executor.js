@@ -1,3 +1,4 @@
+import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
 import { runSenderScan } from '../depot/senderProgress.js';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { projectPendingReview } from '../depot/pendingReviewResult.js';
@@ -74,9 +75,9 @@ function summarize(depotResult) {
   // checked before the dry-run line that reads depotResult.count.
   if (depotResult.warning) return depotResult.warning;
   if (depotResult.dryRun)  return `Dry run: checked ${depotResult.count} batches` + (Number.isInteger(depotResult.eligible)
-    ? ` | Eligible: ${depotResult.eligible} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}` : '')
+    ? ` | Eligible: ${depotResult.eligible} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}${protectedSenderSummary(depotResult)}` : '')
     + (depotResult.date ? ` | Date: ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion})` : '');
-  return `Done — Changed: ${depotResult.changed} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`;
+  return `Done — Changed: ${depotResult.changed} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}${protectedSenderSummary(depotResult)}`;
 }
 
 /**

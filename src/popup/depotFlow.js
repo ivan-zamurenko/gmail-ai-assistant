@@ -1,3 +1,4 @@
+import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
 import { logRescheduleResult } from '../depot/rescheduleDiagnostics.js';
 import { irishDay, prepareDepotArgs } from '../../shared/depotCalendar.js';
 import { safeErrorMessage } from '../utils/errors.js';
@@ -63,12 +64,12 @@ export function initDepotFlow({
 
   function showDepotResult(result) {
     if (result.dryRun) {
-      setDepotStatus('done', `Dry run: checked ${result.count} consignments | Eligible: ${result.eligible} | Skipped: ${result.skipped} | Review: ${result.review ?? 0} | Errors: ${result.errors} | ${result.date} (${result.calendarTimeZone}; ${result.calendarVersion}; ${result.policyVersion})`);
+      setDepotStatus('done', `Dry run: checked ${result.count} consignments | Eligible: ${result.eligible} | Skipped: ${result.skipped} | Review: ${result.review ?? 0} | Errors: ${result.errors}${protectedSenderSummary(result)} | ${result.date} (${result.calendarTimeZone}; ${result.calendarVersion}; ${result.policyVersion})`);
     } else if (result.warning) {
       setDepotStatus('done', result.warning);
     } else {
       setDepotStatus('done',
-        `Done — Changed: ${result.changed} | Skipped: ${result.skipped} | Review: ${result.review ?? 0} | Errors: ${result.errors}`
+        `Done — Changed: ${result.changed} | Skipped: ${result.skipped} | Review: ${result.review ?? 0} | Errors: ${result.errors}${protectedSenderSummary(result)}`
       );
     }
     for (const entry of (result.results ?? []).slice(0, 25)) {
@@ -148,9 +149,9 @@ export function initDepotFlow({
       return ` | Reschedule failed | Retry saved: ${remaining.length}`;
     }
     if (depotResult.dryRun) {
-      log.info(`Dry run — checked ${depotResult.count} | Eligible: ${depotResult.eligible} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors} | ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion}; ${depotResult.policyVersion})`);
+      log.info(`Dry run — checked ${depotResult.count} | Eligible: ${depotResult.eligible} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}${protectedSenderSummary(depotResult)} | ${depotResult.date} (${depotResult.calendarTimeZone}; ${depotResult.calendarVersion}; ${depotResult.policyVersion})`);
       for (const entry of (depotResult.results ?? []).slice(0, 25)) log.info(`${entry.consNumber} — ${entry.action}: ${entry.reason ?? ''}`);
-      return ` | Would reschedule ${depotResult.eligible} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`;
+      return ` | Would reschedule ${depotResult.eligible} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}${protectedSenderSummary(depotResult)}`;
     }
     if (depotResult.warning) {
       log.warn(depotResult.warning);
@@ -169,7 +170,7 @@ export function initDepotFlow({
 
     const remaining = await applyRecoveryResult(chrome.storage.local, depotResult);
     await refreshRetryButton();
-    log.info(`Reschedule — Changed: ${depotResult.changed} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}`);
+    log.info(`Reschedule — Changed: ${depotResult.changed} | Skipped: ${depotResult.skipped} | Review: ${depotResult.review ?? 0} | Errors: ${depotResult.errors}${protectedSenderSummary(depotResult)}`);
     if (remaining.length) log.warn(`${remaining.length} failed or review parcel(s) saved for retry`);
     return ` | Rescheduled ${depotResult.changed}`
       + (remaining.length ? ` | Retry saved: ${remaining.length}` : '');

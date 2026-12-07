@@ -37,7 +37,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 - **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
-- **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day.
+- **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day. Configured food and pharma senders are protected from date changes.
 - **Label scanning:** read barcodes from photos in Google Drive and match them to depot records.
 
 ## A typical day

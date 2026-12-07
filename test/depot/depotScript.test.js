@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import { depotMain as injectedDepotMain } from '../../src/depot/depotScript.js';
 
 import { prepareDepotArgs, irishDay } from '../../shared/depotCalendar.js';
+import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
+import { rescheduleSenderPolicy } from '../../shared/senderRegistry.js';
 import { remainingRecoveryTargets } from '../../src/depot/rescheduleRecovery.js';
 const depotMain = args => injectedDepotMain(prepareDepotArgs(args));
 const RealDate = Date;
@@ -20,6 +22,9 @@ function fakeText(textContent = '') {
 
 async function runReschedule(mode, {
   status = 'PENDING',
+  account = 'DEMO01',
+  afterAccount = undefined,
+  duplicateAccount = false,
   malformedPendingRow = false,
   visibleDepotText = 'Depot 22',
   depotMenuItems = ['Depot 22'],
@@ -62,6 +67,7 @@ async function runReschedule(mode, {
   let pendingReads = 0;
   let currentConsId = '7654321';
   let scanReads = 0;
+  let detailReads = 0;
   let logWrites = 0;
   let rescheduleReads = 0;
   let saveWrites = 0;
@@ -88,6 +94,12 @@ async function runReschedule(mode, {
     },
     detail: {
       querySelectorAll(selector) {
+        if (selector === 'label[for="account-no"]') {
+          const currentAccount = detailReads > 1 && afterAccount !== undefined ? afterAccount : account;
+          return currentAccount === null ? [] : Array.from({length:duplicateAccount ? 2 : 1}, () => ({
+            textContent:'Account No.', parentElement:{textContent:`Account No. ${currentAccount}\n \u00a0\u00a0 HELLOFRESH (Depot 1)`},
+          }));
+        }
         if (selector === 'h1 b') return [fakeText('Consignment'), fakeText(status)];
         if (selector === 'script' && (notes || realNotesPage)) {
           // Real depot page (2026-11-06): URL built in a variable, then .load(urlConNotes).
@@ -193,7 +205,7 @@ async function runReschedule(mode, {
       pendingReads += 1;
       body = emptyAlertResponse && pendingReads === 2 ? 'emptyPending' : 'pending';
     } else if (String(url).includes('woConsignmentDetails.p')) {
-      currentConsId = new globalThis.URL(url).searchParams.get('ConsId'); body = 'detail';
+      detailReads++; currentConsId = new globalThis.URL(url).searchParams.get('ConsId'); body = 'detail';
     }
     else if (String(url).endsWith('/notes') || String(url).includes('woConsignmentsNotes.p?session=S&ConsId=4688011&rnd=')) body = 'notes';
     else if (String(url).includes('woRearrangeConsignment.p')) {
@@ -302,6 +314,7 @@ test('CAD and label targets share the same PENDING reschedule rules', async () =
   const cad = await runReschedule('cad');
   const labels = await runReschedule('labels');
   const expected = {
+    protectedSkipped:{food:0,pharma:0},
     changed: 1,
     skipped: 0,
     review: 0,
@@ -326,6 +339,7 @@ test('GOODS HELD without qualifying notes never reaches reschedule', async () =>
   const labels = await runReschedule('labels', { status: 'GOODS HELD' });
 
   assert.deepEqual(labels.result, {
+    protectedSkipped:{food:0,pharma:0},
     changed: 0,
     skipped: 1,
     review: 0,
@@ -790,4 +804,40 @@ test('review ignores My/Other Depot counters without assuming a fixed depot numb
     assert.equal(rejected.result.__error,'PENDING_REVIEW_DEPOT');
     assert.equal(rejected.pendingReads,0);
   }
+});
+
+
+test('protected sender policy blocks all reschedule modes before writes, including fresh recheck', async () => {
+  assert.equal(rescheduleSenderPolicy([{account:'DEMO01',name:'Demo',category:'food',enabled:false,excludeFromReschedule:true}]).senders.length,1);
+  assert.equal(prepareDepotArgs({senderPolicy:{version:1,senders:[]}}).senderPolicy.senders.length,2);
+  assert.throws(() => rescheduleSenderPolicy([{account:'DEMO01',name:'Demo',category:'food',enabled:true,excludeFromReschedule:'true'}]));
+  for (const mode of ['cad','labels','manual']) {
+    for (const account of ['8763L3','6339L3']) {
+      for (const dryRun of [true,false]) {
+        const run = await runReschedule(mode,{account,dryRun,serialized:true,requestedDate:'2026-11-04'});
+        assert.equal(run.saveWrites,0,`${mode} protected account must not write`);
+        assert.equal(run.rescheduleReads,0);
+        assert.equal(run.scanReads,0,'protection must not depend on CAD');
+        assert.equal(run.result.results[0].action,'SKIP');
+        assert.match(run.result.results[0].reason,/Protected (food|pharma)/);
+        assert.equal(run.result.protectedSkipped.food + run.result.protectedSkipped.pharma,1);
+        assert.match(protectedSenderSummary(run.result),/Protected skipped: 1/);
+      }
+    }
+  }
+  for (const options of [{account:null},{account:''},{duplicateAccount:true},{account:'bad/account'}]) {
+    const run = await runReschedule('cad',{...options,serialized:true});
+    assert.equal(run.saveWrites,0);
+    assert.equal(run.result.results[0].action,'REVIEW');
+  }
+  for (const afterAccount of ['6339L3',null]) {
+    const run=await runReschedule('cad',{afterAccount,serialized:true});
+    assert.equal(run.saveWrites,0,'fresh protected/unknown account must block Save');
+    assert.equal(run.result.results[0].action,afterAccount ? 'SKIP' : 'REVIEW');
+    assert.equal(run.result.protectedSkipped.pharma,afterAccount ? 1 : 0);
+  }
+  const prefix=await runReschedule('cad',{account:'8763L3X',serialized:true});
+  assert.equal(prefix.saveWrites,1,'prefix is not an exact protected account');
+  const normal=await runReschedule('cad',{serialized:true});
+  assert.equal(normal.saveWrites,1,'known unprotected account keeps existing eligibility');
 });

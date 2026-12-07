@@ -4,6 +4,15 @@ export const CLIENT_MESSAGES = Object.freeze({
   unavailable:'The work-PC client did not respond. Check Chrome and the extension on the work PC. The operation has not started.',
   dashboard:'The client is connected. Open the signed-in Dashboard for one depot and try again.',
 });
+function supportsProtectedRescheduling(version) {
+  const actual = String(version ?? '').split('.').map(Number);
+  const required = [6,3,0,133];
+  for (let index = 0; index < required.length; index++) {
+    const difference = (actual[index] ?? 0) - required[index];
+    if (difference) return difference > 0;
+  }
+  return true;
+}
 export function createClientHealth({enqueueAndWait,acknowledgeResult,guildId,now=Date.now}) {
   let snapshot={state:'unknown',checkedAt:0,lastSeen:0},inFlight;
   const actor={requestedBy:'system-client-health',guildId};
@@ -33,7 +42,7 @@ export function createClientHealth({enqueueAndWait,acknowledgeResult,guildId,now
   async function requireReady(command) {
     const status=await poll();
     const reason=status.state==='outdated'?'outdated':status.state!=='ready'?'unavailable'
-      :!status.commands.includes(command)?'outdated':!status.dashboardReady?'dashboard':null;
+      :(!status.commands.includes(command) || (command==='reschedule' && !supportsProtectedRescheduling(status.extensionVersion)))?'outdated':!status.dashboardReady?'dashboard':null;
     if(reason)throw Object.assign(new Error(CLIENT_MESSAGES[reason]),{code:'CLIENT_NOT_READY'});
   }
   return {get,poll,requireReady};

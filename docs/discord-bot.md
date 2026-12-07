@@ -397,7 +397,7 @@ channel hop. Old deliveries entry buttons still work. Standalone /report keeps i
 
 `/senders scan` (administrator) reads both enabled categories; optional `category:food`
 or `category:pharma` narrows it. Keep the authenticated main Dashboard open on the work
-PC with extension6.3.0.129 or newer. Registry: `bot/config/senders.json` (account, name,
+PC with extension6.3.0.129 or newer. Registry: `shared/senders.json` (account, name,
 category, enabled); restart bot after editing. Exact channels: `food-deliveries-🥑` and
 `pharma-deliveries-🏥`; bot needs ViewChannel, SendMessages, ReadMessageHistory, EmbedLinks.
 Lists are visible to channel members; full parcel details remain private to the initiating
@@ -422,3 +422,11 @@ Sender lists now show counters, attention-first order, snapshot freshness and an
 owner-bound Update statuses button. It updates that account only, preserving original12h
 expiry. Expired unresolved counts remain in overview for24h as a historical warning.
 Driver picker Search accepts a route/code; empty text restores all saved rows for today.
+
+
+### Protected sender rescheduling
+Work-PC extension6.3.0.133+ is required for /reschedule. Shared registry
+`shared/senders.json` adds `excludeFromReschedule`; it is independent of monitoring `enabled`.
+HelloFresh/PCO are skipped before date changes, including manual dates and retries.
+Unknown sender accounts need review. Counts appear as Protected skipped, split Food/Pharma.
+Changing registry protection requires rebuilding and reloading the extension on the work PC.

@@ -8,5 +8,9 @@ test('reachable legacy client is outdated, not offline; probe cache expires and 
  await health.poll();assert.equal(calls,1);
  clock+=60000;result={id:'probe',status:'done',parcel:{clientStatus:{version:1,extensionVersion:'6.3.0.130',dashboardReady:true,commands:['sender_scan']}}};
  await health.requireReady('sender_scan');assert.equal(health.get().state,'ready');
+ clock+=60000;result.parcel.clientStatus.commands.push('reschedule');
+ await assert.rejects(health.requireReady('reschedule'),/outdated/);
+ clock+=60000;result.parcel.clientStatus.extensionVersion='6.3.0.133';
+ await health.requireReady('reschedule');
  clock+=91000;assert.equal(health.get().state,'unknown');
 });

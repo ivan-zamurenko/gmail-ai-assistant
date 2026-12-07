@@ -1486,3 +1486,13 @@ legacy result fixtures remain unchanged. Existing sender TTL regression addition
 that translated expiry guidance survives safe-error filtering. No extra test cases added.
 Source AST audit excludes comments/regex and retains only one intentional old-client error
 comparison. This verifies app-controlled text, not customer data or Discord client locale.
+
+
+## S09-30 sender protection
+One grouped serialized reschedule regression covers both protected accounts in cad/labels/
+manual, dry/live, no history/form/POST for initial skips, missing/duplicate/malformed account,
+empty account with uppercase company, exact-token separation and protection/unknown arising
+at fresh recheck. Existing calendar harness rejects missing policy before IO; existing health
+test blocks an old client even when it advertises reschedule. Summary counts tested directly.
+Saved private detail HTML: three Account No. field structures matched without copying values
+or source into fixtures. This is structural evidence, not a live Chrome/depot mutation test.

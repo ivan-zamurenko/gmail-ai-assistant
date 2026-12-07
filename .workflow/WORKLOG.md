@@ -396,3 +396,12 @@ lint/build and independent review passed; empty protected-only plan regression R
 GREEN18/18. Commands registered, exact bot restarted with fresh ready; no active reschedule
 at preflight. No live depot date changes or work-PC end-to-end verification. Next: client136
 update/reload, operator dry-run. Evidence S09-32.json; root1.1.123/bot0.3.32/ext136.
+
+
+### 2026-12-07 — root — S09-33 unread Inbox delivered
+Owner narrowed reading to Inbox+Unread only. Query/detail labels, all-age paginated v2
+snapshots and SQLite run membership hide legacy/read/archive cache while preserving local
+case statuses. Existing Gmail test RED2/3;397full/lint/build and independent8/8 ACCEPT.
+Commands registered; exact bot restarted/running/fresh ready. No email mutations or live
+mail-content verification. Next owner updates/reloads client137 and runs /mail.
+Root1.1.124/bot0.3.33/ext137; evidence S09-33.json.

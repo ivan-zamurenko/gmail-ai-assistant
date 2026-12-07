@@ -1456,6 +1456,22 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 4
+    },
+    {
+      "id": "S09-33",
+      "title": "Unread Inbox-only synchronization",
+      "stage": "S09",
+      "depends_on": [
+        "S09-28"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-33.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 3
     }
   ]
 }

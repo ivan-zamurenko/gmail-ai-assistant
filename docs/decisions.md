@@ -808,3 +808,23 @@ completed outcomes and explicitly marking unprocessed targets. /result never app
 plan. Popup date actions direct the operator to Discord instead of using stale local rules.
 Client136 required for reschedule; this is a one-time client update for the new contract.
 No automatic scheduling or live depot mutation was added.
+
+## S09-33 unread Inbox only — 2026-12-07
+Owner explicitly narrowed mail reading to Inbox AND unread. This supersedes historical
+all-Inbox import, seven-day/watermark windows and AI-Read exclusions. Gmail query is
+in:inbox is:unread, with a fixed before timestamp per paginated snapshot, no age cutoff.
+Each detail response must have valid labels; a message read/archived since listing is
+skipped before normalization/export. Missing/malformed labels fail the page.
+
+Mail sync contract2 rejects legacy clients/results. Each cycle rescans eligible IDs in
+bounded10-message pages, up to5pages/120s budget per poll; existing2min timer and /mail
+resume the snapshot. No Gmail send, read marking, archive or label mutation from sync.
+The existing explicit legacy markHandled action is separate and unchanged.
+
+SQLite adds run-scoped unread Inbox membership. Lists, counts, detail reads and status
+transitions use the latest eligible unread message per thread, even if an old cached case
+points to a newer read message. Partial views show only confirmed members of that run;
+failed sync honestly labels the last known snapshot. A full empty result hides all cases.
+Legacy cache is retained but hidden until source-confirmed; local status/history is not
+closed/deleted by read/archive membership changes. Cursor restart starts a new membership
+run. Old UI actions cannot bypass membership. Client137 required, no OAuth scope/rules change.

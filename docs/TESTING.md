@@ -1521,3 +1521,12 @@ Popup test now protects the owner-approved Discord-only mutation entry point.
 Saved Dashboard fragments show My Depot delivery rows have10cells, Collections9; only this
 structure was inspected, no private data copied. Offline tests do not establish live depot
 performance, source freshness on the work PC, or successful actual date changes.
+
+## S09-33 unread Inbox membership
+Existing Gmail query regression changed before implementation (RED2/3): only Inbox+Unread,
+no age/AI-Read filter; valid read/archive races skipped and missing/malformed labels rejected.
+One real-SQLite regression covers newer read cache vs older unread source, status retention,
+empty full snapshot, stale transition rejection and reappearance. Existing migration,
+partial cursor/restart, private paging and ACK tests now use explicit v2 snapshot identities.
+Independent read-only review: ACCEPT,8/8 focused cases with network blocked. Live mailbox
+contents and updated work-PC137 sync are not established by these local tests.

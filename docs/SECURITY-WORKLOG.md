@@ -742,3 +742,13 @@ completion cannot release a newer operation. Read results700KB/plan180KB; no Fir
 or permissions changed. Administrator/guild checks reused. Read-only active-operation count
 was zero before authorized command registration and exact bot restart. No live depot writes.
 Evidence:396 local tests, source review; work-PC/live source boundary remains unverified.
+
+
+### 2026-12-07 — root — S09-33 unread Inbox boundary
+Only source-confirmed INBOX+UNREAD message details leave the client. Invalid labels fail
+the page; read/archive races skip before normalization. Version2 rejects legacy all-Inbox
+results; hidden legacy cache retains local history. SQLite membership restricts list/get/
+summary/transitions and old Find controls. No OAuth scope, Firebase rules, Gmail read flags
+or sending permissions changed. Local regressions/review passed. Authorized bot restart
+followed read-only active-reschedule count0; fresh ready verified without raw logs.
+Live mailbox contents and work-PC137 synchronization remain unverified.

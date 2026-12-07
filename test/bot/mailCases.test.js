@@ -7,7 +7,7 @@ import { createMailCases } from '../../bot/src/mailCases.js';
 import { createMailQueue } from '../../bot/src/mailQueue.js';
 import { createMailCaseViews } from '../../bot/src/mailCaseViews.js';
 const message = (id, date) => ({ id, threadId:'thread1', date, from:'Demo', subject:'Parcel 123456789', text:'Please check.', noText:false });
-const page = (mail, nextPageToken = null) => ({version:1,mail,nextPageToken});
+const page = (mail, nextPageToken = null) => ({version:2,mail,nextPageToken});
 async function database(context) {
   const directory = await mkdtemp(join(tmpdir(),'mail-cases-'));
   context.after(()=>rm(directory,{recursive:true,force:true}));
@@ -17,12 +17,12 @@ async function database(context) {
 test('real SQLite: restart, closed dedupe, older history and newer inbound; stale close cannot hide new mail', async context => {
   const path = await database(context);
   const store = createMailCases({path,now:()=>10000});
-  await store.ingest(page([message('m2',2000)]), {since:1,until:10});
+  await store.ingest(page([message('m2',2000)]), {runId:'snapshot',since:0,until:10});
   await store.transition('thread1','closed','m2');
   const restarted = createMailCases({path,now:()=>1000000000});
-  await restarted.ingest(page([message('m2',2000),message('m1',1000)]), {since:1,until:10});
+  await restarted.ingest(page([message('m2',2000),message('m1',1000)]), {runId:'snapshot',since:0,until:10});
   assert.equal((await restarted.get('thread1')).status,'closed');
-  await restarted.ingest(page([message('m3',3000)]), {since:1,until:10});
+  await restarted.ingest(page([message('m3',3000)]), {runId:'snapshot',since:0,until:10});
   assert.equal((await restarted.get('thread1')).status,'new');
   await assert.rejects(restarted.transition('thread1','closed','m2'),/changed/);
   assert.equal((await restarted.list('new')).length,1);
@@ -30,7 +30,9 @@ test('real SQLite: restart, closed dedupe, older history and newer inbound; stal
   const legacyPath=path+'.json';
   await writeFile(legacyPath,JSON.stringify({old:{...message('legacy',4000),threadId:'legacyThread',hidden:true,seenAt:4000}}));
   const migrated=createMailCases({path:path+'.migrated',legacyPath});
-  assert.equal((await migrated.get('legacyThread')).status,'new','hiding old Discord card never closes case');
+  assert.equal(await migrated.get('legacyThread'),null,'unverified legacy cache must not appear in unread Inbox');
+  await migrated.ingest(page([{...message('legacy',4000),threadId:'legacyThread'}]),{runId:'verified',since:0,until:10});
+  assert.equal((await migrated.get('legacyThread')).status,'new');
   await migrated.transition('legacyThread','closed','legacy');
   const migratedRestart=createMailCases({path:path+'.migrated',legacyPath});
   assert.equal((await migratedRestart.get('legacyThread')).status,'closed','migration runs only once');
@@ -62,13 +64,13 @@ test('page persists before ACK; partial sync resumes and legacy reply never adva
 
 test('private mail pagination edits one reply; foreign sessions rejected; parcel lookup is explicit', async context => {
   const store=createMailCases({path:await database(context),now:()=>10000});
-  await store.ingest(page(Array.from({length:7},(_,index)=>({...message(`m${index}`,1000+index),threadId:`t${index}`}))),{since:1,until:10});
+  await store.ingest(page(Array.from({length:7},(_,index)=>({...message(`m${index}`,1000+index),threadId:`t${index}`}))),{runId:'snapshot',since:0,until:10});
   let rendered;const lookups=[];
   const base={user:{id:'owner'},guildId:'g',channelId:'c',memberPermissions:{has:()=>true},deferReply:async()=>{},editReply:async value=>{rendered=value;},update:async value=>{rendered=value;},reply:async value=>{rendered=value;},deferUpdate:async()=>{}};
   await store.setMeta('health',{error:true});
   let finishPoll;
   const polling=new Promise(resolve=>{finishPoll=resolve;});
-  const views=createMailCaseViews({store,guildId:'g',poll:async()=>{await polling;await store.setMeta('health',{error:false});await store.setMeta('sync',{completedAt:10});},openFind:async(_,number)=>lookups.push(number)});
+  const views=createMailCaseViews({store,guildId:'g',poll:async()=>{await polling;await store.setMeta('health',{error:false});await store.setMeta('sync',{...await store.meta('sync'),completedAt:10});},openFind:async(_,number)=>lookups.push(number)});
   let commandFinished=false;
   const command=views.command(base).then(()=>{commandFinished=true;});
   await new Promise(resolve=>globalThis.setTimeout(resolve,30));
@@ -92,7 +94,7 @@ test('private mail pagination edits one reply; foreign sessions rejected; parcel
 
 test('uncertain panel send is recovered without a second publication or public mail content', async context => {
   const store=createMailCases({path:await database(context)});
-  await store.ingest(page([message('m1',1000)]),{since:1,until:10});
+  await store.ingest(page([message('m1',1000)]),{runId:'snapshot',since:0,until:10});
   let sends=0;let sentPayload;const posted={id:'panel1',author:{id:'bot'},embeds:[],edit:async()=>{}};
   const channel={id:'channel',guildId:'g',isTextBased:()=>true,client:{user:{id:'bot'}},
     messages:{fetch:async()=>new Map([['panel1',posted]])},send:async payload=>{
@@ -103,4 +105,21 @@ test('uncertain panel send is recovered without a second publication or public m
   await createMailQueue(options).refresh();
   assert.equal(sends,1);assert.equal((await store.meta('panel')).messageId,'panel1');
   assert.doesNotMatch(JSON.stringify(sentPayload),/123456789|Please check|Demo/);
+});
+
+test('unread membership excludes cached newer read mail and removes archived threads without deleting case state',async context=>{
+ const store=createMailCases({path:await database(context)});
+ await store.ingest(page([message('newer',2000)]),{runId:'first',since:0,until:10});
+ await store.transition('thread1','working','newer');
+ await store.ingest(page([message('olderUnread',1000)],'next'),{runId:'second',since:0,until:20});
+ assert.equal((await store.get('thread1')).id,'olderUnread');
+ assert.equal((await store.get('thread1')).status,'working');
+ await assert.rejects(store.transition('thread1','closed','newer'),/changed/);
+ await store.transition('thread1','closed','olderUnread');
+ await store.ingest(page([]),{runId:'empty',since:0,until:30});
+ assert.equal(await store.get('thread1'),null);
+ assert.equal((await store.summary()).closed,0);
+ await assert.rejects(store.transition('thread1','new','olderUnread'),/changed/);
+ await store.ingest(page([message('olderUnread',1000)]),{runId:'returns',since:0,until:40});
+ assert.equal((await store.get('thread1')).status,'closed','membership never resets local case status');
 });

@@ -15,10 +15,10 @@ function gmail(routes) {
   return { calls, fetchImpl };
 }
 
-test('inbox check reads unread Inbox mail without AI-Read and never changes it', async () => {
+test('inbox check reads unread Inbox mail regardless of age and never changes it', async () => {
   const { calls, fetchImpl } = gmail([
     [/messages\?/, () => ({ messages: [{ id: 'm1' }] })],
-    [/messages\/m1\?format=full/, () => ({ id: 'm1', threadId: 't1', internalDate: '1793900000000', payload: {
+    [/messages\/m1\?format=full/, () => ({ id: 'm1', labelIds:['INBOX','UNREAD'], threadId: 't1', internalDate: '1793900000000', payload: {
       mimeType: 'text/plain', headers: [{ name: 'From', value: 'Jane <jane@example.com>' }, { name: 'Subject', value: 'Parcel 123456789' }],
       body: { data: body('Where is my parcel 123456789?') } } })],
   ]);
@@ -26,7 +26,7 @@ test('inbox check reads unread Inbox mail without AI-Read and never changes it',
   const query = new globalThis.URL(calls[0].url).searchParams.get('q');
   assert.match(query, /in:inbox/);
   assert.match(query, /is:unread/);
-  assert.match(query, /-label:AI-Read/);
+  assert.doesNotMatch(query, /newer_than|after:|AI-Read/);
   assert.deepEqual(mail.map(message => [message.id, message.from, message.subject, message.text]), [['m1', 'Jane <jane@example.com>', 'Parcel 123456789', 'Where is my parcel 123456789?']]);
   assert.ok(calls.every(call => call.method === 'GET'));
 });
@@ -44,16 +44,20 @@ test('handled mail only gets the AI-Read label (created once), never read/sent',
   assert.ok(!calls.some(request => /send|drafts|trash/.test(request.url)));
 });
 
-test('versioned Inbox page includes read mail and exposes continuation without writes', async () => {
+test('versioned Inbox page includes only unread Inbox mail and exposes continuation without writes', async () => {
   const { readInboxPage } = await import('../../src/gmail/inbox.js');
+  let labels=['INBOX','UNREAD'];
   const { calls,fetchImpl }=gmail([
-    [/messages\?/,()=>({messages:[{id:'m1'}],nextPageToken:'second'})],
-    [/messages\/m1\?/,()=>({id:'m1',threadId:'t1',internalDate:'1000',payload:{mimeType:'text/plain',headers:[],body:{data:body('Hello')}}})],
+    [/messages\?/,()=>({messages:[{id:'m1'},{id:'read'},{id:'archived'}],nextPageToken:'second'})],
+    [/messages\/m1\?/,()=>({id:'m1',labelIds:labels,threadId:'t1',internalDate:'1000',payload:{mimeType:'text/plain',headers:[],body:{data:body('Hello')}}})],
+    [/messages\/read\?/,()=>({id:'read',labelIds:['INBOX']})],
+    [/messages\/archived\?/,()=>({id:'archived',labelIds:['UNREAD']})],
   ]);
-  const result=await readInboxPage({token:'t',fetchImpl,args:{version:1,since:1,until:100,pageToken:'first'}});
+  const result=await readInboxPage({token:'t',fetchImpl,args:{version:2,since:0,until:100,pageToken:'first'}});
   assert.equal(result.nextPageToken,'second');assert.equal(result.mail.length,1);
   const params=new globalThis.URL(calls[0].url).searchParams;
   assert.equal(params.get('pageToken'),'first');
-  assert.doesNotMatch(params.get('q'),/is:unread/);assert.match(params.get('q'),/after:1 before:100/);
+  assert.match(params.get('q'),/in:inbox is:unread/);assert.match(params.get('q'),/before:100/);assert.doesNotMatch(params.get('q'),/after:|AI-Read/);
   assert.ok(calls.every(request=>request.method==='GET'));
+  for(labels of [undefined,['INBOX',42]])await assert.rejects(readInboxPage({token:'t',fetchImpl,args:{version:2,since:0,until:100}}),/labels unavailable/);
 });

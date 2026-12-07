@@ -24,7 +24,7 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
     const components=[row(...Object.entries(STATE).map(([state,[label]])=>button(`mailq:${session.key}:filter:${state}`,label,state===session.status?ButtonStyle.Primary:ButtonStyle.Secondary)))];
     if(visible.length)components.push(row(new StringSelectMenuBuilder().setCustomId(`mailq:${session.key}:select`).setPlaceholder('Select a conversation').addOptions(visible.map((entry,index)=>({label:(entry.subject||'No subject').slice(0,95),value:String(offset+index)})))));
     components.push(row(button(`mailq:${session.key}:page:-1`,'← Back').setDisabled(session.page===0),button(`mailq:${session.key}:page:1`,'Next →').setDisabled(session.page===pages-1),button(`mailq:${session.key}:refresh`,'🔄 Refresh')));
-    return {content:'',embeds:[new EmbedBuilder().setTitle(`📩 ${STATE[session.status][0]} · ${session.page+1}/${pages}`).setColor(STATE[session.status][1]).setDescription(description||'No conversations in this list.').setFooter({text:health?.error?'❌ Sync unavailable · showing saved conversations':sync?.nextPageToken?'⏳ Import in progress':sync?.completedAt?'✅ Saved queue · initial import covers 7 days':'⏳ Import not complete · showing saved cache'})],components,allowedMentions:{parse:[]}};
+    return {content:'',embeds:[new EmbedBuilder().setTitle(`📩 ${STATE[session.status][0]} · ${session.page+1}/${pages}`).setColor(STATE[session.status][1]).setDescription(description||'No conversations in this list.').setFooter({text:health?.error?'❌ Sync unavailable · showing last confirmed unread Inbox snapshot':sync?.nextPageToken?'⏳ Unread Inbox scan in progress · partial list':sync?.completedAt?'✅ Unread Inbox snapshot · all ages':'⏳ Unread Inbox has not been synced yet'})],components,allowedMentions:{parse:[]}};
   }
   function card(session,entry){
     session.selected={threadId:entry.threadId,messageId:entry.id};session.candidates=consignmentsIn(entry);
@@ -64,6 +64,8 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
     const session=sessions.get(key);
     if(!session||session.owner!==interaction.user.id||session.channel!==interaction.channelId||session.expiresAt<=now())return unavailable(interaction);
     if(action==='find'||action==='parcel'){
+      const current=session.selected?await store.get(session.selected.threadId):null;
+      if(!current || current.id!==session.selected.messageId)return unavailable(interaction);
       const number=action==='parcel'?interaction.values?.[0]:session.candidates?.length===1?session.candidates[0]:null;
       if(!number||!session.candidates?.includes(number))return unavailable(interaction);
       await interaction.deferReply({flags:MessageFlags.Ephemeral});await openFind(interaction,number);return;

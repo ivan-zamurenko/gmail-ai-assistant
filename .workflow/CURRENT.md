@@ -1,3 +1,16 @@
+# S09-33 — unread Inbox delivered — 2026-12-07
+Root sole writer complete; no active writer. Root1.1.124/bot0.3.33/ext6.3.0.137.
+Only Inbox+Unread, all ages; raw labels rechecked before export. Mail sync v2 and resumable
+full snapshots; SQLite latest-eligible membership hides unverified/read/archive cache.
+Local case status/history preserved. Partial/failed snapshot UI explicit; no Gmail mutations.
+Gmail RED2/3 then397full/lint/build PASS; independent source review ACCEPT8/8.
+Commands registered and exact bot restarted: running/fresh ready, no startup failure.
+Next owner updates/reloads work-PC137, signs into work mailbox and runs /mail.
+No live mailbox-content/end-to-end sync claim. Evidence .workflow/evidence/S09-33.json.
+Unrelated pre-existing journal edits preserved.
+
+---
+
 # S09-32 — bot-owned sender policy delivered — 2026-12-07
 Root sole writer complete; no active writer. Root1.1.123/bot0.3.32/ext6.3.0.136.
 Runtime registry add/list/disable, IDs-only bulk read, bot Set subtraction, exact versioned

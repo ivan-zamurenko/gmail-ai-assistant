@@ -3,7 +3,7 @@ import { MAIL_SYNC_VERSION, MAIL_PAGE_SIZE, validateMailRequest, validateMailPag
  * src/gmail/inbox.js
  * ==================
  * Mail-to-Discord (owner decision MAIL-IN-DISCORD 2026-11-05): list unread
- * Inbox mail without the AI-Read label, and add that label after the owner
+ * Inbox mail, and add the AI-Read label only after the owner
  * handled a message in Discord. Never sends, never marks as read, never deletes.
  */
 import { CONSTANTS } from '../utils/constants.js';
@@ -11,8 +11,12 @@ import { normalizeMessage } from './mime.js';
 
 const API = CONSTANTS.GMAIL_API_BASE;
 export const READ_LABEL = 'AI-Read';
-export const INBOX_QUERY = `in:inbox is:unread -label:${READ_LABEL} newer_than:3d`;
+export const INBOX_QUERY = 'in:inbox is:unread';
 const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(value);
+function unreadInbox(raw) {
+  if(!Array.isArray(raw?.labelIds) || raw.labelIds.some(label=>typeof label!=='string'))throw new Error('Gmail message labels unavailable');
+  return raw.labelIds.includes('INBOX') && raw.labelIds.includes('UNREAD');
+}
 const clip = (value, max) => String(value ?? '').slice(0, max);
 
 async function call(fetchImpl, token, url, init = {}) {
@@ -30,6 +34,7 @@ export async function checkInbox({ token, fetchImpl = globalThis.fetch, max = 10
   for (const id of ids) {
     const raw = await call(fetchImpl, token, `${API}/messages/${encodeURIComponent(id)}?format=full`);
     if (raw?.id !== id) continue;
+    if(!unreadInbox(raw))continue;
     const message = normalizeMessage(raw);
     const date = Number(raw.internalDate);
     mail.push({
@@ -58,7 +63,7 @@ export async function markHandled({ token, messageId, fetchImpl = globalThis.fet
 /** One bounded page; bot persists each page before requesting the next. */
 export async function readInboxPage({ token, fetchImpl = globalThis.fetch, args }) {
   validateMailRequest(args);
-  const params = new URLSearchParams({ q:`in:inbox -in:sent -in:drafts -label:${READ_LABEL} after:${args.since} before:${args.until}`, maxResults:String(MAIL_PAGE_SIZE) });
+  const params = new URLSearchParams({ q:`${INBOX_QUERY} before:${args.until}`, maxResults:String(MAIL_PAGE_SIZE) });
   if (args.pageToken) params.set('pageToken',args.pageToken);
   const list = await call(fetchImpl,token,`${API}/messages?${params}`);
   if (!list || (list.messages === undefined && list.resultSizeEstimate !== 0) || (list.messages !== undefined && !Array.isArray(list.messages)) || (list.messages?.length ?? 0) > MAIL_PAGE_SIZE) throw new Error('Mail page invalid');
@@ -67,6 +72,7 @@ export async function readInboxPage({ token, fetchImpl = globalThis.fetch, args 
     if (!identifier(entry?.id)) throw new Error('Mail message invalid');
     const raw=await call(fetchImpl,token,`${API}/messages/${encodeURIComponent(entry.id)}?format=full`);
     if (raw?.id !== entry.id) throw new Error('Mail message mismatch');
+    if(!unreadInbox(raw))continue;
     const normalized=normalizeMessage(raw);
     mail.push({id:raw.id,threadId:raw.threadId,date:Number(raw.internalDate),from:clip(normalized.headers.from[0],200),
       subject:clip(normalized.headers.subject[0],200),text:clip(normalized.text,3500),noText:!normalized.text});

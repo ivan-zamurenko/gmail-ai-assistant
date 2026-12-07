@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process';
 import { mkdir, open, chmod, lstat, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { validateMailPage, mailIdentifier } from '../../shared/mailSync.js';
+import { MAIL_SYNC_VERSION, validateMailPage, mailIdentifier } from '../../shared/mailSync.js';
 const sqlText = value => `CAST(X'${Buffer.from(String(value)).toString('hex')}' AS TEXT)`;
 const STATES = new Set(['new','working','waiting','closed']);
 export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/sqlite3'}) {
@@ -30,14 +30,22 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
     try{const file=await open(path,'wx',0o600);await file.close();}catch(error){if(error.code!=='EEXIST')throw new Error('Mail database unavailable');}
     if(!(await lstat(path)).isFile())throw new Error('Mail database unavailable');await chmod(path,0o600);
     await query(`CREATE TABLE IF NOT EXISTS cases(thread_id TEXT PRIMARY KEY,message_id TEXT NOT NULL,message_date INTEGER NOT NULL,snapshot TEXT NOT NULL,status TEXT NOT NULL,updated_at INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS seen(message_id TEXT PRIMARY KEY);CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS seen(message_id TEXT PRIMARY KEY);CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS unread_inbox(run_id TEXT NOT NULL,message_id TEXT NOT NULL,thread_id TEXT NOT NULL,message_date INTEGER NOT NULL,snapshot TEXT NOT NULL,PRIMARY KEY(run_id,message_id));
+      CREATE INDEX IF NOT EXISTS unread_inbox_thread ON unread_inbox(run_id,thread_id,message_date);
+      CREATE VIEW IF NOT EXISTS unread_inbox_cases AS
+        SELECT cases.thread_id,inbox.message_id,inbox.message_date,inbox.snapshot,cases.status,cases.updated_at
+        FROM cases JOIN unread_inbox inbox ON inbox.thread_id=cases.thread_id
+        WHERE inbox.run_id=(SELECT json_extract(value,'$.runId') FROM metadata WHERE key='sync')
+          AND NOT EXISTS(SELECT 1 FROM unread_inbox newer WHERE newer.run_id=inbox.run_id AND newer.thread_id=inbox.thread_id
+            AND (newer.message_date>inbox.message_date OR (newer.message_date=inbox.message_date AND newer.message_id>inbox.message_id)));`);
     if(legacyPath && !await metaRead('legacyImported')){
       let legacy={};
       try{legacy=JSON.parse(await readFile(legacyPath,'utf8'));}catch(error){if(error.code!=='ENOENT')throw new Error('Legacy mail cache invalid; migration stopped');}
       if(!legacy || typeof legacy!=='object' || Array.isArray(legacy))throw new Error('Legacy mail cache invalid');
       const entries=Object.values(legacy).sort((first,second)=>first.date-second.date);
       const messages=entries.map(entry=>({...entry,threadId:entry.threadId || entry.id,date:entry.date || entry.seenAt}));
-      for(const message of messages)validateMailPage({version:1,mail:[message],nextPageToken:null});
+      for(const message of messages)validateMailPage({version:MAIL_SYNC_VERSION,mail:[message],nextPageToken:null});
       await query(`BEGIN IMMEDIATE;${ingestSql(messages)}${messages.filter(entry=>entry.handled).map(entry=>`UPDATE cases SET status='closed' WHERE message_id=${sqlText(entry.id)};`).join('')}${metadataSql('legacyImported',true)}COMMIT;`);
     }
   }
@@ -48,29 +56,32 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
     setMeta(key,value){return serial(()=>query(metadataSql(key,value)));},
     ingest(page,window){return serial(async()=>{
       validateMailPage(page);
+      if(!mailIdentifier(window.runId))throw new Error('Mail snapshot identity missing');
       const current=await metaRead('sync');
       const mailbox=await metaRead('mailbox');
       if(mailbox && page.mailbox && mailbox!==page.mailbox)throw new Error('Mail account changed; separate queue required');
-      const sync={...window,inProgress:Boolean(page.nextPageToken),nextPageToken:page.nextPageToken,seenTokens:window.seenTokens ?? []};
+      const sync={...window,version:MAIL_SYNC_VERSION,inProgress:Boolean(page.nextPageToken),nextPageToken:page.nextPageToken,seenTokens:window.seenTokens ?? []};
       if(page.nextPageToken){
         if(sync.seenTokens.includes(page.nextPageToken))throw new Error('Mail pagination loop');
         sync.seenTokens=[...sync.seenTokens,page.nextPageToken];
       }else{sync.completedAt=window.until;sync.seenTokens=[];}
       if(current?.completedAt && !sync.completedAt)sync.previousCompletedAt=current.completedAt;
-      await query(`BEGIN IMMEDIATE;${ingestSql(page.mail)}${metadataSql('sync',sync)}${page.mailbox?metadataSql('mailbox',page.mailbox):''}COMMIT;`);
+      const membershipSql=page.mail.map(message=>`INSERT OR REPLACE INTO unread_inbox VALUES(${sqlText(window.runId)},${sqlText(message.id)},${sqlText(message.threadId)},${message.date},${sqlText(JSON.stringify(message))});`).join('');
+      const cleanup=page.nextPageToken?'':`DELETE FROM unread_inbox WHERE run_id<>${sqlText(window.runId)};`;
+      await query(`BEGIN IMMEDIATE;${ingestSql(page.mail)}${membershipSql}${cleanup}${metadataSql('sync',sync)}${page.mailbox?metadataSql('mailbox',page.mailbox):''}COMMIT;`);
     });},
-    get(threadId){return serial(async()=>project((await query(`SELECT * FROM cases WHERE thread_id=${sqlText(threadId)};`))[0]));},
+    get(threadId){return serial(async()=>project((await query(`SELECT * FROM unread_inbox_cases WHERE thread_id=${sqlText(threadId)};`))[0]));},
     list(status='new',{offset=0,limit=50}={}){return serial(async()=>{
       if(!STATES.has(status)||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>50)throw new Error('Invalid mail status');
-      return (await query(`SELECT * FROM cases WHERE status=${sqlText(status)} ORDER BY message_date DESC,thread_id LIMIT ${limit} OFFSET ${offset};`)).map(project);
+      return (await query(`SELECT * FROM unread_inbox_cases WHERE status=${sqlText(status)} ORDER BY message_date DESC,thread_id LIMIT ${limit} OFFSET ${offset};`)).map(project);
     });},
     summary(){return serial(async()=>{
-      const rows=await query('SELECT status,COUNT(*) AS count FROM cases GROUP BY status;');
+      const rows=await query('SELECT status,COUNT(*) AS count FROM unread_inbox_cases GROUP BY status;');
       return Object.fromEntries([...STATES].map(status=>[status,rows.find(row=>row.status===status)?.count ?? 0]));
     });},
     transition(threadId,status,expectedMessageId){return serial(async()=>{
       if(!STATES.has(status)||!mailIdentifier(threadId)||!mailIdentifier(expectedMessageId))throw new Error('Invalid mail transition');
-      await query(`BEGIN IMMEDIATE;CREATE TEMP TABLE guard(ok INTEGER CHECK(ok=1));INSERT INTO guard VALUES(CASE WHEN EXISTS(SELECT 1 FROM cases WHERE thread_id=${sqlText(threadId)} AND message_id=${sqlText(expectedMessageId)}) THEN 1 ELSE 0 END);
+      await query(`BEGIN IMMEDIATE;CREATE TEMP TABLE guard(ok INTEGER CHECK(ok=1));INSERT INTO guard VALUES(CASE WHEN EXISTS(SELECT 1 FROM unread_inbox_cases WHERE thread_id=${sqlText(threadId)} AND message_id=${sqlText(expectedMessageId)}) THEN 1 ELSE 0 END);
         UPDATE cases SET status=${sqlText(status)},updated_at=${now()} WHERE thread_id=${sqlText(threadId)};COMMIT;`);
     });},
   };

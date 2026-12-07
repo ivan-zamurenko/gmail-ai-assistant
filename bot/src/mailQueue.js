@@ -2,15 +2,14 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { randomUUID } from 'node:crypto';
 import { COMMANDS } from './contract.js';
-import { validateMailPage } from '../../shared/mailSync.js';
+import { MAIL_SYNC_VERSION, validateMailPage } from '../../shared/mailSync.js';
 export const MAIL_ACTOR='mail-watch';
-const DAY_SECONDS=86400;
 export function renderMailPanel(counts,health,sync,marker){
   const content=[`📥 Unprocessed: **${counts.new}** · 🔵 In progress: **${counts.working}**`,
     `🕓 Waiting: **${counts.waiting}** · ✅ Closed: **${counts.closed}**`,
-    '',health?.reason==='client_update'?'❌ Update the work-PC extension to 6.3.0.132.':health?.error?'❌ Mail sync failed. Check the work-PC client and mailbox sign-in.':sync?.nextPageToken?'⏳ Import in progress; some emails are already available.':sync?.completedAt?`✅ Checked through <t:${sync.completedAt}:f>`:'⏳ Not synced yet.',
-    'Initial import: the last 7 days. Older unprocessed emails from the cache are also retained.'];
-  return {content:'',embeds:[new EmbedBuilder().setColor(health?.error?0xed4245:0x5865f2).setTitle('📬 Depot mailbox').setDescription(content.join('\n')).setFooter({text:`Mail queue · ${marker}`})],
+    '',health?.reason==='client_update'?'❌ Update the work-PC extension to 6.3.0.137.':health?.error?'❌ Mail sync failed. Check mailbox sign-in and work-PC client 6.3.0.137 or newer.':sync?.nextPageToken?'⏳ Import in progress; some emails are already available.':sync?.completedAt?`✅ Checked through <t:${sync.completedAt}:f>`:'⏳ Not synced yet.',
+    'Unread Inbox only · all ages · local case statuses do not change Gmail.'];
+  return {content:'',embeds:[new EmbedBuilder().setColor(health?.error?0xed4245:0x5865f2).setTitle('📬 Unread Inbox').setDescription(content.join('\n')).setFooter({text:`Mail queue · ${marker}`})],
     components:[new ActionRowBuilder().addComponents(
       ...[['new','📥 Unprocessed'],['working','🔵 In progress'],['waiting','🕓 Waiting'],['closed','✅ Closed'],['refresh','🔄 Refresh']].map(([action,label])=>new ButtonBuilder().setCustomId(`mailq:panel:${action}`).setLabel(label).setStyle(ButtonStyle.Secondary)))],allowedMentions:{parse:[]}};
 }
@@ -48,11 +47,11 @@ export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,
         if(pageIndex>0 && now()-startedAt>=120000)break;
         const previous=await store.meta('sync');
         const until=Math.floor(now()/1000);
-        const window=previous?.inProgress||previous?.nextPageToken?previous:{since:Math.max(0,(previous?.completedAt ?? until-6*DAY_SECONDS)-DAY_SECONDS),until,seenTokens:[]};
+        const window=previous?.version===MAIL_SYNC_VERSION && (previous.inProgress||previous.nextPageToken)?previous:{version:MAIL_SYNC_VERSION,runId:randomUUID(),since:0,until,seenTokens:[]};
         if(window.until<=window.since)break;
-        const result=await enqueueAndWait({command:COMMANDS.MAIL_CHECK,requestedBy:MAIL_ACTOR,args:{version:1,since:window.since,until:window.until,pageToken:window.nextPageToken ?? null}},{timeoutMs:90000});
+        const result=await enqueueAndWait({command:COMMANDS.MAIL_CHECK,requestedBy:MAIL_ACTOR,args:{version:MAIL_SYNC_VERSION,since:window.since,until:window.until,pageToken:window.nextPageToken ?? null}},{timeoutMs:90000});
         if(result.parcel?.mailSyncError==='cursor_invalid'){
-          await store.setMeta('sync',{...window,nextPageToken:null,seenTokens:[],inProgress:true});
+          await store.setMeta('sync',{...window,runId:randomUUID(),nextPageToken:null,seenTokens:[],inProgress:true});
           if(result.id)await acknowledgeResult(result.id,{requestedBy:MAIL_ACTOR,guildId});
           throw new Error('Mail cursor restarted');
         }
@@ -60,7 +59,7 @@ export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,
           if(result.id)await acknowledgeResult(result.id,{requestedBy:MAIL_ACTOR,guildId});
           throw new Error('Mail sync failed');
         }
-        if(result.parcel?.mailPage?.version!==1){
+        if(result.parcel?.mailPage?.version!==MAIL_SYNC_VERSION){
           if(result.id)await acknowledgeResult(result.id,{requestedBy:MAIL_ACTOR,guildId});
           throw Object.assign(new Error('Mail client update required'),{code:'client_update'});
         }

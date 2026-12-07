@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-33",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test test/gmail/inbox.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "2 of3 failed with new unread-only/all-age expectation before implementation."
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "397 passing"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "dist extension6.3.0.137 built"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "75tasks,145managed docs; PASS"
+    },
+    {
+      "command": "Independent read-only inbox_scope_review",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT;8/8 focused cases with network blocked."
+    },
+    {
+      "command": "node bot/src/register-commands.js; dpd-bot restart/status",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "11commands registered; active reschedules0 before restart; running and fresh ready, no startup failure."
+    }
+  ],
+  "untested": [
+    "Live mailbox content",
+    "End-to-end sync with updated work-PC137"
+  ],
+  "versions": {
+    "root": "1.1.124",
+    "bot": "0.3.33",
+    "extension": "6.3.0.137"
+  }
+}

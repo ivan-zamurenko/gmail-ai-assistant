@@ -1,11 +1,11 @@
 /** Bounded read-only mail page contract. No OAuth/session data; work mailbox binds storage and private Gmail links. */
-export const MAIL_SYNC_VERSION = 1;
+export const MAIL_SYNC_VERSION = 2;
 export const MAIL_PAGE_SIZE = 10;
 export const mailIdentifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(value);
 const cursorValid = value => value == null || (typeof value === 'string' && value.length > 0 && value.length <= 2048 && [...value].every(character => character.charCodeAt(0) >= 33 && character.charCodeAt(0) <= 126));
 export function validateMailRequest(request) {
   if (request?.version !== MAIL_SYNC_VERSION || !Number.isSafeInteger(request.since) || !Number.isSafeInteger(request.until)
-    || request.since < 0 || request.until <= request.since || !cursorValid(request.pageToken)) throw new Error('Mail sync request invalid');
+    || request.since !== 0 || request.until <= request.since || !cursorValid(request.pageToken)) throw new Error('Mail sync request invalid');
   return request;
 }
 export function validateMailPage(page) {

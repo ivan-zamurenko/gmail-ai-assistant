@@ -450,3 +450,11 @@ and Other. Category buttons open a private compact list. Switch categories/pages
 same message; select a parcel for existing private details and report actions.
 Filters use the saved snapshot, not another depot scan. Refresh statuses performs the explicit
 refresh in place. Old snapshots excluded by the CAD scan naming bug need a fresh scan.
+
+### Unread Inbox only (client137)
+`/mail` and the existing2-minute poll read only unread Inbox emails, regardless of age.
+AI-Read does not exclude an otherwise unread Inbox message. Read/archive changes disappear
+on the next refreshed snapshot; local case status/history remains. Reading here does not
+mark Gmail messages read. Larger inboxes are paginated; a partial scan is labeled as such.
+Update/reload extension6.3.0.137 once, sign into the work mailbox, then run `/mail`.
+Previously cached all-Inbox messages stay hidden until confirmed eligible by the new sync.

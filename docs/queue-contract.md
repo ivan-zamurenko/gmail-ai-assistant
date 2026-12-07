@@ -290,3 +290,11 @@ Sender progress uses existing `depot-probe`/`listing` numeric fields, no parcel/
 Refresh requests may carry bot-owned `args.refreshOrigin={account,token,expiresAt}`; the
 extension does not use it to perform depot work. Bot validates it again before publication
 and during `/result` recovery; expiry cannot be extended by a late refresh.
+
+### Mail sync v2 — 2026-12-07
+`mail_check` args `{version:2,since:0,until,pageToken}` requires unread Inbox selection;
+`parcel.mailPage.version=2` confirms the new filter. Page size10 and mailbox binding stay
+unchanged. Since must be0: every snapshot covers all ages and only uses until as its fixed
+upper bound. Bot-local runId reconciles membership; it is not a Gmail token. Legacy v1
+requests/results are rejected rather than mixed with the unread-only cache. No queue
+permissions or OAuth scopes change; absent-version legacy helper is also unread Inbox-only.

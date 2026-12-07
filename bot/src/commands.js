@@ -91,7 +91,7 @@ export const commands = [
     .addStringOption(option => option.setName('text').setDescription('Customer email text').setRequired(true).setMaxLength(4000)),
   new SlashCommandBuilder()
     .setName('mail')
-    .setDescription('Check the work mailbox and show unprocessed emails')
+    .setDescription('Check unread Inbox emails and show the work list')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   new SlashCommandBuilder().setName('drivers').setDescription('Daily route and driver assignments')

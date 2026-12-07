@@ -26,11 +26,12 @@ test('sender refresh edits one message, navigation updates it, owner/expiry gate
   const open=async row=>{opened++;assert.equal(row.parcel,'1');};
   await lists.handle({...interaction,user:{id:'666666666666666666'}},open);assert.equal(opened,0);
   await lists.handle({...interaction,customId:`senders:open:${entry.token}:ffffffff:0`},open);assert.equal(opened,0);
+  await lists.handle({...interaction,customId:`senders:open:${entry.token}:${entry.revision}:ofd`},open);assert.equal(opened,0);
   await lists.handle(interaction,open);assert.equal(opened,1);
   await lists.handle({...interaction,customId:`senders:page:${entry.token}:${entry.revision}:0`},open);assert.equal(updates,1);assert.equal(sends,1);
 
   const payload=senderListPayload({sender,group,checkedAt:snapshot.checkedAt,depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z',page:0});
-  assert.match(payload.embeds[0].description,/123456789/);assert.doesNotMatch(JSON.stringify(payload),/recipient|address|phone/);
+  assert.doesNotMatch(payload.embeds[0].description,/123456789/);assert.match(payload.embeds[0].description,/At depot: \*\*1/);assert.doesNotMatch(JSON.stringify(payload),/recipient|address|phone/);
   clock=new Date('2026-12-05T21:59:59Z');expireOnFetch=true;
   await assert.rejects(lists.publish({...snapshot,checkedAt:clock.toISOString()},'expiry-during-fetch',actor,{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}));expireOnFetch=false;
   clock=new Date('2026-12-05T22:00:01Z');await lists.handle(interaction,open);assert.equal(opened,1);const restarted=createSenderLists(options);await restarted.cleanup();assert.equal(deletes,1);
@@ -41,8 +42,10 @@ test('sender refresh edits one message, navigation updates it, owner/expiry gate
 test('partial source remains visibly incomplete, with private parcel-detail selector and bounded page size',()=>{
  const rows=Array.from({length:20},(_,index)=>({...group.rows[0],consNumber:String(123456780+index)}));
  const payload=senderListPayload({sender,group:{...group,failed:2,unchecked:3,rows},checkedAt:snapshot.checkedAt,depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z',page:0});
- assert.match(payload.embeds[0].description,/Partial/);assert.equal(payload.components[0].components[0].options.length,10);
- assert.equal(payload.components[1].components.length,2);
+ assert.match(payload.embeds[0].description,/Partial/);
+ assert.equal(payload.components[0].components.length,4);
+ assert.ok(payload.components.flatMap(row=>row.components).some(button=>button.label==='📦 At depot · 20'));
+ assert.doesNotMatch(payload.embeds[0].description,/123456780/);
 });
 
 test('uncertain expired publication cannot block cleanup of another account',async()=>{
@@ -70,4 +73,40 @@ test('attention sorting keeps selected parcel identity and reports unknown scans
  const ordered=orderSenderGroup(input);
  assert.deepEqual(ordered.rows.map(row=>row.parcel),['3','5','2','4','1']);
  assert.deepEqual(senderCounts(input),{delivered:1,onDelivery:1,waiting:1,attention:1,unknown:1});
+});
+
+
+test('private sender categories paginate in place, keep exact parcel selection and reject stale/foreign controls',async()=>{
+ const { createSenderParcelViews } = await import('../../bot/src/senderParcelViews.js');
+ let clock=new Date(snapshot.checkedAt).getTime(), current=true, payload, updates=0, replies=0, opened;
+ const rows=[...Array.from({length:12},(_,index)=>({...group.rows[0],parcel:String(index+1),status:'Out for delivery'})),
+  {...group.rows[0],parcel:'13',status:'Delivered'},{...group.rows[0],parcel:'14',status:'Carded'},
+  {...group.rows[0],parcel:'15',status:'Cancelled'},{...group.rows[0],parcel:'16',status:'Other'}];
+ const entry={token:'source',revision:'rev',sender,group:{...group,rows},depot:'22',checkedAt:snapshot.checkedAt,expiresAt:'2026-12-05T22:00:00Z'};
+ const views=createSenderParcelViews({now:()=>clock,currentEntry:async()=>{if(!current)throw new Error('stale');return entry;}});
+ const message={id:'777777777777777777'};
+ const interaction={user:{id:actor.requestedBy},guildId:actor.guildId,channelId:'333333333333333333',message,
+  memberPermissions:{has:()=>true},
+  editReply:async value=>{payload=value;return message;},deferUpdate:async()=>{updates++;},deferReply:async()=>{replies++;},followUp:async()=>{}};
+ const openDetails=async row=>{opened=row.parcel;};
+ await views.open(entry,'ofd',interaction);
+ assert.match(payload.embeds[0].description,/Out for delivery/);assert.doesNotMatch(payload.embeds[0].description,/P13/);
+ const controls=()=>payload.components.flatMap(row=>row.components);
+ const next=controls().find(button=>button.label==='Next →').custom_id;
+ await views.handle({...interaction,customId:next},openDetails);
+ assert.equal(updates,1);assert.equal(replies,0);assert.match(payload.embeds[0].description,/P12/);
+ const delivered=controls().find(button=>button.label==='✅ Delivered · 1').custom_id;
+ const selector=controls().find(control=>control.type===3);
+ await views.handle({...interaction,customId:selector.custom_id,values:['12']},openDetails);assert.equal(opened,undefined,'filtered-out index must not open Delivered');
+ await views.handle({...interaction,customId:selector.custom_id,values:[selector.options[1].value]},openDetails);assert.equal(opened,'12');
+ await views.handle({...interaction,customId:delivered},openDetails);assert.match(payload.embeds[0].description,/P13/);
+ const oldSelector=controls().find(control=>control.type===3);
+ opened=undefined;
+ await views.handle({...interaction,user:{id:'888888888888888888'},customId:oldSelector.custom_id,values:['12']},openDetails);assert.equal(opened,undefined);
+ await views.handle({...interaction,memberPermissions:{has:()=>false},customId:oldSelector.custom_id,values:['12']},openDetails);assert.equal(opened,undefined);
+ await views.handle({...interaction,message:{id:'999999999999999999'},customId:oldSelector.custom_id,values:['12']},openDetails);assert.equal(opened,undefined);
+ current=false;
+ await views.handle({...interaction,customId:oldSelector.custom_id,values:['12']},openDetails);assert.equal(opened,undefined);
+ current=true;clock+=6*60_000;
+ await views.handle({...interaction,customId:oldSelector.custom_id,values:['12']},openDetails);assert.equal(opened,undefined);
 });

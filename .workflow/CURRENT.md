@@ -1,3 +1,19 @@
+# S09-31 sender status categories delivered — 2026-12-07
+Root sole writer complete; no active writer. Root1.1.121/bot0.3.30/ext6.3.0.135.
+Source CAD scan title normalized; known latest statuses separate, conservative failed-return
+inference, cancelled/unknown explicit. Public summary counts; private5min category/page view
+updates in place with exact parcel selection and owner/admin/message/revision/expiry guards.
+Domain/presentation/private sessions/persistence separated. Same queue snapshot schema1.
+Source RED4/6, UI RED3/6, legacy-page RED5/6;390full/lint/build and independent13/13 ACCEPT.
+Two existing channel summaries PATCHed (no new posts), seven category buttons each verified.
+Exact bot restarted: running/fresh ready/no startup or network failure.
+Next owner update/reload work-PC135 and Dashboard, /senders scan for corrected fresh data.
+Retained148excluded cannot be repaired without rescan; all148 cause not independently proven.
+No live depot scan/date mutation, no new command registration needed. Evidence S09-31.json.
+Unrelated pre-existing journal edits preserved. Automatic scheduler remains separate.
+
+---
+
 # S09-30 readability follow-up delivered — 2026-12-07
 Root writer complete; no active writer. Root1.1.120/ext6.3.0.134; bot unchanged0.3.29.
 Separate readSenderAccount/evaluateSender, uniform internal category, one recordResult

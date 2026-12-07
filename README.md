@@ -33,7 +33,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 ## Also in the toolkit
 
 - **Email queue:** keep customer conversations in a persistent work list, track their progress and open parcel details from Discord. Replies stay in Gmail.
-- **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Attention-first lists show progress, refresh in place and clear after 12 hours.
+- **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Clear status counts open compact private lists for OFD, delivered, failed and other parcels. Snapshots refresh in place and clear after 12 hours.
 - **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.

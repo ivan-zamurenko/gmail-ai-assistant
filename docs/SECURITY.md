@@ -184,3 +184,11 @@ counts only; all sender/subject/body/parcel details remain ephemeral admin-only,
 and channel-bound with14min sessions and disabled mentions. Old mail buttons direct to
 /mail. Local close does not add labels, mark read, send, archive or delete Gmail messages.
 Publication intent prevents blind duplicate panel creation after uncertain Discord send.
+
+
+S09-31 sender channel cards now contain aggregate counts only. Category lists are ephemeral
+and reuse the approved minimal parcel/date/route/bay fields. Up to16 private5min sessions
+store binding metadata only, require owner/current Administrator/guild/channel/message and
+current source revision/expiry. No filter click enqueues a depot request. Detail selection
+uses the original physical parcel identity through existing private Find. Refresh remains
+explicit; existing12h source cleanup and24h aggregate expiry warning are preserved.

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
 function fixture({wrongAccount=false,wrongIdentity=false,pending=false}={}) {
@@ -15,7 +16,7 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false}={}) {
  const listRow=node('',{cells:[node(),node('',{querySelectorAll:()=>[identityLink]}),...Array.from({length:8},()=>node())]});
  const list={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:selector=>selector==='#MAINTABLE tbody tr'?[listRow]:[]};
  const detail={querySelector:()=>null,querySelectorAll:()=>[],getElementById:id=>({value:id==='hiddenConsBarcodeValue'?(wrongIdentity?'999999999':'123456789'):'123'})};
- const cells=[node(),node('V16'),node('22'),node('CAD'),node('04/12/202608:00:00'),node(),node(),node('1'),node(),node(),node('Bay: 12'),node()];
+ const cells=[node(),node('V16'),node('22'),node('CAD',{getAttribute:name=>name==='title'?'CAD scan':null}),node('04/12/202608:00:00'),node(),node(),node('1'),node(),node(),node('Bay: 12'),node()];
  const history={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:()=>[node('',{querySelectorAll:()=>cells})]};
  const documents={dashboard,list,detail,history};
  const script=node("function loadDataCS(pageName) { var url='/scripts/cgiip.exe/WService=wsInterlink/woCSDashBoard.p?session=DEMO&Index='+viewByCS+'&Page='+pageName+'&FillByCS='+fillByCS+'&rnd='+my_num+'&UID=DEMO'; } function lookupConsignmentList() { var url='/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?session=DEMO&UID=DEMO'; }");
@@ -31,7 +32,8 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false}={}) {
 }
 test('serialized sender adapter follows own Total token, skips zero Pending, and verifies detail before history',async()=>{
  const fixtureData=fixture();const result=await fixtureData.run();
- assert.equal(result.ok,true);assert.equal(result.source.accounts[0].items[0].scans[0].type,'CAD');
+ assert.equal(result.ok,true);assert.equal(result.source.accounts[0].items[0].scans[0].type,'CAD scan');
+ assert.equal(projectSenderScan({...result.source,checkedAt:'2026-12-05T12:00:00Z'}).accounts[0].rows.length,1);
  assert.equal(fixtureData.calls.length,4);
  const listCall=fixtureData.calls.find(call=>call.url.pathname.endsWith('woConsignmentList.p'));
  assert.equal(listCall.url.searchParams.get('RowNo'),'900');assert.equal(listCall.url.searchParams.get('Type'),'Total');

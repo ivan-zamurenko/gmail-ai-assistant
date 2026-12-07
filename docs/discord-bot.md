@@ -430,3 +430,12 @@ Work-PC extension6.3.0.133+ is required for /reschedule. Shared registry
 HelloFresh/PCO are skipped before date changes, including manual dates and retries.
 Unknown sender accounts need review. Counts appear as Protected skipped, split Food/Pharma.
 Changing registry protection requires rebuilding and reloading the extension on the work PC.
+
+
+### Food/pharma status categories
+Update the work-PC extension to6.3.0.135+, reload Dashboard, then `/senders scan`.
+The channel summary shows Out for delivery / Delivered / Failed / At depot plus Cancelled
+and Other. Category buttons open a private compact list. Switch categories/pages in that
+same message; select a parcel for existing private details and report actions.
+Filters use the saved snapshot, not another depot scan. Refresh statuses performs the explicit
+refresh in place. Old snapshots excluded by the CAD scan naming bug need a fresh scan.

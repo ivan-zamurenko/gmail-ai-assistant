@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-31",
+  "outcome": "passed",
+  "base_sha": "51d2755",
+  "branch": "codex",
+  "completed_on": "2026-12-07",
+  "versions": {
+    "root": "1.1.121",
+    "bot": "0.3.30",
+    "extension": "6.3.0.135"
+  },
+  "scope": "Canonical sender statuses, source-backed CAD fix, public aggregate counts and private same-message category lists",
+  "checks": [
+    {
+      "command": "node --test test/depot/senderSource.test.js test/depot/senderScan.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "4/6 pass: actual adapter title CAD scan rejected by projector; new current-status case fails"
+    },
+    {
+      "command": "node --test test/bot/senderLists.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "3/6 pass before new presentation/views; legacy NaN guard reproduction5/6"
+    },
+    {
+      "command": "node --test test/bot/clientHealth.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "Old advertised sender_scan client accepted before min135 gate"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "390/390 including tooling tests;2new targeted test groups only"
+    },
+    {
+      "command": "npm run lint; npm run build; git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS73tasks143docs"
+    },
+    {
+      "command": "Independent read-only source and UI review",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "ACCEPT13/13 after NaN guard, conflicting earlier timestamp and concurrent-session cap fixes"
+    }
+  ],
+  "real_evidence": [
+    "Private saved history structure confirms CAD scan title; no raw data copied",
+    "Retained aggregate has148excluded,0read errors,0included; not proof of type in all148 live histories",
+    "PATCHed2existing approved sender summaries,0new posts,0failures; read-only GET verifies7category controls in each",
+    "Exact bot restarted, running and fresh ready, no startup/network failure"
+  ],
+  "untested": [
+    "Work-PC135 rollout and live fresh sender scan",
+    "Actual operator clicks in Discord/mobile",
+    "No live depot mutation performed"
+  ],
+  "privacy": "Channel cards now aggregate only. Private metadata sessions bounded16/5min; source facts existing12h retention. No new fields, permissions or automatic scans."
+}

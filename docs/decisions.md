@@ -754,3 +754,20 @@ self-contained). Decisions use one internal category; public results unchanged. 
 outcomes counted once in recordResult, including initial/pre-Save skips and errors.
 No new framework, requests, rules or test cases. Client133 protection remains sufficient;
 client134 is the refactored build. Bot compatibility minimum stays133.
+
+
+## S09-31 sender status lists — 2026-12-07
+Owner approved clear counts and compact status lists, with separated functions/modules.
+Shared senderStatus normalizes exact known scan names, including source-backed CAD scan,
+and classifies current latest physical-parcel status. Latest unknown remains Other; no
+invented delivery completion. Failed includes Carded/Incorrect Address/Failed Delivery;
+Returned to depot implies Failed only with preceding local OFD, no newer CAD/Delivered/
+unknown movement and no conflicting timestamp. Cancelled remains separate.
+Channel summary shows OFD/Delivered/Failed/At depot/Cancelled/Other counts; source read errors
+are explicitly separate. Buttons open a private5min view; category/page clicks edit that view,
+selecting a parcel opens the existing private exact Find/report workflow. No rescans on filters.
+Canonical channel post remains stable. Source revision changes invalidate private views.
+Presentation/session control/persistence/domain logic are separate modules. Snapshot schema1
+and minimal physical-parcel fields unchanged. Sender scan requires client135 to prevent old
+CAD normalization from returning false-zero lists. Existing retained zeros cannot be repaired
+without a fresh source scan; no raw histories are retained. Automatic scheduling remains deferred.

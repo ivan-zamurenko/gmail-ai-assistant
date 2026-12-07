@@ -380,3 +380,7 @@
 - 2026-12-07 root — S09-30 delivered:388full/lint/build,72tasks142docs PASS; independent ACCEPT. Root119/bot29/ext133. Exact bot restarted/running/fresh ready, no startup error. Next owner install/reload work-PC133, refresh Dashboard and dry-run; no live date writes.
 
 - 2026-12-07 root — S09-30 readability follow-up complete: account parsing separated from decision, uniform internal category, centralized final counters; IO/API/guard behavior preserved. Characterization35/35 before/after,388full/lint/build PASS, independent ACCEPT35/35. Root120/ext134, bot unchanged29; no restart or live depot mutation. Next owner install latest134 when updating work PC;133 already protects senders.
+
+- 2026-12-07 root — S09-31 implementation: source title CAD scan mismatch reproduced4/6 RED then fixed; retained aggregate148excluded/0readerrors inspected without parcel data. Separated canonical statuses, public summary and private category/page view; two new targeted cases, UI3/6 RED, legacy NaN5/6 RED then fixed. Next final review/gates, existing summary edits and client135 rollout; no depot mutation.
+
+- 2026-12-07 root — S09-31 delivered:390full/lint/build,73tasks143docs PASS; independent ACCEPT13/13. Root121/bot30/ext135. Two existing summaries edited in place, seven category controls each verified,0failures; exact bot restarted/fresh ready. Next owner work-PC135/Dashboard reload and fresh sender scan; no live depot scan/date writes or automatic scheduler.

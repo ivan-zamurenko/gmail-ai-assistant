@@ -1496,3 +1496,15 @@ at fresh recheck. Existing calendar harness rejects missing policy before IO; ex
 test blocks an old client even when it advertises reschedule. Summary counts tested directly.
 Saved private detail HTML: three Account No. field structures matched without copying values
 or source into fixtures. This is structural evidence, not a live Chrome/depot mutation test.
+
+
+## S09-31 sender status/category boundaries
+Existing serialized source fixture now reflects observed title="CAD scan" and passes its
+actual adapter result through production projector. Before fix this excludes the parcel.
+One new domain group covers current statuses, unknown latest, return-after-OFD inference,
+cycle boundaries and conflicting prior timestamps. One new private-view group covers filtered
+physical identity, same-message paging, owner/admin/message/stale/expiry rejection. Existing
+summary/legacy controls/client readiness tests extended; no broad duplicate test suite.
+Private payload maximum-size review stays below Discord limits. Saved HTML source and retained
+aggregate evidence identify CAD mismatch; no raw live history or customer fixtures committed.
+No automatic live end-to-end success inferred from these local checks.

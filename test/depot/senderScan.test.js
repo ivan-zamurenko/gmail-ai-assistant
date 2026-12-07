@@ -1,3 +1,4 @@
+import { currentSenderStatus } from '../../shared/senderStatus.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { projectSenderScan, validateSenderSnapshot, validateSenderRegistry } from '../../shared/senderScan.js';
@@ -21,4 +22,22 @@ test('registry rejects duplicate accounts/unknown categories and unsafe timestam
   const result=projectSenderScan({depot:'22',checkedAt:'2026-12-05T12:00:00Z',accounts:[{account:'DEMO01',total:1,items:[{consNumber:'123456789',scans:history}]}]});
   assert.equal(result.accounts[0].rows.length,0);assert.equal(result.accounts[0].failed,1);
  }
+});
+
+
+test('current sender status follows latest scan, keeps unknowns explicit and only infers failed return after OFD',()=>{
+ const statusFor=types=>projectSenderScan({depot:'22',checkedAt:'2026-12-05T12:00:00Z',accounts:[{account:'DEMO01',total:1,items:[{consNumber:'123456789',scans:types.map((type,index)=>scan('1','22',type,'04/12/2026',`0${index+1}:00:00`))}]}]}).accounts[0].rows[0]?.status;
+ assert.equal(statusFor(['CAD scan','Carded','OFD']),'Out for delivery');
+ assert.equal(statusFor(['CAD scan','OFD','Delivered']),'Delivered');
+ assert.equal(statusFor(['CAD scan','Unexpected movement']),'Other');
+ assert.equal(statusFor(['CAD scan','OFD','Returned to depot']),'Failed Delivery');
+ assert.equal(statusFor(['CAD scan','Returned to depot']),'Returned to depot');
+ assert.equal(statusFor(['CAD scan','OFD','Delivered','Returned to depot']),'Returned to depot');
+ assert.equal(statusFor(['CAD scan','OFD','CAD scan','Returned to depot']),'Returned to depot');
+ assert.equal(statusFor(['CAD scan','Cancelled OFD scan']),'Other');
+ assert.equal(currentSenderStatus([
+  {status:'Returned to depot',depot:'22',date:'2026-12-04',time:'12:00:00'},
+  {status:'Out for delivery',depot:'22',date:'2026-12-04',time:'10:00:00'},
+  {status:'Delivered',depot:'22',date:'2026-12-04',time:'10:00:00'},
+ ],'22'),'Returned to depot','conflicting earlier evidence must not imply a failed attempt');
 });

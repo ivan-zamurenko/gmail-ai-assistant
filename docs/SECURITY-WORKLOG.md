@@ -725,3 +725,7 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-06 root — S09-29 language-only release: same access/queue/OAuth boundaries and original source/customer/notes data. Error allowlists aligned to translated controlled messages; legacy matching kept. Existing11commands re-registered and3stored active cards refreshed in approved channels after exact author/guild/message checks, bot stopped during edit. Only counts/booleans emitted; no new message, Gmail send or depot mutation.
 
 - 2026-12-07 root — S09-30: authenticated detail account used locally for reschedule exclusion; no new persisted/customer fields or outbound account data. Exact field and identity checks, pre-Save recheck and legacy-client gate prevent bypass. Three private saved source structures inspected without values or raw HTML copied/logged. No live depot writes.
+
+- 2026-12-07 root — S09-31: saved scan-type structure and retained aggregate counters inspected without identifiers/customer data. Channel presentation reduced to aggregate counts; private5min category views retain binding metadata only, owner/admin/message/revision/expiry checked. No new permissions or data fields, no automatic scans or depot mutation.
+
+- 2026-12-07 root — S09-31 activation: two existing bot-authored, guild/channel-bound sender summaries edited with mentions disabled; aggregate output only, no new posts. Verified category control counts without logging content/identifiers; exact bot restart confirmed. No new depot or Gmail action.

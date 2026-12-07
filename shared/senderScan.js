@@ -1,10 +1,10 @@
+import { SENDER_STATUSES, normalizeSenderScanType, currentSenderStatus } from './senderStatus.js';
 export { validateSenderRegistry } from './senderRegistry.js';
 /** Minimal sender-list boundary: no addresses, names of recipients or depot notes. */
 import { irishDay } from './depotCalendar.js';
 const accountPattern = /^[A-Z0-9]{1,16}$/;
 const numberPattern = /^\d{9}(?:\d{5})?$/;
 const operationalPattern = /^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,23}$/;
-const statuses = new Set(['CAD', 'Out for delivery', 'Delivered', 'Carded', 'Returned to depot', 'Incorrect Address', 'Failed Delivery', 'Cancelled', 'Other']);
 const invalid = () => { throw new Error('Sender data invalid or incomplete'); };
 const count = value => Number.isInteger(value) && value >= 0 && value <= 10000;
 function calendarDate(value) {
@@ -35,7 +35,7 @@ export function validateSenderSnapshot(snapshot) {
       if (!numberPattern.test(row.consNumber ?? '') || !/^[1-9]\d{0,3}$/.test(row.parcel ?? '')
         || identities.has(identity) || !calendarDate(row.date) || !calendarDate(row.cadDate)
         || row.date < row.cadDate || row.date > irishDay(new Date(snapshot.checkedAt))
-        || !timeValid(row.time) || !statuses.has(row.status)
+        || !timeValid(row.time) || !SENDER_STATUSES.has(row.status)
         || ![row.route,row.bay].every(value => value === '' || (typeof value === 'string' && operationalPattern.test(value)))) invalid();
       identities.add(identity);
       return {consNumber:row.consNumber,parcel:row.parcel,cadDate:row.cadDate,date:row.date,time:row.time,status:row.status,route:row.route,bay:row.bay};
@@ -65,7 +65,7 @@ export function projectSenderScan(source) {
           if (!/^\d{1,4}$/.test(scan.parcel ?? '') || Number(scan.parcel) === 0 || !/^\d{1,4}$/.test(scan.depot ?? '')) invalid();
           const date = scanDate(scan.date), time = /^\d{2}:\d{2}$/.test(scan.time ?? '') ? scan.time+':00' : scan.time;
           if (!timeValid(time) || date > today || (date === today && time > clock)) invalid();
-          const status = statuses.has(scan.type) ? scan.type : scan.type === 'OFD' ? 'Out for delivery' : 'Other';
+          const status = normalizeSenderScanType(scan.type);
           const parcel = String(Number(scan.parcel));
           if (!parcels.has(parcel)) parcels.set(parcel,[]);
           parcels.get(parcel).push({date,time,status,rawType:scan.type,depot:String(Number(scan.depot)),
@@ -80,7 +80,7 @@ export function projectSenderScan(source) {
           if (!cad) { excluded++; continue; }
           const tied = scans.filter(scan => scan.date === latest.date && scan.time === latest.time);
           if (new Set(tied.map(scan => JSON.stringify([scan.rawType,scan.depot,scan.route,scan.bay]))).size !== 1) invalid();
-          rows.push({consNumber:item.consNumber,parcel,cadDate:cad.date,date:latest.date,time:latest.time,status:latest.status,route:latest.route,bay:latest.bay});
+          rows.push({consNumber:item.consNumber,parcel,cadDate:cad.date,date:latest.date,time:latest.time,status:currentSenderStatus(scans,String(Number(source.depot))),route:latest.route,bay:latest.bay});
         }
         result.rows.push(...rows); result.excluded += excluded;
       } catch { result.failed++; }

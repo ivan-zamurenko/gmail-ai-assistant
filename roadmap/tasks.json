@@ -1422,6 +1422,23 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 4
+    },
+    {
+      "id": "S09-31",
+      "title": "Sender status categories and compact private lists",
+      "stage": "S09",
+      "depends_on": [
+        "S09-26",
+        "S09-30"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-31.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 4
     }
   ]
 }

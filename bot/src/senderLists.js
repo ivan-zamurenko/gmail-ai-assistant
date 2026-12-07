@@ -3,45 +3,13 @@ import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { MessageFlags } from 'discord.js';
 import { validateSenderRegistry, validateSenderSnapshot } from '../../shared/senderScan.js';
+import { senderListPayload, SENDER_MARKER as marker, SENDER_PAGE_SIZE as pageSize } from './senderPresentation.js';
+import { createSenderParcelViews } from './senderParcelViews.js';
+import { senderCounts, orderSenderGroup } from '../../shared/senderStatus.js';
+export { senderCounts, orderSenderGroup } from '../../shared/senderStatus.js';
+export { senderListPayload } from './senderPresentation.js';
 const lifetimeMs = 12*60*60*1000;
-const pageSize = 10;
-const marker = 'DPD sender list';
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
-const discordTime = value => `<t:${Math.floor(Date.parse(value)/1000)}:t>`;
-const labels = {CAD:'📦 CAD',Delivered:'✅ Delivered','Out for delivery':'🚚 OFD',Carded:'⚠️ Carded','Returned to depot':'↩️ Returned','Incorrect Address':'⚠️ Address','Failed Delivery':'❌ Failed',Cancelled:'⛔ Cancelled',Other:'❔ Other scan'};
-const escapeText = text => String(text).replace(/([\\`*_~|>])/g,'\\$1');
-export function senderCounts(group) {
-  const counts={delivered:0,onDelivery:0,waiting:0,attention:0,unknown:0};
-  for(const row of group.rows)counts[row.status==='Delivered'?'delivered':row.status==='Out for delivery'?'onDelivery':row.status==='CAD'?'waiting':row.status==='Other'?'unknown':'attention']++;
-  return counts;
-}
-export function orderSenderGroup(group) {
-  const priority=row=>row.status==='Other'?0:row.status==='Delivered'?4:row.status==='Out for delivery'?3:row.status==='CAD'?2:1;
-  return {...group,rows:[...group.rows].sort((left,right)=>priority(left)-priority(right)||left.date.localeCompare(right.date)||left.time.localeCompare(right.time)||left.consNumber.localeCompare(right.consNumber)||Number(left.parcel)-Number(right.parcel))};
-}
-export function senderListPayload({sender,group,checkedAt,depot,token,revision,expiresAt,page=0}) {
-  const pageCount = Math.max(1,Math.ceil(group.rows.length/pageSize));
-  const currentPage = Math.max(0,Math.min(page,pageCount-1));
-  const offset = currentPage*pageSize, rows = group.rows.slice(offset,offset+pageSize);
-  const partial = group.failed+group.unchecked;
-  const lines = rows.map(row=>`**${row.consNumber}** · P${row.parcel} · ${labels[row.status]}\n${row.date.slice(5).split('-').reverse().join('/')} ${row.time.slice(0,5)} · Route **${escapeText(row.route || '—')}** · Bay ${escapeText(row.bay || '—')}`);
-  const counts=senderCounts(group);
-  const description = `✅ ${counts.delivered} · 🚚 ${counts.onDelivery} · 📦 ${counts.waiting} · ⚠️ ${counts.attention} · ❔ ${counts.unknown}\nDepot **${depot}** · With CAD at our depot: **${group.rows.length}**\nConsignments checked: ${group.processed}/${group.total}`
-    + (partial ? `\n⚠️ **Partial result**: errors ${group.failed}, unchecked ${group.unchecked}.` : '')
-    + `\n\n${lines.join('\n\n') || 'No confirmed parcels with a CAD scan at our depot.'}`;
-  const components = [];
-  if(rows.length)components.push({type:1,components:[{type:3,custom_id:`senders:open:${token}:${revision}:${currentPage}`,placeholder:'🔎 Select a parcel — private details',min_values:1,max_values:1,
-    options:rows.map((row,index)=>({label:`${row.consNumber} · Parcel ${row.parcel}`,description:`${labels[row.status]} · Route ${row.route || '—'}`,value:String(offset+index)}))}]});
-  if(pageCount>1)components.push({type:1,components:[
-    {type:2,style:2,label:'← Back',custom_id:`senders:page:${token}:${revision}:${currentPage-1}`,disabled:currentPage===0},
-    {type:2,style:2,label:'Next →',custom_id:`senders:page:${token}:${revision}:${currentPage+1}`,disabled:currentPage===pageCount-1},
-  ]});
-  components.push({type:1,components:[{type:2,style:2,label:'🔄 Refresh statuses',custom_id:`senders:refresh:${token}:${revision}:0`}]});
-  return {content:'',allowedMentions:{parse:[]},embeds:[{title:`${sender.category==='food'?'🥑':'🏥'} ${sender.name} · ${sender.account}`,
-    color:sender.category==='food'?0x43A047:0xE53935,description,
-    fields:[{name:'🕒 Snapshot',value:`<t:${Math.floor(Date.parse(checkedAt)/1000)}:f> · not refreshed automatically\nClears at ${discordTime(expiresAt)} · ${currentPage+1}/${pageCount}`}],
-    footer:{text:`${marker} · ${token}\nLatest scan snapshot, not live status. Details are private to the operator.`}}],components};
-}
 /** Local retained view, with intent-before-send and restart-safe expiry. No depot port. */
 export function createSenderLists({path,guildId,registry,resolveChannel,botId,now=()=>new Date()}) {
   const senders = validateSenderRegistry(registry);
@@ -105,6 +73,17 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
     }
     return failures;
   }
+  function boundEntry(state,token,revision,interaction) {
+    const entry = state.entries.find(value => value.token === token);
+    if (!entry || entry.status !== 'posted' || entry.revision !== revision || entry.owner !== interaction.user.id
+      || interaction.guildId !== guildId || interaction.channelId !== entry.channelId
+      || Date.parse(entry.expiresAt) <= now().getTime()) throw new Error('Sender control expired');
+    const sender = senders.find(value => value.account === entry.account && value.enabled);
+    if (!sender) throw new Error('Sender disabled');
+    return {...entry,sender};
+  }
+  const parcelViews = createSenderParcelViews({now:()=>now().getTime(),currentEntry:(binding,interaction)=>serial(async()=>
+    boundEntry(await load(),binding.token,binding.revision,interaction))});
   return {
     async preflight(accounts) {
       for(const account of accounts) {
@@ -170,19 +149,19 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
         });
     });},
     async handle(interaction,openDetails,refresh) {
-      const match=/^senders:(page|open|refresh):([a-f0-9-]{36}):([a-f0-9]{8}):(-?\d{1,4})$/.exec(interaction.customId ?? '');
+      if (interaction.customId?.startsWith('senders:view:')) return parcelViews.handle(interaction,openDetails);
+      const match=/^senders:(page|open|refresh|filter):([a-f0-9-]{36}):([a-f0-9]{8}):(-?\d{1,4}|all|ofd|delivered|failed|depot|cancelled|other)$/.exec(interaction.customId ?? '');
       if(match?.[1]==='page')await interaction.deferUpdate();
       else await interaction.deferReply({flags:MessageFlags.Ephemeral});
       try {
         const selected=await serial(async()=>{
-          const state=await load();const entry=state.entries.find(value=>value.token===match?.[2]);
-          if(!entry || entry.status!=='posted' || entry.revision!==match[3] || entry.owner!==interaction.user.id
-            || interaction.guildId!==guildId || interaction.channelId!==entry.channelId || interaction.message?.id!==entry.messageId
-            || Date.parse(entry.expiresAt)<=now().getTime() || !owned(interaction.message,entry.token))throw new Error('Sender control expired');
-          const sender=senders.find(value=>value.account===entry.account&&value.enabled);if(!sender)throw new Error('Sender disabled');
+          const entry=boundEntry(await load(),match?.[2],match?.[3],interaction);
+          if (interaction.message?.id !== entry.messageId || !owned(interaction.message,entry.token)) throw new Error('Sender control expired');
+          const sender=entry.sender;
+          if(match[1]==='filter')return {view:entry,category:match[4]};
           if(match[1]==='refresh')return {refreshOrigin:{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}};
           const page=Number(match[4]),pageCount=Math.max(1,Math.ceil(entry.group.rows.length/pageSize));
-          if(page<0||page>=pageCount)throw new Error('Invalid sender page');
+          if(!Number.isInteger(page)||page<0||page>=pageCount)throw new Error('Invalid sender page');
           if(match[1]==='page') {
             await interaction.editReply(senderListPayload({...entry,sender,page}));return null;
           }
@@ -191,7 +170,8 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
           if(index<page*pageSize||index>=(page+1)*pageSize||!entry.group.rows[index])throw new Error('Invalid parcel');
           return entry.group.rows[index];
         });
-        if(selected?.refreshOrigin)await refresh(selected.refreshOrigin,interaction);
+        if(selected?.view)await parcelViews.open(selected.view,selected.category,interaction);
+        else if(selected?.refreshOrigin)await refresh(selected.refreshOrigin,interaction);
         else if(selected)await openDetails(selected,interaction);
       } catch {
         const payload={content:'⚠️ This list changed, expired or its details are unavailable. Open the current list; saved results are in /result.',flags:MessageFlags.Ephemeral,allowedMentions:{parse:[]}};

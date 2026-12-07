@@ -1,17 +1,18 @@
 /** Self-contained MAIN-world adapter. Reads only, never evaluates depot scripts. */
-export async function depotSenderScan(accounts,progressNonce='') {
+export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=false,includePending=false) {
   const failure = () => ({ok:false,code:'SENDER_SOURCE_UNAVAILABLE'});
   let ownsLock = false;
   let inspected=0,discovered=0;
   const progress=(stage,current,total)=>{if(progressNonce)window.__dpdSenderProgress={nonce:progressNonce,stage,current,total};};
   const startedAt = Date.now();
+  const irishDay=value=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin'}).format(new Date(value));
   const limitMs = 230000;
   const cleanText = element => (element?.textContent ?? '').replace(/\s+/g,' ').trim();
   const unavailable = () => { throw new Error('Sender source unavailable'); };
   try {
     const here = new URL(window.location.href);
     if (here.protocol !== 'http:' || !here.hostname.endsWith('.interlink.local') || here.username || here.password
-      || !/\/woIndex\.p$/i.test(here.pathname) || !Array.isArray(accounts) || !accounts.length || accounts.length > 10
+      || !/\/woIndex\.p$/i.test(here.pathname) || !Array.isArray(accounts) || (!accounts.length && !includePending) || accounts.length > 10
       || accounts.some(account => typeof account !== 'string' || !/^[A-Z0-9]{1,16}$/.test(account))
       || new Set(accounts).size !== accounts.length || window.__dpdAssistanceRescheduleLock) return failure();
     const depotNumbers = [...document.querySelectorAll('#menubar ul#depot > li')]
@@ -61,21 +62,11 @@ export async function depotSenderScan(accounts,progressNonce='') {
         return parsed;
       } finally {clearTimeout(timer);controller.abort();if(reader)void reader.cancel().catch(()=>{});}
     }
-    async function readAccount(account) {
-      const dashboard = await readDocument('woCSDashBoard.p',{Index:'Customer',Page:'INDEX',FillByCS:account,rnd:String(Date.now())});
-      const filter = dashboard.querySelector('#fillByCS'), mode = dashboard.querySelector('#viewNameCS');
-      if ((filter && filter.value !== account) || (mode && mode.value !== 'Customer')) unavailable();
-      const groups = [...dashboard.querySelectorAll('#MyDepot')];
-      if (groups.length !== 1) unavailable();
-      const accountRows = [...groups[0].querySelectorAll(':scope > #contentMyDepot > table > tbody > tr')];
-      // A filtered fragment must demonstrate exact account membership. An empty,
-      // unrecognised response is unavailable, never evidence of zero parcels.
-      if (accountRows.length !== 1 || accountRows[0].cells.length !== 10
-        || cleanText(accountRows[0].cells[0]).split(/\s+-\s+/)[0] !== account) unavailable();
+    async function readLists(sourceRow,columns,parentRow=false) {
       const sources = [];
       const mapping = {T:'Total',TA:'TotalAlert',P:'Pending',PA:'PendingAlert'};
-      for (const [column,types] of [[6,['T','TA']],[1,['P','PA']]]) {
-        const cell = accountRows[0].cells[column];
+      for (const [column,types] of columns) {
+        const cell = sourceRow.cells[column];
         const counts = /^(\d{1,4})\s*\/\s*(\d{1,4})$/.exec(cleanText(cell));
         if (!counts) unavailable();
         const links = [...cell.querySelectorAll('a')];
@@ -88,7 +79,7 @@ export async function depotSenderScan(accounts,progressNonce='') {
           if (!matches.length) continue; // Account-child zeros are plain text.
           if (cleanText(matches[0].link) !== String(expected)) unavailable();
           const rowNumber = matches[0].match[1];
-          if ((expected === 0) !== (rowNumber === '0') || expected > 1000) unavailable();
+          if ((!parentRow && (expected === 0) !== (rowNumber === '0')) || expected > 5000) unavailable();
           if (expected) sources.push({expected,rowNumber,type:mapping[type]});
         }
       }
@@ -111,7 +102,23 @@ export async function depotSenderScan(accounts,progressNonce='') {
           sourceIds.add(consId);consignments.set(consId,consNumber);numbers.set(consNumber,consId);
         }
       }
-      if (consignments.size > 1000) unavailable();
+      if (consignments.size > 5000) unavailable();
+      return consignments;
+    }
+    async function readAccount(account) {
+      const dashboard = await readDocument('woCSDashBoard.p',{Index:'Customer',Page:'INDEX',FillByCS:account,rnd:String(Date.now())});
+      const filter = dashboard.querySelector('#fillByCS'), mode = dashboard.querySelector('#viewNameCS');
+      if ((filter && filter.value !== account) || (mode && mode.value !== 'Customer')) unavailable();
+      const groups = [...dashboard.querySelectorAll('#MyDepot')];
+      if (groups.length !== 1) unavailable();
+      const accountRows = [...groups[0].querySelectorAll(':scope > #contentMyDepot > table > tbody > tr')];
+      // A filtered fragment must demonstrate exact account membership. An empty,
+      // unrecognised response is unavailable, never evidence of zero parcels.
+      if (accountRows.length !== 1 || accountRows[0].cells.length !== 10
+        || cleanText(accountRows[0].cells[0]).split(/\s+-\s+/)[0] !== account) unavailable();
+      const consignments = await readLists(accountRows[0],[[6,['T','TA']],[1,['P','PA']]]);
+      if(consignments.size>1000)unavailable();
+      if(identitiesOnly)return {account,items:[...consignments].map(([consId,consNumber])=>({consId,consNumber}))};
       discovered+=consignments.size;progress('listing',inspected,discovered);
       const items = [];
       for (const [consId,consNumber] of consignments) {
@@ -146,12 +153,22 @@ export async function depotSenderScan(accounts,progressNonce='') {
       }
       return {account,total:consignments.size,items};
     }
+    let pending;
+    if(includePending) {
+      if(!identitiesOnly)unavailable();
+      const dashboard=await readDocument('woCSDashBoard.p',{Index:'Customer',Page:'INDEX',FillByCS:'',rnd:String(Date.now())});
+      const rows=[...dashboard.querySelectorAll('tr')].filter(row=>/^\+?\s*My Depot$/i.test(cleanText(row.cells[0])) && row.cells.length===10);
+      if(rows.length!==1)unavailable();
+      const consignments=await readLists(rows[0],[[1,['P','PA']]],true);
+      pending=[...consignments].map(([consId,consNumber])=>({consId,consNumber}));
+    }
     const results = [];
     for (const account of accounts) {
       try {results.push(await readAccount(account));}
       catch {results.push({account,error:true});}
     }
-    return {ok:true,source:{depot:depotNumbers[0],checkedAt:new Date().toISOString(),accounts:results}};
+    if(includePending && irishDay(startedAt)!==irishDay(Date.now()))unavailable();
+    return {ok:true,source:{...(includePending?{version:1,pending}:{}),depot:depotNumbers[0],checkedAt:new Date(includePending?startedAt:Date.now()).toISOString(),accounts:results}};
   } catch {return failure();}
   finally {if(ownsLock)window.__dpdAssistanceRescheduleLock=false;if(progressNonce && window.__dpdSenderProgress?.nonce===progressNonce)delete window.__dpdSenderProgress;}
 }

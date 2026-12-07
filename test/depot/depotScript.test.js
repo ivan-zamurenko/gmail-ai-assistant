@@ -1,3 +1,4 @@
+import { senderPolicy } from '../helpers/senderPolicy.js';
 import test, { beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -8,9 +9,10 @@ import { prepareDepotArgs, irishDay } from '../../shared/depotCalendar.js';
 import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
 import { rescheduleSenderPolicy } from '../../shared/senderRegistry.js';
 import { remainingRecoveryTargets } from '../../src/depot/rescheduleRecovery.js';
-const depotMain = args => injectedDepotMain(prepareDepotArgs(args));
+const depotMain = args => injectedDepotMain(prepareDepotArgs({...args,senderPolicy:senderPolicy()}));
 const RealDate = Date;
 beforeEach(() => { globalThis.Date = class extends RealDate {
+  static now() { return new this().getTime(); }
   constructor(...args) { super(...(args.length ? args : ['2026-11-03T12:00:00Z'])); }
 }; });
 afterEach(() => { globalThis.Date = RealDate; });
@@ -23,6 +25,7 @@ function fakeText(textContent = '') {
 async function runReschedule(mode, {
   status = 'PENDING',
   account = 'DEMO01',
+  protectedSenders = null,
   afterAccount = undefined,
   duplicateAccount = false,
   malformedPendingRow = false,
@@ -173,6 +176,7 @@ async function runReschedule(mode, {
   if (now) {
     const RealDate = original.get('Date').value;
     globalThis.Date = class extends RealDate {
+      static now() { return new this().getTime(); }
       constructor(...args) {
         super(...(args.length ? args : [now]));
       }
@@ -235,7 +239,7 @@ async function runReschedule(mode, {
         ? (targets ?? [{ consNumber: '123456789', consId: '7654321', type: 'PopUp' }])
         : [],
     };
-    const result = await run(mode === 'pending_review' ? request : prepareDepotArgs(request));
+    const result = await run(mode === 'pending_review' ? request : prepareDepotArgs({...request,senderPolicy:{...senderPolicy(),...(protectedSenders?{senders:protectedSenders}:{})}}));
     const lockAfter = globalThis.window.__dpdAssistanceRescheduleLock ?? false;
     return { result, pendingReads, rescheduleReads, saveWrites, saveBody, diagnostics, logWrites, scanReads, lockAfter };
   } finally {
@@ -809,8 +813,12 @@ test('review ignores My/Other Depot counters without assuming a fixed depot numb
 
 test('protected sender policy blocks all reschedule modes before writes, including fresh recheck', async () => {
   assert.equal(rescheduleSenderPolicy([{account:'DEMO01',name:'Demo',category:'food',enabled:false,excludeFromReschedule:true}]).senders.length,1);
-  assert.equal(prepareDepotArgs({senderPolicy:{version:1,senders:[]}}).senderPolicy.senders.length,2);
+  assert.throws(()=>prepareDepotArgs({senderPolicy:{version:1,senders:[]}}),/Sender policy/);
+  const dynamicPolicy={...senderPolicy(),senders:[{account:'NEWFOOD',category:'food'}]};
+  assert.deepEqual(prepareDepotArgs({senderPolicy:dynamicPolicy}).senderPolicy,dynamicPolicy);
   assert.throws(() => rescheduleSenderPolicy([{account:'DEMO01',name:'Demo',category:'food',enabled:true,excludeFromReschedule:'true'}]));
+  const added=await runReschedule('labels',{account:'NEWFOOD',protectedSenders:[{account:'NEWFOOD',category:'food'}],serialized:true});
+  assert.equal(added.saveWrites,0);assert.equal(added.result.protectedSkipped.food,1);
   for (const mode of ['cad','labels','manual']) {
     for (const account of ['8763L3','6339L3']) {
       for (const dryRun of [true,false]) {

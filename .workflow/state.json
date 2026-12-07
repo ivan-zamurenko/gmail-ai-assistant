@@ -366,6 +366,11 @@
       "status": "done",
       "evidence": ".workflow/evidence/S09-31-SPACING.json",
       "block_reason": null
+    },
+    "S09-32": {
+      "status": "done",
+      "evidence": ".workflow/evidence/S09-32.json",
+      "block_reason": null
     }
   },
   "gates": {

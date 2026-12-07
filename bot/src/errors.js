@@ -5,6 +5,15 @@ import { CLIENT_MESSAGES } from './clientHealth.js';
 export function safeErrorMessage(error, fallback = 'Unexpected error') {
   const known = new Set([
     ...Object.values(CLIENT_MESSAGES),
+    'Sender data invalid or incomplete',
+    'Account not found.',
+    'Unknown sender command.',
+    'A reschedule is running or its result is uncertain. Try again after the policy lease ends.',
+    'Another reschedule may still be running; wait for its result or policy expiry.',
+    'Pending or protected sender lists unavailable; nothing changed.',
+    'Reschedule lists incomplete, conflicting or expired; nothing changed',
+    'Execution plan size limit exceeded',
+
     'This list has expired or been replaced. Run /senders scan for a new snapshot.',
     "Manual date must use YYYY-MM-DD",
     "Manual date is not a valid calendar date",

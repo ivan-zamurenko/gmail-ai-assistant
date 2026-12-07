@@ -1508,3 +1508,16 @@ summary/legacy controls/client readiness tests extended; no broad duplicate test
 Private payload maximum-size review stays below Discord limits. Saved HTML source and retained
 aggregate evidence identify CAD mismatch; no raw live history or customer fixtures committed.
 No automatic live end-to-end success inferred from these local checks.
+
+## S09-32 bot-owned reschedule preparation
+Small grouped regressions cover exact Set subtraction, missing/conflicting/stale inputs,
+restart-safe registry leases and late completion, fresh preparation per run, uncertain apply,
+new command/expired policy rejection before Chrome access, and source count mismatch.
+Serialized sender adapter proves list-only mode issues no detail/history requests. Existing
+barcode assertion now verifies policy reaches the reschedule bridge; existing domain guard
+covers a newly configured account, not only seed accounts. Existing domain fixtures explicitly
+supply version2 policy; old expectations on status/calendar/POST safety remain unchanged.
+Popup test now protects the owner-approved Discord-only mutation entry point.
+Saved Dashboard fragments show My Depot delivery rows have10cells, Collections9; only this
+structure was inspected, no private data copied. Offline tests do not establish live depot
+performance, source freshness on the work PC, or successful actual date changes.

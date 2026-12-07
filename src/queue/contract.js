@@ -8,6 +8,9 @@
 
 export const COMMANDS = Object.freeze({
   RESCHEDULE: 'reschedule',
+  RESCHEDULE_READ: 'reschedule_read', // v1 identities only
+  RESCHEDULE_APPLY: 'reschedule_apply', // v2 bot-owned policy; legacy clients reject
+
   FIND:       'find',
   REPORT:     'report',
   CLIENT_STATUS: 'client_status', // read-only capabilities, v1

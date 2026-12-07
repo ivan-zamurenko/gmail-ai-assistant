@@ -1,4 +1,3 @@
-import registry from './senders.json' with { type: 'json' };
 const accountPattern = /^[A-Z0-9]{1,16}$/;
 const invalid = () => { throw new Error('Sender data invalid or incomplete'); };
 export function validateSenderRegistry(registry) {
@@ -15,7 +14,7 @@ export function validateSenderRegistry(registry) {
 }
 
 /** Monitoring enabled and reschedule protection are deliberately independent. */
-export function rescheduleSenderPolicy(source = registry) {
+export function rescheduleSenderPolicy(source) {
   return {version:1,senders:validateSenderRegistry(source)
     .filter(sender => sender.excludeFromReschedule)
     .map(({account,category}) => ({account,category}))};

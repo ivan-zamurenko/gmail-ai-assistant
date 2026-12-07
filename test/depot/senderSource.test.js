@@ -4,14 +4,15 @@ import vm from 'node:vm';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
-function fixture({wrongAccount=false,wrongIdentity=false,pending=false}={}) {
+function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false}={}) {
  const calls=[];
  const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
  const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
  if(pending)accountRow.cells[1]=node('1/0',{querySelectorAll:()=>[link(1,'901','P')]});
  if(wrongAccount)accountRow.cells[0].textContent='OTHER01 - Other';
  const group=node('',{querySelectorAll:selector=>selector.includes('tbody > tr')?[accountRow]:[]});
- const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group]:[],querySelector:()=>null};
+ const pendingRow=node('',{cells:[node('My Depot'),node(wrongCount?'2/0':'1/0',{querySelectorAll:()=>[link(wrongCount?2:1,'902','P')]}),...Array.from({length:8},()=>node())]});
+ const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group]:selector==='tr'?[pendingRow]:[],querySelector:()=>null};
  const identityLink=node('123456789',{getAttribute:()=>"javascript:chooseItem('123','PopUp')"});
  const listRow=node('',{cells:[node(),node('',{querySelectorAll:()=>[identityLink]}),...Array.from({length:8},()=>node())]});
  const list={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:selector=>selector==='#MAINTABLE tbody tr'?[listRow]:[]};
@@ -28,7 +29,7 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false}={}) {
    const key=pathname.endsWith('woCSDashBoard.p')?'dashboard':pathname.endsWith('woConsignmentList.p')?'list':pathname.endsWith('woConsignmentDetails.p')?'detail':'history';
    return new globalThis.Response(key,{headers:{'content-type':'text/html; charset=ISO-8859-1'}});},
  };
- return {calls,run:()=>vm.runInNewContext(`(${depotSenderScan.toString()})(['DEMO01'])`,context)};
+ return {calls,run:()=>vm.runInNewContext(`(${depotSenderScan.toString()})(['DEMO01'],'',${identitiesOnly},${includePending})`,context)};
 }
 test('serialized sender adapter follows own Total token, skips zero Pending, and verifies detail before history',async()=>{
  const fixtureData=fixture();const result=await fixtureData.run();
@@ -53,4 +54,20 @@ test('Pending uses its own token and overlap with Total is inspected only once',
  const calls=fixtureData.calls.filter(call=>call.url.pathname.endsWith('woConsignmentList.p'));
  assert.deepEqual(calls.map(call=>[call.url.searchParams.get('Type'),call.url.searchParams.get('RowNo')]),[['Total','900'],['Pending','901']]);
  assert.equal(fixtureData.calls.length,5);
+});
+
+test('identity-only sender read performs no detail or history requests',async()=>{
+ const data=fixture({identitiesOnly:true});const result=await data.run();
+ assert.equal(result.ok,true);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.source.accounts[0].items)),[{consId:'123',consNumber:'123456789'}]);
+ assert.equal(data.calls.length,2);
+});
+
+test('bulk preparation reads fresh My Depot Pending and protected lists only; count mismatch refuses source',async()=>{
+ const data=fixture({identitiesOnly:true,includePending:true});const result=await data.run();
+ assert.equal(result.ok,true);assert.equal(result.source.pending.length,1);assert.equal(data.calls.length,4);
+ assert.ok(data.calls.every(call=>!/(Details|History)/.test(call.url.pathname)));
+ assert.equal(data.calls[0].url.searchParams.get('FillByCS'),'');
+ const wrong=fixture({identitiesOnly:true,includePending:true,wrongCount:true});
+ assert.equal((await wrong.run()).ok,false);
 });

@@ -145,7 +145,7 @@ async function handle(db, id) {
     const task = await claimTask(db, id);
     if (!task || !currentExecutor()) return;
     if(task.command===COMMANDS.SENDER_SCAN)activeSenderProgress.set(id,value=>progress.push(value.current,value.total,value.stage,Date.now()-started));
-    const isBarcodeTask = task.command === COMMANDS.RESCHEDULE
+    const isBarcodeTask = task.command === COMMANDS.RESCHEDULE_APPLY
       && task.args?.mode === RESCHEDULE_MODE.BARCODES;
     const result = isBarcodeTask
       ? await executeBarcodeTask(task, barcodePorts((current, total, stage) => {

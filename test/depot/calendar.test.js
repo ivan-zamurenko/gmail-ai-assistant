@@ -1,3 +1,4 @@
+import { senderPolicy } from '../helpers/senderPolicy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -58,7 +59,7 @@ test('serialized depot preview uses dated calendar plan and rejects missing/stal
   const plan = calendarPlan({ now });
   let requests = 0;
   const context = vm.createContext({
-    Date: class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } },
+    Date: class extends Date { static now() { return now.getTime(); } constructor(...args) { super(...(args.length ? args : [now])); } },
     Intl, URL, URLSearchParams, console: { log() {}, warn() {}, error() {} },
     window: { location: { href: 'http://synthetic.interlink.local/home' } },
     fetch(url, options) {
@@ -75,7 +76,7 @@ test('serialized depot preview uses dated calendar plan and rejects missing/stal
     } },
   });
   const run = vm.runInContext(`(${depotMain.toString()})`, context);
-  const args = { mode: 'labels', dryRun: true, calendar: plan, senderPolicy:prepareDepotArgs({}, now).senderPolicy,
+  const args = { mode: 'labels', dryRun: true, calendar: plan, senderPolicy:senderPolicy(now.getTime()),
     targets: [{ consNumber: '123456789', consId: '7654321' }] };
   const result = await run(args);
   assert.equal(result.date, '30/12/2026');
@@ -93,7 +94,7 @@ test('serialized depot preview uses dated calendar plan and rejects missing/stal
   assert.equal(requests, 2, 'invalid/stale plans must not add any requests');
 });
 
-test('popup retry confirmation crossing Irish midnight does not rewrite or execute saved targets', async (testContext) => {
+test('popup directs reschedule to Discord without local IO', async (testContext) => {
   // Bundle as the extension does; barcode/credentials are unrelated to retry.
   const compiled = await build({ entryPoints: ['src/popup/depotFlow.js'], bundle: true,
     format: 'esm', platform: 'node', write: false, plugins: [{ name: 'retry-only', setup(builder) {
@@ -124,5 +125,5 @@ test('popup retry confirmation crossing Irish midnight does not rewrite or execu
   initDepotFlow(nodes);
   await nodes.retryRescheduleBtn.click();
   assert.equal(writes, 0);
-  assert.match(nodes.depotMessage.textContent, /Calendar plan expired/);
+  assert.match(nodes.depotMessage.textContent, /Use \/reschedule in Discord/);
 });

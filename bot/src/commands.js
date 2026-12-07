@@ -109,6 +109,14 @@ export const commands = [
       .addStringOption(option => option.setName('task_id').setDescription('Task ID from /delivery list').setRequired(true).setMaxLength(36))),
   new SlashCommandBuilder().setName('senders').setDescription('Food and pharma parcels with a CAD scan at our depot')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand(subcommand=>subcommand.setName('list').setDescription('Show sender monitoring and protection'))
+    .addSubcommand(subcommand=>subcommand.setName('disable').setDescription('Disable monitoring; keep reschedule protection')
+      .addStringOption(option=>option.setName('account').setDescription('Exact account number').setRequired(true).setMaxLength(16)))
+    .addSubcommand(subcommand=>subcommand.setName('add').setDescription('Add or update a monitored, protected sender')
+      .addStringOption(option=>option.setName('account').setDescription('Exact account number').setRequired(true).setMaxLength(16))
+      .addStringOption(option=>option.setName('name').setDescription('Company name').setRequired(true).setMaxLength(64))
+      .addStringOption(option=>option.setName('category').setDescription('Delivery category').setRequired(true)
+        .addChoices({name:'Food',value:'food'},{name:'Pharma',value:'pharma'})))
     .addSubcommand(subcommand=>subcommand.setName('scan').setDescription('Refresh channel lists using Total and Pending')
       .addStringOption(option=>option.setName('category').setDescription('Category; defaults to both')
         .addChoices({name:'All',value:'all'},{name:'Food',value:'food'},{name:'Pharma',value:'pharma'}))),

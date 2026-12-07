@@ -775,3 +775,36 @@ without a fresh source scan; no raw histories are retained. Automatic scheduling
 S09-31 presentation follow-up2026-12-07: owner requested breathing room. Each status
 has its own line; Parcel status, Scan summary and Snapshot are separate spaced blocks.
 Counts, category controls and all source rules remain unchanged. Bot-only presentation release.
+
+## S09-32 bot-owned sender policy — 2026-12-07
+Owner approved central sender configuration and filtering on the always-on bot Mac to
+minimize work-PC load. Pending has no Account No. column (private saved structure checked).
+The extension reads fresh My Depot Pending and each protected account's Total/Pending IDs;
+no detail/history reads for this preparation. The bot validates complete sources and subtracts
+exact identities in linear time. Protection does not require CAD. Normal monitoring still
+uses local CAD and physical parcel histories; it is a separate read-only workflow.
+
+Runtime registry: ignored bot/data/sender-registry-<guild>.json, atomic0600 writes, seeded
+from shared/senders.json only on first use. /senders add upserts a protected monitored sender;
+/list reads current data; /disable pauses monitoring but preserves protection. Maximum10
+accounts is explicit. No compiled sender list in the extension. Hand editing the local
+registry is an operator maintenance action requiring a stopped bot, not the normal UI.
+
+New queue commands reschedule_read(v1) and reschedule_apply(bot policy v2) prevent legacy
+executors from silently ignoring protection. Every mutation mode, including barcode bridge,
+receives policy; old reschedule requests are rejected by new clients. Task envelope remains2;
+immutable args and existing executor assignment/claims/rules are unchanged. No rules deployment.
+Read result contains only IDs, account association, depot and timestamp, bounded700KB.
+Bot plan is bounded180KB to leave room for the existing750KB retained result in one document.
+Initial source time, same Irish day, depot, exact target uniqueness and15min plan expiry are
+checked; source ambiguity/partial counts stop the whole operation. Protected source identities
+accept9/14digits; unsupported14digit mutation targets require review, never silent dropping.
+
+Registry revision is fixed per operation. A persistent2h lease prevents concurrent date work
+and registry edits; uncertain apply retains the lease. A lease ID prevents late old completions
+from unlocking newer work. No automatic replay. Policy checked before barcode work and before
+Save; fresh account read remains a final guard. Expiry stops further GETs while preserving
+completed outcomes and explicitly marking unprocessed targets. /result never applies a read
+plan. Popup date actions direct the operator to Discord instead of using stale local rules.
+Client136 required for reschedule; this is a one-time client update for the new contract.
+No automatic scheduling or live depot mutation was added.

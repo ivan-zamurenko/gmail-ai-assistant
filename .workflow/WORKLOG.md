@@ -386,3 +386,13 @@
 - 2026-12-07 root — S09-31 delivered:390full/lint/build,73tasks143docs PASS; independent ACCEPT13/13. Root121/bot30/ext135. Two existing summaries edited in place, seven category controls each verified,0failures; exact bot restarted/fresh ready. Next owner work-PC135/Dashboard reload and fresh sender scan; no live depot scan/date writes or automatic scheduler.
 
 - 2026-12-07 root — S09-31 spacing: one status per line and separate spaced summary/time blocks. Existing assertion RED5/6 then390full/lint/build PASS; root122/bot31/ext unchanged135. Two existing channel posts edited/verified,0failures; exact bot restart requested. No depot rescan or new posts.
+
+
+### 2026-12-07 — root — S09-32 implemented
+Owner-approved bot-owned sender registry/filtering. Discord add/list/disable, persistent
+lease, new read/apply commands, IDs-only bulk source and exact bot subtraction; no source
+history for exclusion. Fresh account guard remains; popup points to Discord.396 tests,
+lint/build and independent review passed; empty protected-only plan regression RED then
+GREEN18/18. Commands registered, exact bot restarted with fresh ready; no active reschedule
+at preflight. No live depot date changes or work-PC end-to-end verification. Next: client136
+update/reload, operator dry-run. Evidence S09-32.json; root1.1.123/bot0.3.32/ext136.

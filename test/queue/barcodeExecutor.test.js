@@ -1,3 +1,4 @@
+import { senderPolicy } from '../helpers/senderPolicy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -16,10 +17,11 @@ function memoryStorage() {
   };
 }
 
+const policy=senderPolicy(Date.now());
 const task = (dryRun) => ({
   schemaVersion: TASK_SCHEMA_VERSION,
-  command: 'reschedule',
-  args: { mode: 'barcodes', dryRun },
+  command: 'reschedule_apply',
+  args: { mode: 'barcodes', dryRun, senderPolicy:policy },
 });
 
 const lookup = async (number) => ({
@@ -68,7 +70,7 @@ test('Discord barcode live scan saves depot errors for same-day retry', async ()
   const target = { consNumber: '123456789', consId: '7654321', type: 'PopUp' };
   assert.equal(result.status, 'done');
   assert.match(result.summary, /Errors: 1.*Retry: 1/);
-  assert.deepEqual(rescheduleCalls, [{ dryRun: false, targets: [target] }]);
+  assert.deepEqual(rescheduleCalls, [{ dryRun: false, targets: [target],senderPolicy:policy }]);
   assert.deepEqual(storage.values[LABEL_RESCHEDULE_RECOVERY_KEY].targets, [target]);
 });
 

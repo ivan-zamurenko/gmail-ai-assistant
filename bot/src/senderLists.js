@@ -12,7 +12,7 @@ const lifetimeMs = 12*60*60*1000;
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
 /** Local retained view, with intent-before-send and restart-safe expiry. No depot port. */
 export function createSenderLists({path,guildId,registry,resolveChannel,botId,now=()=>new Date()}) {
-  const senders = validateSenderRegistry(registry);
+  const getSenders = () => validateSenderRegistry(typeof registry==='function'?registry():registry);
   let queue = Promise.resolve();
   const serial = operation => {const result=queue.then(operation);queue=result.catch(()=>{});return result;};
   const owned = (message,token) => message?.author?.id===botId() && message.embeds?.some(embed=>embed.footer?.text?.startsWith(`${marker} · ${token}\n`));
@@ -61,7 +61,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
       if(entry.group)entry.summary={...senderCounts(entry.group),unread:entry.group.failed+entry.group.unchecked};
       delete entry.group;delete entry.owner;await save(state);
       try {
-      const sender=senders.find(value=>value.account===entry.account);
+      const sender=getSenders().find(value=>value.account===entry.account);
       // Resolve by saved ID even if the registry entry has since been removed.
       const channel=await resolveChannel(sender?.category,entry.channelId);
       if(channel.guildId!==guildId)throw new Error('Sender channel mismatch');
@@ -78,7 +78,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
     if (!entry || entry.status !== 'posted' || entry.revision !== revision || entry.owner !== interaction.user.id
       || interaction.guildId !== guildId || interaction.channelId !== entry.channelId
       || Date.parse(entry.expiresAt) <= now().getTime()) throw new Error('Sender control expired');
-    const sender = senders.find(value => value.account === entry.account && value.enabled);
+    const sender = getSenders().find(value => value.account === entry.account && value.enabled);
     if (!sender) throw new Error('Sender disabled');
     return {...entry,sender};
   }
@@ -87,7 +87,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
   return {
     async preflight(accounts) {
       for(const account of accounts) {
-        const sender=senders.find(value=>value.account===account&&value.enabled);
+        const sender=getSenders().find(value=>value.account===account&&value.enabled);
         if(!sender)throw new Error('Sender disabled or unknown');
         const channel=await resolveChannel(sender.category);if(channel.guildId!==guildId)throw new Error('Sender channel mismatch');
       }
@@ -109,7 +109,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
       let published=0,unavailable=0;
       for(const sourceGroup of validated.accounts) {
         const group=sourceGroup.error?sourceGroup:orderSenderGroup(sourceGroup);
-        const sender=senders.find(value=>value.account===group.account&&value.enabled);
+        const sender=getSenders().find(value=>value.account===group.account&&value.enabled);
         if(!sender)throw new Error('Sender disabled or unknown');
         if(group.error){unavailable++;continue;}
         let entry=state.entries.find(value=>value.account===group.account);
@@ -144,7 +144,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
           if(!['delivered','onDelivery','waiting','attention','unknown','unread'].every(key=>Number.isInteger(summary[key])&&summary[key]>=0&&summary[key]<=10000))return [];
           const unresolved=summary.onDelivery+summary.waiting+summary.attention+summary.unknown;
           if(!unresolved&&!summary.unread)return [];
-          const name=senders.find(sender=>sender.account===entry.account)?.name ?? entry.account;
+          const name=getSenders().find(sender=>sender.account===entry.account)?.name ?? entry.account;
           return [`${name}: **${unresolved}** without Delivered · unchecked **${summary.unread}** (snapshot ${entry.checkedAt.slice(0,10)})`];
         });
     });},

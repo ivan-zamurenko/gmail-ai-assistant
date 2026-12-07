@@ -1,3 +1,4 @@
+import { validateReschedulePolicy } from '../../shared/reschedulePolicy.js';
 import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
 import { safeErrorMessage } from '../utils/errors.js';
 import { resultReport } from './resultDetails.js';
@@ -43,11 +44,12 @@ function detailsFor(depotResult) {
 
 export async function executeBarcodeTask(task, ports = {}) {
   if (task?.schemaVersion !== TASK_SCHEMA_VERSION
-      || task.command !== COMMANDS.RESCHEDULE
+      || task.command !== COMMANDS.RESCHEDULE_APPLY
       || task.args?.mode !== RESCHEDULE_MODE.BARCODES) {
     return error('Invalid barcode queue task');
   }
 
+  try { validateReschedulePolicy(task.args.senderPolicy); } catch { return error('Sender policy missing or expired; run /reschedule in Discord'); }
   const { dryRun = true } = task.args;
   if (typeof dryRun !== 'boolean') return error('Invalid dryRun value');
   const progress = (current, total, stage) => {
@@ -125,7 +127,7 @@ export async function executeBarcodeTask(task, ports = {}) {
 
 
   progress(0, targets.length, 'reschedule');
-  const response = await reschedule({ dryRun, targets });
+  const response = await reschedule({ dryRun, targets, senderPolicy:task.args.senderPolicy });
   if (response?.reason || !response?.result) {
     return error(`${response?.reason ?? 'Depot returned no result'} | For retry: ${targets.length}`);
   }

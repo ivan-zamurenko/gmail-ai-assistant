@@ -1,3 +1,5 @@
+import { createSenderRegistryStore } from './senderRegistryStore.js';
+import { createRescheduleCoordinator } from './rescheduleCoordinator.js';
 import { createClientHealth } from './clientHealth.js';
 import { readFileSync } from 'node:fs';
 import { createSenderLists } from './senderLists.js';
@@ -72,7 +74,9 @@ const deliveryBoard = createDeliveryBoard({ store:deliveryStore, driverStore, gu
 client.on(Events.MessageReactionAdd, (reaction,user) => {
   void deliveryBoard.reaction(reaction,user).catch(() => console.warn('[delivery] REACTION_FAILED'));
 });
-const senderRegistry = JSON.parse(readFileSync(new globalThis.URL('../../shared/senders.json',import.meta.url),'utf8'));
+const senderRegistryStore=createSenderRegistryStore({path:fileURLToPath(new globalThis.URL(`../data/sender-registry-${config.guildId}.json`,import.meta.url)),seed:JSON.parse(readFileSync(new globalThis.URL('../../shared/senders.json',import.meta.url),'utf8'))});
+const senderRegistry=senderRegistryStore.list;
+const reschedule=createRescheduleCoordinator({registry:senderRegistryStore,enqueueAndWait,acknowledgeResult,guildId:config.guildId});
 const senderLists = createSenderLists({
   path:fileURLToPath(new globalThis.URL(`../data/senders-${config.guildId}.json`,import.meta.url)),
   guildId:config.guildId,registry:senderRegistry,botId:()=>client.user.id,
@@ -83,11 +87,15 @@ client.once(Events.ClientReady,()=>{
   void cleanup();globalThis.setInterval(()=>void cleanup(),60_000).unref();
 });
 const enqueueReadyTask=async(task,options)=>{
+  if(task.command==='reschedule') {
+    await clientHealth.requireReady('reschedule_apply');
+    return reschedule(task,options);
+  }
   if(['sender_scan','find','report','pending_review','drivers_sync','reschedule'].includes(task.command))await clientHealth.requireReady(task.command);
   return enqueueAndWait(task,options);
 };
 const handleInteraction = createInteractionHandler({
-  driverStore, deliveryBoard, deliveryReports, overview, senderLists, senderRegistry, clientHealth,
+  driverStore, deliveryBoard, deliveryReports, overview, senderLists, senderRegistry, senderRegistryStore, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, refresh:mailWatch.refresh, matches:mailWatch.matches, channelId: mailChannelId } : null,

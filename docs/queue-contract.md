@@ -4,6 +4,23 @@
 
 **v1.2, локальная сверка.** Разделы 1–5 описывают текущий код; исходный ZIP сохранён как история. Разделы 6–8 задают требования к дальнейшим изменениям. Не путать существующие поля с будущим протоколом acknowledgement.
 
+## Current addition — 2026-12-07
+
+`reschedule_read` with `{version:1,senderPolicy}` returns a bounded identities-only
+`parcel.rescheduleSource`: `{version:1,depot,checkedAt,pending,accounts}`. Each identity
+is `{consId,consNumber}`; each protected account group contains `account,items` or an
+explicit error. It never changes depot data and `/result` cannot apply it.
+
+`reschedule_apply` replaces the legacy mutation command on client136+. It carries the
+existing mode/dryRun arguments plus bot-issued policy `{version:2,revision,leaseId,
+issuedAt,expiresAt,senders}`. All mode additionally requires a validated exact execution
+plan `{version:1,depot,day,expiresAt,targets,protectedSkipped}`. Read result cap700KB;
+plan cap180KB leaves space for retained result. Legacy clients reject the new command;
+new clients reject legacy reschedule tasks. Existing task schema2, claims, assigned executor,
+immutable args and rules remain unchanged. Barcode offscreen bridge preserves policy.
+See [S09-32 decision](decisions.md#s09-32-bot-owned-sender-policy--2026-12-07).
+Older command tables below describe the historical baseline.
+
 ## 1. Участники и источники истины
 
 `bot/src/contract.js` и `src/queue/contract.js` содержат одинаковые значения `COMMANDS`, `RESCHEDULE_MODE`, `STATUS`, `TASK_SCHEMA_VERSION=2`, `TASKS_COLLECTION='tasks'`. На extension-стороне объекты заморожены через `Object.freeze`; это различие реализации, не разные протоколы. Изменять mirror values и тесты совместимости одной карточкой. Не добавлять третий словарь в popup.

@@ -1,4 +1,4 @@
-import { rescheduleSenderPolicy } from './senderRegistry.js';
+import { validateReschedulePolicy } from './reschedulePolicy.js';
 // Owner policy CALENDAR-2026-11-03. Republic of Ireland public + bank closures.
 // Source checked 2026-11-03: https://bpfi.ie/wp-content/uploads/2025/10/Bank-Holidays-2025-2027-1.pdf
 // A bounded snapshot is deliberate: do not extrapolate unverified future years.
@@ -77,7 +77,8 @@ export function prepareDepotArgs(args, now = new Date()) {
   if (expectedDay !== undefined && expectedDay !== irishDay(now)) {
     throw new Error('Calendar plan expired at Irish midnight; refresh the operation');
   }
-  return { ...options, senderPolicy: rescheduleSenderPolicy(), calendar: calendarPlan({ now, ...(args.mode === 'manual' && { date: args.date ?? '' }) }) };
+  validateReschedulePolicy(args.senderPolicy, now.getTime());
+  return { ...options, calendar: calendarPlan({ now, ...(args.mode === 'manual' && { date: args.date ?? '' }) }) };
 }
 
 export function manualDateMessage(value, now = new Date()) {

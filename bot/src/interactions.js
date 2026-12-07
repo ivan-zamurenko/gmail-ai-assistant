@@ -1,3 +1,4 @@
+import { senderRegistryCommand } from './senderRegistryCommands.js';
 import { createSenderViews } from './senderViews.js';
 import { createPendingViews } from './pendingViews.js';
 import { createDriverViews } from './driverViews.js';
@@ -21,7 +22,7 @@ import { createMailCaseViews } from './mailCaseViews.js';
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null, senderLists = null, senderRegistry = [], clientHealth = null,
+  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null, senderLists = null, senderRegistry = [], senderRegistryStore = null, clientHealth = null,
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -69,6 +70,7 @@ export function createInteractionHandler({
     }
 
     if (senderControl || interaction.commandName === 'senders') {
+      if(!senderControl && senderRegistryStore && await senderRegistryCommand(interaction,senderRegistryStore))return;
       if (!senderViews) {await interaction.reply({content:'Sender lists are unavailable.',flags:MessageFlags.Ephemeral});return;}
       if (senderControl) await senderLists.handle(interaction,(row,response)=>handleFind(response,row.consNumber,{deferred:true,parcelNumber:row.parcel}),(account,response)=>senderViews.command(response,account));
       else await senderViews.command(interaction);

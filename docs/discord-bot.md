@@ -425,11 +425,22 @@ Driver picker Search accepts a route/code; empty text restores all saved rows fo
 
 
 ### Protected sender rescheduling
-Work-PC extension6.3.0.133+ is required for /reschedule. Shared registry
-`shared/senders.json` adds `excludeFromReschedule`; it is independent of monitoring `enabled`.
-HelloFresh/PCO are skipped before date changes, including manual dates and retries.
-Unknown sender accounts need review. Counts appear as Protected skipped, split Food/Pharma.
-Changing registry protection requires rebuilding and reloading the extension on the work PC.
+Update/reload work-PC extension **6.3.0.136** and the depot Dashboard once for the
+new bot-owned policy contract. Subsequent sender changes do not need a client rebuild.
+
+- `/senders add account:EXAMPLE01 name:Example Foods category:food` adds or updates
+  a company, enables monitoring and protects it from rescheduling.
+- `/senders list` shows the current registry.
+- `/senders disable account:EXAMPLE01` pauses monitoring; reschedule protection stays on.
+
+The local bot registry is `bot/data/sender-registry-<guild>.json` (ignored by Git).
+The bot reads bulk Pending/Total identities via the extension and removes protected
+consignments before applying an exact list. No per-parcel history is needed for that
+exclusion. Fresh account checks still protect manual dates, barcode scans and retries.
+Use `/reschedule` in Discord; popup date buttons direct you there. Live consent remains
+`dry_run:false`. Incomplete or stale data stops the operation instead of weakening protection.
+An uncertain live result retains a two-hour policy lease across bot restarts: use `/result`
+and check the depot, do not blindly repeat. Registry edits are blocked while that lease lasts.
 
 
 ### Food/pharma status categories

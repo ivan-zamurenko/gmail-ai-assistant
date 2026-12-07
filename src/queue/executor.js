@@ -1,3 +1,5 @@
+import { depotSenderScan } from '../depot/senderScan.js';
+import { validateReschedulePolicy, validateExecutionPlan } from '../../shared/reschedulePolicy.js';
 import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
 import { runSenderScan } from '../depot/senderProgress.js';
 import { projectSenderScan } from '../../shared/senderScan.js';
@@ -182,22 +184,30 @@ export async function lookupLabelTarget(conId) {
 }
 
 /** Internal offscreen bridge: apply the shared label reschedule rules. */
-export async function rescheduleLabelTargets({ dryRun, targets }) {
+export async function rescheduleLabelTargets({ dryRun, targets, senderPolicy }) {
   if (typeof dryRun !== 'boolean' || !Array.isArray(targets)) {
     return { reason: 'Invalid label reschedule batch' };
   }
-  return injectDepot({ dryRun, mode: 'labels', targets });
+  return injectDepot({ dryRun, mode: 'labels', targets, senderPolicy });
 }
 
-async function runCad(dryRun) {
-  const { result: depotResult, reason } = await injectDepot({ dryRun, mode: 'cad' });
+async function runPlannedBatch(dryRun,senderPolicy,executionPlan) {
+  const excluded=executionPlan.protectedSkipped.food+executionPlan.protectedSkipped.pharma;
+  if(!executionPlan.targets.length)return done(`No unprotected Pending consignments to reschedule${protectedSenderSummary(executionPlan)}`);
+  const { result: depotResult, reason } = await injectDepot({ dryRun, mode: 'labels', targets:executionPlan.targets, senderPolicy, executionPlan });
   if (reason) return error(reason);
+  for(const category of ['food','pharma']) {
+    depotResult.protectedSkipped ??= {food:0,pharma:0};
+    depotResult.protectedSkipped[category]+=executionPlan.protectedSkipped[category];
+  }
+  depotResult.skipped=(depotResult.skipped??0)+excluded;
+  if(Number.isInteger(depotResult.count))depotResult.count+=excluded;
   return done(summarize(depotResult), detailsFor(depotResult));
 }
 
 const manualDateError = manualDateMessage;
 
-async function runParcel({ conId, newDate, dryRun }) {
+async function runParcel({ conId, newDate, dryRun, senderPolicy }) {
   const { result: lookup, reason: lookupReason } = await injectLookup(conId);
   if (lookupReason) return error(lookupReason);
   // Only one confirmed consignment may continue; "no scans" still carries a number.
@@ -207,7 +217,7 @@ async function runParcel({ conId, newDate, dryRun }) {
   const targetNumber = /^0\d{8}$/.test(conId) ? conId : lookup.consNumber;
   const { result: depotResult, reason } = await injectDepot({
     dryRun,
-    mode: 'manual',
+    mode: 'manual', senderPolicy,
     date: newDate,
     targets: [{ consNumber: targetNumber, consId: lookup.consId, type: 'PopUp' }],
   });
@@ -215,14 +225,14 @@ async function runParcel({ conId, newDate, dryRun }) {
   return done(`${summarize(depotResult)} | Date: ${newDate}`, detailsFor(depotResult));
 }
 
-async function runRetry(dryRun) {
+async function runRetry(dryRun,senderPolicy) {
   const expectedDay = irishDay();
   const targets = await loadRecoveryTargets(chrome.storage.local);
   if (targets.length === 0) {
     return done('No server errors from today’s Scan Drive Labels');
   }
 
-  const { result: depotResult, reason } = await injectDepot({ dryRun, mode: 'labels', targets, expectedDay });
+  const { result: depotResult, reason } = await injectDepot({ dryRun, mode: 'labels', targets, expectedDay, senderPolicy });
   if (reason) return error(`${reason} | ${targets.length} parcels retained for retry`);
 
   if (dryRun) {
@@ -417,6 +427,22 @@ export async function executeTask(task, {onProgress} = {}) {
       dashboardReady,commands:Object.values(COMMANDS)}}});
   }
 
+  if(task.command===COMMANDS.RESCHEDULE_READ) {
+    if(task.args?.version!==1)return error('Unsupported reschedule read');
+    try {
+      validateReschedulePolicy(task.args.senderPolicy);
+      const tabs=await findDepotTabs();
+      const dashboards=tabs.filter(tab=>/\/woIndex\.p$/i.test(new URL(tab.url).pathname));
+      if(!dashboards.length || new Set(tabs.map(tab=>new URL(tab.url).origin)).size!==1)return error('Open one depot Dashboard');
+      const [injection]=await chrome.scripting.executeScript({target:{tabId:(dashboards.find(tab=>tab.active)??dashboards[0]).id},func:depotSenderScan,
+        args:[task.args.senderPolicy.senders.map(sender=>sender.account),'',true,true],world:'MAIN'});
+      if(!injection?.result?.ok)return error('Reschedule lists unavailable; nothing changed');
+      const parcel={rescheduleSource:injection.result.source};
+      if(new TextEncoder().encode(JSON.stringify(parcel)).byteLength>700000)return error('Reschedule list size limit exceeded; nothing changed');
+      return done('Reschedule identities read',{parcel});
+    } catch { return error('Reschedule lists unavailable; nothing changed'); }
+  }
+
   if (task.command === COMMANDS.SENDER_SCAN) {
     if (task.args?.senderVersion !== 1 || !Array.isArray(task.args.accounts) || !task.args.accounts.length
       || task.args.accounts.length > 10 || task.args.accounts.some(account=>typeof account!=='string'||!/^[A-Z0-9]{1,16}$/.test(account))
@@ -487,14 +513,18 @@ export async function executeTask(task, {onProgress} = {}) {
     return runMail(async token => { await markHandled({ token, messageId }); return done('AI-Read label added'); });
   }
 
-  if (task.command !== COMMANDS.RESCHEDULE) {
+  if (task.command !== COMMANDS.RESCHEDULE_APPLY) {
     return error('Unknown queue command');
   }
 
-  const { mode, dryRun = true } = task.args ?? {};
+  try { validateReschedulePolicy(task.args?.senderPolicy); } catch { return error('Sender policy missing or expired'); }
+  const { mode, dryRun = true, senderPolicy, executionPlan } = task.args ?? {};
   if (typeof dryRun !== 'boolean') return error('Invalid dryRun value');
-  if (mode === RESCHEDULE_MODE.ALL) return runCad(dryRun);
-  if (mode === RESCHEDULE_MODE.RETRY) return runRetry(dryRun);
+  if (mode === RESCHEDULE_MODE.ALL) {
+    try { validateExecutionPlan(executionPlan); } catch { return error('Exact execution plan missing or expired'); }
+    return runPlannedBatch(dryRun,senderPolicy,executionPlan);
+  }
+  if (mode === RESCHEDULE_MODE.RETRY) return runRetry(dryRun,senderPolicy);
   if (mode === RESCHEDULE_MODE.PARCEL) {
     const { conId, newDate } = task.args ?? {};
     if (typeof conId !== 'string' || !/^\d{9}(?:\d{5})?$/.test(conId)) {
@@ -502,7 +532,7 @@ export async function executeTask(task, {onProgress} = {}) {
     }
     const dateError = manualDateError(newDate);
     if (dateError) return error(dateError);
-    return runParcel({ conId, newDate, dryRun });
+    return runParcel({ conId, newDate, dryRun, senderPolicy });
   }
 
   return error(`Mode "${mode}" is not yet available in the extension`);

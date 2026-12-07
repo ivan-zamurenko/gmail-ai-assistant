@@ -731,3 +731,14 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-07 root — S09-31 activation: two existing bot-authored, guild/channel-bound sender summaries edited with mentions disabled; aggregate output only, no new posts. Verified category control counts without logging content/identifiers; exact bot restart confirmed. No new depot or Gmail action.
 
 - 2026-12-07 root — Sender spacing activation: edited only two bound existing bot summaries, with mentions disabled and unchanged counts/controls. No new posts, permissions, source reads or customer data added.
+
+
+### 2026-12-07 — root — S09-32 sender-policy boundary
+Runtime sender registry stays in ignored bot/data with atomic0600 writes. Assigned immutable
+queue carries only exact identities/account membership and bounded policy/plan, no sessions,
+notes or customer address data. New command names reject legacy-policy execution; fresh
+account/expiry checks protect Save. Lease survives restart and uncertain execution; old
+completion cannot release a newer operation. Read results700KB/plan180KB; no Firestore rules
+or permissions changed. Administrator/guild checks reused. Read-only active-operation count
+was zero before authorized command registration and exact bot restart. No live depot writes.
+Evidence:396 local tests, source review; work-PC/live source boundary remains unverified.

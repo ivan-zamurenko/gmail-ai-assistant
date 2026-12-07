@@ -14,7 +14,7 @@
  *           targets?: Array<{consNumber, consId, type}> }} options
  * @returns {{ dryRun?, count?, changed?, skipped?, errors?, results?, warning?, __error? }}
  */
-export async function depotMain({ dryRun = true, mode = 'cad', date = '', targets = [], calendar, senderPolicy } = {}) {
+export async function depotMain({ dryRun = true, mode = 'cad', date = '', targets = [], calendar, senderPolicy, executionPlan } = {}) {
 
   const reviewDeadline = Date.now() + 4 * 60_000;
   let reviewStage = 'DEPOT';
@@ -41,6 +41,8 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       "Status not found — depot page structure may have changed",
       "Not the correct depot page (unexpected origin)",
       "Sender protection policy missing or invalid; update the extension",
+      "Sender policy expired; stop",
+      "Reschedule plan expired or depot changed; stop",
       "Unsupported depot mode"
     ]);
     const raw = typeof error?.message === 'string' ? error.message : '';
@@ -55,7 +57,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   // ── Constants ──────────────────────────────────────────────────────────────────
 
   // Bump whenever classify() rules change, so an old preview is recognisable.
-  const POLICY_VERSION = 'IE-reschedule-2026-12-07.4';
+  const POLICY_VERSION = 'IE-reschedule-2026-12-07.5';
 
   const STATUS = {
     PENDING:    'PENDING',
@@ -101,6 +103,16 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     if (`${part('year')}-${part('month')}-${part('day')}` !== plan.today) {
       throw new Error('Calendar plan expired at Irish midnight; refresh the operation');
     }
+    if(senderPolicy?.version!==2 || !Number.isFinite(senderPolicy.expiresAt) || Date.now()>=senderPolicy.expiresAt
+      || !Number.isFinite(senderPolicy.issuedAt) || senderPolicy.issuedAt>Date.now()
+      || senderPolicy.expiresAt-senderPolicy.issuedAt>7200000)throw new Error('Sender policy expired; stop');
+    if(executionPlan) {
+      const depots=[...document.querySelectorAll('#menubar ul#depot > li')].map(element=>/^Depot\s+(\d{1,4})$/i.exec(element.textContent.trim())?.[1]).filter(Boolean);
+      if(executionPlan.version!==1 || depots.length!==1 || depots[0]!==executionPlan.depot
+        || executionPlan.day!==plan.today || !Number.isFinite(executionPlan.expiresAt) || Date.now()>=executionPlan.expiresAt)
+        throw new Error('Reschedule plan expired or depot changed; stop');
+    }
+
   }
 
   // ── Classify ───────────────────────────────────────────────────────────────────
@@ -544,6 +556,11 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     }
 
     for (const [index, consignment] of packages.entries()) {
+      try { assertCalendarPlan(); } catch {
+        for(const remaining of packages.slice(index))recordResult({consNumber:remaining.consNumber,consId:remaining.consId,
+          status:'ERROR',action:'ERROR',reason:'Not processed: policy, date or execution plan expired; start a fresh operation'});
+        break;
+      }
       // Owner-approved public con_id on outcomes only. Internal ConsId, raw status,
       // Notes, session URL and form/server bodies stay out of diagnostics.
       const prefix = `[DPD reschedule] [${index + 1}/${packages.length}]`;
@@ -650,7 +667,7 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       ownsLock = true;
     }
     const protectedAccounts = new Set();
-    if (senderPolicy?.version !== 1 || !Array.isArray(senderPolicy.senders) || senderPolicy.senders.length > 10
+    if (senderPolicy?.version !== 2 || !Array.isArray(senderPolicy.senders) || senderPolicy.senders.length > 10
       || senderPolicy.senders.some(sender => {
         if (!/^[A-Z0-9]{1,16}$/.test(sender?.account ?? '') || !['food','pharma'].includes(sender.category)
           || protectedAccounts.has(sender.account)) return true;

@@ -1,3 +1,16 @@
+# S09-32 — bot-owned sender policy delivered — 2026-12-07
+Root sole writer complete; no active writer. Root1.1.123/bot0.3.32/ext6.3.0.136.
+Runtime registry add/list/disable, IDs-only bulk read, bot Set subtraction, exact versioned
+apply and fresh policy guard in all mutation modes. Legacy mutation requests rejected.
+Persistent lease and expiry/completeness/size guards; popup directs operator to Discord.
+396 tests/lint/build and independent source review pass. Commands registered; exact bot
+running with fresh ready. No live depot writes; work-PC flow not yet verified.
+Next: owner updates/reloads client136 and Dashboard; /reschedule all dry_run:true.
+Registry updates thereafter require no extension rebuild. No automatic scheduling.
+Evidence .workflow/evidence/S09-32.json. Unrelated prior journal edits preserved.
+
+---
+
 # S09-31 spacing follow-up delivered — 2026-12-07
 Root writer complete; no active writer. Root1.1.122/bot0.3.31; extension unchanged135.
 One category per line; separate Parcel status/Scan summary/Snapshot blocks and spacing.

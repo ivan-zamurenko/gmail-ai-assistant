@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-32",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test test/depot/senderSource.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "Identity-only expectation failed before adapter change (3/4); detail/history still read."
+    },
+    {
+      "command": "node --test --test-name-pattern='legacy mutation' test/queue/executor.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "Empty protected-only plan attempted Chrome IO; fixed and full executor18/18 green."
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "396 passing"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "dist extension6.3.0.136 built"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "74tasks,144managed docs; PASS"
+    },
+    {
+      "command": "Independent read-only bot_policy_review",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Initial findings fixed; final review no blocking findings."
+    },
+    {
+      "command": "Private saved Dashboard structure inspection",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "My Depot delivery row10cells, Collections9; no data copied."
+    },
+    {
+      "command": "node bot/src/register-commands.js; dpd-bot restart/status",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "11commands registered; active reschedules0 before restart; running and fresh ready, no startup failure."
+    }
+  ],
+  "untested": [
+    "Live internal depot source on work-PC136",
+    "Actual date changes",
+    "End-to-end Discord execution using updated work-PC client"
+  ],
+  "versions": {
+    "root": "1.1.123",
+    "bot": "0.3.32",
+    "extension": "6.3.0.136"
+  }
+}

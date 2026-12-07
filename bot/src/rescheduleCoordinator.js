@@ -1,0 +1,26 @@
+import { planReschedule } from './reschedulePlan.js';
+/** The bot owns policy and subtraction; the browser receives only exact targets. */
+export function createRescheduleCoordinator({registry,enqueueAndWait,acknowledgeResult,guildId}) {
+  return async function reschedule(task,options) {
+    const senderPolicy=registry.begin();
+    let readResult,applyStarted=false;
+    try {
+      let executionPlan;
+      if(task.args.mode==='all') {
+        readResult=await enqueueAndWait({...task,command:'reschedule_read',args:{version:1,senderPolicy}},options);
+        if(readResult.status!=='done')throw new Error('Pending or protected sender lists unavailable; nothing changed.');
+        executionPlan=planReschedule(readResult.parcel?.rescheduleSource,senderPolicy);
+      }
+      applyStarted=true;
+      const result=await enqueueAndWait({...task,command:'reschedule_apply',args:{...task.args,senderPolicy,...(executionPlan?{executionPlan}:{})}},options);
+      // A terminal result closes the lease. A transport/timeout exception keeps it,
+      // including after restart, because a claimed worker may still be executing.
+      registry.finish(senderPolicy.leaseId);
+      if(readResult?.id)await acknowledgeResult(readResult.id,{requestedBy:task.requestedBy,guildId:task.guildId??guildId}).catch(()=>{});
+      return result;
+    } catch(error) {
+      if(!applyStarted)registry.finish(senderPolicy.leaseId); // This stage is strictly GET-only.
+      throw error;
+    }
+  };
+}

@@ -2,7 +2,7 @@ import { MessageFlags } from 'discord.js';
 import { validateSenderRegistry, validateSenderSnapshot } from '../../shared/senderScan.js';
 /** Command/recovery orchestration. Publication has no ability to repeat depot work. */
 export function createSenderViews({registry,lists,enqueueAndWait,acknowledge,requireReady=async()=>{}}) {
-  const senders=validateSenderRegistry(registry);let running=false;
+  const getSenders=()=>validateSenderRegistry(typeof registry==='function'?registry():registry);let running=false;
   async function deliver(result,interaction) {
     if(result?.status!=='done') {
       await interaction.editReply('⚠️ Unable to read the lists. Open Dashboard, check your sign-in and update the extension.');
@@ -27,7 +27,7 @@ export function createSenderViews({registry,lists,enqueueAndWait,acknowledge,req
       try {
         const category=account?'all':interaction.options.getString('category') ?? 'all';
         if(!['all','food','pharma'].includes(category))throw new Error('Invalid sender category');
-        const accounts=senders.filter(sender=>sender.enabled&&(!account||sender.account===account)&&(category==='all'||sender.category===category)).map(sender=>sender.account);
+        const accounts=getSenders().filter(sender=>sender.enabled&&(!account||sender.account===account)&&(category==='all'||sender.category===category)).map(sender=>sender.account);
         if(!accounts.length){await interaction.editReply('No enabled senders in this category.');return;}
         await requireReady('sender_scan');
         await lists.preflight(accounts);

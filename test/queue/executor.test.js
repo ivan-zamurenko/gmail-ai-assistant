@@ -1,11 +1,16 @@
+import { senderPolicy, executionPlan } from '../helpers/senderPolicy.js';
 import test, { beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { executeTask, lookupLabelTarget, projectFindResult } from '../../src/queue/executor.js';
-import { prepareDepotArgs } from '../../shared/depotCalendar.js';
+import { executeTask as executeRawTask, lookupLabelTarget, projectFindResult } from '../../src/queue/executor.js';
+import { prepareDepotArgs as prepareRawArgs } from '../../shared/depotCalendar.js';
 
+// Explicit bot-issued contract fixtures for the executor tests below.
+const prepareDepotArgs=args=>prepareRawArgs({...args,senderPolicy:senderPolicy()});
+const executeTask=task=>executeRawTask(task?.command==='reschedule_apply'?{...task,args:{senderPolicy:senderPolicy(),...(task.args?.mode==='all'?{executionPlan:executionPlan()}:{}),...task.args}}:task);
 const RealDate = Date;
 beforeEach(() => { globalThis.Date = class extends RealDate {
+  static now() { return new this().getTime(); }
   constructor(...args) { super(...(args.length ? args : ['2026-11-03T12:00:00Z'])); }
 }; });
 afterEach(() => { globalThis.Date = RealDate; });
@@ -33,18 +38,18 @@ test('invalid or unversioned tasks cannot reach a depot command', async (testCon
     { schemaVersion: 1, command: 'find', args: { conId: '123456789' } },
     { schemaVersion: TASK_SCHEMA_VERSION, command: 'other', args: { mode: 'all', dryRun: false } },
     { schemaVersion: TASK_SCHEMA_VERSION, command: 'find', args: { conId: 'not-a-consignment' } },
-    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'unknown', dryRun: true } },
+    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode: 'unknown', dryRun: true } },
     ...['all', 'parcel', 'retry'].flatMap((mode) =>
       [null, 'false', 0, {}].map((dryRun) => ({
-        schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode, dryRun },
+        schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode, dryRun },
       }))),
-    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: {
+    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: {
       mode: 'parcel', conId: '12345678', newDate: '2099-09-03', dryRun: true,
     } },
-    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: {
+    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: {
       mode: 'parcel', conId: '123456789', newDate: 'not-a-date', dryRun: true,
     } },
-    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: {
+    { schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: {
       mode: 'parcel', conId: '123456789', newDate: '2026-12-29', dryRun: true,
     } },
   ];
@@ -93,7 +98,7 @@ test('manual parcel task resolves one exact target before depot dry-run', async 
   try {
     const result = await executeTask({
       schemaVersion: TASK_SCHEMA_VERSION,
-      command: 'reschedule',
+      command: 'reschedule_apply',
       args: { mode: 'parcel', conId: '123456789', newDate, dryRun: true },
     });
 
@@ -179,7 +184,7 @@ test('retry task uses only today saved exact targets without Drive or barcode lo
   try {
     const result = await executeTask({
       schemaVersion: TASK_SCHEMA_VERSION,
-      command: 'reschedule',
+      command: 'reschedule_apply',
       args: { mode: 'retry', dryRun: true },
     });
 
@@ -199,19 +204,21 @@ test('retry storage read crossing Irish midnight cannot promote targets to a new
   const originalChrome = globalThis.chrome;
   testContext.after(() => { globalThis.chrome = originalChrome; });
   const now = '2026-11-03T23:59:59Z';
-  globalThis.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [now])); } };
+  globalThis.Date = class extends RealDate { static now() { return new this().getTime(); }
+  constructor(...args) { super(...(args.length ? args : [now])); } };
   let injections = 0;
   globalThis.chrome = {
     storage: { local: {
       get: async key => {
-        globalThis.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : ['2026-11-04T00:00:01Z'])); } };
+        globalThis.Date = class extends RealDate { static now() { return new this().getTime(); }
+  constructor(...args) { super(...(args.length ? args : ['2026-11-04T00:00:01Z'])); } };
         return { [key]: { version: 3, runDay: '2026-11-03', targets: [{ consNumber: '123456789', consId: '1001' }] } };
       },
       remove: async () => {},
     } },
     tabs: { query: async () => { injections++; return []; } },
   };
-  await executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'retry', dryRun: false } });
+  await executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode: 'retry', dryRun: false } });
   assert.equal(injections, 0);
 });
 
@@ -244,7 +251,7 @@ test('retry task deletes a previous-day batch without reaching the depot', async
   try {
     const result = await executeTask({
       schemaVersion: TASK_SCHEMA_VERSION,
-      command: 'reschedule',
+      command: 'reschedule_apply',
       args: { mode: 'retry', dryRun: false },
     });
 
@@ -359,7 +366,7 @@ test('all mode defaults an omitted dryRun to a depot preview', async (testContex
     else globalThis.chrome = originalChrome;
   });
   const result = await executeTask({
-    schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all' },
+    schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode: 'all' },
   });
   assert.equal(result.status, 'done');
   assert.match(result.summary, /Eligible: 0/);
@@ -368,7 +375,7 @@ test('all mode defaults an omitted dryRun to a depot preview', async (testContex
   assert.match(result.details, /more/);
   assert.equal(result.parcel.rescheduleResults.version, 1);
   assert.equal(result.parcel.rescheduleResults.lines.length, 30);
-  assert.deepEqual(injections, [{ name: 'depotMain', args: [prepareDepotArgs({ dryRun: true, mode: 'cad' })] }]);
+  assert.deepEqual(injections, [{ name: 'depotMain', args: [prepareDepotArgs({ dryRun: true, mode: 'labels',targets:executionPlan().targets,executionPlan:executionPlan() })] }]);
 });
 
 test('live ambiguous injection stops; dry-run and explicit preflight rejection may try another tab', async (testContext) => {
@@ -386,7 +393,7 @@ test('live ambiguous injection stops; dry-run and explicit preflight rejection m
         return [];
       } },
     };
-    const result = await executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all', dryRun: mode === 'preview' } });
+    const result = await executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode: 'all', dryRun: mode === 'preview' } });
     if (mode === 'throw' || mode === 'empty') {
       assert.equal(result.status, 'error');
       assert.match(result.summary, /uncertain|unconfirmed/i);
@@ -463,7 +470,7 @@ test('reschedule summaries count needs-review separately from errors', async (te
 
   response = { dryRun: true, count: 3, eligible: 1, changed: 0, skipped: 0, review: 1, errors: 1, results };
   const preview = await executeTask({
-    schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all', dryRun: true },
+    schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode: 'all', dryRun: true },
   });
   assert.match(preview.summary, /Eligible: 1 \| Skipped: 0 \| Review: 1 \| Errors: 1/);
   assert.match(preview.details, /⚠️ REVIEW/);
@@ -471,12 +478,12 @@ test('reschedule summaries count needs-review separately from errors', async (te
 
   response = { changed: 1, skipped: 0, review: 1, errors: 1, results };
   const live = await executeTask({
-    schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all', dryRun: false },
+    schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode: 'all', dryRun: false },
   });
   assert.match(live.summary, /Changed: 1 \| Skipped: 0 \| Review: 1 \| Errors: 1/);
 });
 
-test('live CAD never reuses a preview list; a busy tab stops live without trying another tab', async (testContext) => {
+test('live apply uses bot exact plan; a busy tab stops without trying another tab', async (testContext) => {
   const originalChrome = globalThis.chrome;
   testContext.after(() => { globalThis.chrome = originalChrome; });
   const injections = [];
@@ -491,15 +498,15 @@ test('live CAD never reuses a preview list; a busy tab stops live without trying
         : { changed: 1, skipped: 0, review: 0, errors: 0, results: [] } }];
     } },
   };
-  const run = dryRun => executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule', args: { mode: 'all', dryRun } });
+  const run = dryRun => executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply', args: { mode: 'all', dryRun } });
 
   await run(true);
   const live = await run(false);
   assert.equal(live.status, 'done');
   const liveArgs = injections[1].args;
-  assert.equal(liveArgs.mode, 'cad');
+  assert.equal(liveArgs.mode, 'labels');
   assert.equal(liveArgs.dryRun, false);
-  assert.deepEqual(liveArgs.targets ?? [], [], 'live re-reads the Pending list instead of applying the preview set');
+  assert.deepEqual(liveArgs.targets,executionPlan().targets,'only bot-selected exact targets are executed');
 
   injections.length = 0;
   busy = true;
@@ -522,7 +529,7 @@ test('parcel: unusable lookups and dates never reach a depot date change (fixed 
       return func.name === 'depotLookup' ? [{ result: [lookup] }] : [{ result: { dryRun: true, count: 1, eligible: 1, results: [] } }];
     } },
   };
-  const parcel = (newDate, dryRun = false) => executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule',
+  const parcel = (newDate, dryRun = false) => executeTask({ schemaVersion: TASK_SCHEMA_VERSION, command: 'reschedule_apply',
     args: { mode: 'parcel', conId: '123456789', newDate, dryRun } });
 
   for (const result of [
@@ -597,4 +604,17 @@ test('sender scan requires explicit version/account list, uses Dashboard and exp
  assert.doesNotMatch(JSON.stringify(result),/PRIVATE|notes|customer|scans/);
  globalThis.chrome.tabs.query=async()=>[{id:1,url:'http://demo.interlink.local/other'}];
  assert.equal((await executeTask(task)).status,'error');assert.equal(injections,1);
+});
+
+test('legacy mutation command and missing or expired bot policy never access depot',async testContext=>{
+ const previous=globalThis.chrome;testContext.after(()=>{globalThis.chrome=previous;});
+ globalThis.chrome=new Proxy({},{get(){assert.fail('Must stop before Chrome access');}});
+ for(const task of [
+   {command:'reschedule',args:{mode:'all',dryRun:false}},
+   {command:'reschedule_apply',args:{mode:'retry',dryRun:false}},
+   {command:'reschedule_apply',args:{mode:'retry',dryRun:false,senderPolicy:{...senderPolicy(),expiresAt:Date.now()-1}}},
+   {command:'reschedule_apply',args:{mode:'all',dryRun:false,senderPolicy:senderPolicy(),executionPlan:{...executionPlan(),expiresAt:Date.now()-1}}},
+ ])assert.equal((await executeRawTask({schemaVersion:2,...task})).status,'error');
+ const empty=await executeRawTask({schemaVersion:2,command:'reschedule_apply',args:{mode:'all',dryRun:false,senderPolicy:senderPolicy(),executionPlan:{...executionPlan(),targets:[],protectedSkipped:{food:2,pharma:0}}}});
+ assert.equal(empty.status,'done');assert.match(empty.summary,/Protected skipped: 2/);
 });

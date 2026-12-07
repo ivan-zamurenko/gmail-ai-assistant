@@ -8,6 +8,8 @@
 
 export const COMMANDS = {
   RESCHEDULE:  'reschedule',
+  RESCHEDULE_READ: 'reschedule_read',
+  RESCHEDULE_APPLY: 'reschedule_apply',
   FIND:        'find',
   REPORT:      'report',
   CLIENT_STATUS: 'client_status', // read-only capabilities, v1

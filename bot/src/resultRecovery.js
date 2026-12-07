@@ -39,7 +39,7 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
           offset = Math.min(Math.floor(offset / PAGE_SIZE) * PAGE_SIZE, Math.floor((matches.length - 1) / PAGE_SIZE) * PAGE_SIZE);
           const components = matches.slice(offset, offset + PAGE_SIZE).map(record => {
             const number = record.args?.conId ?? record.parcel?.consNumber ?? record.parcel?.report?.consNumber ?? '';
-            const mode = record.command === 'reschedule' ? `${record.args?.mode ?? ''} ${record.args?.dryRun === false ? 'LIVE' : 'preview'}` : '';
+            const mode = ['reschedule','reschedule_apply'].includes(record.command) ? `${record.args?.mode ?? ''} ${record.args?.dryRun === false ? 'LIVE' : 'preview'}` : '';
             const label = `${record.command} ${mode} ${number} · ${new Date(record.completedAt.toMillis()).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
             return new ActionRowBuilder().addComponents(button(`result:show:${record.id}`, label.slice(0, 80)));
           });
@@ -61,8 +61,12 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
       }
       if (result.command === 'pending_review' && recoverPending) { await recoverPending(result, interaction); return; }
       if (result.command === 'drivers_sync' && recoverDrivers) { await recoverDrivers(result, interaction); return; }
+      if(result.command==='reschedule_read') {
+        await interaction.editReply('Read-only reschedule preparation. This result cannot change dates. Start a new /reschedule only if no apply operation is still running.');
+        await acknowledgeResult(result.id,actor);return;
+      }
       const report = result.parcel?.report;
-      const reschedule = result.command === 'reschedule' && result.parcel?.rescheduleResults;
+      const reschedule = ['reschedule','reschedule_apply'].includes(result.command) && result.parcel?.rescheduleResults;
       const payload = reschedule ? (renderReschedule?.(result, interaction) ?? resultMessage(result)) : report ? await (renderReport ? renderReport(result, interaction) : renderDriverReport(result.parcel, { resultId: result.id, eircode: result.args?.eircode, apiKey: config.googleMapsApiKey }))
         : result.parcel ? await (renderFind ? renderFind(result.parcel, interaction) : buildParcelEmbed(result.parcel, config.googleMapsApiKey)) : resultMessage(result);
       await interaction.editReply(payload);

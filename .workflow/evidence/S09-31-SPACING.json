@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-31",
+  "outcome": "passed",
+  "base_sha": "3a71d22",
+  "branch": "codex",
+  "completed_on": "2026-12-07",
+  "versions": {
+    "root": "1.1.122",
+    "bot": "0.3.31",
+    "extension": "6.3.0.135 unchanged"
+  },
+  "checks": [
+    {
+      "command": "node --test test/bot/senderLists.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "5/6 before one-category-per-line change"
+    },
+    {
+      "command": "npm run lint; npm test; npm run build; git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS390 tests; no new tests"
+    },
+    {
+      "command": "Bound existing Discord summary PATCH and GET verification",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "2updated,2verified,0failures; no new posts"
+    }
+  ],
+  "scope": "Presentation-only category lines and whitespace, existing controls preserved",
+  "untested": [
+    "Visual appearance in user Discord client"
+  ],
+  "runtime": "Exact bot restarted; fresh ready marker and no startup failure. No depot requests."
+}

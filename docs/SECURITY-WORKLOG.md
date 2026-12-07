@@ -729,3 +729,5 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-07 root — S09-31: saved scan-type structure and retained aggregate counters inspected without identifiers/customer data. Channel presentation reduced to aggregate counts; private5min category views retain binding metadata only, owner/admin/message/revision/expiry checked. No new permissions or data fields, no automatic scans or depot mutation.
 
 - 2026-12-07 root — S09-31 activation: two existing bot-authored, guild/channel-bound sender summaries edited with mentions disabled; aggregate output only, no new posts. Verified category control counts without logging content/identifiers; exact bot restart confirmed. No new depot or Gmail action.
+
+- 2026-12-07 root — Sender spacing activation: edited only two bound existing bot summaries, with mentions disabled and unchanged counts/controls. No new posts, permissions, source reads or customer data added.

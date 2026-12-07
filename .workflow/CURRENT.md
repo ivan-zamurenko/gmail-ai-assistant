@@ -1,3 +1,13 @@
+# S09-31 spacing follow-up delivered — 2026-12-07
+Root writer complete; no active writer. Root1.1.122/bot0.3.31; extension unchanged135.
+One category per line; separate Parcel status/Scan summary/Snapshot blocks and spacing.
+Existing presentation assertion RED5/6;390full/lint/build PASS. Two existing summaries
+edited in place and controls verified,0failures. Bot restart requested; no source rescan.
+No domain/command/permission changes. Work-PC update not needed for this format change.
+Evidence .workflow/evidence/S09-31-SPACING.json.
+
+---
+
 # S09-31 sender status categories delivered — 2026-12-07
 Root sole writer complete; no active writer. Root1.1.121/bot0.3.30/ext6.3.0.135.
 Source CAD scan title normalized; known latest statuses separate, conservative failed-return

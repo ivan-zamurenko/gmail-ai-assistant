@@ -36,11 +36,18 @@ export function senderListPayload({sender,group,checkedAt,depot,token,revision,e
   const counts = countSenderStatuses(group.rows);
   const partial = group.failed+group.unchecked;
   const description = [
-    `🚚 Out for delivery: **${counts.ofd}** · ✅ Delivered: **${counts.delivered}**`,
-    `❌ Failed: **${counts.failed}** · 📦 At depot: **${counts.depot}**`,
-    `⛔ Cancelled: **${counts.cancelled}** · ❔ Other: **${counts.other}**`,
+    '**Parcel status**',
     '',
-    `Depot **${depot}** · Confirmed local CAD: **${counts.all} parcels**`,
+    `🚚 Out for delivery: **${counts.ofd}**`,
+    `✅ Delivered: **${counts.delivered}**`,
+    `❌ Failed: **${counts.failed}**`,
+    `📦 At depot: **${counts.depot}**`,
+    `⛔ Cancelled: **${counts.cancelled}**`,
+    `❔ Other: **${counts.other}**`,
+    '',
+    '**Scan summary**',
+    `Depot: **${depot}**`,
+    `Confirmed local CAD: **${counts.all} parcels**`,
     `Consignments checked: **${group.processed}/${group.total}**`,
     ...(group.excluded ? [`Excluded — no confirmed local CAD: **${group.excluded} parcels**`] : []),
     ...(partial ? [`⚠️ **Partial result** — read errors: ${group.failed}; unchecked: ${group.unchecked}.`] : []),
@@ -53,7 +60,7 @@ export function senderListPayload({sender,group,checkedAt,depot,token,revision,e
   return {content:'',allowedMentions:{parse:[]},embeds:[{
     title:`${sender.category === 'food' ? '🥑' : '🏥'} ${sender.name} · ${sender.account}`,
     color:sender.category === 'food' ? 0x43A047 : 0xE53935,description,
-    fields:[{name:'🕒 Snapshot',value:`${timestamp(checkedAt)} · refresh manually\nClears at ${timestamp(expiresAt,'t')}`}],
+    fields:[{name:'🕒 Snapshot',value:`${timestamp(checkedAt)}\nClears at ${timestamp(expiresAt,'t')}\n\nUse **Refresh statuses** to update.`}],
     footer:{text:`${SENDER_MARKER} · ${token}\nSnapshot, not live status. Parcel details are private.`},
   }],components};
 }

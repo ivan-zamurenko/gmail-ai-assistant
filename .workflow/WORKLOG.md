@@ -384,3 +384,5 @@
 - 2026-12-07 root — S09-31 implementation: source title CAD scan mismatch reproduced4/6 RED then fixed; retained aggregate148excluded/0readerrors inspected without parcel data. Separated canonical statuses, public summary and private category/page view; two new targeted cases, UI3/6 RED, legacy NaN5/6 RED then fixed. Next final review/gates, existing summary edits and client135 rollout; no depot mutation.
 
 - 2026-12-07 root — S09-31 delivered:390full/lint/build,73tasks143docs PASS; independent ACCEPT13/13. Root121/bot30/ext135. Two existing summaries edited in place, seven category controls each verified,0failures; exact bot restarted/fresh ready. Next owner work-PC135/Dashboard reload and fresh sender scan; no live depot scan/date writes or automatic scheduler.
+
+- 2026-12-07 root — S09-31 spacing: one status per line and separate spaced summary/time blocks. Existing assertion RED5/6 then390full/lint/build PASS; root122/bot31/ext unchanged135. Two existing channel posts edited/verified,0failures; exact bot restart requested. No depot rescan or new posts.

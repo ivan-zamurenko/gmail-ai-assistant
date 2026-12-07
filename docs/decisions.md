@@ -771,3 +771,7 @@ Presentation/session control/persistence/domain logic are separate modules. Snap
 and minimal physical-parcel fields unchanged. Sender scan requires client135 to prevent old
 CAD normalization from returning false-zero lists. Existing retained zeros cannot be repaired
 without a fresh source scan; no raw histories are retained. Automatic scheduling remains deferred.
+
+S09-31 presentation follow-up2026-12-07: owner requested breathing room. Each status
+has its own line; Parcel status, Scan summary and Snapshot are separate spaced blocks.
+Counts, category controls and all source rules remain unchanged. Bot-only presentation release.

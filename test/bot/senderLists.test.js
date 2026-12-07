@@ -42,6 +42,9 @@ test('sender refresh edits one message, navigation updates it, owner/expiry gate
 test('partial source remains visibly incomplete, with private parcel-detail selector and bounded page size',()=>{
  const rows=Array.from({length:20},(_,index)=>({...group.rows[0],consNumber:String(123456780+index)}));
  const payload=senderListPayload({sender,group:{...group,failed:2,unchecked:3,rows},checkedAt:snapshot.checkedAt,depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z',page:0});
+ for (const label of ['🚚 Out for delivery:', '✅ Delivered:', '❌ Failed:', '📦 At depot:', '⛔ Cancelled:', '❔ Other:']) {
+  assert.ok(payload.embeds[0].description.split('\n').some(line=>line.startsWith(label)),`Separate line for ${label}`);
+ }
  assert.match(payload.embeds[0].description,/Partial/);
  assert.equal(payload.components[0].components.length,4);
  assert.ok(payload.components.flatMap(row=>row.components).some(button=>button.label==='📦 At depot · 20'));

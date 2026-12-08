@@ -450,3 +450,16 @@ Independent review ACCEPT;48arithmetic/structure checks and native Excel in-memo
 recalculation/chart refresh passed. Locale-dependent labels fixed. Native save/export
 could not be tested because the installed Excel requires a subscription. Workbook and
 source remain ignored/local; no app/runtime changes. Next owner reviews the workbook.
+
+### 2026-12-08 — root — manager dashboard revision started
+Owner requested a clearer business-value presentation. Existing local workbook backed
+up; same model retained. Independent read-only story review assigned; official Tableau
+dashboard guidance checked. Next produce one-page view and verify formulas/visuals.
+
+
+### 2026-12-08 — root — manager dashboard delivered
+Simplified owner-approved private workbook to three headline measures, six activity
+counts and two direct comparisons. Shareable one-page PDF/PNG created locally.
+Same calculation model retained; independent visual/story review ACCEPT and 57 checks
+PASS. Native Excel recalculation/chart refresh verified; all private artifacts ignored.
+No product changes; unrelated journal edits preserved. Next owner reviews manager PDF.

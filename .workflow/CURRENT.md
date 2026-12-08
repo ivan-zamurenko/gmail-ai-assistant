@@ -1,3 +1,14 @@
+# PRIVATE-ANALYSIS manager view delivered — 2026-12-08
+Owner-approved simpler manager dashboard complete; root sole writer done, no active writer.
+Non-product task on codex; calculation model and previous artifact backup preserved.
+One-page PDF/PNG and formula-driven Excel overview remain in the ignored local folder.
+Independent visual/story review ACCEPT; 57 arithmetic, structure and evidence checks PASS.
+Native Excel recalculation and chart refresh verified; standalone PDF rendered locally.
+Unrelated journal edits preserved. No product, dependency, roadmap or release changes.
+Next owner opens private-productivity-analysis/Manager_Overview.pdf for the manager.
+
+---
+
 # PRIVATE-ANALYSIS delivered — 2026-12-08
 Owner-approved personal workbook complete; root/productivity-workbook sole writer done,
 no active writer. Non-product task; roadmap state and app versions unchanged.

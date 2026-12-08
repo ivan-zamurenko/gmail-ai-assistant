@@ -507,3 +507,12 @@ speaker notes and a separate PDF; previous files backed up. Arithmetic, source h
 PDF/PPTX geometry, bounds/overlap and structure PASS; independent review ACCEPT.
 Native PowerPoint rendering untested. Private artifacts remain ignored; no app changes.
 Root writer done; next owner reviews the updated presentation and report.
+
+### 2026-12-08 — root — private performance headlines delivered
+Owner-approved stronger result-led titles applied to the private presentation/report.
+Speed claims derived from exact measured timings; weekly/daily comparisons clearly
+marked as estimates. Source model hashes and five chart geometries/order unchanged.
+Arithmetic, layout and PDF/PPTX structure PASS; independent copy/visual review ACCEPT.
+Exact ratios retained in notes; native PowerPoint rendering remains untested.
+Prior private files backed up, artifacts ignored, unrelated journals preserved.
+No product changes; root writer done. Next owner reviews the updated PDF/PPTX.

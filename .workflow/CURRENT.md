@@ -1,3 +1,15 @@
+# PRIVATE-ANALYSIS performance headlines delivered — 2026-12-08
+Owner-approved result-led presentation/report headlines complete; root/performance-copy
+sole writer done, no active writer. Speed claims derived from exact measured timings;
+weekly and daily model comparisons remain explicit. Source model hashes and all five
+chart geometries/order unchanged. Exact ratios retained in notes and supporting PDF.
+Arithmetic, layout, PDF paths/PPTX structure PASS; independent copy/visual review ACCEPT.
+Native PowerPoint rendering remains untested. Prior files backed up; private folder
+ignored. No product or roadmap changes; unrelated journals preserved. Next owner
+opens the updated presentation PDF or editable PowerPoint.
+
+---
+
 # PRIVATE-ANALYSIS benefit-first copy delivered — 2026-12-08
 Owner-approved presentation/report copy revision complete; root/benefit-copy sole writer
 done, no active writer. DPD style and all five chart geometries/order preserved. Benefit

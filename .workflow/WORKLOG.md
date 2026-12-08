@@ -516,3 +516,12 @@ Arithmetic, layout and PDF/PPTX structure PASS; independent copy/visual review A
 Exact ratios retained in notes; native PowerPoint rendering remains untested.
 Prior private files backed up, artifacts ignored, unrelated journals preserved.
 No product changes; root writer done. Next owner reviews the updated PDF/PPTX.
+
+### 2026-12-08 — root — private chart readability delivered
+Improved small timing bars with explicit per-workflow linear scales and larger labels;
+exact ratios retained. Full-file review found and fixed unclear cumulative captions.
+Four other chart geometries and source-model hashes unchanged. Actual PDF/PPTX bar
+geometry, arithmetic, bounds/overlap and structure PASS; independent visual ACCEPT.
+Supporting notes aligned, prior files backed up. Native PowerPoint render untested.
+Private artifacts ignored, unrelated journals preserved; no product changes.
+Root writer done; next owner reviews the refreshed presentation.

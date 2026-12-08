@@ -1,3 +1,15 @@
+# PRIVATE-ANALYSIS chart readability delivered — 2026-12-08
+Owner-approved timing-bar readability fix and whole-file consistency review complete.
+Root/chart-readability writer done, no active writer. Timing chart uses explicitly
+labeled per-workflow linear scales and larger short-time labels; exact ratios preserved.
+Four other chart geometries unchanged; cumulative captions clarified. Source hashes,
+arithmetic, actual PDF/PPTX bar geometry, bounds/overlap and structure PASS. Independent
+chart review ACCEPT; full-file copy audit findings addressed. Native PowerPoint render
+remains untested. Prior files backed up, private artifacts ignored, unrelated journals
+preserved. No product/roadmap changes. Next owner opens the refreshed PDF/PPTX.
+
+---
+
 # PRIVATE-ANALYSIS performance headlines delivered — 2026-12-08
 Owner-approved result-led presentation/report headlines complete; root/performance-copy
 sole writer done, no active writer. Speed claims derived from exact measured timings;

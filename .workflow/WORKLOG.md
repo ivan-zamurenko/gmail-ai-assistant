@@ -498,3 +498,12 @@ updated. Report arithmetic, layout and PPTX structure PASS; independent brand/co
 reviews ACCEPT. PDF fonts embedded; editable-font/native-app limits documented privately.
 All personal artifacts ignored; prior versions and unrelated journals preserved.
 Next owner reviews the branded PDF/report. No product or roadmap changes.
+
+### 2026-12-08 — root — private benefit-first copy delivered
+Owner-approved local presentation/report copy updated with benefit-first comparisons
+and approximate display labels; small slide footers removed. DPD design and chart
+geometry/order retained, exact source model unchanged. Supporting evidence moved to
+speaker notes and a separate PDF; previous files backed up. Arithmetic, source hashes,
+PDF/PPTX geometry, bounds/overlap and structure PASS; independent review ACCEPT.
+Native PowerPoint rendering untested. Private artifacts remain ignored; no app changes.
+Root writer done; next owner reviews the updated presentation and report.

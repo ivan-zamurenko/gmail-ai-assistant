@@ -1,3 +1,15 @@
+# PRIVATE-ANALYSIS benefit-first copy delivered — 2026-12-08
+Owner-approved presentation/report copy revision complete; root/benefit-copy sole writer
+done, no active writer. DPD style and all five chart geometries/order preserved. Benefit
+first, rounded timing labels explicit; small slide footers removed. Exact calculations,
+sources and assumptions retained in speaker notes and separate supporting PDF.
+Source-model hashes unchanged; arithmetic, layout, PDF paths and PPTX structure PASS.
+Independent copy/visual review ACCEPT. Native PowerPoint rendering remains untested.
+Private artifacts ignored; prior DPD versions backed up, unrelated journals preserved.
+No product changes or roadmap state changes. Next owner opens the updated presentation.
+
+---
+
 # PRIVATE-ANALYSIS DPD Ireland design delivered — 2026-12-08
 Owner-approved DPD Ireland-inspired personal review complete: twelve-slide PDF/PPTX
 and two-page A4 report. Public official report/site supplied visual references only.

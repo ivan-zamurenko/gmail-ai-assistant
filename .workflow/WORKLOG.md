@@ -470,3 +470,9 @@ conversation preview using the existing model; independent read-only story revie
 All five chart payloads and source arithmetic verified. Mocked interaction/state checks
 PASS; browser rendering not inspected. Existing workbook unchanged; private files ignored.
 Next owner compares the alternatives; no product or roadmap changes.
+
+### 2026-12-08 — root — visible chart gallery delivered
+Rendered five owner-requested chart alternatives together as local PNG and vector PDF.
+Source arithmetic and PDF text bounds/labels PASS; independent visual review ACCEPT.
+Cumulative monetary-value caption clarified. All personal artifacts remain ignored;
+existing workbook and unrelated journals preserved. Next owner compares the visuals.

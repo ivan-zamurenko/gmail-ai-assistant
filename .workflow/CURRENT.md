@@ -1,3 +1,12 @@
+# PRIVATE-ANALYSIS visible charts delivered — 2026-12-08
+Owner-requested five-chart gallery rendered locally as PNG and one-page vector PDF.
+Root sole writer complete; independent visual review ACCEPT. Arithmetic matches the
+existing model; text bounds/labels verified. Cumulative value caption made explicit.
+Ignored private files only, plus own sanitized notes. Existing workbook and unrelated
+journal edits unchanged. No active writer; next owner reviews the visible chart options.
+
+---
+
 # PRIVATE-ANALYSIS chart options delivered — 2026-12-08
 Owner-requested five simple chart proposals prepared locally for conversation preview.
 Root sole writer complete; chart_options_review supplied independent read-only review.

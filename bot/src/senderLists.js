@@ -150,7 +150,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
     });},
     async handle(interaction,openDetails,refresh) {
       if (interaction.customId?.startsWith('senders:view:')) return parcelViews.handle(interaction,openDetails);
-      const match=/^senders:(page|open|refresh|filter):([a-f0-9-]{36}):([a-f0-9]{8}):(-?\d{1,4}|all|ofd|delivered|failed|depot|cancelled|other)$/.exec(interaction.customId ?? '');
+      const match=/^senders:(page|open|refresh|filter):([a-f0-9-]{36}):([a-f0-9]{8}):(-?\d{1,4}|all|ofd|delivered|failed|depot|cancelled|other|errors)$/.exec(interaction.customId ?? '');
       if(match?.[1]==='page')await interaction.deferUpdate();
       else await interaction.deferReply({flags:MessageFlags.Ephemeral});
       try {

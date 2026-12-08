@@ -1,3 +1,15 @@
+# S09-31 read-error visibility delivered — 2026-12-08
+Root sole writer complete; no active writer. Base b1a24aa, codex.
+Root1.1.126/bot0.3.35/client6.3.0.139. Optional validated readErrors IDs preserved,
+private paginated button separate from Failed delivery; no guessed parcel/report action.
+Legacy snapshots remain valid and explain absent IDs. RED8/10 then399full/lint/build PASS;
+independent review ACCEPT11/11. Exact bot restarted, running/fresh ready after active0.
+Next owner update/reload client139 and Refresh statuses. Live refresh/failing ID unverified;
+previously discarded ID cannot be reconstructed. Evidence S09-31-READ-ERRORS.json.
+Unrelated prior journal edits preserved.
+
+---
+
 # S09-33 header repair delivered — 2026-12-07
 Root sole writer complete; no active writer. Root1.1.125/bot0.3.34/ext6.3.0.138.
 MIME failure clearing Subject/From reproduced. Independent bounded root display headers

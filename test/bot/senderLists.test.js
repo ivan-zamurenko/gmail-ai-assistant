@@ -113,3 +113,21 @@ test('private sender categories paginate in place, keep exact parcel selection a
  current=true;clock+=6*60_000;
  await views.handle({...interaction,customId:oldSelector.custom_id,values:['12']},openDetails);assert.equal(opened,undefined);
 });
+
+
+test('read errors expose only private consignment IDs, paginate and explain legacy missing identifiers',async()=>{
+ const {senderParcelListPayload}=await import('../../bot/src/senderPresentation.js');
+ const readErrors=Array.from({length:12},(_,index)=>String(123456780+index));
+ const entry={sender,group:{...group,total:13,processed:13,failed:12,readErrors},checkedAt:snapshot.checkedAt,
+  depot:'22',token:'demo',revision:'rev',expiresAt:'2026-12-05T22:00:00Z'};
+ const summary=senderListPayload(entry);
+ assert.ok(summary.components.flatMap(row=>row.components).some(button=>button.label==='⚠️ Read errors · 12'));
+ assert.doesNotMatch(JSON.stringify(summary),/123456780/);
+ const page=senderParcelListPayload(entry,'session','errors',1);
+ assert.match(page.embeds[0].description,/123456791/);
+ assert.doesNotMatch(page.embeds[0].description,/123456780/);
+ assert.ok(!page.components.flatMap(row=>row.components).some(control=>control.type===3),'unknown physical parcel must not open report');
+ const legacy=senderParcelListPayload({...entry,group:{...group,failed:1}},'session','errors',0);
+ assert.match(legacy.embeds[0].description,/Refresh statuses/);
+ assert.match(legacy.embeds[0].title,/Read errors · 1/);
+});

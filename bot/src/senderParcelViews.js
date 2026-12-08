@@ -27,7 +27,7 @@ export function createSenderParcelViews({currentEntry,now=Date.now}) {
       sessions.set(id,session);
     },
     async handle(interaction,openDetails) {
-      const match = /^senders:view:([a-f0-9-]{36}):(filter|page|open):(all|ofd|delivered|failed|depot|cancelled|other):(-?\d{1,4})$/.exec(interaction.customId ?? '');
+      const match = /^senders:view:([a-f0-9-]{36}):(filter|page|open):(all|ofd|delivered|failed|depot|cancelled|other|errors):(-?\d{1,4})$/.exec(interaction.customId ?? '');
       const navigation = match && match[2] !== 'open';
       if (navigation) await interaction.deferUpdate();
       else await interaction.deferReply({flags:MessageFlags.Ephemeral});
@@ -46,7 +46,7 @@ export function createSenderParcelViews({currentEntry,now=Date.now}) {
         } else {
           if (interaction.values?.length !== 1 || !/^\d{1,4}$/.test(interaction.values[0])) throw new Error('Invalid sender parcel');
           const selected = selection.items.find(item => item.index === Number(interaction.values[0]));
-          if (!selected) throw new Error('Invalid sender parcel');
+          if (!selected || category === 'errors') throw new Error('Invalid sender parcel');
           await openDetails(selected.row,interaction);
         }
       } catch {

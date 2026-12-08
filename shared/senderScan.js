@@ -29,6 +29,10 @@ export function validateSenderSnapshot(snapshot) {
     for (const field of ['total','processed','failed','excluded','unchecked']) if (!count(group[field])) invalid();
     if (group.processed + group.unchecked !== group.total || group.failed > group.processed
       || !Array.isArray(group.rows) || (totalRows += group.rows.length) > 2000) invalid();
+    const readErrors = group.readErrors;
+    if (readErrors !== undefined && (!Array.isArray(readErrors) || readErrors.length > group.failed
+      || new Set(readErrors).size !== readErrors.length
+      || readErrors.some(number => typeof number !== 'string' || !numberPattern.test(number)))) invalid();
     const identities = new Set();
     const rows = group.rows.map(row => {
       const identity = `${row.consNumber}:${row.parcel}`;
@@ -40,7 +44,7 @@ export function validateSenderSnapshot(snapshot) {
       identities.add(identity);
       return {consNumber:row.consNumber,parcel:row.parcel,cadDate:row.cadDate,date:row.date,time:row.time,status:row.status,route:row.route,bay:row.bay};
     });
-    return {account:group.account,total:group.total,processed:group.processed,failed:group.failed,excluded:group.excluded,unchecked:group.unchecked,rows};
+    return {account:group.account,total:group.total,processed:group.processed,failed:group.failed,excluded:group.excluded,unchecked:group.unchecked,rows,...(readErrors === undefined ? {} : {readErrors:[...readErrors]})};
   });
   return {version:1,depot:snapshot.depot,checkedAt:snapshot.checkedAt,accounts};
 }
@@ -52,7 +56,7 @@ export function projectSenderScan(source) {
   const accounts = source.accounts.map(group => {
     if (group.error) return {account:group.account,error:true};
     if (!count(group.total) || !Array.isArray(group.items) || group.items.length > group.total) invalid();
-    const result = {account:group.account,total:group.total,processed:group.items.length,failed:0,excluded:0,unchecked:group.total-group.items.length,rows:[]};
+    const result = {account:group.account,total:group.total,processed:group.items.length,failed:0,excluded:0,unchecked:group.total-group.items.length,rows:[],readErrors:[]};
     const seen = new Set();
     for (const item of group.items) {
       try {
@@ -83,7 +87,11 @@ export function projectSenderScan(source) {
           rows.push({consNumber:item.consNumber,parcel,cadDate:cad.date,date:latest.date,time:latest.time,status:currentSenderStatus(scans,String(Number(source.depot))),route:latest.route,bay:latest.bay});
         }
         result.rows.push(...rows); result.excluded += excluded;
-      } catch { result.failed++; }
+      } catch {
+        result.failed++;
+        if (typeof item?.consNumber === 'string' && numberPattern.test(item.consNumber)
+          && !result.readErrors.includes(item.consNumber)) result.readErrors.push(item.consNumber);
+      }
     }
     return result;
   });

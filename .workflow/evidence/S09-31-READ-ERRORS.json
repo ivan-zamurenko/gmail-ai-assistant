@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-31",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test test/depot/senderScan.test.js test/bot/senderLists.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "8/10 PASS; missing failed identifiers and missing error button"
+    },
+    {
+      "command": "node --test test/depot/senderScan.test.js test/bot/senderLists.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "10/10 PASS"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "399/399 PASS including tools"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "client139 dist built"
+    },
+    {
+      "command": "Independent sender_errors_review",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT;11/11 focused"
+    },
+    {
+      "command": "dpd-bot restart/status",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Active reschedules0; running/fresh ready"
+    }
+  ],
+  "untested": [
+    "Live sender scan on updated work PC",
+    "Identification or cause of previously discarded failed consignment"
+  ],
+  "versions": {
+    "root": "1.1.126",
+    "bot": "0.3.35",
+    "extension": "6.3.0.139"
+  }
+}

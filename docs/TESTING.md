@@ -1537,3 +1537,9 @@ those display fields, keep text empty, and never borrow nested forwarded headers
 strict MIME regression remains unchanged. Existing private-view test checks unsupported
 subject numbers are visible without becoming exact lookup candidates. No claim that a
 particular live email's MIME failure was independently inspected.
+
+
+S09-31 read-error visibility: existing projection regression now checks preserved exact
+failed IDs and rejection of unsafe identifiers. One private-presentation regression covers
+public ID omission, paginated errors, legacy missing IDs and no invented parcel selector.
+RED8/10 before implementation; live failing consignment and work-PC update remain unverified.

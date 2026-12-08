@@ -12,7 +12,9 @@ test('sender projection requires CAD on same physical parcel at local depot and 
  const group=result.accounts[0];assert.equal(group.rows.length,1);assert.equal(group.rows[0].status,'Delivered');
  assert.equal(group.rows[0].date,'2026-12-04');assert.equal(group.failed,1);assert.equal(group.excluded,2);
  assert.equal(group.rows[0].cadDate,'2026-12-04');assert.equal(group.unchecked,0);
+ assert.deepEqual(group.readErrors,['123456781']);
  assert.deepEqual(validateSenderSnapshot(result),result);
+ const unsafe=globalThis.structuredClone(result);unsafe.accounts[0].readErrors=['https://private'];assert.throws(()=>validateSenderSnapshot(unsafe));
  const duplicate=globalThis.structuredClone(result);duplicate.accounts[0].rows.push({...group.rows[0]});assert.throws(()=>validateSenderSnapshot(duplicate));
 });
 test('registry rejects duplicate accounts/unknown categories and unsafe timestamps never claim local CAD',()=>{

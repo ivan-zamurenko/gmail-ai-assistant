@@ -414,3 +414,11 @@ Unsupported subject numbers are visible but never shortened into lookup targets.
 then398full/lint/build and independent11/11 ACCEPT. Bot restarted/running/fresh ready.
 Root1.1.125/bot0.3.34/ext138; next owner updates work-PC138 and Refresh /mail to repair
 existing snapshots. Live affected MIME not inspected. Evidence S09-33-HEADERS.json.
+
+
+### 2026-12-08 — root — S09-31 read-error visibility delivered
+Sender snapshot preserves validated failed consignment IDs; separate private Read errors
+button paginates without inventing parcel identity/status. Legacy snapshots request refresh.
+RED8/10 then399full/lint/build PASS; independent review ACCEPT11/11. Bot restarted after
+active reschedules0, running/fresh ready. Root126/bot35/client139. Next owner update client
+and Refresh statuses; prior discarded ID cannot be recovered. Live refresh unverified.

@@ -841,3 +841,13 @@ UI displays unsupported-length subject numbers as numbers requiring format revie
 9/14-digit lookup validation remains unchanged. Refreshed membership overwrites display
 snapshots for the same message IDs without resetting case status. Client138 required to
 repair prior missing headers through a fresh /mail scan.
+
+
+## S09-31 read-error identifiers — 2026-12-08
+Owner requested identifying consignments behind sender read-error counts. Snapshot v1
+adds optional readErrors: unique validated public consignment numbers, bounded by failed
+count (max10000). Older snapshots remain readable; missing IDs require a new client scan.
+Only the existing private owner/admin view exposes the IDs, ten per page; public summary
+adds Read errors independently of Failed deliveries. No parcel identity/status is inferred,
+no report selector for failed reads, and no raw provider errors or automatic retries.
+Client139 records identifiers; bot35 displays them. Queue envelope and permissions unchanged.

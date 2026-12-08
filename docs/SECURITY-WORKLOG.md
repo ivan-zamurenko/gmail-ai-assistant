@@ -760,3 +760,10 @@ body decoding. Strict MIME review/error behavior unchanged; no partial body, nes
 substitution, extra Gmail request, scope change or mutation. UI numeric fallback contains
 digits only and leaves exact lookup validation unchanged. Tests/review passed. Exact bot
 restart after active-reschedule count0 verified fresh ready; no raw mailbox/log output.
+
+
+### 2026-12-08 — root — S09-31 read-error identifiers
+Optional bounded exact consignment IDs retained with existing12h sender snapshot and
+exposed only in owner/admin private views; no raw errors, recipient data or session URLs.
+No physical parcel/status inference, new scopes, rules or depot mutation. Authorized exact
+bot restart followed active reschedules0; running/fresh ready confirmed without raw logs.

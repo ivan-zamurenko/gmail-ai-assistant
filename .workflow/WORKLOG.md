@@ -437,3 +437,16 @@ Canonical leading0 marker now applied to depot list values with validated intern
 Food/pharma exclusion and ordinary target verified with actual planner. RED6/7 then7/7;
 402full/lint/build PASS, independent ACCEPT42/42. Root128/client141; bot unchanged36.
 Next owner client update and dry-run. No live dates changed; live offending row unconfirmed.
+
+### 2026-12-08 — root — personal workbook preparation
+Owner-approved non-product analysis started in a dedicated ignored local folder.
+Input definitions and methodology agreed in chat; source retained locally. Existing
+journal work preserved; read-only reviewers assigned. Next generate and validate Excel.
+
+
+### 2026-12-08 — root — personal workbook delivered
+Completed owner-approved local Excel analysis, with editable charts and formula inputs.
+Independent review ACCEPT;48arithmetic/structure checks and native Excel in-memory
+recalculation/chart refresh passed. Locale-dependent labels fixed. Native save/export
+could not be tested because the installed Excel requires a subscription. Workbook and
+source remain ignored/local; no app/runtime changes. Next owner reviews the workbook.

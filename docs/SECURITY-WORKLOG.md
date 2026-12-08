@@ -781,3 +781,9 @@ Private saved HTML inspected for aggregate numeric lengths only, no identifiers 
 Eight-digit source numbers canonicalized with established0 marker and validated internal
 ID. Exact barcode/ConsId pre-write checks and protection unchanged; manual lookup unchanged.
 No new scope, live writes, raw logs or bot restart. Live incident match remains unverified.
+
+### 2026-12-08 — private analysis artifact isolation
+Owner-approved personal analysis stored in a dedicated Git-ignored local directory.
+Directory restricted to owner; workbook/source data remain local, no external upload.
+Verified ignore coverage and absence of workbook macros/external workbook links.
+Only sanitized process notes enter Git; pre-existing unrelated journal edits preserved.

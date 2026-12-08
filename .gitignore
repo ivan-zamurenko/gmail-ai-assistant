@@ -33,3 +33,6 @@ labels_example/
 
 # Private — cached customer mail for the Discord mail channel
 bot/data/
+
+# Private — personal productivity workbook and supporting data
+/private-productivity-analysis/

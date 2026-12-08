@@ -525,3 +525,12 @@ geometry, arithmetic, bounds/overlap and structure PASS; independent visual ACCE
 Supporting notes aligned, prior files backed up. Native PowerPoint render untested.
 Private artifacts ignored, unrelated journals preserved; no product changes.
 Root writer done; next owner reviews the refreshed presentation.
+
+### 2026-12-08 — root — private written report and LinkedIn pack delivered
+Prepared a detailed local written report in PDF/DOCX and a fact-led English post
+with three chart screenshots, a PDF carousel and a separate LinkedIn-only ZIP.
+Independent copy/fact/visual reviews ACCEPT. Arithmetic, daily table, PDF layout,
+DOCX XML/textutil import and pixel fidelity PASS; native Word pagination untested.
+Private valuation excluded from public-ready pack; no posting or outbound messages.
+Existing model/reports unchanged, artifacts ignored, unrelated journals preserved.
+No product changes; root writer done. Next owner reads report and uses prepared pack.

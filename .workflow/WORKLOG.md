@@ -483,3 +483,10 @@ Independent visual/content review ACCEPT; source figures, PPTX structure and PDF
 geometry checks PASS. Native presentation-app rendering unavailable; limitation recorded
 in private README. Existing workbook and unrelated journals preserved; artifacts ignored.
 No product changes. Next owner reviews the English PDF or edits the PowerPoint.
+
+### 2026-12-08 — root — presentation sections delivered
+Added four English chapter dividers and navigation to a separate local PDF/PPTX copy.
+All eight original slide bodies matched exactly in PDF pixels and PPTX shape XML;
+chart order, notes and source files preserved. Layout/geometry PASS; independent visual
+review ACCEPT. Personal artifacts ignored; unrelated journals preserved. Next owner
+reviews the sectioned presentation. No product changes.

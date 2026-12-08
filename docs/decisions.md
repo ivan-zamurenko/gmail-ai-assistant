@@ -863,3 +863,11 @@ Static diagnostic codes cross adapter/executor/coordinator without provider text
 This does not bypass sender protection: bot still subtracts food/pharma IDs and applies
 only other eligible Pending. Incomplete source still stops. Actual incident cause/fresh
 work-PC140 read need verification; no live date writes performed by agent.
+
+
+S09-32 legacy list identity2026-12-08: owner now receives LIST_FORMAT. Structural-only
+inspection of saved Pending found one8digit consignment among93rows. The new reader had
+rejected it, unlike legacy date flow. Depot list8digit values now use established leading0
+marker, only alongside validated chooseItem internal ID. Both Pending/protected lists
+canonicalize identically; exact-ID/count/conflict checks remain. No broadening of manual
+Quick Search or accepting10digit values. Client141. Current live offending row unconfirmed.

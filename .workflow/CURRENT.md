@@ -1,3 +1,15 @@
+# S09-32 legacy list identity delivered — 2026-12-08
+Root sole writer complete; no active writer. Root128/client141, bot unchanged36.
+Saved Pending has one8digit consignment; source rejection reproduced RED6/7. Exact depot
+list identity canonicalized with existing0 marker, Pending/protected equally. Ordinary
+legacy target and food exclusion tested; barcode/ConsId pre-write guards unchanged.
+402full/lint/build PASS, focused7/7 after final assertion, independent ACCEPT42/42.
+Next owner update/reload client141 and reschedule all dry_run:true. No bot restart needed.
+Actual live offending row not independently observed; no live date writes.
+Evidence S09-32-LEGACY-LIST.json. Unrelated journals preserved.
+
+---
+
 # S09-32 large-list preparation delivered — 2026-12-08
 Root sole writer complete; no active writer. Root127/bot36/client140, codex.
 Owner Pending443/1387; actual cause unresolved. Old2MB list rejection reproduced RED5/6;

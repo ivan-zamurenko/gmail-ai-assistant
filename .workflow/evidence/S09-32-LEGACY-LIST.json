@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-32",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test test/depot/senderSource.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "6/7; valid legacy list identity rejected"
+    },
+    {
+      "command": "node --test test/depot/senderSource.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "7/7 including ordinary and protected legacy planner paths"
+    },
+    {
+      "command": "npm run lint; npm test; npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS402/402;client141 built"
+    },
+    {
+      "command": "Independent bulk_read_review",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT42/42 source/planner/depot"
+    }
+  ],
+  "untested": [
+    "Live offending row",
+    "Fresh work-PC141 dry-run",
+    "Live date writes"
+  ],
+  "versions": {
+    "root": "1.1.128",
+    "bot": "0.3.36",
+    "extension": "6.3.0.141"
+  }
+}

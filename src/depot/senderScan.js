@@ -101,7 +101,10 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
           if (row.cells.length !== 10) unavailable();
           const links = [...row.cells[1].querySelectorAll('a')];
           if (links.length !== 1) unavailable();
-          const consNumber = cleanText(links[0]);
+          const displayedNumber = cleanText(links[0]);
+          // Depot supplies the exact internal ID below. Use the existing legacy
+          // zero marker for eight-digit list numbers, consistently across accounts.
+          const consNumber = /^\d{8}$/.test(displayedNumber) ? `0${displayedNumber}` : displayedNumber;
           const consId = /chooseItem\(\s*['"](\d{1,32})['"]\s*,\s*['"]PopUp['"]\s*\)/.exec(links[0].getAttribute('href') ?? '')?.[1];
           if (!/^\d{9}(?:\d{5})?$/.test(consNumber) || !consId || sourceIds.has(consId)
             || (consignments.has(consId) && consignments.get(consId) !== consNumber)

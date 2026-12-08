@@ -774,3 +774,10 @@ Read-only retained task metadata inspected without identifiers/PII. Identity-lis
 increased to12MB; other pages2MB, row/identity/queue/time limits and food/pharma protection
 unchanged. Only whitelisted static diagnostics leave source. No raw provider/session output.
 Restart authorized after active reschedules0; no live date writes or source verification.
+
+
+### 2026-12-08 — root — depot list legacy identity
+Private saved HTML inspected for aggregate numeric lengths only, no identifiers copied.
+Eight-digit source numbers canonicalized with established0 marker and validated internal
+ID. Exact barcode/ConsId pre-write checks and protection unchanged; manual lookup unchanged.
+No new scope, live writes, raw logs or bot restart. Live incident match remains unverified.

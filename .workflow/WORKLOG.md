@@ -429,3 +429,11 @@ Owner Pending443/1387; retained error only proves read-stage failure. Synthetic 
 reproduced old cap RED5/6. Identity-only list cap12MB; static diagnostics and all protection
 checks preserved.401full/lint/build PASS, independent ACCEPT27focused. No live depot writes.
 Root127/bot36/client140; next owner update and reschedule all dry_run:true. Live cause unresolved.
+
+
+### 2026-12-08 — root — S09-32 legacy list identity
+Saved Pending structural inspection found one8digit value; source rejected entire list.
+Canonical leading0 marker now applied to depot list values with validated internal IDs.
+Food/pharma exclusion and ordinary target verified with actual planner. RED6/7 then7/7;
+402full/lint/build PASS, independent ACCEPT42/42. Root128/client141; bot unchanged36.
+Next owner client update and dry-run. No live dates changed; live offending row unconfirmed.

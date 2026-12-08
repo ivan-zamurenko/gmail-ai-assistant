@@ -1549,3 +1549,9 @@ S09-32 large Pending: serialized adapter regression reproduces old2MB rejection 
 synthetic padded response, accepts bounded2.1MB identity lists, rejects >12MB and count
 mismatch with static codes. Coordinator regression rejects unapproved diagnostic text
 and never starts apply on read failure. Padding tests byte limits, not live depot HTML.
+
+
+S09-32 legacy list: serialized source regression RED6/7 reproduces eight-digit list
+rejection; canonical identity then feeds the real bot planner to verify food exclusion.
+Seven/ten-digit and nonnumeric values still reject. Saved private HTML inspected only
+for aggregate number lengths; no actual identifiers copied into fixtures or evidence.

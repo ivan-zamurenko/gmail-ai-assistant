@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-32 large-list preparation delivered — 2026-12-08<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-32 legacy list identity delivered — 2026-12-08<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2196,7 +2196,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-32 large-list preparation delivered — 2026-12-08</h1><pre class="markdown"># S09-32 large-list preparation delivered — 2026-12-08
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-32 legacy list identity delivered — 2026-12-08</h1><pre class="markdown"># S09-32 legacy list identity delivered — 2026-12-08
+Root sole writer complete; no active writer. Root128/client141, bot unchanged36.
+Saved Pending has one8digit consignment; source rejection reproduced RED6/7. Exact depot
+list identity canonicalized with existing0 marker, Pending/protected equally. Ordinary
+legacy target and food exclusion tested; barcode/ConsId pre-write guards unchanged.
+402full/lint/build PASS, focused7/7 after final assertion, independent ACCEPT42/42.
+Next owner update/reload client141 and reschedule all dry_run:true. No bot restart needed.
+Actual live offending row not independently observed; no live date writes.
+Evidence S09-32-LEGACY-LIST.json. Unrelated journals preserved.
+
+---
+
+# S09-32 large-list preparation delivered — 2026-12-08
 Root sole writer complete; no active writer. Root127/bot36/client140, codex.
 Owner Pending443/1387; actual cause unresolved. Old2MB list rejection reproduced RED5/6;
 identity-only list GET now12MB. Static diagnostic whitelist through executor/coordinator.
@@ -4081,6 +4093,14 @@ Owner Pending443/1387; retained error only proves read-stage failure. Synthetic 
 reproduced old cap RED5/6. Identity-only list cap12MB; static diagnostics and all protection
 checks preserved.401full/lint/build PASS, independent ACCEPT27focused. No live depot writes.
 Root127/bot36/client140; next owner update and reschedule all dry_run:true. Live cause unresolved.
+
+
+### 2026-12-08 — root — S09-32 legacy list identity
+Saved Pending structural inspection found one8digit value; source rejected entire list.
+Canonical leading0 marker now applied to depot list values with validated internal IDs.
+Food/pharma exclusion and ordinary target verified with actual planner. RED6/7 then7/7;
+402full/lint/build PASS, independent ACCEPT42/42. Root128/client141; bot unchanged36.
+Next owner client update and dry-run. No live dates changed; live offending row unconfirmed.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -6043,6 +6063,14 @@ Static diagnostic codes cross adapter/executor/coordinator without provider text
 This does not bypass sender protection: bot still subtracts food/pharma IDs and applies
 only other eligible Pending. Incomplete source still stops. Actual incident cause/fresh
 work-PC140 read need verification; no live date writes performed by agent.
+
+
+S09-32 legacy list identity2026-12-08: owner now receives LIST_FORMAT. Structural-only
+inspection of saved Pending found one8digit consignment among93rows. The new reader had
+rejected it, unlike legacy date flow. Depot list8digit values now use established leading0
+marker, only alongside validated chooseItem internal ID. Both Pending/protected lists
+canonicalize identically; exact-ID/count/conflict checks remain. No broadening of manual
+Quick Search or accepting10digit values. Client141. Current live offending row unconfirmed.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -8648,6 +8676,12 @@ S09-32 large Pending: serialized adapter regression reproduces old2MB rejection 
 synthetic padded response, accepts bounded2.1MB identity lists, rejects &gt;12MB and count
 mismatch with static codes. Coordinator regression rejects unapproved diagnostic text
 and never starts apply on read failure. Padding tests byte limits, not live depot HTML.
+
+
+S09-32 legacy list: serialized source regression RED6/7 reproduces eight-digit list
+rejection; canonical identity then feeds the real bot planner to verify food exclusion.
+Seven/ten-digit and nonnumeric values still reject. Saved private HTML inspected only
+for aggregate number lengths; no actual identifiers copied into fixtures or evidence.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

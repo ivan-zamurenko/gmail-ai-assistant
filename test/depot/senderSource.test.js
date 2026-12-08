@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
-function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0}={}) {
+function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789'}={}) {
  const calls=[];
  const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
  const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
@@ -13,7 +13,7 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitie
  const group=node('',{querySelectorAll:selector=>selector.includes('tbody > tr')?[accountRow]:[]});
  const pendingRow=node('',{cells:[node('My Depot'),node(wrongCount?'2/0':'1/0',{querySelectorAll:()=>[link(wrongCount?2:1,'902','P')]}),...Array.from({length:8},()=>node())]});
  const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group]:selector==='tr'?[pendingRow]:[],querySelector:()=>null};
- const identityLink=node('123456789',{getAttribute:()=>"javascript:chooseItem('123','PopUp')"});
+ const identityLink=node(listNumber,{getAttribute:()=>"javascript:chooseItem('123','PopUp')"});
  const listRow=node('',{cells:[node(),node('',{querySelectorAll:()=>[identityLink]}),...Array.from({length:8},()=>node())]});
  const list={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:selector=>selector==='#MAINTABLE tbody tr'?[listRow]:[]};
  const detail={querySelector:()=>null,querySelectorAll:()=>[],getElementById:id=>({value:id==='hiddenConsBarcodeValue'?(wrongIdentity?'999999999':'123456789'):'123'})};
@@ -81,4 +81,22 @@ test('bulk identity lists above 2MB remain readable; bounded oversized and incom
  assert.equal(oversized.ok,false);assert.equal(oversized.diagnostic,'LIST_SIZE');
  const mismatch=await fixture({identitiesOnly:true,includePending:true,wrongCount:true}).run();
  assert.equal(mismatch.ok,false);assert.equal(mismatch.diagnostic,'LIST_COUNT');
+});
+
+
+test('legacy eight-digit depot list ID uses existing zero marker and is excluded by exact protected identity',async()=>{
+ const {planReschedule}=await import('../../bot/src/reschedulePlan.js');
+ const result=await fixture({identitiesOnly:true,includePending:true,listNumber:'12345678'}).run();
+ assert.equal(result.ok,true);
+ assert.equal(result.source.pending[0].consNumber,'012345678');
+ assert.equal(result.source.accounts[0].items[0].consNumber,'012345678');
+ const now=Date.now();
+ const plan=planReschedule(result.source,{version:2,revision:1,issuedAt:now,expiresAt:now+60000,senders:[{account:'DEMO01',category:'food'}]},now);
+ assert.equal(plan.targets.length,0);assert.equal(plan.protectedSkipped.food,1);
+ const ordinary=planReschedule({...result.source,accounts:[{account:'DEMO01',items:[]}]},
+  {version:2,revision:1,issuedAt:now,expiresAt:now+60000,senders:[{account:'DEMO01',category:'food'}]},now);
+ assert.equal(ordinary.targets[0].consNumber,'012345678');assert.equal(ordinary.targets[0].consId,'123');
+ for(const invalid of ['1234567','1234567890','12345678X']) {
+  assert.equal((await fixture({identitiesOnly:true,includePending:true,listNumber:invalid}).run()).ok,false);
+ }
 });

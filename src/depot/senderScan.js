@@ -1,6 +1,7 @@
 /** Self-contained MAIN-world adapter. Reads only, never evaluates depot scripts. */
 export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=false,includePending=false) {
-  const failure = () => ({ok:false,code:'SENDER_SOURCE_UNAVAILABLE'});
+  let diagnostic = 'DASHBOARD';
+  const failure = () => ({ok:false,code:'SENDER_SOURCE_UNAVAILABLE',diagnostic});
   let ownsLock = false;
   let inspected=0,discovered=0;
   const progress=(stage,current,total)=>{if(progressNonce)window.__dpdSenderProgress={nonce:progressNonce,stage,current,total};};
@@ -8,17 +9,19 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
   const irishDay=value=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin'}).format(new Date(value));
   const limitMs = 230000;
   const cleanText = element => (element?.textContent ?? '').replace(/\s+/g,' ').trim();
-  const unavailable = () => { throw new Error('Sender source unavailable'); };
+  const unavailable = (reason=diagnostic) => { diagnostic=reason; throw new Error('Sender source unavailable'); };
   try {
     const here = new URL(window.location.href);
     if (here.protocol !== 'http:' || !here.hostname.endsWith('.interlink.local') || here.username || here.password
       || !/\/woIndex\.p$/i.test(here.pathname) || !Array.isArray(accounts) || (!accounts.length && !includePending) || accounts.length > 10
       || accounts.some(account => typeof account !== 'string' || !/^[A-Z0-9]{1,16}$/.test(account))
       || new Set(accounts).size !== accounts.length || window.__dpdAssistanceRescheduleLock) return failure();
+    diagnostic='DEPOT';
     const depotNumbers = [...document.querySelectorAll('#menubar ul#depot > li')]
       .map(element => /^Depot\s+(\d{1,4})$/i.exec(cleanText(element))?.[1]).filter(Boolean);
     if (depotNumbers.length !== 1) return failure();
     window.__dpdAssistanceRescheduleLock = true; ownsLock = true;progress('depot-probe',0,accounts.length);
+    diagnostic='CREDENTIALS';
     const scripts = [...document.querySelectorAll('script')].map(script => script.textContent ?? '').join('\n');
     const prefix = '/scripts/cgiip.exe/WService=wsInterlink/';
     function credentials(functionName,endpoint) {
@@ -40,20 +43,22 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
       return url;
     };
     async function readDocument(endpoint,parameters) {
+      diagnostic='FETCH';
+      const maxBytes = identitiesOnly && endpoint === 'woConsignmentList.p' ? 12000000 : 2000000;
       if (Date.now()-startedAt > limitMs) unavailable();
       const controller = new globalThis.AbortController();
       const timer = setTimeout(()=>controller.abort(),Math.min(10000,limitMs-(Date.now()-startedAt)));
       let reader;
       try {
         const response = await fetch(makeUrl(endpoint,parameters).href,{method:'GET',credentials:'include',redirect:'error',signal:controller.signal,cache:'no-store'});
-        if (!response.ok || !response.headers.get('content-type')?.includes('text/html') || !response.body
-          || Number(response.headers.get('content-length')) > 2000000) unavailable();
+        if (!response.ok || !response.headers.get('content-type')?.includes('text/html') || !response.body) unavailable();
+        if (Number(response.headers.get('content-length')) > maxBytes) unavailable('LIST_SIZE');
         const charset = /charset\s*=\s*["']?([^;\s"']+)/i.exec(response.headers.get('content-type'))?.[1] ?? 'utf-8';
         const decoder = new TextDecoder(charset); reader = response.body.getReader();
         let html = '', size = 0;
         while (true) {
           const chunk = await reader.read(); if (chunk.done) break;
-          size += chunk.value.byteLength; if (size > 2000000) unavailable();
+          size += chunk.value.byteLength; if (size > maxBytes) unavailable('LIST_SIZE');
           html += decoder.decode(chunk.value,{stream:true});
         }
         html += decoder.decode();
@@ -63,6 +68,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
       } finally {clearTimeout(timer);controller.abort();if(reader)void reader.cancel().catch(()=>{});}
     }
     async function readLists(sourceRow,columns,parentRow=false) {
+      diagnostic='LIST_FORMAT';
       const sources = [];
       const mapping = {T:'Total',TA:'TotalAlert',P:'Pending',PA:'PendingAlert'};
       for (const [column,types] of columns) {
@@ -86,9 +92,10 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
       const consignments = new Map(), numbers = new Map();
       for (const source of sources) {
         const list = await readDocument('woConsignmentList.p',{RowNo:source.rowNumber,Type:source.type,DashName:'Customer'});
+        diagnostic='LIST_FORMAT';
         if (!list.getElementById('MAINTABLE')) unavailable();
         const rows = [...list.querySelectorAll('#MAINTABLE tbody tr')];
-        if (rows.length !== source.expected) unavailable();
+        if (rows.length !== source.expected) unavailable('LIST_COUNT');
         const sourceIds = new Set();
         for (const row of rows) {
           if (row.cells.length !== 10) unavailable();
@@ -157,6 +164,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
     if(includePending) {
       if(!identitiesOnly)unavailable();
       const dashboard=await readDocument('woCSDashBoard.p',{Index:'Customer',Page:'INDEX',FillByCS:'',rnd:String(Date.now())});
+      diagnostic='PENDING_ROW';
       const rows=[...dashboard.querySelectorAll('tr')].filter(row=>/^\+?\s*My Depot$/i.test(cleanText(row.cells[0])) && row.cells.length===10);
       if(rows.length!==1)unavailable();
       const consignments=await readLists(rows[0],[[1,['P','PA']]],true);

@@ -369,7 +369,7 @@
     },
     "S09-32": {
       "status": "done",
-      "evidence": ".workflow/evidence/S09-32.json",
+      "evidence": ".workflow/evidence/S09-32-LARGE-LISTS.json",
       "block_reason": null
     },
     "S09-33": {

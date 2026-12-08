@@ -422,3 +422,10 @@ button paginates without inventing parcel identity/status. Legacy snapshots requ
 RED8/10 then399full/lint/build PASS; independent review ACCEPT11/11. Bot restarted after
 active reschedules0, running/fresh ready. Root126/bot35/client139. Next owner update client
 and Refresh statuses; prior discarded ID cannot be recovered. Live refresh unverified.
+
+
+### 2026-12-08 — root — S09-32 large-list preparation
+Owner Pending443/1387; retained error only proves read-stage failure. Synthetic large list
+reproduced old cap RED5/6. Identity-only list cap12MB; static diagnostics and all protection
+checks preserved.401full/lint/build PASS, independent ACCEPT27focused. No live depot writes.
+Root127/bot36/client140; next owner update and reschedule all dry_run:true. Live cause unresolved.

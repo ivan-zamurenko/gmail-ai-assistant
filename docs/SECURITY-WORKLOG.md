@@ -767,3 +767,10 @@ Optional bounded exact consignment IDs retained with existing12h sender snapshot
 exposed only in owner/admin private views; no raw errors, recipient data or session URLs.
 No physical parcel/status inference, new scopes, rules or depot mutation. Authorized exact
 bot restart followed active reschedules0; running/fresh ready confirmed without raw logs.
+
+
+### 2026-12-08 — root — bounded preparation diagnostics
+Read-only retained task metadata inspected without identifiers/PII. Identity-list GET bound
+increased to12MB; other pages2MB, row/identity/queue/time limits and food/pharma protection
+unchanged. Only whitelisted static diagnostics leave source. No raw provider/session output.
+Restart authorized after active reschedules0; no live date writes or source verification.

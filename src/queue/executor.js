@@ -1,3 +1,4 @@
+import { rescheduleReadMessage } from '../../shared/rescheduleReadDiagnostics.js';
 import { depotSenderScan } from '../depot/senderScan.js';
 import { validateReschedulePolicy, validateExecutionPlan } from '../../shared/reschedulePolicy.js';
 import { protectedSenderSummary } from '../../shared/rescheduleSummary.js';
@@ -436,7 +437,7 @@ export async function executeTask(task, {onProgress} = {}) {
       if(!dashboards.length || new Set(tabs.map(tab=>new URL(tab.url).origin)).size!==1)return error('Open one depot Dashboard');
       const [injection]=await chrome.scripting.executeScript({target:{tabId:(dashboards.find(tab=>tab.active)??dashboards[0]).id},func:depotSenderScan,
         args:[task.args.senderPolicy.senders.map(sender=>sender.account),'',true,true],world:'MAIN'});
-      if(!injection?.result?.ok)return error('Reschedule lists unavailable; nothing changed');
+      if(!injection?.result?.ok)return error(rescheduleReadMessage(injection?.result?.diagnostic));
       const parcel={rescheduleSource:injection.result.source};
       if(new TextEncoder().encode(JSON.stringify(parcel)).byteLength>700000)return error('Reschedule list size limit exceeded; nothing changed');
       return done('Reschedule identities read',{parcel});

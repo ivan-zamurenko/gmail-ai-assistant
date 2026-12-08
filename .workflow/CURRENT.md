@@ -1,3 +1,14 @@
+# S09-32 large-list preparation delivered — 2026-12-08
+Root sole writer complete; no active writer. Root127/bot36/client140, codex.
+Owner Pending443/1387; actual cause unresolved. Old2MB list rejection reproduced RED5/6;
+identity-only list GET now12MB. Static diagnostic whitelist through executor/coordinator.
+Food/pharma subtraction and completeness/identity/time/queue guards unchanged.
+401full/lint/build PASS; independent ACCEPT27focused. No live date mutations.
+Next owner client140 update/reload and reschedule all dry_run:true; inspect exact code if
+still failing. Evidence S09-32-LARGE-LISTS.json. Unrelated journals preserved.
+
+---
+
 # S09-31 read-error visibility delivered — 2026-12-08
 Root sole writer complete; no active writer. Base b1a24aa, codex.
 Root1.1.126/bot0.3.35/client6.3.0.139. Optional validated readErrors IDs preserved,

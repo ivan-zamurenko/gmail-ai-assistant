@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-31 read-error visibility delivered — 2026-12-08<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-32 large-list preparation delivered — 2026-12-08<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2196,7 +2196,18 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-31 read-error visibility delivered — 2026-12-08</h1><pre class="markdown"># S09-31 read-error visibility delivered — 2026-12-08
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-32 large-list preparation delivered — 2026-12-08</h1><pre class="markdown"># S09-32 large-list preparation delivered — 2026-12-08
+Root sole writer complete; no active writer. Root127/bot36/client140, codex.
+Owner Pending443/1387; actual cause unresolved. Old2MB list rejection reproduced RED5/6;
+identity-only list GET now12MB. Static diagnostic whitelist through executor/coordinator.
+Food/pharma subtraction and completeness/identity/time/queue guards unchanged.
+401full/lint/build PASS; independent ACCEPT27focused. No live date mutations.
+Next owner client140 update/reload and reschedule all dry_run:true; inspect exact code if
+still failing. Evidence S09-32-LARGE-LISTS.json. Unrelated journals preserved.
+
+---
+
+# S09-31 read-error visibility delivered — 2026-12-08
 Root sole writer complete; no active writer. Base b1a24aa, codex.
 Root1.1.126/bot0.3.35/client6.3.0.139. Optional validated readErrors IDs preserved,
 private paginated button separate from Failed delivery; no guessed parcel/report action.
@@ -4063,6 +4074,13 @@ button paginates without inventing parcel identity/status. Legacy snapshots requ
 RED8/10 then399full/lint/build PASS; independent review ACCEPT11/11. Bot restarted after
 active reschedules0, running/fresh ready. Root126/bot35/client139. Next owner update client
 and Refresh statuses; prior discarded ID cannot be recovered. Live refresh unverified.
+
+
+### 2026-12-08 — root — S09-32 large-list preparation
+Owner Pending443/1387; retained error only proves read-stage failure. Synthetic large list
+reproduced old cap RED5/6. Identity-only list cap12MB; static diagnostics and all protection
+checks preserved.401full/lint/build PASS, independent ACCEPT27focused. No live depot writes.
+Root127/bot36/client140; next owner update and reschedule all dry_run:true. Live cause unresolved.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -6013,6 +6031,18 @@ Only the existing private owner/admin view exposes the IDs, ten per page; public
 adds Read errors independently of Failed deliveries. No parcel identity/status is inferred,
 no report selector for failed reads, and no raw provider errors or automatic retries.
 Client139 records identifiers; bot35 displays them. Queue envelope and permissions unchanged.
+
+
+## S09-32 large Pending preparation — 2026-12-08
+Owner reports My Depot Pending443/1387 and generic preparation read failure. Retained
+technical result confirms read-stage failure, not its exact cause. Synthetic &gt;2MB list
+reproduces old rejection; identity-only consignment-list GET cap is now12MB, with existing
+5000 list targets, exact row-count/identity checks,10s request/230s operation bounds and
+700KB queue projection unchanged. Dashboard/detail/history retain2MB limits.
+Static diagnostic codes cross adapter/executor/coordinator without provider text or URLs.
+This does not bypass sender protection: bot still subtracts food/pharma IDs and applies
+only other eligible Pending. Incomplete source still stops. Actual incident cause/fresh
+work-PC140 read need verification; no live date writes performed by agent.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -8612,6 +8642,12 @@ S09-31 read-error visibility: existing projection regression now checks preserve
 failed IDs and rejection of unsafe identifiers. One private-presentation regression covers
 public ID omission, paginated errors, legacy missing IDs and no invented parcel selector.
 RED8/10 before implementation; live failing consignment and work-PC update remain unverified.
+
+
+S09-32 large Pending: serialized adapter regression reproduces old2MB rejection using
+synthetic padded response, accepts bounded2.1MB identity lists, rejects &gt;12MB and count
+mismatch with static codes. Coordinator regression rejects unapproved diagnostic text
+and never starts apply on read failure. Padding tests byte limits, not live depot HTML.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

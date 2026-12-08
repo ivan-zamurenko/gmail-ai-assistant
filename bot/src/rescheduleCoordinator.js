@@ -1,3 +1,4 @@
+import { RESCHEDULE_READ_MESSAGES } from '../../shared/rescheduleReadDiagnostics.js';
 import { planReschedule } from './reschedulePlan.js';
 /** The bot owns policy and subtraction; the browser receives only exact targets. */
 export function createRescheduleCoordinator({registry,enqueueAndWait,acknowledgeResult,guildId}) {
@@ -8,7 +9,7 @@ export function createRescheduleCoordinator({registry,enqueueAndWait,acknowledge
       let executionPlan;
       if(task.args.mode==='all') {
         readResult=await enqueueAndWait({...task,command:'reschedule_read',args:{version:1,senderPolicy}},options);
-        if(readResult.status!=='done')throw new Error('Pending or protected sender lists unavailable; nothing changed.');
+        if(readResult.status!=='done')throw new Error(Object.values(RESCHEDULE_READ_MESSAGES).includes(readResult.summary) ? readResult.summary : RESCHEDULE_READ_MESSAGES.SOURCE);
         executionPlan=planReschedule(readResult.parcel?.rescheduleSource,senderPolicy);
       }
       applyStarted=true;

@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
-function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false}={}) {
+function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0}={}) {
  const calls=[];
  const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
  const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
@@ -24,10 +24,10 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitie
  const context={URL:globalThis.URL,URLSearchParams:globalThis.URLSearchParams,TextDecoder:globalThis.TextDecoder,AbortController:globalThis.AbortController,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,Date,
   window:{location:{href:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woIndex.p'}},
   document:{querySelectorAll:selector=>selector==='#menubar ul#depot > li'?[node('Depot 22')]:selector==='script'?[script]:[]},
-  DOMParser:class {parseFromString(value){return documents[value];}},
+  DOMParser:class {parseFromString(value){return documents[value.trim()];}},
   fetch:async(url,options)=>{calls.push({url:new globalThis.URL(url),options});const pathname=new globalThis.URL(url).pathname;
    const key=pathname.endsWith('woCSDashBoard.p')?'dashboard':pathname.endsWith('woConsignmentList.p')?'list':pathname.endsWith('woConsignmentDetails.p')?'detail':'history';
-   return new globalThis.Response(key,{headers:{'content-type':'text/html; charset=ISO-8859-1'}});},
+   return new globalThis.Response(key+(key==='list'?' '.repeat(listBytes):''),{headers:{'content-type':'text/html; charset=ISO-8859-1'}});},
  };
  return {calls,run:()=>vm.runInNewContext(`(${depotSenderScan.toString()})(['DEMO01'],'',${identitiesOnly},${includePending})`,context)};
 }
@@ -70,4 +70,15 @@ test('bulk preparation reads fresh My Depot Pending and protected lists only; co
  assert.equal(data.calls[0].url.searchParams.get('FillByCS'),'');
  const wrong=fixture({identitiesOnly:true,includePending:true,wrongCount:true});
  assert.equal((await wrong.run()).ok,false);
+});
+
+
+test('bulk identity lists above 2MB remain readable; bounded oversized and incomplete sources fail explicitly',async()=>{
+ const large=await fixture({identitiesOnly:true,includePending:true,listBytes:2100000}).run();
+ assert.equal(large.ok,true);
+ assert.equal(large.source.pending.length,1);
+ const oversized=await fixture({identitiesOnly:true,includePending:true,listBytes:12000001}).run();
+ assert.equal(oversized.ok,false);assert.equal(oversized.diagnostic,'LIST_SIZE');
+ const mismatch=await fixture({identitiesOnly:true,includePending:true,wrongCount:true}).run();
+ assert.equal(mismatch.ok,false);assert.equal(mismatch.diagnostic,'LIST_COUNT');
 });

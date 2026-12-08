@@ -851,3 +851,15 @@ Only the existing private owner/admin view exposes the IDs, ten per page; public
 adds Read errors independently of Failed deliveries. No parcel identity/status is inferred,
 no report selector for failed reads, and no raw provider errors or automatic retries.
 Client139 records identifiers; bot35 displays them. Queue envelope and permissions unchanged.
+
+
+## S09-32 large Pending preparation — 2026-12-08
+Owner reports My Depot Pending443/1387 and generic preparation read failure. Retained
+technical result confirms read-stage failure, not its exact cause. Synthetic >2MB list
+reproduces old rejection; identity-only consignment-list GET cap is now12MB, with existing
+5000 list targets, exact row-count/identity checks,10s request/230s operation bounds and
+700KB queue projection unchanged. Dashboard/detail/history retain2MB limits.
+Static diagnostic codes cross adapter/executor/coordinator without provider text or URLs.
+This does not bypass sender protection: bot still subtracts food/pharma IDs and applies
+only other eligible Pending. Incomplete source still stops. Actual incident cause/fresh
+work-PC140 read need verification; no live date writes performed by agent.

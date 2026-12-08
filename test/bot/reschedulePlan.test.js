@@ -55,3 +55,20 @@ test('each run reads a fresh list; incomplete preparation never applies; uncerta
  response=freshSource;uncertain=true;const completed=finished.length;await assert.rejects(run(task),/Uncertain/);
  assert.equal(finished.length,completed);
 });
+
+
+test('preparation failure exposes only approved diagnostics and never starts apply',async()=>{
+ const {createRescheduleCoordinator}=await import('../../bot/src/rescheduleCoordinator.js');
+ const {RESCHEDULE_READ_MESSAGES}=await import('../../shared/rescheduleReadDiagnostics.js');
+ const {safeErrorMessage}=await import('../../bot/src/errors.js');
+ let summary=RESCHEDULE_READ_MESSAGES.LIST_SIZE,finished=0;
+ const run=createRescheduleCoordinator({registry:{begin:()=>policy,finish:()=>finished++},
+  enqueueAndWait:async task=>{assert.equal(task.command,'reschedule_read');return {status:'error',summary};}});
+ for(const sourceMessage of [RESCHEDULE_READ_MESSAGES.LIST_SIZE,'PRIVATE_SESSION']) {
+  summary=sourceMessage;
+  await assert.rejects(run({args:{mode:'all'}}),error=>{
+   assert.equal(safeErrorMessage(error),sourceMessage==='PRIVATE_SESSION'?RESCHEDULE_READ_MESSAGES.SOURCE:sourceMessage);return true;
+  });
+ }
+ assert.equal(finished,2);
+});

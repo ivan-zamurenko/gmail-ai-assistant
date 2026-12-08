@@ -1543,3 +1543,9 @@ S09-31 read-error visibility: existing projection regression now checks preserve
 failed IDs and rejection of unsafe identifiers. One private-presentation regression covers
 public ID omission, paginated errors, legacy missing IDs and no invented parcel selector.
 RED8/10 before implementation; live failing consignment and work-PC update remain unverified.
+
+
+S09-32 large Pending: serialized adapter regression reproduces old2MB rejection using
+synthetic padded response, accepts bounded2.1MB identity lists, rejects >12MB and count
+mismatch with static codes. Coordinator regression rejects unapproved diagnostic text
+and never starts apply on read failure. Padding tests byte limits, not live depot HTML.

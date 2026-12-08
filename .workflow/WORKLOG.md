@@ -476,3 +476,10 @@ Rendered five owner-requested chart alternatives together as local PNG and vecto
 Source arithmetic and PDF text bounds/labels PASS; independent visual review ACCEPT.
 Cumulative monetary-value caption clarified. All personal artifacts remain ignored;
 existing workbook and unrelated journals preserved. Next owner compares the visuals.
+
+### 2026-12-08 — root — English presentation delivered
+Created eight spacious English slides as local editable PPTX, vector PDF and previews.
+Independent visual/content review ACCEPT; source figures, PPTX structure and PDF text
+geometry checks PASS. Native presentation-app rendering unavailable; limitation recorded
+in private README. Existing workbook and unrelated journals preserved; artifacts ignored.
+No product changes. Next owner reviews the English PDF or edits the PowerPoint.

@@ -1,3 +1,14 @@
+# PRIVATE-ANALYSIS legend alignment delivered — 2026-12-08
+Owner-requested legend spacing corrected through the shared presentation generator.
+Root/legend-alignment writer done; no active writer. Dependent PDF/PPTX, previews and
+LinkedIn exports refreshed. Model hashes unchanged; all pixels and PPTX shapes outside
+legend bands identical. Bounds/overlap and source-image fidelity PASS; independent visual
+review ACCEPT. Native PowerPoint render remains untested. Prior artifacts backed up,
+private files ignored, unrelated journals preserved; no product or roadmap changes.
+Next owner opens refreshed presentation.
+
+---
+
 # PRIVATE-ANALYSIS hours and email benchmarks delivered — 2026-12-08
 Owner-approved working-hours correction propagated through the private workbook,
 presentations, reports, previews and LinkedIn pack. Root/42-hour-review writer done;

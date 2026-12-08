@@ -544,3 +544,10 @@ and screenshot fidelity PASS; independent numeric/source reviews ACCEPT, gallery
 verified. Native Word pagination/PowerPoint render untested; PDFs supplied. Private files
 ignored, unrelated journals preserved; no product changes or external publication.
 Root writer done; next owner reviews updated report, workbook and LinkedIn materials.
+
+### 2026-12-08 — root — private legend alignment delivered
+Tightened shared legend spacing and refreshed presentation/LinkedIn exports. Model hashes
+unchanged; pixels and PPTX shapes outside legend bands identical. Layout and screenshot
+fidelity PASS; independent visual review ACCEPT. Native PowerPoint render untested.
+Prior private artifacts backed up; unrelated journals preserved. No product changes.
+Root writer done; next owner reviews updated PDF/PPTX.

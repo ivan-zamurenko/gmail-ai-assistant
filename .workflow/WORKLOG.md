@@ -534,3 +534,13 @@ DOCX XML/textutil import and pixel fidelity PASS; native Word pagination unteste
 Private valuation excluded from public-ready pack; no posting or outbound messages.
 Existing model/reports unchanged, artifacts ignored, unrelated journals preserved.
 No product changes; root writer done. Next owner reads report and uses prepared pack.
+
+### 2026-12-08 — root — private hours and email benchmarks delivered
+Propagated owner-approved working-hours correction through all active private artifacts,
+retaining activity counts/timing samples and archiving prior versions. Added primary-source
+email context with explicit denominator limits and no unsupported national-average claim.
+Native Excel recalculation/chart response, formula caches, PDF layout, DOCX text import
+and screenshot fidelity PASS; independent numeric/source reviews ACCEPT, gallery fix
+verified. Native Word pagination/PowerPoint render untested; PDFs supplied. Private files
+ignored, unrelated journals preserved; no product changes or external publication.
+Root writer done; next owner reviews updated report, workbook and LinkedIn materials.

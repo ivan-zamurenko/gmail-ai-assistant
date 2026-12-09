@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-32",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/depot/senderSource.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "7/8; parent PendingAlert incorrectly fetched"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "403/403 including blue-zero and protected union"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "dist142 built"
+    },
+    {
+      "command": "Independent pending_counter_review",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT43/43 source/planner/depot"
+    }
+  ],
+  "untested": [
+    "Live Dashboard/work-PC142",
+    "Live date writes"
+  ],
+  "versions": {
+    "root": "1.1.129",
+    "bot": "0.3.36",
+    "extension": "6.3.0.142"
+  }
+}

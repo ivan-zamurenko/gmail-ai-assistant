@@ -787,3 +787,5 @@ Owner-approved personal analysis stored in a dedicated Git-ignored local directo
 Directory restricted to owner; workbook/source data remain local, no external upload.
 Verified ignore coverage and absence of workbook macros/external workbook links.
 Only sanitized process notes enter Git; pre-existing unrelated journal edits preserved.
+
+- 2026-12-09 root — S09-32 blue Pending restricts reschedule candidates to the existing My Depot P link. Protected account source union and fresh pre-Save checks unchanged. Synthetic regression only; no live depot operations, new permissions or private source data.

@@ -67,7 +67,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
         return parsed;
       } finally {clearTimeout(timer);controller.abort();if(reader)void reader.cancel().catch(()=>{});}
     }
-    async function readLists(sourceRow,columns,parentRow=false) {
+    async function readLists(sourceRow,columns,{parentRow=false,includeAlerts=true}={}) {
       diagnostic='LIST_FORMAT';
       const sources = [];
       const mapping = {T:'Total',TA:'TotalAlert',P:'Pending',PA:'PendingAlert'};
@@ -79,6 +79,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
         const parsedLinks = links.map(link => ({link,match:/CL\(\s*['"](\d{1,32})['"]\s*,\s*['"]([A-Z]+)['"]\s*\)/.exec(link.getAttribute('href') ?? '')}));
         if (parsedLinks.some(value=>!types.includes(value.match?.[2]))) unavailable();
         for (const [position,type] of types.entries()) {
+          if (!includeAlerts && position === 1) continue;
           const expected = Number(counts[position+1]);
           const matches = parsedLinks.filter(value=>value.match?.[2]===type);
           if (matches.length > 1 || (expected > 0 && matches.length !== 1)) unavailable();
@@ -170,7 +171,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
       diagnostic='PENDING_ROW';
       const rows=[...dashboard.querySelectorAll('tr')].filter(row=>/^\+?\s*My Depot$/i.test(cleanText(row.cells[0])) && row.cells.length===10);
       if(rows.length!==1)unavailable();
-      const consignments=await readLists(rows[0],[[1,['P','PA']]],true);
+      const consignments=await readLists(rows[0],[[1,['P','PA']]],{parentRow:true,includeAlerts:false});
       pending=[...consignments].map(([consId,consNumber])=>({consId,consNumber}));
     }
     const results = [];

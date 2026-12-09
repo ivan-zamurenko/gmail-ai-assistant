@@ -4,15 +4,22 @@ import vm from 'node:vm';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
-function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789'}={}) {
+function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789',parentAlerts=false,blueZero=false,accountAlerts=false}={}) {
  const calls=[];
  const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
  const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
  if(pending)accountRow.cells[1]=node('1/0',{querySelectorAll:()=>[link(1,'901','P')]});
+ if(accountAlerts) {
+  accountRow.cells[1]=node('1/1',{querySelectorAll:()=>[link(1,'901','P'),link(1,'907','PA')]});
+  accountRow.cells[6]=node('1/1',{querySelectorAll:()=>[link(1,'900','T'),link(1,'908','TA')]});
+ }
  if(wrongAccount)accountRow.cells[0].textContent='OTHER01 - Other';
  const group=node('',{querySelectorAll:selector=>selector.includes('tbody > tr')?[accountRow]:[]});
  const pendingRow=node('',{cells:[node('My Depot'),node(wrongCount?'2/0':'1/0',{querySelectorAll:()=>[link(wrongCount?2:1,'902','P')]}),...Array.from({length:8},()=>node())]});
- const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group]:selector==='tr'?[pendingRow]:[],querySelector:()=>null};
+ if(parentAlerts)pendingRow.cells[1]=node(blueZero?'0/2':'1/2',{querySelectorAll:()=>[link(blueZero?0:1,'902','P'),link(2,'903','PA')]});
+ const alertsRow=node('',{cells:[node('Alerts'),node('3',{querySelectorAll:()=>[link(3,'904','PA')]}),...Array.from({length:8},()=>node())]});
+ const otherRow=node('',{cells:[node('Other Depot'),node('1/2',{querySelectorAll:()=>[link(1,'905','P'),link(2,'906','PA')]}),...Array.from({length:8},()=>node())]});
+ const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group]:selector==='tr'?[alertsRow,otherRow,pendingRow]:[],querySelector:()=>null};
  const identityLink=node(listNumber,{getAttribute:()=>"javascript:chooseItem('123','PopUp')"});
  const listRow=node('',{cells:[node(),node('',{querySelectorAll:()=>[identityLink]}),...Array.from({length:8},()=>node())]});
  const list={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:selector=>selector==='#MAINTABLE tbody tr'?[listRow]:[]};
@@ -49,11 +56,11 @@ test('wrong account never follows list; wrong detail identity never reads histor
 });
 
 test('Pending uses its own token and overlap with Total is inspected only once',async()=>{
- const fixtureData=fixture({pending:true});const result=await fixtureData.run();
+ const fixtureData=fixture({pending:true,accountAlerts:true});const result=await fixtureData.run();
  assert.equal(result.source.accounts[0].total,1);assert.equal(result.source.accounts[0].items.length,1);
  const calls=fixtureData.calls.filter(call=>call.url.pathname.endsWith('woConsignmentList.p'));
- assert.deepEqual(calls.map(call=>[call.url.searchParams.get('Type'),call.url.searchParams.get('RowNo')]),[['Total','900'],['Pending','901']]);
- assert.equal(fixtureData.calls.length,5);
+ assert.deepEqual(calls.map(call=>[call.url.searchParams.get('Type'),call.url.searchParams.get('RowNo')]),[['Total','900'],['TotalAlert','908'],['Pending','901'],['PendingAlert','907']]);
+ assert.equal(fixtureData.calls.length,7);
 });
 
 test('identity-only sender read performs no detail or history requests',async()=>{
@@ -98,5 +105,18 @@ test('legacy eight-digit depot list ID uses existing zero marker and is excluded
  assert.equal(ordinary.targets[0].consNumber,'012345678');assert.equal(ordinary.targets[0].consId,'123');
  for(const invalid of ['1234567','1234567890','12345678X']) {
   assert.equal((await fixture({identitiesOnly:true,includePending:true,listNumber:invalid}).run()).ok,false);
+ }
+});
+
+
+test('bulk candidates use only blue My Depot Pending, including blue zero with nonzero alerts',async()=>{
+ for(const blueZero of [false,true]) {
+  const data=fixture({identitiesOnly:true,includePending:true,parentAlerts:true,blueZero});
+  const result=await data.run();
+  assert.equal(result.ok,true);
+  assert.equal(result.source.pending.length,blueZero?0:1);
+  const lists=data.calls.filter(call=>call.url.pathname.endsWith('woConsignmentList.p'));
+  assert.deepEqual(lists.map(call=>[call.url.searchParams.get('RowNo'),call.url.searchParams.get('Type')]),
+   blueZero?[['900','Total']]:[['902','Pending'],['900','Total']]);
  }
 });

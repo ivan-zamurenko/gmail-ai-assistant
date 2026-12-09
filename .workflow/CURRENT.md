@@ -1,3 +1,14 @@
+# S09-32 My Depot blue Pending delivered — 2026-12-09
+Root writer done; no active writer. Owner requires only blue My Depot Pending for
+reschedule all. Red PendingAlert excluded; protected account union unchanged.
+Regression RED7/8 then GREEN8/8;403full/lint/build PASS, independent43 ACCEPT.
+Root1.1.129/client6.3.0.142; bot unchanged0.3.36. No bot restart needed.
+Next owner update/reload client142, reload Dashboard and run dry_run:true.
+Live source and date changes untested. Evidence S09-32-BLUE-PENDING.json.
+Unrelated journal edits preserved.
+
+---
+
 # PRIVATE-ANALYSIS legend alignment delivered — 2026-12-08
 Owner-requested legend spacing corrected through the shared presentation generator.
 Root/legend-alignment writer done; no active writer. Dependent PDF/PPTX, previews and

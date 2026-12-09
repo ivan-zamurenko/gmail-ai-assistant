@@ -551,3 +551,5 @@ unchanged; pixels and PPTX shapes outside legend bands identical. Layout and scr
 fidelity PASS; independent visual review ACCEPT. Native PowerPoint render untested.
 Prior private artifacts backed up; unrelated journals preserved. No product changes.
 Root writer done; next owner reviews updated PDF/PPTX.
+
+- 2026-12-09 root — S09-32 blue Pending: owner clarified My Depot blue only; removed parent PendingAlert inclusion, preserved protected account union. RED7/8 then403full/lint/build PASS; independent43 ACCEPT. Root129/client142, bot unchanged36. Next owner update/reload142 and dry-run; no live depot operations.

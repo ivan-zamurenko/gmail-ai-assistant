@@ -871,3 +871,12 @@ rejected it, unlike legacy date flow. Depot list8digit values now use establishe
 marker, only alongside validated chooseItem internal ID. Both Pending/protected lists
 canonicalize identically; exact-ID/count/conflict checks remain. No broadening of manual
 Quick Search or accepting10digit values. Client141. Current live offending row unconfirmed.
+
+
+## S09-32 blue My Depot Pending — 2026-12-09
+Owner clarified reschedule all candidates must come exclusively from the blue Pending
+link in the My Depot row. Red PendingAlert is excluded, including when blue is zero.
+The previous implementation selected My Depot but combined P and PA; global Alerts
+was not its selector. Protected-account Total/TotalAlert/Pending/PendingAlert union
+remains intact for exact food/pharma exclusion. Separate pending_review unchanged.
+Client142 required; no live date writes or automatic replay.

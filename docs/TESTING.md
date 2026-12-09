@@ -1555,3 +1555,9 @@ S09-32 legacy list: serialized source regression RED6/7 reproduces eight-digit l
 rejection; canonical identity then feeds the real bot planner to verify food exclusion.
 Seven/ten-digit and nonnumeric values still reject. Saved private HTML inspected only
 for aggregate number lengths; no actual identifiers copied into fixtures or evidence.
+
+
+S09-32 blue Pending: synthetic serialized adapter regression RED7/8 then GREEN8/8
+with distinct My Depot P/PA tokens and Alerts/Other Depot distractors. Blue zero with
+nonzero alerts returns no candidates. Existing account-list test now checks all four
+protected sources still union/dedupe. No live Dashboard or work-PC verification.

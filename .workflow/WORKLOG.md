@@ -553,3 +553,12 @@ Prior private artifacts backed up; unrelated journals preserved. No product chan
 Root writer done; next owner reviews updated PDF/PPTX.
 
 - 2026-12-09 root — S09-32 blue Pending: owner clarified My Depot blue only; removed parent PendingAlert inclusion, preserved protected account union. RED7/8 then403full/lint/build PASS; independent43 ACCEPT. Root129/client142, bot unchanged36. Next owner update/reload142 and dry-run; no live depot operations.
+
+### 2026-12-09 — root — private personal pay report delivered
+Rewrote requested report as the owner's first-person case for a pay increase, removed
+bottom footers/small source blocks and any suggestion of managerial agreement. PDF/DOCX
+and report previews refreshed; model/presentations/LinkedIn hashes unchanged. Arithmetic,
+PDF bounds, DOCX text/XML/native import PASS; independent editorial/visual ACCEPT.
+Native Word pagination untested; verified PDF supplied. Prior report archived, private
+files ignored, unrelated journals preserved. No product changes; root writer done.
+Next owner reads revised report.

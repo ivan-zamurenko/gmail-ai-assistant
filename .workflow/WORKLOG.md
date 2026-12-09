@@ -562,3 +562,12 @@ PDF bounds, DOCX text/XML/native import PASS; independent editorial/visual ACCEP
 Native Word pagination untested; verified PDF supplied. Prior report archived, private
 files ignored, unrelated journals preserved. No product changes; root writer done.
 Next owner reads revised report.
+
+### 2026-12-09 — root — private concise pay proposal delivered
+Inserted the owner-approved hourly-rate request and a short balanced value comparison
+into existing private written/short reports. Proposal distinct from modeled valuation;
+additional employer/automation costs explicitly excluded. Arithmetic, PDF layout,
+DOCX import PASS; independent review ACCEPT. Other written pages, chart/table pixels,
+model/presentations/public-post hashes unchanged. Native Word pagination untested.
+Prior versions archived, private files ignored, unrelated journals preserved.
+No product changes; root writer done. Next owner reads refreshed reports.

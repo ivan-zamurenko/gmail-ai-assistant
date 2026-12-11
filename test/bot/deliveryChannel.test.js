@@ -27,3 +27,16 @@ test('reports resolve only one deliveries text channel with attachment and embed
  channels=[channel,{...channel,name:'deliveries'}];await assert.rejects(resolveReportsChannel(client,'guild'));
  channels=[{...channel,name:'deliveries-archive'}];await assert.rejects(resolveReportsChannel(client,'guild'));
 });
+
+test('reschedule reports resolve only exact rescheduled calendar channel, including saved-ID recovery',async()=>{
+ const {resolveRescheduledChannel}=await import('../../bot/src/deliveryChannel.js');
+ let allowed=true;
+ const channel={id:'channel',guildId:'guild',name:'rescheduled-📅',type:0,permissionsFor:()=>({has:()=>allowed})};
+ let channels=[channel];
+ const client={guilds:{fetch:async()=>({members:{me:{}},channels:{fetch:async id=>id?channels.find(item=>item.id===id):new Map(channels.map((item,index)=>[index,item]))}})}};
+ assert.equal(await resolveRescheduledChannel(client,'guild'),channel);
+ assert.equal(await resolveRescheduledChannel(client,'guild','channel'),channel);
+ channels=[channel,{...channel}];await assert.rejects(resolveRescheduledChannel(client,'guild'));
+ channels=[{...channel,name:'rescheduled-other'}];await assert.rejects(resolveRescheduledChannel(client,'guild'));
+ channels=[channel];allowed=false;await assert.rejects(resolveRescheduledChannel(client,'guild'));
+});

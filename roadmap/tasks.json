@@ -1472,6 +1472,23 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 3
+    },
+    {
+      "id": "S09-34",
+      "title": "Retained reschedule channel reports and operation timing",
+      "stage": "S09",
+      "depends_on": [
+        "S09-32",
+        "S09-31"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-34.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 4
     }
   ]
 }

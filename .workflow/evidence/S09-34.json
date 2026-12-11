@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-34",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "blue-only independent source audit",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "42/42 PASS"
+    },
+    {
+      "command": "integration/coordinator/channel tests before implementation",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "6/11 PASS,5 expected failures"
+    },
+    {
+      "command": "rescheduleReports tests",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "6/6 PASS; protected/no-op RED3/4, Date privacy RED4/5, barcode summaries RED5/6 fixed"
+    },
+    {
+      "command": "preflight feedback regression",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "RED2/3 then GREEN3/3"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "416/416 PASS"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS, dist client143"
+    },
+    {
+      "command": "independent final review",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT17/17; git diff --check PASS"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "76tasks145docs PASS"
+    },
+    {
+      "command": "node tools/build-start-here.mjs; node --test tools/tests/*.test.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "145 documents;38/38 PASS"
+    }
+  ],
+  "untested": [
+    "Live rescheduled channel resolution, permissions and message publication",
+    "Bot restart/activation and installed work-PC143",
+    "Live depot dates unchanged; no real operation used for verification"
+  ],
+  "limitations": [
+    "If process stops before durable report intent, recovered total timing is unavailable; saved extension execMs remains labelled separately.",
+    "Push remains blocked by prior automatic review pending destination approval."
+  ],
+  "versions": {
+    "root": "1.1.131",
+    "bot": "0.3.38",
+    "extension": "6.3.0.143"
+  }
+}

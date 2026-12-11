@@ -893,3 +893,22 @@ Exact parcel/barcode/retry targets and protected-account exclusion union retain
 their existing semantics. Pending review is separate and unchanged.
 Live incident client version was not observed; source fixes do not prove which
 path produced the reported count. No deployment or live depot changes in this step.
+
+
+## S09-34 retained reschedule reports — 2026-12-11
+Owner requests a second blue-source audit and reschedule output matching food/pharma
+reports, in exact channel rescheduled-📅, with operation timing and the same retention.
+Automatic source remains Pending/My Depot/P only. Re-review found no red-list fallback.
+Each completed reschedule result has an aggregate channel card, private owner/admin
+outcome categories and12h retention anchored to completion, including across restart.
+Dry-run is explicitly a preview, not confirmed rescheduling. Queue terminal done does
+not imply every row changed; error/review/skipped remain distinct. Protected exclusions
+may only have aggregate counts, so category counts describe saved detail rows.
+All/parcel/retry/barcodes and /result delivery use the retained report; opening views
+never enqueues depot work. Missing/ambiguous channel or permissions blocks new runs.
+Preparation and execution wall times include queue waiting; total is measured before
+read through apply completion, excluding report publication. Recovered older results
+without measured total show unavailable, not an invented number. Uncertain sends are
+reconciled by durable intent and bot-owned marker, never blindly resent.
+Bot38, root131; client143 remains required. Live service activation and channel smoke
+are separate from offline evidence; no live date writes are part of this assignment.

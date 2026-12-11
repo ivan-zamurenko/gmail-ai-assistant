@@ -72,3 +72,16 @@ test('preparation failure exposes only approved diagnostics and never starts app
  }
  assert.equal(finished,2);
 });
+
+test('reschedule timing includes preparation and queued execution, excluding report delivery',async()=>{
+ const {createRescheduleCoordinator}=await import('../../bot/src/rescheduleCoordinator.js');
+ let clock=Date.now();const started=clock;
+ const run=createRescheduleCoordinator({now:()=>clock,registry:{begin:()=>({...policy,issuedAt:started,expiresAt:started+7200000}),finish:()=>{}},
+  acknowledgeResult:async()=>{clock+=9000;},enqueueAndWait:async task=>{
+   if(task.command==='reschedule_read'){clock+=2000;return {id:'read',status:'done',parcel:{rescheduleSource:{...source,checkedAt:new Date(started).toISOString()}}};}
+   clock+=3000;return {id:'apply',status:'done',execMs:2500};
+  }});
+ const result=await run({command:'reschedule',args:{mode:'all',dryRun:true},requestedBy:'operator'});
+ assert.deepEqual(result.rescheduleTiming,{totalMs:5000,preparationMs:2000,executionMs:3000,completedAt:new Date(started+5000).toISOString()});
+ assert.equal(result.execMs,2500);
+});

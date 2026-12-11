@@ -7,7 +7,7 @@ import { safeErrorMessage } from './errors.js';
 const PAGE_SIZE = 4;
 const button = (id, label) => new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(ButtonStyle.Secondary);
 
-export function createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderFind, renderReschedule, renderReport, resultMessage, cfg: config, recoverDrivers, recoverPending, recoverSenders }) {
+export function createResultRecovery({ listResults, getResult, acknowledgeResult, buildParcelEmbed, renderFind, renderReschedule, renderReport, resultMessage, cfg: config, recoverDrivers, recoverPending, recoverSenders, recoverReschedule }) {
   return async function recover(interaction) {
     const actor = { requestedBy: interaction.user.id, guildId: interaction.guildId };
     let id;
@@ -64,6 +64,9 @@ export function createResultRecovery({ listResults, getResult, acknowledgeResult
       if(result.command==='reschedule_read') {
         await interaction.editReply('Read-only reschedule preparation. This result cannot change dates. Start a new /reschedule only if no apply operation is still running.');
         await acknowledgeResult(result.id,actor);return;
+      }
+      if(['reschedule','reschedule_apply'].includes(result.command) && recoverReschedule) {
+        await recoverReschedule(result,interaction);return;
       }
       const report = result.parcel?.report;
       const reschedule = ['reschedule','reschedule_apply'].includes(result.command) && result.parcel?.rescheduleResults;

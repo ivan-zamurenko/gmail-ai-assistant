@@ -789,3 +789,5 @@ Verified ignore coverage and absence of workbook macros/external workbook links.
 Only sanitized process notes enter Git; pre-existing unrelated journal edits preserved.
 
 - 2026-12-09 root — S09-32 blue Pending restricts reschedule candidates to the existing My Depot P link. Protected account source union and fresh pre-Save checks unchanged. Synthetic regression only; no live depot operations, new permissions or private source data.
+
+- 2026-12-11 root — S09-34 owner-approved named channel report implemented offline: public allowlisted aggregates only, private owner/admin details,12h durable expiry and uncertain-send reconciliation. No new scopes, real identifiers or customer data in fixtures/evidence; no live depot operations. Existing unrelated journal edits preserved.

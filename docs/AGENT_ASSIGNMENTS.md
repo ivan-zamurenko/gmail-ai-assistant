@@ -192,3 +192,9 @@ Owner approved; root sole writer/integrator, product_review read-only.66tasks. B
 
 ### S09-25 — Depot overview, 2026-12-03
 Owner approved created overview channel; root sole writer, overview_review read-only.67 tasks. One durable aggregate message, existing private admin actions, explicit freshness, owner-confirmed Pending menu prerequisite. See CURRENT/evidence for activation and remaining live smoke.
+
+
+### S09-34 — retained reschedule reports, 2026-12-11
+Owner approved rescheduled-📅 channel, sender-style categories/12h retention and timing.
+Root integrates; report_module owns isolated report module/test, blue_audit read-only.
+Current roadmap76 tasks. No automatic replay or live depot changes for validation.

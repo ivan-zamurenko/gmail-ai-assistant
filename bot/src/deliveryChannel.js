@@ -67,3 +67,22 @@ export async function resolveSenderChannel(client,guildId,category,channelId) {
     PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks]))throw new Error('Sender channel permissions unavailable');
   return channel;
 }
+
+/** Owner-selected aggregate report channel; parcel details remain private. */
+export async function resolveRescheduledChannel(client,guildId,channelId) {
+  const guild=await client.guilds.fetch(guildId);
+  let channel;
+  if(channelId)channel=await guild.channels.fetch(channelId);
+  else {
+    const channels=await guild.channels.fetch();
+    const matches=[...channels.values()].filter(item=>item?.type===ChannelType.GuildText
+      && item.name.replace(/\uFE0F/g,'')==='rescheduled-📅');
+    if(matches.length!==1)throw new Error('One rescheduled report channel is required');
+    channel=matches[0];
+  }
+  if(!channel || channel.guildId!==guildId || channel.type!==ChannelType.GuildText)throw new Error('Rescheduled channel unavailable');
+  const permissions=channel.permissionsFor(guild.members.me ?? await guild.members.fetchMe());
+  if(!permissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,
+    PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks]))throw new Error('Rescheduled channel permissions unavailable');
+  return channel;
+}

@@ -22,7 +22,7 @@ import { createMailCaseViews } from './mailCaseViews.js';
 export function createInteractionHandler({
   cfg: config, enqueueAndWait, buildParcelEmbed, acknowledgeResult = async () => {},
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList = () => {}, listResults, getResult,
-  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null, senderLists = null, senderRegistry = [], senderRegistryStore = null, clientHealth = null,
+  propose = proposeReply, mail = null, driverStore = null, deliveryBoard = null, deliveryReports = null, overview = null, senderLists = null, rescheduleReports = null, senderRegistry = [], senderRegistryStore = null, clientHealth = null,
 }) {
   const actor = interaction => ({ requestedBy: interaction.user.id, guildId: interaction.guildId });
   async function acknowledge(interaction, result) {
@@ -42,9 +42,10 @@ export function createInteractionHandler({
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge, onSynced:value=>overview?.record('drivers',value) ?? Promise.resolve() });
   const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined, addTask: deliveryBoard?.addFromReport });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey, addProblemTask: deliveryBoard?.addFromFind });
-  const recoverResult = createResultRecovery({ recoverSenders:senderViews?.deliver, recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
+  const recoverResult = createResultRecovery({ recoverReschedule:rescheduleReports ? deliverReschedule : undefined, recoverSenders:senderViews?.deliver, recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
 
   async function handleInteraction(interaction) {
+    const rescheduledControl = interaction.isButton?.() && interaction.customId?.startsWith('rescheduled:');
     const senderControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && interaction.customId?.startsWith('senders:');
     const overviewButton = interaction.isButton?.() && interaction.customId?.startsWith('overview:');
     const deliveryControl = (interaction.isButton?.() || interaction.isStringSelectMenu?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('delivery:');
@@ -54,7 +55,7 @@ export function createInteractionHandler({
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
     const mailButton = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && (interaction.customId?.startsWith('mailq:') || interaction.customId?.startsWith('mail:'));
-    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl && !overviewButton && !senderControl) return;
+    if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl && !overviewButton && !senderControl && !rescheduledControl) return;
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it
     // protects us if registration changes or an interaction is ever misrouted.
@@ -69,6 +70,11 @@ export function createInteractionHandler({
       return;
     }
 
+    if(rescheduledControl) {
+      if(!rescheduleReports)await interaction.reply({content:'Reschedule reports unavailable.',flags:MessageFlags.Ephemeral});
+      else await rescheduleReports.handle(interaction);
+      return;
+    }
     if (senderControl || interaction.commandName === 'senders') {
       if(!senderControl && senderRegistryStore && await senderRegistryCommand(interaction,senderRegistryStore))return;
       if (!senderViews) {await interaction.reply({content:'Sender lists are unavailable.',flags:MessageFlags.Ephemeral});return;}
@@ -255,6 +261,11 @@ export function createInteractionHandler({
 
     let retained = false;
     try {
+      try {await rescheduleReports?.preflight();}
+      catch {
+        await interaction.editReply('⚠️ Reports unavailable. Check rescheduled-📅, bot permissions and report storage. The operation has not started.');
+        return;
+      }
       if (mode === RESCHEDULE_MODE.BARCODES) {
         await interaction.editReply(
           `⏳ Starting Scan Drive Labels (${dryRun ? 'DRY RUN' : 'LIVE'})…`,
@@ -284,6 +295,11 @@ export function createInteractionHandler({
           async (result) => {
             terminalReceived = true;
             await edits;
+            if(rescheduleReports) {
+              await deliverReschedule(result,interaction);
+              delivered=true;
+              return;
+            }
             const lines = rescheduleLines(result);
             // Owner: the final report goes to the group channel, never to DMs.
             // The channel outlives the 15-minute interaction token of long scans.
@@ -300,7 +316,7 @@ export function createInteractionHandler({
           async (error) => {
             await edits;
             const message = `⚠️ Scan Drive Labels: ${safeErrorMessage(error, 'Discord operation failed')}`;
-            await interaction.channel.send({ content: message, allowedMentions: { parse: [] } });
+            if(!rescheduleReports)await interaction.channel.send({ content: message, allowedMentions: { parse: [] } });
             if (!interaction.autoCleanupExpired) await interaction.editReply(message);
           },
         ).catch(async error => {
@@ -318,11 +334,17 @@ export function createInteractionHandler({
 
       const result = await queued;
       retained = true;
-      await replyWithResult(interaction, result);
-      await acknowledge(interaction, result);
+      if(rescheduleReports)await deliverReschedule(result,interaction);
+      else {await replyWithResult(interaction, result);await acknowledge(interaction, result);}
     } catch (error) {
       await deliveryError(interaction, error, retained);
     }
+  }
+
+  async function deliverReschedule(result,interaction) {
+    const report=await rescheduleReports.publish(result,actor(interaction));
+    if(!interaction.autoCleanupExpired)await interaction.editReply({content:`📅 Reschedule report saved in <#${report.channelId}> — kept for 12 hours from completion.`,components:[],embeds:[],allowedMentions:{parse:[]}});
+    await acknowledge(interaction,result);
   }
 
   async function showReport(interaction, result, defaultFormat) {

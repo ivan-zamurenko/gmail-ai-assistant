@@ -1570,3 +1570,13 @@ My Depot URL, zero without detail reads, missing/duplicate blue links and serial
 injection. legacySnippet.test.js checks the same source boundary in the standalone
 console script. clientHealth tests reject136–142 for reschedule/read/apply and accept143.
 These synthetic checks do not verify the installed work-PC extension or live Dashboard.
+
+
+### S09-34 retained reschedule reports
+rescheduleReports tests cover aggregate-only publication, private categories, explicit
+preview semantics, persisted timing, restart/idempotency and12h expiry; uncertain send
+never blindly duplicates. rescheduleDelivery covers ordinary/empty and long-barcode
+publication before ACK, preflight before queue, delivery failure retention and recovery
+without depot replay. Coordinator test measures read+apply wall phases including wait.
+Channel tests enforce exact rescheduled-📅 selection, permissions and saved-ID recovery.
+All data are synthetic; live channel permissions/client rollout need operator smoke.

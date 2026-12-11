@@ -192,3 +192,12 @@ store binding metadata only, require owner/current Administrator/guild/channel/m
 current source revision/expiry. No filter click enqueues a depot request. Detail selection
 uses the original physical parcel identity through existing private Find. Refresh remains
 explicit; existing12h source cleanup and24h aggregate expiry warning are preserved.
+
+
+### Rescheduled channel reports — 2026-12-11
+Owner-approved rescheduled-📅 channel receives only allowlisted aggregate counts,
+dry-run/live mode and timing. Exact saved result rows remain ephemeral and require
+matching initiating owner, guild, channel, message and Administrator permission.
+Local report files use0700 directory/0600 atomic writes and expire12h after completion;
+cleanup strips private facts even when channel deletion fails. Report recovery has no
+queue/depot port. No recipient/contact/address fields are added to the report store.

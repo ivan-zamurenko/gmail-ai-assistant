@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-32 reschedule blue-only hardening delivered — 2026-12-11<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-34 retained reschedule reports delivered offline — 2026-12-11<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2196,7 +2196,20 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-32 reschedule blue-only hardening delivered — 2026-12-11</h1><pre class="markdown"># S09-32 reschedule blue-only hardening delivered — 2026-12-11
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-34 retained reschedule reports delivered offline — 2026-12-11</h1><pre class="markdown"># S09-34 retained reschedule reports delivered offline — 2026-12-11
+Root integrator done; no active writer. Owner-approved rescheduled-📅 reports:
+aggregate card, private outcome categories,12h completion-anchored durable retention,
+operation phase/total timing, all modes and /result without depot replay.
+Independent blue-source audit42/42; report module6/6; final review ACCEPT17/17.
+416full/lint/build PASS,76tasks145docs PASS. Root131/bot38/client143 unchanged.
+Evidence S09-34.json. No live bot restart, channel post or depot date writes.
+Next: activate updated bot, verify exact channel permissions, reload work-PC143 and
+owner dry-run. Prior push auto-review destination trust block remains unresolved;
+local commit only. Existing unrelated journals preserved.
+
+---
+
+# S09-32 reschedule blue-only hardening delivered — 2026-12-11
 Root/integrator blue-reschedule writer done; no active writer. Owner-authorized
 follow-up fixes legacy CAD/default and standalone snippet selectors to My Depot P
 only, zero/missing/ambiguous cannot fall back to Alerts. Bot requires client143.
@@ -4481,6 +4494,10 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-11 root — S09-32 owner-authorized blue-only hardening: traced modern/legacy/snippet paths; version gate and legacy selector regressions RED31/33, snippet RED0/1, then focused GREEN42/42. Modern bulk P-only retained; manual targets/protected exclusion unchanged. Next full gates and read-only review; no live depot operations.
 
 - 2026-12-11 root — S09-32 blue-only hardening delivered offline:405full/lint/build PASS, independent42 ACCEPT; root130/bot37/client143. Legacy CAD and standalone snippet select My Depot P; version gate rejects older clients. Exact/manual targets and protected exclusion unchanged. Next activate updated bot and work-PC143, then owner dry-run; live incident path unverified, no depot writes.
+
+- 2026-12-11 root — S09-34 assigned by owner: blue-only audit42/42 PASS; channel/coordinator/integration regressions RED6/11 then GREEN11/11. All modes and recovery route retained reports; no-op and expired barcode interaction covered. report_module develops durable storage/private categories; next full gates and review. No live depot changes.
+
+- 2026-12-11 root — S09-34 delivered offline: retained rescheduled-📅 summaries/private categories,12h expiry, measured phase/total timing, all modes/recovery without replay.416full/lint/build PASS, final independent17 ACCEPT; blue-source42 PASS. Root131/bot38/client143. Next live bot/channel activation and owner dry-run; push remains blocked by prior destination review. No live depot writes.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -4820,6 +4837,12 @@ Owner approved; root sole writer/integrator, product_review read-only.66tasks. B
 
 ### S09-25 — Depot overview, 2026-12-03
 Owner approved created overview channel; root sole writer, overview_review read-only.67 tasks. One durable aggregate message, existing private admin actions, explicit freshness, owner-confirmed Pending menu prerequisite. See CURRENT/evidence for activation and remaining live smoke.
+
+
+### S09-34 — retained reschedule reports, 2026-12-11
+Owner approved rescheduled-📅 channel, sender-style categories/12h retention and timing.
+Root integrates; report_module owns isolated report module/test, blue_audit read-only.
+Current roadmap76 tasks. No automatic replay or live depot changes for validation.
 </pre></article>
 <article id="doc-29" tabindex="-1" hidden><p class="path"><a href="docs/ai-boundary.md">docs/ai-boundary.md</a></p><h1>AI-подсистема: отделить планы от работающей интеграции</h1><pre class="markdown"># AI-подсистема: отделить планы от работающей интеграции
 
@@ -6473,6 +6496,25 @@ Exact parcel/barcode/retry targets and protected-account exclusion union retain
 their existing semantics. Pending review is separate and unchanged.
 Live incident client version was not observed; source fixes do not prove which
 path produced the reported count. No deployment or live depot changes in this step.
+
+
+## S09-34 retained reschedule reports — 2026-12-11
+Owner requests a second blue-source audit and reschedule output matching food/pharma
+reports, in exact channel rescheduled-📅, with operation timing and the same retention.
+Automatic source remains Pending/My Depot/P only. Re-review found no red-list fallback.
+Each completed reschedule result has an aggregate channel card, private owner/admin
+outcome categories and12h retention anchored to completion, including across restart.
+Dry-run is explicitly a preview, not confirmed rescheduling. Queue terminal done does
+not imply every row changed; error/review/skipped remain distinct. Protected exclusions
+may only have aggregate counts, so category counts describe saved detail rows.
+All/parcel/retry/barcodes and /result delivery use the retained report; opening views
+never enqueues depot work. Missing/ambiguous channel or permissions blocks new runs.
+Preparation and execution wall times include queue waiting; total is measured before
+read through apply completion, excluding report publication. Recovered older results
+without measured total show unavailable, not an invented number. Uncertain sends are
+reconciled by durable intent and bot-owned marker, never blindly resent.
+Bot38, root131; client143 remains required. Live service activation and channel smoke
+are separate from offline evidence; no live date writes are part of this assignment.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9099,6 +9141,16 @@ My Depot URL, zero without detail reads, missing/duplicate blue links and serial
 injection. legacySnippet.test.js checks the same source boundary in the standalone
 console script. clientHealth tests reject136–142 for reschedule/read/apply and accept143.
 These synthetic checks do not verify the installed work-PC extension or live Dashboard.
+
+
+### S09-34 retained reschedule reports
+rescheduleReports tests cover aggregate-only publication, private categories, explicit
+preview semantics, persisted timing, restart/idempotency and12h expiry; uncertain send
+never blindly duplicates. rescheduleDelivery covers ordinary/empty and long-barcode
+publication before ACK, preflight before queue, delivery failure retention and recovery
+without depot replay. Coordinator test measures read+apply wall phases including wait.
+Channel tests enforce exact rescheduled-📅 selection, permissions and saved-ID recovery.
+All data are synthetic; live channel permissions/client rollout need operator smoke.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

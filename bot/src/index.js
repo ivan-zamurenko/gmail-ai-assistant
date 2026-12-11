@@ -2,12 +2,13 @@ import { createSenderRegistryStore } from './senderRegistryStore.js';
 import { createRescheduleCoordinator } from './rescheduleCoordinator.js';
 import { createClientHealth } from './clientHealth.js';
 import { readFileSync } from 'node:fs';
+import { createRescheduleReports } from './rescheduleReports.js';
 import { createSenderLists } from './senderLists.js';
 import { createDepotOverview } from './depotOverview.js';
 import { createDeliveryTasks } from './deliveryTasks.js';
 import { createDeliveryBoard } from './deliveryBoard.js';
 import { createDeliveryReports } from './deliveryReports.js';
-import { resolveDeliveryChannel, resolveReportsChannel, resolveOverviewChannel, resolveSenderChannel } from './deliveryChannel.js';
+import { resolveDeliveryChannel, resolveReportsChannel, resolveOverviewChannel, resolveSenderChannel, resolveRescheduledChannel } from './deliveryChannel.js';
 import { fileURLToPath } from 'node:url';
 import { createDriverAssignments } from './driverAssignments.js';
 import { createResponseLifecycle } from './responseLifecycle.js';
@@ -76,6 +77,15 @@ client.on(Events.MessageReactionAdd, (reaction,user) => {
 });
 const senderRegistryStore=createSenderRegistryStore({path:fileURLToPath(new globalThis.URL(`../data/sender-registry-${config.guildId}.json`,import.meta.url)),seed:JSON.parse(readFileSync(new globalThis.URL('../../shared/senders.json',import.meta.url),'utf8'))});
 const senderRegistry=senderRegistryStore.list;
+const rescheduleReports=createRescheduleReports({
+  path:fileURLToPath(new globalThis.URL(`../data/rescheduled-${config.guildId}.json`,import.meta.url)),
+  guildId:config.guildId,botId:()=>client.user.id,
+  resolveChannel:channelId=>resolveRescheduledChannel(client,config.guildId,channelId),
+});
+client.once(Events.ClientReady,()=>{
+  const cleanup=()=>rescheduleReports.cleanup().catch(()=>console.warn('[rescheduled] CLEANUP_FAILED'));
+  void cleanup();globalThis.setInterval(()=>void cleanup(),60_000).unref();
+});
 const reschedule=createRescheduleCoordinator({registry:senderRegistryStore,enqueueAndWait,acknowledgeResult,guildId:config.guildId});
 const senderLists = createSenderLists({
   path:fileURLToPath(new globalThis.URL(`../data/senders-${config.guildId}.json`,import.meta.url)),
@@ -95,7 +105,7 @@ const enqueueReadyTask=async(task,options)=>{
   return enqueueAndWait(task,options);
 };
 const handleInteraction = createInteractionHandler({
-  driverStore, deliveryBoard, deliveryReports, overview, senderLists, senderRegistry, senderRegistryStore, clientHealth,
+  driverStore, deliveryBoard, deliveryReports, overview, senderLists, rescheduleReports, senderRegistry, senderRegistryStore, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, refresh:mailWatch.refresh, matches:mailWatch.matches, channelId: mailChannelId } : null,

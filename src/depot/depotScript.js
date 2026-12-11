@@ -267,21 +267,22 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
 
   // ── Pending list ───────────────────────────────────────────────────────────────
 
-  // Builds the pending list URL from the trigger link's CL() arguments + session params.
-  // The trigger href looks like: javascript:CL('24143736', 'P')
+  // Legacy CAD callers must use the same blue My Depot scope as bulk reschedule.
+  // Never fall back to the global Alerts/header link.
   function getPendingListUrl() {
-    const trigger = document.querySelector('thead th:nth-child(2) a.normal');
-    if (!trigger) throw new Error('Pending trigger link not found — are you on the correct depot page?');
-
-    const triggerMatch = (trigger.getAttribute('href') ?? '').match(/CL\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/);
-    if (!triggerMatch || (mode === 'pending_review' && !['P','PA'].includes(triggerMatch[2]))) throw new Error('Unexpected trigger href');
-
-    const { session, uid } = getSessionParams();
-    const typeName = CONS_LIST_TYPE[triggerMatch[2]] ?? triggerMatch[2];
-
-    return `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p` +
-      `?session=${encodeURIComponent(session)}&UID=${encodeURIComponent(uid)}` +
-      `&RowNo=${encodeURIComponent(triggerMatch[1])}&Type=${encodeURIComponent(typeName)}&DashName=Customer`;
+    const candidates = [...document.querySelectorAll('tr')].filter(row =>
+      /^\+?\s*My Depot$/i.test(row.cells[0]?.textContent.trim() ?? '')
+    ).flatMap(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].flatMap(link => {
+      const match = (link.getAttribute('href') ?? '').match(/CL\(\s*['"](\d+)['"]\s*,\s*['"]P['"]\s*\)/);
+      return match ? [{rowNumber:match[1],count:link.textContent.trim()}] : [];
+    }));
+    if (candidates.length !== 1 || !/^\d{1,4}$/.test(candidates[0].count)) throw new Error('My Depot blue Pending link unavailable or ambiguous');
+    const source = candidates[0];
+    if (Number(source.count) === 0) return null;
+    const {session,uid} = getSessionParams();
+    if (!session || !uid) throw new Error('Depot session unavailable');
+    const parameters = new URLSearchParams({session,UID:uid,RowNo:source.rowNumber,Type:'Pending',DashName:'Customer'});
+    return `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`;
   }
 
   // Dashboard has separate My Depot / Other Depot rows and a second Collections table.
@@ -337,7 +338,9 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   }
 
   async function fetchPendingList() {
-    const rows = parseRows(await fetchDoc(getPendingListUrl()));
+    const url = getPendingListUrl();
+    if (!url) return [];
+    const rows = parseRows(await fetchDoc(url));
     console.log(`[pending list] ${rows.length} row(s) parsed`);
     return rows;
   }

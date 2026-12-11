@@ -1561,3 +1561,12 @@ S09-32 blue Pending: synthetic serialized adapter regression RED7/8 then GREEN8/
 with distinct My Depot P/PA tokens and Alerts/Other Depot distractors. Blue zero with
 nonzero alerts returns no candidates. Existing account-list test now checks all four
 protected sources still union/dedupe. No live Dashboard or work-PC verification.
+
+
+### S09-32 blue-only entry points — 2026-12-11
+Existing sender source tests cover blue-only bulk selection and zero with red alerts.
+The depotScript regression now covers a misleading global Alerts header, exact blue
+My Depot URL, zero without detail reads, missing/duplicate blue links and serialized
+injection. legacySnippet.test.js checks the same source boundary in the standalone
+console script. clientHealth tests reject136–142 for reschedule/read/apply and accept143.
+These synthetic checks do not verify the installed work-PC extension or live Dashboard.

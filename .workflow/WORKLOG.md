@@ -571,3 +571,7 @@ DOCX import PASS; independent review ACCEPT. Other written pages, chart/table pi
 model/presentations/public-post hashes unchanged. Native Word pagination untested.
 Prior versions archived, private files ignored, unrelated journals preserved.
 No product changes; root writer done. Next owner reads refreshed reports.
+
+- 2026-12-11 root — S09-32 owner-authorized blue-only hardening: traced modern/legacy/snippet paths; version gate and legacy selector regressions RED31/33, snippet RED0/1, then focused GREEN42/42. Modern bulk P-only retained; manual targets/protected exclusion unchanged. Next full gates and read-only review; no live depot operations.
+
+- 2026-12-11 root — S09-32 blue-only hardening delivered offline:405full/lint/build PASS, independent42 ACCEPT; root130/bot37/client143. Legacy CAD and standalone snippet select My Depot P; version gate rejects older clients. Exact/manual targets and protected exclusion unchanged. Next activate updated bot and work-PC143, then owner dry-run; live incident path unverified, no depot writes.

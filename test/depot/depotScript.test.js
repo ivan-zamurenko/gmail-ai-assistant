@@ -32,6 +32,9 @@ async function runReschedule(mode, {
   visibleDepotText = 'Depot 22',
   depotMenuItems = ['Depot 22'],
   missingMyDepot = false,
+  blueCount = 1,
+  headerAlert = false,
+  duplicateBlue = false,
   emptyAlertResponse = false,
   detailNumber = null,
   detailId = null,
@@ -162,10 +165,10 @@ async function runReschedule(mode, {
     querySelectorAll: selector => selector === 'tr' ? [
       {cells:[fakeText('Other Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:CL('999', 'P')"}]}]},
       {cells:[fakeText('My Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:collections()"}]}]},
-      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>['P','PA'].map(type=>({getAttribute:()=>`javascript:CL('123', '${type}')`}))}]}]),
+      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>(duplicateBlue?['P','P','PA']:['P','PA']).map(type=>({textContent:String(type==='P'?blueCount:2),getAttribute:()=>`javascript:CL('123', '${type}')`}))}]}]),
     ] : selector === '#menubar ul#depot > li' ? depotMenuItems.map(fakeText) : [],
     querySelector: () => ({
-      getAttribute: () => "javascript:CL('123', 'P')",
+      getAttribute: () => headerAlert ? "javascript:CL('999', 'PA')" : "javascript:CL('123', 'P')",
     }),
   };
   globalThis.DOMParser = class {
@@ -201,7 +204,7 @@ async function runReschedule(mode, {
       body = 'saved';
     }
     else if (String(url).includes('woConsignmentList.p')) {
-      if (mode === 'pending_review') {
+      if (mode === 'pending_review' || headerAlert) {
         const listUrl = new globalThis.URL(url, globalThis.window.location.href);
         assert.equal(listUrl.searchParams.get('RowNo'),'123');
         assert.equal(listUrl.searchParams.get('Type'),pendingReads === 0 ? 'Pending' : 'PendingAlert');
@@ -241,7 +244,7 @@ async function runReschedule(mode, {
     };
     const result = await run(mode === 'pending_review' ? request : prepareDepotArgs({...request,senderPolicy:{...senderPolicy(),...(protectedSenders?{senders:protectedSenders}:{})}}));
     const lockAfter = globalThis.window.__dpdAssistanceRescheduleLock ?? false;
-    return { result, pendingReads, rescheduleReads, saveWrites, saveBody, diagnostics, logWrites, scanReads, lockAfter };
+    return { result, detailReads, pendingReads, rescheduleReads, saveWrites, saveBody, diagnostics, logWrites, scanReads, lockAfter };
   } finally {
     for (const [key, state] of original) {
       if (state.exists) globalThis[key] = state.value;
@@ -853,3 +856,18 @@ test('protected sender policy blocks all reschedule modes before writes, includi
   const normal=await runReschedule('cad',{serialized:true});
   assert.equal(normal.saveWrites,1,'known unprotected account keeps existing eligibility');
 });
+
+ test('legacy CAD selects only My Depot blue, never the global Alerts header; zero and missing source do not read parcels',async()=>{
+  const blue=await runReschedule('cad',{dryRun:true,headerAlert:true,serialized:true});
+  assert.equal(blue.pendingReads,1);
+  assert.ok(!blue.result.__error);
+  const empty=await runReschedule('cad',{dryRun:true,headerAlert:true,blueCount:0});
+  assert.equal(empty.pendingReads,0);
+  assert.equal(empty.detailReads,0);
+  const missing=await runReschedule('cad',{dryRun:true,headerAlert:true,missingMyDepot:true});
+  assert.equal(missing.pendingReads,0);
+  assert.ok(missing.result.__error);
+  const ambiguous=await runReschedule('cad',{dryRun:true,headerAlert:true,duplicateBlue:true});
+  assert.equal(ambiguous.pendingReads,0);
+  assert.ok(ambiguous.result.__error);
+ });

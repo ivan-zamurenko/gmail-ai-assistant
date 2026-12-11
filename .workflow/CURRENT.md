@@ -1,3 +1,16 @@
+# S09-32 reschedule blue-only hardening delivered — 2026-12-11
+Root/integrator blue-reschedule writer done; no active writer. Owner-authorized
+follow-up fixes legacy CAD/default and standalone snippet selectors to My Depot P
+only, zero/missing/ambiguous cannot fall back to Alerts. Bot requires client143.
+Modern source remains blue-only; exact parcel/barcode/retry/protected union unchanged.
+RED31/33 + snippet0/1; GREEN42/42, independent ACCEPT;405full/lint/build PASS.
+Root1.1.130/bot0.3.37/client6.3.0.143. Evidence S09-32-BLUE-ENTRYPOINTS.json.
+No live services restarted, live depot writes or installed-client verification.
+Next: activate updated bot, reload work-PC client143 and Dashboard, owner dry-run.
+Existing unrelated journal edits preserved.
+
+---
+
 # PRIVATE-ANALYSIS concise pay proposal delivered — 2026-12-09
 Owner-approved hourly-rate request inserted lightly in existing written and short reports.
 Root/pay-proposal writer done; no active writer. Proposal and modeled valuation clearly

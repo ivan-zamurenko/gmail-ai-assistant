@@ -123,22 +123,22 @@ function getSessionParams() {
 
 // ─────────────────────────────────────────────
 // GET CAD CONSIGNMENTS (headless)
-// Intercepts window.open to capture the pending list URL without
-// displaying a popup, then fetches the page and reads the rows.
+// Reads only the blue My Depot Pending link; never the global Alerts header.
 // ─────────────────────────────────────────────
 async function getCADConsignments() {
-  const trigger = document.querySelector('thead th:nth-child(2) a.normal');
-  if (!trigger) throw new Error('Pending trigger link not found. Are you on the correct page?');
-
-  // The onclick handler calls window.open synchronously — capture the URL
-  // and immediately restore the original to avoid side effects.
-  let pendingUrl = null;
-  const originalWindowOpen = window.open;
-  window.open = (url) => { pendingUrl = url; return { closed: true, close() {} }; };
-  trigger.click();
-  window.open = originalWindowOpen;
-
-  if (!pendingUrl) throw new Error('Could not capture pending list URL from trigger link');
+  const candidates = [...document.querySelectorAll('tr')].filter(row =>
+    /^\+?\s*My Depot$/i.test(row.cells[0]?.textContent.trim() ?? '')
+  ).flatMap(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].flatMap(link => {
+    const match = (link.getAttribute('href') ?? '').match(/CL\(\s*['"](\d+)['"]\s*,\s*['"]P['"]\s*\)/);
+    return match ? [{rowNumber:match[1],count:link.textContent.trim()}] : [];
+  }));
+  if (candidates.length !== 1 || !/^\d{1,4}$/.test(candidates[0].count)) throw new Error('My Depot blue Pending link unavailable or ambiguous');
+  const source = candidates[0];
+  if (Number(source.count) === 0) return [];
+  const {session,uid} = getSessionParams();
+  if (!session || !uid) throw new Error('Depot session unavailable');
+  const parameters = new URLSearchParams({session,UID:uid,RowNo:source.rowNumber,Type:'Pending',DashName:'Customer'});
+  const pendingUrl = `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`;
 
   const cadDocument = await fetchDoc(pendingUrl);
 

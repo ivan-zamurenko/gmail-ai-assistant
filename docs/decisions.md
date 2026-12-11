@@ -880,3 +880,16 @@ The previous implementation selected My Depot but combined P and PA; global Aler
 was not its selector. Protected-account Total/TotalAlert/Pending/PendingAlert union
 remains intact for exact food/pharma exclusion. Separate pending_review unchanged.
 Client142 required; no live date writes or automatic replay.
+
+
+## S09-32 all reschedule list entry points blue-only — 2026-12-11
+Owner reiterates automatic reschedule candidates must only come from the blue
+My Depot Pending link (P), never global Alerts, PA or Other Depot. Existing modern
+bulk reader already enforces this. Bot minimum reschedule/read/apply client is143,
+preventing old136–141 readers and requiring the complete hardened release.
+Legacy CAD/default injected entry and standalone v2 snippet now select the exact
+My Depot P link; zero returns no candidates, missing/ambiguous links stop.
+Exact parcel/barcode/retry targets and protected-account exclusion union retain
+their existing semantics. Pending review is separate and unchanged.
+Live incident client version was not observed; source fixes do not prove which
+path produced the reported count. No deployment or live depot changes in this step.

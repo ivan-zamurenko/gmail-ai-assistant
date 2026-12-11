@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-32",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/clientHealth.test.js test/depot/depotScript.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "31/33; old client allowed and legacy zero reads list"
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/depot/legacySnippet.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "0/1; global Alerts trigger selected"
+    },
+    {
+      "command": "focused source/client/legacy/snippet tests",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "42/42; independent reviewer ACCEPT42/42"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "405/405"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "dist143 built"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "75 tasks,145 docs PASS"
+    },
+    {
+      "command": "node --test tools/tests/*.test.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "38/38"
+    },
+    {
+      "command": "node tools/build-start-here.mjs; git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "145 documents; PASS"
+    }
+  ],
+  "untested": [
+    "Installed work-PC client version and actual incident execution path",
+    "Live Dashboard, live date writes, bot activation"
+  ],
+  "versions": {
+    "root": "1.1.130",
+    "bot": "0.3.37",
+    "extension": "6.3.0.143"
+  }
+}

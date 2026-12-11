@@ -392,3 +392,12 @@ S09-28 email cases reuse the system sqlite3 CLI already required by driver/tasks
 no dependency added. Versioned10-message pages keep queue payloads bounded; first7days,
 then persisted watermark with overlap. No history.watch/webhook infrastructure required
 for one operator. Poll cadence remains2min,5pages/turn; ongoing backlogs are shown as partial.
+
+
+## Todo Tree workspace setup — 2026-12-11
+Owner requested activation and roadmap check. Todo Tree is recommended in
+.vscode/extensions.json; machine-local settings remain Git-ignored. Enable highlights,
+workspace scanning and tree counts; exclude dependencies, dist, runtime data, private
+analysis/photos/configuration and historical checks. Version0.0.226 activates on startup;
+showInExplorer is deprecated and ignored, so use View: Show Todo Tree to reveal it.
+Todo markers do not replace roadmap/state or authorize implementation of the next task.

@@ -1,3 +1,16 @@
+# Todo Tree setup / roadmap audit completed — 2026-12-11
+Root writer done; no active writer. Installed Todo Tree0.0.226 activation confirmed
+in VS Code extension-host log; local workspace highlights/counts/scan enabled.
+Dependencies/build/runtime/private paths excluded; extension recommendation tracked.
+Deprecated showInExplorer omitted; Show Todo Tree UI command sent, visible panel
+not independently confirmed. Roadmap validate76 and docs145 PASS;64done/10todo/2blocked,
+all64done have passed evidence, no unfinished dependency of done. next=S06-01 is
+recommendation only; AI boundary/card have stale adapter wording. No task status changed.
+Prior S09-34 activation and client143 live smoke remain pending; push blocked by
+prior destination approval. Existing unrelated journals preserved; no app release.
+
+---
+
 # S09-34 retained reschedule reports delivered offline — 2026-12-11
 Root integrator done; no active writer. Owner-approved rescheduled-📅 reports:
 aggregate card, private outcome categories,12h completion-anchored durable retention,

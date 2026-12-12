@@ -791,3 +791,7 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-09 root — S09-32 blue Pending restricts reschedule candidates to the existing My Depot P link. Protected account source union and fresh pre-Save checks unchanged. Synthetic regression only; no live depot operations, new permissions or private source data.
 
 - 2026-12-11 root — S09-34 owner-approved named channel report implemented offline: public allowlisted aggregates only, private owner/admin details,12h durable expiry and uncertain-send reconciliation. No new scopes, real identifiers or customer data in fixtures/evidence; no live depot operations. Existing unrelated journal edits preserved.
+
+- 2026-12-12 root — S09-35 owner-approved Discord confirmation supersedes draft-only for this path. Added private channel/owner/revision checks, full-text read and durable account/source-bound send ledger; synthetic tests only, no customer send. Added inert pinned HTML parser; no source content or credentials logged. Live permission/client/model verification remains pending.
+
+- 2026-12-12 root — S09-35 read-only deployment checks: production private-channel resolver verified Inbox and refused AI channel without everyone deny; requested owner approval for exact restrictive ACL change. Local Ollama synthetic-only generation passed; assigned client capability probe acknowledged without source data. No channel posts, permission changes, service restarts or email sends performed.

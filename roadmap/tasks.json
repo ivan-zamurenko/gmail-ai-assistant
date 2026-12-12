@@ -1489,6 +1489,22 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 4
+    },
+    {
+      "id": "S09-35",
+      "title": "Private email cards, AI review and Discord-confirmed Gmail sending",
+      "stage": "S09",
+      "depends_on": [
+        "S09-33"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-35.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 6
     }
   ]
 }

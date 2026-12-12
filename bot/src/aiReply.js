@@ -62,14 +62,15 @@ export function checkReply(reply, facts, numbers) {
 
 export async function proposeReply({ parcel, query, text, fetch = globalThis.fetch, config = {} }) {
   const { url, model, timeoutMs } = { ...DEFAULTS, ...config };
+  if(typeof text!=='string' || text.length>12000)return {status:'error',reason:'input_too_long',model};
   const numbers = [...new Set([parcel?.consNumber, query].filter(value => typeof value === 'string'))];
   const facts = factsOf(parcel);
-  const payload = { consignment: parcel?.consNumber ?? null, depot_facts: facts, customer_email: maskContacts(text, numbers).slice(0, 4000) };
+  const payload = { consignment: parcel?.consNumber ?? null, depot_facts: facts, customer_email: maskContacts(text, numbers) };
   let content;
   try {
     const response = await fetch(`${url}/api/chat`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: globalThis.AbortSignal?.timeout?.(timeoutMs),
-      body: JSON.stringify({ model, stream: false, format: 'json', options: { temperature: 0.2 },
+      body: JSON.stringify({ model, stream: false, format: 'json', options: { temperature: 0.2, num_ctx: 16384 },
         messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify(payload) }] }),
     });
     if (!response.ok) return { status: 'error', reason: 'model_unavailable', model };

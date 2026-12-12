@@ -458,3 +458,22 @@ on the next refreshed snapshot; local case status/history remains. Reading here 
 mark Gmail messages read. Larger inboxes are paginated; a partial scan is labeled as such.
 Update/reload extension6.3.0.137 once, sign into the work mailbox, then run `/mail`.
 Previously cached all-Inbox messages stay hidden until confirmed eligible by the new sync.
+
+
+## Private email AI workflow (S09-35)
+Requires bot0.3.39 and work-PC extension6.3.0.144, existing work Gmail authorization,
+and local Ollama qwen2.5:7b. No slash registration or Firestore rule deployment change.
+Use existing owner-only emails-📩 and emails-ai-reply-🤖 (plain names also accepted;
+multiple matches stop startup publication). Everyone must explicitly lack ViewChannel;
+only owner/bot member grants and the bot managed role may grant visibility. Other
+Administrator roles cause fail-closed refusal; permissions are never silently edited.
+On each mail poll at most10 source bodies are hydrated; /mail does not wait for full
+card backfill. Full supported text is paginated, never silently clipped. Prepare moves
+the case to AI review; Edit opens a4000character modal; Refuse returns the case.
+Send previews exact recipient/body and Confirm send authorizes one original-thread
+reply. Edited or expired confirmations fail. New incoming conversation content blocks
+stale replies. Sent/uncertain states remain durable; uncertain send requires checking
+Gmail manually, not retrying the command. No automatic reply-all, labels or read-state
+change. Files/images are not imported as source text. Unsupported/>64KiB sources need
+manual handling; >12000character AI input asks for manual editing while preserving
+full source display. Keep the existing single LaunchAgent; do not launch a second bot.

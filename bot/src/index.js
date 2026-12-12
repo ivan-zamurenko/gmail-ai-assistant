@@ -1,3 +1,8 @@
+import { createMailReplyStore } from './mailReplyStore.js';
+import { createMailReplyWorkflow } from './mailReplyWorkflow.js';
+import { createMailReplyBoard } from './mailReplyBoard.js';
+import { createMailChannelResolver } from './mailReplyChannels.js';
+import { proposeReply } from './aiReply.js';
 import { createSenderRegistryStore } from './senderRegistryStore.js';
 import { createRescheduleCoordinator } from './rescheduleCoordinator.js';
 import { createClientHealth } from './clientHealth.js';
@@ -40,11 +45,43 @@ const mailWatch = mailChannelId ? createMailQueue({
   enqueueAndWait, acknowledgeResult, store: mailStore, guildId: config.guildId,
   getChannel: () => client.channels.fetch(mailChannelId),
 }) : null;
+const mailReplyStore=mailStore?createMailReplyStore({path:fileURLToPath(new globalThis.URL(`../data/mail-replies-${config.guildId}.json`,import.meta.url))}):null;
+const mailActor={requestedBy:'mail-reply',guildId:config.guildId};
+async function mailRequest(command,args,field) {
+  const result=await enqueueAndWait({command,args,...mailActor},{timeoutMs:120000});
+  const value=(result.status==='done'||field==='mailSend')?result.parcel?.[field]:null;
+  if(result.id)await acknowledgeResult(result.id,mailActor);
+  if(!value)throw new Error('Work-PC email action unavailable; check client update and mailbox');
+  return value;
+}
+const readMailMessage=messageId=>mailRequest('mail_read',{version:1,messageId},'mailMessage');
+const mailReplyWorkflow=mailStore?createMailReplyWorkflow({
+  store:mailReplyStore,readMessage:readMailMessage,propose:proposeReply,
+  lookup:async conId=>{
+    await clientHealth.requireReady('find');
+    const result=await enqueueAndWait({command:'find',args:{conId},...mailActor});
+    const parcel=result.status==='done'?result.parcel:null;
+    if(result.id)await acknowledgeResult(result.id,mailActor);
+    return parcel;
+  },
+  send:args=>mailRequest('mail_send',args,'mailSend'),
+  onChange:record=>mailReplyBoard.refresh(record.id),
+}):null;
+const mailReplyBoard=mailStore?createMailReplyBoard({
+  store:mailReplyStore,workflow:mailReplyWorkflow,mailStore,readMessage:readMailMessage,
+  resolveChannel:createMailChannelResolver(client,config.guildId),guildId:config.guildId,
+}):null;
+async function pollMail(){
+  await mailWatch.poll();
+  const health=await clientHealth.poll();
+  if(!health.commands?.includes('mail_read'))throw new Error('Email cards need an updated work-PC client');
+  void mailReplyBoard.sync().catch(()=>console.warn('[mail] CARD_SYNC_FAILED'));
+}
 client.once(Events.ClientReady, () => {
   if (!mailWatch) return;
   console.log('📨 Mail channel watch: every 2 min');
-  void mailWatch.poll().catch(() => console.error('Mail queue unavailable'));
-  globalThis.setInterval(() => void mailWatch.poll().catch(() => console.error('Mail queue unavailable')), 120_000).unref();
+  void pollMail().catch(() => console.error('Mail queue unavailable'));
+  globalThis.setInterval(() => void pollMail().catch(() => console.error('Mail queue unavailable')), 120_000).unref();
 });
 
 const driverStore = createDriverAssignments({ path:fileURLToPath(new globalThis.URL(`../data/drivers-${config.guildId}.sqlite`, import.meta.url)) });
@@ -108,9 +145,16 @@ const handleInteraction = createInteractionHandler({
   driverStore, deliveryBoard, deliveryReports, overview, senderLists, rescheduleReports, senderRegistry, senderRegistryStore, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
-  mail: mailWatch ? { store: mailStore, poll: mailWatch.poll, refresh:mailWatch.refresh, matches:mailWatch.matches, channelId: mailChannelId } : null,
+  mail: mailWatch ? { store: mailStore, poll: pollMail, refresh:mailWatch.refresh, matches:mailWatch.matches, channelId: mailChannelId } : null,
 });
 client.on(Events.InteractionCreate, interaction => {
+  if(interaction.customId?.startsWith('mailai:')) {
+    if(!mailReplyBoard)return;
+    void mailReplyBoard.handle(interaction).catch(async()=>{
+      const payload={content:'⚠️ Email action unavailable or changed. Check the email card, client and private channel access.',allowedMentions:{parse:[]}};
+      try{if(interaction.deferred||interaction.replied)await interaction.editReply(payload);else await interaction.reply({...payload,flags:64});}catch{/* No source data in errors. */}
+    });return;
+  }
   handleInteraction(withCleanup(interaction)).catch(error => console.error('Interaction failed:', safeErrorMessage(error, 'Discord operation failed')));
 });
 

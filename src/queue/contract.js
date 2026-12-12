@@ -20,6 +20,8 @@ export const COMMANDS = Object.freeze({
   // Mail-to-Discord (2026-11-05): read unread Inbox / add the AI-Read label.
   MAIL_CHECK: 'mail_check',
   MAIL_MARK:  'mail_mark',
+  MAIL_READ:  'mail_read', // v1 full source for explicit owner review
+  MAIL_SEND:  'mail_send', // v1 confirmed exact reply; durable no-replay ledger
 });
 
 // Sub-modes of /reschedule, carried in task.args.mode.

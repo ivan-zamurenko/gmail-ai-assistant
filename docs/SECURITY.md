@@ -201,3 +201,25 @@ matching initiating owner, guild, channel, message and Administrator permission.
 Local report files use0700 directory/0600 atomic writes and expire12h after completion;
 cleanup strips private facts even when channel deletion fails. Report recovery has no
 queue/depot port. No recipient/contact/address fields are added to the report store.
+
+
+## S09-35 private email review and confirmed sending
+Owner-approved persistent cards expose full source text and recipient only in exact
+emails/emails-ai-reply channels with explicit owner/bot-only overwrites. Other
+administrator roles cause publication to stop because they bypass channel privacy.
+Actions require current guild owner, guild/channel/message binding and draft revision;
+Edit/Confirm use expiring single-use nonces. No ACL changes are made automatically.
+New version1 mail_read/mail_send requests use the same assigned expiring queue and
+immutable args; existing deny-by-default Firestore rules cover the additive commands.
+mail_read returns up to65536characters, read-only body hydration for inline MIME only.
+parse5 produces inert text; scripts/styles/templates/hidden elements are not executed.
+No external HTML resources or file attachments are fetched. Raw unsupported/oversized
+sources remain explicit manual-review cases, never silently truncated for sending.
+mail_send uses existing gmail.modify, fresh account/source/recipient/thread checks and
+only the exact human-approved body. A persistent account/source ledger before POST
+prevents retries after uncertainty or worker restart. It binds the approved request,
+so a different attempt cannot claim an earlier message as its own sent text.
+Local reply records are0600 under0700; full bodies never enter logs, fixtures or Git.
+Unsent reviewed cases persist when Inbox membership changes; ordinary cards disappear
+after a healthy completed scan. Sent/uncertain records remain for operator audit.
+No customer email is sent as part of automated tests or rollout verification.

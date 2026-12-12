@@ -1,0 +1,233 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createMailReplyStore } from '../../bot/src/mailReplyStore.js';
+import { createMailReplyWorkflow } from '../../bot/src/mailReplyWorkflow.js';
+import { createMailReplyBoard } from '../../bot/src/mailReplyBoard.js';
+
+const mail=(id='source1')=>({version:1,id,threadId:`thread_${id}`,mailbox:'depot@example.test',from:'Sender <sender@example.test>',subject:'Parcel 123456789',text:'Please check parcel 123456789.',to:'sender@example.test',revision:'a'.repeat(64),consignments:['123456789'],replyAllowed:true,date:1000});
+const json=value=>value?.toJSON?.()??value;
+const controls=payload=>(payload.components??[]).flatMap(row=>json(row).components);
+const action=(payload,label)=>controls(payload).find(button=>button.label===label)?.custom_id;
+function discordChannel(id){
+  const messages=new Map();let sequence=0;
+  const channel={id,guildId:'guild',client:{user:{id:'bot'}},sendCalls:0,failSend:null,messages:{
+    async fetch(input){
+      if(typeof input==='object')return new Map(messages);
+      if(!messages.has(input))throw Object.assign(new Error('Unknown message'),{code:10008});
+      return messages.get(input);
+    },
+  },async send(payload){
+    channel.sendCalls++;
+    if(channel.failSend==='before')throw new Error('Discord send interrupted');
+    const message={id:`${id}_${++sequence}`,author:{id:'bot'},payload,
+      async edit(next){message.payload=next;message.embeds=next.embeds?.map(json)??[];return message;},
+      async delete(){messages.delete(message.id);}};
+    await message.edit(payload);messages.set(message.id,message);
+    if(channel.failSend==='after')throw new Error('Discord response lost');
+    return message;
+  },all:()=>[...messages.values()]};
+  return channel;
+}
+function interaction(customId,message,changes={}){
+  const responses={};
+  return {customId,message,user:{id:'owner'},guildId:'guild',channelId:message?.id.startsWith('inbox')?'inbox':'reply',responses,
+    async reply(payload){responses.reply=payload;},async update(payload){responses.update=payload;},
+    async deferReply(payload){responses.defer=payload;},async editReply(payload){responses.edit=payload;},
+    async showModal(payload){responses.modal=json(payload);},...changes};
+}
+async function setup(context,options={}){
+  const directory=await mkdtemp(join(tmpdir(),'mail-reply-board-'));context.after(()=>rm(directory,{recursive:true,force:true}));
+  const path=join(directory,'data','mail.json');
+  const store=createMailReplyStore({path});
+  const channels={inbox:discordChannel('inbox'),reply:discordChannel('reply')};
+  const calls={send:[],read:[]};let clock=100000;
+  const summaries=(options.summaries??[mail()]).map(({id,threadId,mailbox,from,subject,text,date})=>({id,threadId,mailbox,from,subject,text,date}));
+  const readMessage=async id=>{calls.read.push(id);return options.read?options.read(id):mail(id);};
+  let board;
+  const workflow=createMailReplyWorkflow({store,readMessage,lookup:async query=>({consNumber:query}),
+    propose:options.propose??(async()=>({status:'ok',replyText:'Your parcel is at the depot.',needsHuman:false})),
+    send:async args=>{calls.send.push(args);return {status:'sent',messageId:'sent1'};},onChange:record=>board.refresh(record.id)});
+  const mailStore={meta:async key=>key==='mailbox'?'depot@example.test':key==='health'?{error:false}:key==='sync'?{completedAt:1,runId:'snapshot1'}:null,
+    list:async (state,{offset=0,limit=50}={})=>state==='new'?summaries.slice(offset,offset+limit):[]};
+  const makeBoard=targetStore=>createMailReplyBoard({store:targetStore,workflow,readMessage,guildId:'guild',now:()=>clock,mailStore,
+    resolveChannel:async kind=>({channel:channels[kind],ownerId:'owner'})});
+  board=makeBoard(store);
+  return {board,store,path,workflow,channels,calls,makeBoard,mailStore,summaries,advance:ms=>{clock+=ms;}};
+}
+async function prepare(board,channels){
+  const original=channels.inbox.all()[0];
+  await board.handle(interaction(action(original.payload,'🤖 Prepare AI reply'),original));
+  return channels.reply.all()[0];
+}
+
+test('cards move before AI, editing replaces reviewed text, Refuse returns one card to inbox',async context=>{
+  let environment;
+  environment=await setup(context,{propose:async()=>{
+    assert.equal(environment.channels.inbox.all().length,0);
+    assert.match(environment.channels.reply.all()[0].embeds[0].title,/Preparing/);
+    return {status:'ok',replyText:'Initial answer.',needsHuman:false};
+  }});
+  const {board,channels,store}=environment;
+  await board.sync();assert.equal(channels.inbox.all().length,1);
+  let card=await prepare(board,channels);
+  assert.equal(channels.reply.all().length,1);assert.match(card.embeds[0].description,/Initial answer/);
+  const edit=interaction(action(card.payload,'✏️ Edit'),card);await board.handle(edit);
+  assert.equal(edit.responses.modal.components[0].components[0].value,'Initial answer.');
+  await board.handle(interaction(edit.responses.modal.custom_id,null,{channelId:'reply',fields:{getTextInputValue:()=> 'Owner corrected answer.'}}));
+  card=channels.reply.all()[0];assert.match(card.embeds[0].description,/Owner corrected answer/);
+  await board.handle(interaction(action(card.payload,'❌ Refuse'),card));
+  assert.equal(channels.reply.all().length,0);assert.equal(channels.inbox.all().length,1);
+  assert.equal((await store.list())[0].state,'inbox');assert.equal((await store.list())[0].body,'');
+});
+
+test('Send previews exact recipient/body; nonce, owner, revision and expiry guards stop stale or repeated confirmation',async context=>{
+  const {board,channels,store,workflow,calls,advance}=await setup(context);
+  await board.sync();let card=await prepare(board,channels);
+  const firstPreview=interaction(action(card.payload,'📤 Send'),card);await board.handle(firstPreview);
+  assert.match(firstPreview.responses.reply.embeds[0].toJSON().description,/sender@example\.test/);
+  assert.match(firstPreview.responses.reply.embeds[0].toJSON().description,/Your parcel is at the depot/);
+  assert.equal(calls.send.length,0);
+  let record=(await store.list())[0];
+  record=await workflow.edit(record.id,{ownerId:'owner',revision:record.revision,body:'My final answer.\n'+ 'A'.repeat(3600)});
+  const stale=action(firstPreview.responses.reply,'✅ Confirm send');
+  await assert.rejects(board.handle(interaction(stale,{id:'ephemeral',author:{id:'bot'}})),/changed/);
+  card=channels.reply.all()[0];
+  const secondPreview=interaction(action(card.payload,'📤 Send'),card);await board.handle(secondPreview);
+  const confirmation=action(secondPreview.responses.reply,'✅ Confirm send');
+  await assert.rejects(board.handle(interaction(confirmation,{id:'ephemeral',author:{id:'bot'}},{user:{id:'other'}})),/unavailable/);
+  await assert.rejects(board.handle(interaction(confirmation.replace(/[^:]+$/,'badnonce'),{id:'ephemeral',author:{id:'bot'}})),/expired/);
+  const next=interaction(action(secondPreview.responses.reply,'Next →'),{id:'ephemeral',author:{id:'bot'}});
+  await board.handle(next);
+  const pages=secondPreview.responses.reply.embeds[0].toJSON().description+next.responses.update.embeds[0].toJSON().description;
+  assert.ok(pages.includes(record.body),'all reviewed body characters are visible across preview pages');
+  advance(5*60000+1);
+  await assert.rejects(board.handle(interaction(confirmation,{id:'ephemeral',author:{id:'bot'}})),/expired/);
+  const finalPreview=interaction(action(card.payload,'📤 Send'),card);await board.handle(finalPreview);
+  const finalId=action(finalPreview.responses.reply,'✅ Confirm send');
+  const results=await Promise.allSettled([board.handle(interaction(finalId,{id:'ephemeral',author:{id:'bot'}})),board.handle(interaction(finalId,{id:'ephemeral',author:{id:'bot'}}))]);
+  assert.equal(results.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal(calls.send.length,1);assert.equal(calls.send[0].body,record.body);
+  assert.equal((await store.get(record.id)).state,'sent');
+  assert.equal(action(channels.reply.all()[0].payload,'📤 Send'),undefined);
+});
+
+test('lost Discord publication recovers one marked card after restart; absent marker never triggers blind duplicate',async context=>{
+  const {board,store,path,channels,makeBoard}=await setup(context);
+  const entry=await store.upsertInbox(mail());
+  channels.inbox.failSend='after';
+  await assert.rejects(board.refresh(entry.id),/lost/);
+  assert.equal(channels.inbox.all().length,1);
+  const restarted=createMailReplyStore({path});
+  channels.inbox.failSend=null;
+  await makeBoard(restarted).refresh(entry.id);
+  assert.equal(channels.inbox.sendCalls,1);assert.equal(channels.inbox.all().length,1);
+  const unknown=await restarted.upsertInbox(mail('source2'));channels.inbox.failSend='before';
+  await assert.rejects(makeBoard(restarted).refresh(unknown.id),/interrupted/);
+  channels.inbox.failSend=null;
+  await assert.rejects(makeBoard(restarted).refresh(unknown.id),/uncertain/);
+  assert.equal(channels.inbox.sendCalls,2,'only initial attempts, no replay after uncertain publication');
+});
+
+test('one unavailable source does not prevent later Inbox cards from synchronizing',async context=>{
+  const {board,channels,calls,store}=await setup(context,{summaries:[mail('broken'),mail('good')],read:async id=>{
+    if(id==='broken')throw new Error('private provider details must not be shown');return mail(id);
+  }});
+  await board.sync();
+  assert.ok(calls.read.includes('good'));
+  const good=(await store.list()).find(record=>record.sourceMessageId==='good');
+  assert.ok(good.bindings.inbox.messageId);
+  assert.equal(good.source.revision,mail('good').revision);
+  assert.ok(channels.inbox.all().some(card=>card.id===good.bindings.inbox.messageId));
+  assert.ok(channels.inbox.all().every(card=>!JSON.stringify(card.payload).includes('private provider details')));
+});
+
+test('same source reappearing unread reopens dismissed case with fresh revision and full source preserved',async context=>{
+  const {store}=await setup(context);
+  const original=await store.upsertInbox(mail());
+  await store.update(original.id,item=>({...item,state:'dismissed',source:{...item.source,text:'Complete source content'},revision:item.revision+1}));
+  const resumed=await store.upsertInbox({...mail(),text:'Short sync snapshot'});
+  assert.equal(resumed.id,original.id);assert.equal(resumed.state,'inbox');
+  assert.equal(resumed.revision,original.revision+2);assert.equal(resumed.source.text,'Complete source content');
+});
+
+test('successful full-source retry repairs the existing visible card and invalidates earlier controls',async context=>{
+  let available=false;
+  const {board,store,channels}=await setup(context,{read:async id=>{
+    if(!available)throw new Error('Work PC unavailable');return {...mail(id),text:'Complete repaired message for 123456789.'};
+  }});
+  await board.sync();
+  const before=channels.inbox.all()[0],earlierId=before.id;
+  const oldPrepare=action(before.payload,'🤖 Prepare AI reply');
+  const oldRevision=(await store.list())[0].revision;
+  assert.match(before.embeds[0].description,/Full text unavailable/);
+  available=true;await board.sync();
+  const after=channels.inbox.all()[0];
+  assert.equal(after.id,earlierId);assert.equal(channels.inbox.sendCalls,1);
+  assert.match(after.embeds[0].description,/Complete repaired message/);
+  assert.doesNotMatch(after.embeds[0].description,/Full text unavailable/);
+  assert.ok((await store.list())[0].revision>oldRevision);
+  await assert.rejects(board.handle(interaction(oldPrepare,after)),/changed/);
+});
+
+test('completed Inbox snapshot cannot dismiss a case that entered AI review after its stale read',async context=>{
+  const {board,store,workflow,channels,summaries}=await setup(context);
+  await board.sync();const original=(await store.list())[0];
+  summaries.length=0;
+  const list=store.list;let raced=false;
+  // Persistence can return a snapshot while an operator starts work; keep the real store for every mutation.
+  store.list=async()=>{
+    const stale=await list();
+    if(!raced){raced=true;await workflow.prepare(original.id,'owner');}
+    return stale;
+  };
+  await board.sync();
+  assert.equal(raced,true);assert.equal((await store.get(original.id)).state,'review');
+  assert.equal(channels.inbox.all().length,0);assert.equal(channels.reply.all().length,1);
+  assert.match(channels.reply.all()[0].embeds[0].description,/Your parcel is at the depot/);
+});
+
+test('an Inbox generation change during reconciliation preserves cards until a stable complete snapshot',async context=>{
+  const {board,store,channels,summaries,mailStore}=await setup(context);
+  await board.sync();const original=(await store.list())[0];summaries.length=0;
+  const meta=mailStore.meta;let reads=0;
+  mailStore.meta=async key=>key==='sync'?{completedAt:1,runId:++reads===1?'snapshot1':'snapshot2'}:meta(key);
+  await board.sync();
+  assert.equal((await store.get(original.id)).state,'inbox');assert.equal(channels.inbox.all().length,1);
+  mailStore.meta=async key=>key==='sync'?{completedAt:2,runId:'snapshot2'}:meta(key);
+  await board.sync();
+  assert.equal((await store.get(original.id)).state,'dismissed');assert.equal(channels.inbox.all().length,0);
+  summaries.push(mail());await board.sync();
+  assert.equal((await store.get(original.id)).state,'inbox');assert.equal(channels.inbox.all().length,1);
+});
+
+test('each synchronization bounds full reads while persistent failures cannot starve later messages',async context=>{
+  const summaries=Array.from({length:25},(_,index)=>mail(`source${index}`));
+  const {board,calls,store,advance}=await setup(context,{summaries,read:async id=>{
+    if(Number(id.replace('source',''))<10)throw new Error('Unsupported source');return mail(id);
+  }});
+  for(let tick=0;tick<3;tick++){
+    const before=calls.read.length;await board.sync();
+    assert.ok(calls.read.length-before<=10,'bounded source requests per synchronization');advance(60000);
+  }
+  assert.equal(new Set(calls.read).size,25,'even messages after permanent failures are attempted');
+  const records=await store.list();
+  assert.ok(records.filter(record=>Number(record.sourceMessageId.replace('source',''))>=10).every(record=>record.source.revision&&record.bindings.inbox.messageId));
+});
+
+test('dismissed source retries failed Discord deletion on later sync without a new card',async context=>{
+ const {board,channels,store,summaries}=await setup(context);
+ await board.sync();const card=channels.inbox.all()[0],remove=card.delete;
+ let fail=true;card.delete=async()=>{if(fail)throw new Error('Temporary Discord failure');return remove();};
+ summaries.length=0;await assert.rejects(board.sync());
+ assert.equal((await store.list())[0].state,'dismissed');
+ fail=false;await board.sync();assert.equal(channels.inbox.all().length,0);assert.equal(channels.inbox.sendCalls,1);
+});
+
+test('a delayed refresh cannot publish a dismissed Inbox case in the AI channel',async context=>{
+ const {board,channels,store,summaries}=await setup(context);await board.sync();
+ const record=(await store.list())[0];summaries.length=0;await board.sync();
+ await board.refresh(record.id);assert.equal(channels.reply.sendCalls,0);assert.equal(channels.inbox.all().length,0);
+});

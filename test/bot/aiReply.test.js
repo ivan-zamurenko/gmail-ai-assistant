@@ -48,3 +48,12 @@ test('/reply view marks rejected proposals and never claims a send', async () =>
   assert.match(view, /Rejected by validation/);
   assert.match(view, /Nothing was sent/);
 });
+
+test('AI reads the complete supported email and refuses oversized input without a partial prompt', async()=>{
+ const text='a'.repeat(5000)+' final question';
+ await proposeReply({parcel,query:'123456789',text,fetch:ollama({reply_text:'Please review.',needs_human:true})});
+ assert.ok(ollama.last.body.messages[1].content.includes('final question'));
+ let called=false;
+ const result=await proposeReply({parcel,query:'123456789',text:'a'.repeat(12001),fetch:async()=>{called=true;}});
+ assert.equal(result.reason,'input_too_long');assert.equal(called,false);
+});

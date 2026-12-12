@@ -401,3 +401,10 @@ workspace scanning and tree counts; exclude dependencies, dist, runtime data, pr
 analysis/photos/configuration and historical checks. Version0.0.226 activates on startup;
 showInExplorer is deprecated and ignored, so use View: Show Todo Tree to reveal it.
 Todo markers do not replace roadmap/state or authorize implementation of the next task.
+
+
+### 2026-12-12 — inert email HTML parsing
+S09-35 adds pinned parse5 7.3.0 to extract plain text from HTML-only Gmail messages
+without DOM execution or external-resource fetches. Version7 remains compatible with
+the installed Node20.14 toolchain (8.1.1 pulls entities9 requiring20.19+). It is bundled
+locally into the extension. The existing strict legacy MIME/draft path is unchanged.

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-35",
+  "outcome": "passed",
+  "delivery_status": "implemented_offline_awaiting_rollout",
+  "versions": {
+    "root": "1.1.132",
+    "bot": "0.3.39",
+    "extension": "6.3.0.144"
+  },
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/mailReply*.test.js test/gmail/reply*.test.js test/queue/mailReply.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "Focused workflow, board, privacy, text, transport and queue checks PASS; initial missing-module RED, recovery/dismissal regression RED then GREEN."
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "448/448 PASS after final delayed-refresh regression"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "Client144 bundled with pinned parse5 7.3.0."
+    },
+    {
+      "command": "Read-only Discord permission resolver + local Ollama synthetic proposal + client_status",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Inbox privacy verified; AI channel lacks required everyone deny; Ollama required model available and synthetic draft accepted; live client141 lacks new mail commands. No customer data printed or mail sent."
+    },
+    {
+      "command": "Independent mail_review",
+      "phase": "review",
+      "exit_code": 0,
+      "result": "ACCEPT offline;29/29 focused tests independently passed."
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; node tools/build-start-here.mjs; git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "77tasks; documentation and offline reader regenerated; whitespace PASS."
+    }
+  ],
+  "untested": [
+    "Work-PC client144 installation and mail_read/mail_send capability",
+    "Owner chose to adjust AI-channel privacy personally; awaiting verification",
+    "Updated bot activation and live card/edit/refuse/preview smoke",
+    "Actual Gmail send deliberately not exercised without owner-approved final recipient/text"
+  ],
+  "limitations": [
+    "Supported complete text up to64KiB; oversized/unsupported MIME explicit manual review",
+    "AI source above12000characters requires manual reply; complete source remains paginated",
+    "Ambiguous or stale conversations stop send; uncertain send never automatically replayed",
+    "Other Administrator roles cause fail-closed channel privacy check"
+  ],
+  "privacy": "Owner-approved send only after final exact-text confirmation; fresh account/source/recipient/thread check and persistent source/request-bound send ledger. No live customer send performed."
+}

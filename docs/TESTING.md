@@ -1580,3 +1580,15 @@ publication before ACK, preflight before queue, delivery failure retention and r
 without depot replay. Coordinator test measures read+apply wall phases including wait.
 Channel tests enforce exact rescheduled-📅 selection, permissions and saved-ID recovery.
 All data are synthetic; live channel permissions/client rollout need operator smoke.
+
+
+### S09-35 email review/send
+Synthetic mailReplyWorkflow/mailReplyBoard tests protect owner/revision-bound review,
+Edit/Refuse transfers, full preview, nonce expiry, click races, durable restart and
+publication recovery without duplicate send. mailReplyCards tests protect full text
+pagination (including UTF-16 emoji) and private channel overwrites. Gmail replySend
+and queue tests protect exact source/account/thread/recipient, MIME threading, durable
+send intent and uncertain/no-repeat behavior. replyText fixtures cover inert HTML,
+entity decoding, inline body hydration, unsupported and oversized text; no real mail.
+AI input tests prohibit silent tail clipping. These offline tests do not prove live
+Discord permissions, work-PC installation, local-model quality or actual Gmail delivery.

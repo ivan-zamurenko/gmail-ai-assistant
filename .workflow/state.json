@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_task": null,
+  "active_task": "S09-35",
   "tasks": {
     "S00-01": {
       "status": "done",
@@ -380,6 +380,11 @@
     "S09-34": {
       "status": "done",
       "evidence": ".workflow/evidence/S09-34.json",
+      "block_reason": null
+    },
+    "S09-35": {
+      "status": "in_progress",
+      "evidence": ".workflow/evidence/S09-35.json",
       "block_reason": null
     }
   },

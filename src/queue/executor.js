@@ -1,3 +1,5 @@
+import { readMailReply, sendMailReply } from '../gmail/replySend.js';
+import { validateMailRead, validateMailSend } from '../../shared/mailReply.js';
 import { rescheduleReadMessage } from '../../shared/rescheduleReadDiagnostics.js';
 import { depotSenderScan } from '../depot/senderScan.js';
 import { validateReschedulePolicy, validateExecutionPlan } from '../../shared/reschedulePolicy.js';
@@ -493,6 +495,23 @@ export async function executeTask(task, {onProgress} = {}) {
       return error('Invalid consignment number');
     }
     return task.command === COMMANDS.REPORT ? runReport(task.args) : runFind(task.args);
+  }
+
+  if (task.command === COMMANDS.MAIL_READ || task.command === COMMANDS.MAIL_SEND) {
+    try { (task.command === COMMANDS.MAIL_READ ? validateMailRead : validateMailSend)(task.args); }
+    catch { return error('Invalid mail reply request'); }
+    return runMail(async token => {
+      const mailbox = String(config.gmailAccount ?? '').trim().toLowerCase();
+      if (task.command === COMMANDS.MAIL_READ) {
+        const mailMessage = await readMailReply({ token, mailbox, messageId:task.args.messageId });
+        return done('Email source retrieved', { parcel:{mailMessage} });
+      }
+      const mailSend = await sendMailReply({ token, mailbox, args:task.args });
+      return { status:mailSend.status === 'sent' ? STATUS.DONE : STATUS.ERROR,
+        summary:mailSend.status === 'sent' ? 'Email reply sent' : mailSend.status === 'uncertain'
+          ? 'Email send unconfirmed. Check Gmail; do not retry.' : 'Email send refused. Review the current source.',
+        parcel:{mailSend} };
+    });
   }
 
   if (task.command === COMMANDS.MAIL_CHECK) return runMail(async token => {

@@ -912,3 +912,18 @@ without measured total show unavailable, not an invented number. Uncertain sends
 reconciled by durable intent and bot-owned marker, never blindly resent.
 Bot38, root131; client143 remains required. Live service activation and channel smoke
 are separate from offline evidence; no live date writes are part of this assignment.
+
+
+### 2026-12-12 — S09-35: owner-confirmed Discord email sending
+Owner approved two owner-only channels, emails and emails-ai-reply. Prepare moves
+only the local case, not the Gmail message. Cards show sender, subject, complete
+supported original text, separator and proposed reply, paginated without clipping.
+Edit replaces the draft; Refuse returns the case to emails. Send displays the
+recipient and exact draft; a single-use owner/revision-bound Confirm send authorizes
+one Gmail reply in the original conversation. This supersedes draft-only policy
+for this workflow only; no automatic sending or reply-all. The latest Gmail source,
+account, recipient and thread must match at execution. Durable send intent and
+uncertain outcomes forbid blind replay. No real customer send is a validation step.
+Local Ollama remains the selected provider. Full original text up to64KiB is
+supported, including inert HTML extraction; model input above12000characters goes
+to explicit manual review rather than silently dropping the end of the letter.

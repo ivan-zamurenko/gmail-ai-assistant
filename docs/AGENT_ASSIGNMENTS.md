@@ -198,3 +198,9 @@ Owner approved created overview channel; root sole writer, overview_review read-
 Owner approved rescheduled-📅 channel, sender-style categories/12h retention and timing.
 Root integrates; report_module owns isolated report module/test, blue_audit read-only.
 Current roadmap76 tasks. No automatic replay or live depot changes for validation.
+
+
+### S09-35 — private email review/send, 2026-12-12
+Owner approved emails→emails-ai-reply and explicitly confirmed Gmail sending from
+Discord. Root integrates; gmail_transport owns adapter/contracts, mail_workflow owns
+isolated domain/store/tests, mail_review read-only.77tasks; no actual send for testing.

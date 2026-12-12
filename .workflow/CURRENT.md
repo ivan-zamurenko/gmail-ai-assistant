@@ -1,3 +1,17 @@
+# S09-35 — Discord email AI review/send — 2026-12-12
+Root integrator active, codex. Owner approved private emails→emails-ai-reply,
+Edit/Refuse/Send with final exact-text confirmation. Implementation complete offline;
+new adapter/domain/UI integrated, independent ACCEPT and448tests/lint/build passed.
+Versions root132/bot39/client144. No customer emails sent or live bot restarted.
+Read-only runtime: configured work-PC141 lacks new mail commands; Ollama required
+model available and synthetic proposal accepted; emails-📩 privacy passes;
+emails-ai-reply-🤖 lacks everyone deny. Owner will adjust AI-channel ACL personally; agent must not change it. Next final gates/review/commit, work-PC144 rollout and activation.
+Existing Todo Tree kit/journal changes preserved and excluded from product commit.
+Evidence .workflow/evidence/S09-35.json; task stays in_progress until rollout.
+
+
+---
+
 # Todo Tree setup / roadmap audit completed — 2026-12-11
 Root writer done; no active writer. Installed Todo Tree0.0.226 activation confirmed
 in VS Code extension-host log; local workspace highlights/counts/scan enabled.

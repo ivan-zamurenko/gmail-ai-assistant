@@ -26,6 +26,7 @@ test('inbox check reads unread Inbox mail regardless of age and never changes it
   const query = new globalThis.URL(calls[0].url).searchParams.get('q');
   assert.match(query, /in:inbox/);
   assert.match(query, /is:unread/);
+  assert.match(query, /-in:chats/);
   assert.doesNotMatch(query, /newer_than|after:|AI-Read/);
   assert.deepEqual(mail.map(message => [message.id, message.from, message.subject, message.text]), [['m1', 'Jane <jane@example.com>', 'Parcel 123456789', 'Where is my parcel 123456789?']]);
   assert.ok(calls.every(call => call.method === 'GET'));
@@ -57,7 +58,7 @@ test('versioned Inbox page includes only unread Inbox mail and exposes continuat
   assert.equal(result.nextPageToken,'second');assert.equal(result.mail.length,1);
   const params=new globalThis.URL(calls[0].url).searchParams;
   assert.equal(params.get('pageToken'),'first');
-  assert.match(params.get('q'),/in:inbox is:unread/);assert.match(params.get('q'),/before:100/);assert.doesNotMatch(params.get('q'),/after:|AI-Read/);
+  assert.match(params.get('q'),/in:inbox is:unread/);assert.match(params.get('q'),/-in:chats/);assert.doesNotMatch(params.get('q'),/before:|after:|newer_than:|older_than:|AI-Read/);
   assert.ok(calls.every(request=>request.method==='GET'));
   for(labels of [undefined,['INBOX',42]])await assert.rejects(readInboxPage({token:'t',fetchImpl,args:{version:2,since:0,until:100}}),/labels unavailable/);
 });
@@ -79,4 +80,23 @@ test('Inbox display headers survive rejected MIME bodies and never use nested fo
  }
  payload.headers=[];
  assert.equal((await checkInbox({token:'t',fetchImpl}))[0].subject,'','never borrow a forwarded Subject');
+});
+
+test('both Discord readers reject read mail and chats even when returned by the list endpoint', async () => {
+  const { readInboxPage } = await import('../../src/gmail/inbox.js');
+  const messages = [
+    {id:'old',labelIds:['INBOX','UNREAD'],internalDate:'1000'},
+    {id:'recent',labelIds:['INBOX','UNREAD'],internalDate:'200000'},
+    {id:'read',labelIds:['INBOX']},
+    {id:'chat',labelIds:['INBOX','UNREAD','CHAT']},
+    {id:'archived',labelIds:['UNREAD']},
+  ].map(item=>({...item,threadId:'sameThread',payload:{mimeType:'text/plain',headers:[],body:{data:body('Synthetic')}}}));
+  const {calls,fetchImpl}=gmail([
+    [/messages\?/,()=>({messages:messages.map(({id})=>({id}))})],
+    [/messages\//,url=>messages.find(item=>url.includes(`/messages/${item.id}?`))],
+  ]);
+  for(const read of [()=>checkInbox({token:'t',fetchImpl}),async()=>(await readInboxPage({token:'t',fetchImpl,args:{version:2,since:0,until:100}})).mail]) {
+    assert.deepEqual((await read()).map(item=>item.id),['old','recent']);
+  }
+  assert.ok(calls.every(call=>call.method==='GET'));
 });

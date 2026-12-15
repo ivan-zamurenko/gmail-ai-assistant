@@ -1592,3 +1592,10 @@ send intent and uncertain/no-repeat behavior. replyText fixtures cover inert HTM
 entity decoding, inline body hydration, unsupported and oversized text; no real mail.
 AI input tests prohibit silent tail clipping. These offline tests do not prove live
 Discord permissions, work-PC installation, local-model quality or actual Gmail delivery.
+
+### S09-33 unread-only/no-chat follow-up (2026-12-15)
+`test/gmail/inbox.test.js` checks both Discord readers against old/recent unread,
+read, archived and CHAT messages returned by a synthetic list, including shared thread
+identity. CHAT is rejected at detail level and query level; no date query predicates.
+Existing SQLite membership regression covers newer cached read vs older unread mail.
+RED3/5 before fix, focused10/10 after; no live mailbox or installed-client proof.

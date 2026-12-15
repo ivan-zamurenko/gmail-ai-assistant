@@ -12,11 +12,11 @@ import { normalizeMessage } from './mime.js';
 
 const API = CONSTANTS.GMAIL_API_BASE;
 export const READ_LABEL = 'AI-Read';
-export const INBOX_QUERY = 'in:inbox is:unread';
+export const INBOX_QUERY = 'in:inbox is:unread -in:chats';
 const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(value);
 function unreadInbox(raw) {
   if(!Array.isArray(raw?.labelIds) || raw.labelIds.some(label=>typeof label!=='string'))throw new Error('Gmail message labels unavailable');
-  return raw.labelIds.includes('INBOX') && raw.labelIds.includes('UNREAD');
+  return raw.labelIds.includes('INBOX') && raw.labelIds.includes('UNREAD') && !raw.labelIds.includes('CHAT');
 }
 const clip = (value, max) => String(value ?? '').slice(0, max);
 
@@ -65,7 +65,7 @@ export async function markHandled({ token, messageId, fetchImpl = globalThis.fet
 /** One bounded page; bot persists each page before requesting the next. */
 export async function readInboxPage({ token, fetchImpl = globalThis.fetch, args }) {
   validateMailRequest(args);
-  const params = new URLSearchParams({ q:`${INBOX_QUERY} before:${args.until}`, maxResults:String(MAIL_PAGE_SIZE) });
+  const params = new URLSearchParams({ q:INBOX_QUERY, maxResults:String(MAIL_PAGE_SIZE) });
   if (args.pageToken) params.set('pageToken',args.pageToken);
   const list = await call(fetchImpl,token,`${API}/messages?${params}`);
   if (!list || (list.messages === undefined && list.resultSizeEstimate !== 0) || (list.messages !== undefined && !Array.isArray(list.messages)) || (list.messages?.length ?? 0) > MAIL_PAGE_SIZE) throw new Error('Mail page invalid');

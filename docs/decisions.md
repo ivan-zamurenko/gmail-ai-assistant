@@ -927,3 +927,12 @@ uncertain outcomes forbid blind replay. No real customer send is a validation st
 Local Ollama remains the selected provider. Full original text up to64KiB is
 supported, including inert HTML extraction; model input above12000characters goes
 to explicit manual review rather than silently dropping the end of the letter.
+
+### 2026-12-15 — S09-33 Discord unread mail without chats or date filters
+Owner confirmed the affected surface is Discord /mail. Query now uses
+`in:inbox is:unread -in:chats`, with INBOX+UNREAD and absence of CHAT checked on
+individual detail responses before export. No before/after/age predicates; since/until
+remain compatible sync metadata only. This supersedes the fixed-before query above.
+A completed refresh replaces snapshot membership; failed sync retains the last known
+snapshot with its error indicator. Existing review/sent cards have separate semantics.
+Live read-mail symptom is not reproduced; work-PC client145 rollout remains required.

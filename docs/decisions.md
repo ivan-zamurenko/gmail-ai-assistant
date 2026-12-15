@@ -936,3 +936,11 @@ remain compatible sync metadata only. This supersedes the fixed-before query abo
 A completed refresh replaces snapshot membership; failed sync retains the last known
 snapshot with its error indicator. Existing review/sent cards have separate semantics.
 Live read-mail symptom is not reproduced; work-PC client145 rollout remains required.
+
+### 2026-12-15 — S09-28 /mail result stays in emails-📩
+Owner clarified unread means Gmail UNREAD, not whether a Discord card was opened.
+/mail updates the existing dedicated email panel; the invocation channel receives
+only a private link, with no email list or source content. Email panel buttons open
+owner-bound private lists in the configured mail channel. No /email alias requested.
+Explicit publication verification precedes the link; sync errors remain visible.
+No AI reply-channel semantics, Gmail read flags or service activation changed.

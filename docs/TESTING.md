@@ -1599,3 +1599,10 @@ read, archived and CHAT messages returned by a synthetic list, including shared 
 identity. CHAT is rejected at detail level and query level; no date query predicates.
 Existing SQLite membership regression covers newer cached read vs older unread mail.
 RED3/5 before fix, focused10/10 after; no live mailbox or installed-client proof.
+
+### S09-28 /mail result routing (2026-12-15)
+Existing mailCases pagination test now enters through the email panel and rejects
+another channel. New real-store/fake-Discord regression checks private link-only
+command output, configured panel destination, repeated invocation without duplicate
+posts, provider failure wording, mismatched panel binding and publication failure.
+RED1/6 then GREEN6/6. Live Discord routing and running bot activation remain untested.

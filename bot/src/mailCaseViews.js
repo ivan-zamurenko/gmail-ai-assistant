@@ -6,7 +6,7 @@ const STATE={new:['📥 Unprocessed',0xfee75c],working:['🔵 In progress',0x349
 const safe=value=>escapeMarkdown(String(value??'').replace(/@/g,'＠'));
 const button=(id,label,style=ButtonStyle.Secondary)=>new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
 const row=(...components)=>new ActionRowBuilder().addComponents(...components);
-export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matches=async()=>false,openFind,now=Date.now}){
+export function createMailCaseViews({store,guildId,channelId,poll,refresh=async()=>{},matches=async()=>false,openFind,now=Date.now}){
   const sessions=new Map();
   function sessionFor(interaction){
     for(const [key,session]of sessions)if(session.expiresAt<=now())sessions.delete(key);
@@ -48,11 +48,22 @@ export function createMailCaseViews({store,guildId,poll,refresh=async()=>{},matc
   async function command(interaction){
     if(!allowed(interaction))return unavailable(interaction);
     await interaction.deferReply({flags:MessageFlags.Ephemeral});
-    await synchronize(interaction);
-    await interaction.editReply(await list(sessionFor(interaction)));
+    try {
+      await synchronize(interaction);
+      // poll may retain a snapshot after a provider failure; verify panel publication separately.
+      await refresh();
+      const panel=await store.meta('panel');
+      if(panel?.channelId!==channelId || ![guildId,channelId,panel?.messageId].every(id=>/^\d{17,20}$/.test(id ?? '')))throw new Error('Mail panel unavailable');
+      const health=await store.meta('health');
+      const sync=await store.meta('sync');
+      const status=health?.error?'⚠️ Mail sync failed; the panel shows the last confirmed snapshot.':sync?.nextPageToken?'⏳ Mail scan is still in progress.':sync?.completedAt?'✅ Mail panel updated.':'⏳ Mail has not been synced yet.';
+      await interaction.editReply({content:`${status}\n[Open emails](https://discord.com/channels/${guildId}/${channelId}/${panel.messageId})`,embeds:[],components:[],allowedMentions:{parse:[]}});
+    } catch {
+      await interaction.editReply({content:'⚠️ Mail result unavailable. Check the email channel and work-PC connection, then run /mail again.',embeds:[],components:[],allowedMentions:{parse:[]}});
+    }
   }
   async function handle(interaction){
-    if(!allowed(interaction))return unavailable(interaction);
+    if(!allowed(interaction) || interaction.channelId!==channelId)return unavailable(interaction);
     const [,key,action,value]=interaction.customId.split(':');
     if(key==='panel'){
       if(!await matches(interaction))return unavailable(interaction);

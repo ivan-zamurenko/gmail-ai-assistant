@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-28",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/mailCases.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "New routing test failed before implementation; 5/6 pass"
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/mailCases.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "6/6 PASS"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "450/450 PASS"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS; extension remains145"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "77tasks PASS"
+    },
+    {
+      "command": "node tools/check-docs.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "147 files PASS"
+    },
+    {
+      "command": "git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "Independent read-only mail_review: mailCases + inbox with noNetwork",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT;11/11 PASS"
+    }
+  ],
+  "untested": [
+    "Running bot activation",
+    "Live Discord result routing"
+  ],
+  "versions": {
+    "root": "1.1.134",
+    "bot": "0.3.40",
+    "extension": "6.3.0.145"
+  },
+  "delivery": "Local implementation only; prior destination-trust push block unresolved. Existing unrelated dirty work preserved."
+}

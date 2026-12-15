@@ -74,12 +74,16 @@ test('private mail pagination edits one reply; foreign sessions rejected; parcel
   await store.setMeta('health',{error:true});
   let finishPoll;
   const polling=new Promise(resolve=>{finishPoll=resolve;});
-  const views=createMailCaseViews({store,guildId:'g',poll:async()=>{await polling;await store.setMeta('health',{error:false});await store.setMeta('sync',{...await store.meta('sync'),completedAt:10});},openFind:async(_,number)=>lookups.push(number)});
+  const views=createMailCaseViews({store,guildId:'g',channelId:'c',matches:async()=>true,poll:async()=>{await polling;await store.setMeta('health',{error:false});await store.setMeta('sync',{...await store.meta('sync'),completedAt:10});},openFind:async(_,number)=>lookups.push(number)});
   let commandFinished=false;
-  const command=views.command(base).then(()=>{commandFinished=true;});
+  const command=views.handle({...base,customId:'mailq:panel:refresh'}).then(()=>{commandFinished=true;});
   await new Promise(resolve=>globalThis.setTimeout(resolve,30));
   assert.equal(commandFinished,false,'refresh must not return stale pre-login failure');
   finishPoll();await command;
+  const initialList=rendered;
+  await views.handle({...base,channelId:'other',customId:'mailq:panel:new'});
+  assert.match(rendered.content,/unavailable/);
+  rendered=initialList;
   assert.doesNotMatch(rendered.embeds[0].toJSON().footer.text,/❌/);
   assert.match(rendered.embeds[0].toJSON().description,/<t:\d+:f>/,'show actual received date');
   assert.doesNotMatch(rendered.embeds[0].toJSON().description,/<t:\d+:R>/);
@@ -126,4 +130,32 @@ test('unread membership excludes cached newer read mail and removes archived thr
  await assert.rejects(store.transition('thread1','new','olderUnread'),/changed/);
  await store.ingest(page([message('olderUnread',1000)]),{runId:'returns',since:0,until:40});
  assert.equal((await store.get('thread1')).status,'closed','membership never resets local case status');
+});
+
+test('/mail publishes to the configured email panel and returns only a private link in the invoking channel', async context => {
+  const store=createMailCases({path:await database(context)});
+  const guildId='11111111111111111',channelId='22222222222222222',messageId='33333333333333333';
+  let published=0,edited=0,reply,flags,polls=0;
+  const posted={id:messageId,author:{id:'bot'},edit:async()=>{edited++;}};
+  const channel={id:channelId,guildId,isTextBased:()=>true,client:{user:{id:'bot'}},
+    messages:{fetch:async()=>posted},send:async()=>{published++;return posted;}};
+  const queue=createMailQueue({store,guildId,getChannel:async()=>channel,now:()=>10000,
+    enqueueAndWait:async()=>{polls++;return {status:'done',parcel:{mailPage:page([message('m1',1000)])}};},acknowledgeResult:async()=>{}});
+  const interaction={user:{id:'owner'},guildId,channelId:'44444444444444444',memberPermissions:{has:()=>true},
+    deferReply:async value=>{flags=value.flags;},editReply:async value=>{reply=value;}};
+  const views=createMailCaseViews({store,guildId,channelId,poll:queue.poll,refresh:queue.refresh});
+  await views.command(interaction);
+  assert.equal(flags,64);
+  assert.equal(polls,1);assert.equal(published,1);
+  assert.match(reply.content,new RegExp(`https://discord.com/channels/${guildId}/${channelId}/${messageId}`));
+  assert.deepEqual(reply.embeds,[]);assert.deepEqual(reply.components,[]);
+  assert.doesNotMatch(JSON.stringify(reply),/123456789|Please check|Demo/);
+  await views.command(interaction);
+  assert.equal(published,1,'reuse the existing panel');assert.ok(edited>0);
+  const failed=createMailCaseViews({store,guildId,channelId,poll:async()=>store.setMeta('health',{error:true}),refresh:queue.refresh});
+  await failed.command(interaction);assert.match(reply.content,/failed/i);assert.doesNotMatch(reply.content,/updated/i);
+  const wrong=createMailCaseViews({store,guildId,channelId:'55555555555555555',poll:async()=>{},refresh:async()=>{}});
+  await wrong.command(interaction);assert.doesNotMatch(reply.content,/https:/);assert.match(reply.content,/unavailable/i);
+  const unavailable=createMailCaseViews({store,guildId,channelId,poll:async()=>{},refresh:async()=>{throw new Error('Synthetic publication failure');}});
+  await unavailable.command(interaction);assert.match(reply.content,/unavailable/i);assert.doesNotMatch(reply.content,/https:/);
 });

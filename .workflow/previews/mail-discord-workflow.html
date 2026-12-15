@@ -1,0 +1,88 @@
+<div id="dpd-mail-demo">
+  <style>
+    #dpd-mail-demo { --dm-bg:light-dark(#fff,#313338);--dm-side:light-dark(#f2f3f5,#2b2d31);--dm-embed:light-dark(#f2f3f5,#2b2d31);--dm-text:light-dark(#232428,#dbdee1);--dm-muted:light-dark(#555b65,#b5bac1);--dm-border:light-dark(#dcdfe3,#41434a);--dm-blue:light-dark(#4752c4,#5865f2);font:14px/1.5 system-ui,sans-serif;color:var(--dm-text); }
+    #dpd-mail-demo * {box-sizing:border-box}
+    #dpd-mail-demo .demo-note {font-size:12px;color:var(--dm-muted);margin-bottom:10px}
+    #dpd-mail-demo .window {display:grid;grid-template-columns:190px minmax(0,1fr);background:var(--dm-bg);border:1px solid var(--dm-border);border-radius:12px;overflow:hidden}
+    #dpd-mail-demo aside {background:var(--dm-side);padding:20px 10px}
+    #dpd-mail-demo .server {font-weight:700;margin:0 10px 24px}
+    #dpd-mail-demo .category {text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--dm-muted);margin:18px 10px 6px}
+    #dpd-mail-demo .channel {display:block;width:100%;text-align:left;background:transparent;color:var(--dm-muted);padding:9px 10px;border:0;border-radius:4px;font:inherit;cursor:default}
+    #dpd-mail-demo .channel.active {background:light-dark(#dfe1e5,#404249);color:var(--dm-text)}
+    #dpd-mail-demo main {min-width:0}
+    #dpd-mail-demo .channel-title {border-bottom:1px solid var(--dm-border);padding:17px 20px;font-weight:650}
+    #dpd-mail-demo .thread {padding:24px 20px 28px}
+    #dpd-mail-demo .author {display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    #dpd-mail-demo .avatar {background:#dc0032;color:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}
+    #dpd-mail-demo .bot {background:var(--dm-blue);color:#fff;border-radius:3px;padding:1px 5px;font-size:10px}
+    #dpd-mail-demo .time {color:var(--dm-muted);font-size:11px}
+    #dpd-mail-demo .embed {background:var(--dm-embed);border-left:4px solid var(--dm-blue);border-radius:4px;padding:18px;overflow-wrap:anywhere;max-width:620px}
+    #dpd-mail-demo .embed h3 {font-size:15px;margin:0 0 18px;font-weight:700}
+    #dpd-mail-demo .section {margin:16px 0}
+    #dpd-mail-demo .label {font-weight:650;margin-bottom:5px}
+    #dpd-mail-demo .quiet {color:var(--dm-muted);font-size:12px}
+    #dpd-mail-demo .facts {margin:6px 0;padding-left:17px}
+    #dpd-mail-demo .facts li {padding:3px 0}
+    #dpd-mail-demo .divider {height:1px;background:var(--dm-border);margin:20px 0}
+    #dpd-mail-demo .actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;max-width:620px}
+    #dpd-mail-demo .action {border:0;border-radius:4px;background:light-dark(#e3e5e8,#4e5058);color:var(--dm-text);padding:9px 13px;font:600 12px system-ui;cursor:default;min-height:36px}
+    #dpd-mail-demo .action.primary {background:var(--dm-blue);color:white}
+    #dpd-mail-demo .action.send {background:light-dark(#208447,#248046);color:white}
+    #dpd-mail-demo .warning {background:light-dark(#fff0cc,#51452b);color:light-dark(#775600,#ffe0a2);padding:12px;border-radius:4px;margin:14px 0}
+    #dpd-mail-demo .editor {width:100%;min-height:150px;padding:12px;background:var(--dm-bg);color:var(--dm-text);border:1px solid var(--dm-border);border-radius:4px;font:14px/1.5 system-ui}
+    #dpd-mail-demo .number {min-height:42px;width:100%;padding:8px;background:var(--dm-bg);color:var(--dm-text);border:1px solid var(--dm-border);font:16px system-ui}
+    #dpd-mail-demo button:focus-visible {outline:3px solid var(--dm-blue);outline-offset:3px}
+    @media(max-width:600px){#dpd-mail-demo .window{grid-template-columns:1fr}#dpd-mail-demo aside{padding:10px;display:flex;gap:6px;flex-wrap:wrap}#dpd-mail-demo .server{width:100%;margin:0 8px 4px}#dpd-mail-demo .category{display:none}#dpd-mail-demo .channel{width:auto;font-size:12px}#dpd-mail-demo .thread{padding:16px 12px}#dpd-mail-demo .channel-title{padding:12px}#dpd-mail-demo .action{min-height:44px}}
+  </style>
+  <div class="demo-note">Інтерактивний приклад · вигадані лист і скани · без відправлення</div>
+  <div class="window">
+    <aside><div class="server">DPD Assistance</div><div class="category">Email workspace</div><button class="channel active" data-channel="inbox"># emails-📩</button><button class="channel" data-channel="reply"># emails-ai-reply-🤖</button></aside>
+    <main><div class="channel-title" data-title># emails-📩</div><div class="thread" aria-live="polite"><div class="author"><div class="avatar">DPD</div><strong>DPD Assistance</strong><span class="bot">APP</span><span class="time">Today at 11:00</span></div><div data-content></div></div></main>
+  </div>
+  <script>
+  (()=>{
+    const root=document.getElementById('dpd-mail-demo');
+    const host=root.querySelector('[data-content]');
+    const saved=window.openai?.widgetState?.modelContent;
+    const state={stage:['inbox','review','changed','sent'].includes(saved?.stage)?saved.stage:'inbox',fresh:Boolean(saved?.fresh),mode:'card',channel:'inbox',number:'123456789',body:''};
+    const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const original='Can you check parcel 123456789? I have received only one box.';
+    const draft=()=>state.fresh?'Hello, parcel 1 has a Delivered scan on 15/12/2026 at 09:30. Parcel 2 has an On delivery scan on 15/12/2026 at 11:04. We cannot confirm a delivery time from these records. Kind regards, DPD.':'Hello, parcel 1 has a Delivered scan on 15/12/2026 at 09:30. Parcel 2 has an At depot scan on 15/12/2026 at 08:05. We will need to check further to confirm its next delivery update. Kind regards, DPD.';
+    const action=(id,label,style='')=>`<button class="action ${style}" data-action="${id}">${label}</button>`;
+    const facts=()=>`<div class="section"><div class="label">🔎 Scanning History · ${escape(state.number)}</div><div class="quiet">Checked 15 December 2026 at ${state.fresh?'11:05':'11:00'}</div><ul class="facts"><li>Parcel 1 · Delivered · 15/12/2026 09:30</li><li>Parcel 2 · ${state.fresh?'On delivery · 15/12/2026 11:04':'At depot · 15/12/2026 08:05'}</li></ul><div class="quiet">Each physical parcel has its own status.</div></div>`;
+    function render(){
+      const inbox=state.channel==='inbox';
+      root.querySelector('[data-title]').textContent=inbox?'# emails-📩':'# emails-ai-reply-🤖';
+      root.querySelectorAll('[data-channel]').forEach(button=>button.classList.toggle('active',button.dataset.channel===state.channel));
+      if((inbox&&state.stage!=='inbox')||(!inbox&&state.stage==='inbox')){host.innerHTML=`<div class="quiet">${inbox?'This email is being handled in emails-ai-reply-🤖.':'Select Prepare AI reply on the email in emails-📩.'}</div>`;return;}
+      if(state.mode==='edit'){host.innerHTML=`<div class="embed"><h3>Edit email reply</h3><label for="dm-body">Final email reply</label><textarea class="editor" id="dm-body">${escape(state.body||draft())}</textarea></div><div class="actions">${action('save','Save','primary')}${action('cancel','Cancel')}</div>`;return;}
+      if(state.mode==='parcel'){host.innerHTML=`<div class="embed"><h3>Choose the parcel for this reply</h3><label for="dm-number">Exact consignment number (9 or 14 digits)</label><input class="number" id="dm-number" value="${escape(state.number)}" maxlength="14" inputmode="numeric"><div class="quiet">Demo fixture: 123456789</div></div><div class="actions">${action('choose','Prepare reply','primary')}${action('cancel','Cancel')}</div>`;return;}
+      if(state.mode==='confirm'){host.innerHTML=`<div class="embed"><h3>📤 Review before sending</h3>${facts()}<div class="quiet">Gmail and depot facts will be checked again before sending.</div><div class="section"><div class="label">To</div>customer@example.invalid</div><div class="section"><div class="label">Final reply</div>${escape(state.body||draft())}</div></div><div class="actions">${action('confirm','✅ Confirm send','send')}${action('cancel','Cancel')}</div>`;return;}
+      const title=state.stage==='inbox'?'📩 EMAIL':state.stage==='changed'?'⚠️ Needs your input':state.stage==='sent'?'✅ Sent · demo':'🤖 AI REPLY · 🟡 Awaiting review';
+      const top=state.stage==='inbox'?'':`<div class="section"><div class="label">💬 Request excerpt</div>${original}</div>${facts()}`;
+      const source=`<div class="section"><div class="label">👤 From</div>Demo customer &lt;customer@example.invalid&gt;</div><div class="section"><div class="label">📌 Subject</div>Two boxes · parcel 123456789</div><div class="section"><div class="label">📨 Original message</div>${original}</div>`;
+      const context=state.stage==='inbox'?'':`<div class="section"><div class="label">💬 Recent conversation · 1 earlier message</div><div class="quiet">Demo customer · 15 December 2026, 10:40</div>There should be two boxes in this delivery.</div>`;
+      const answer=state.stage==='inbox'?'':`<div class="divider"></div><div class="label">🤖 Suggested reply</div>${state.stage==='changed'?'Not prepared yet.':escape(state.body||draft())}`;
+      const warning=state.stage==='changed'?'<div class="warning">Depot facts changed. Prepare a new reply before sending. Nothing was sent.</div>':state.stage==='review'?'<div class="quiet section">⚠️ Check the reply carefully: more than one physical parcel.</div>':'';
+      const buttons=state.stage==='inbox'?action('prepare','🤖 Prepare AI reply','primary'):state.stage==='sent'?'':action('prepare','🔄 Prepare again','primary')+action('parcel','🔎 Choose parcel')+action('edit','✏️ Edit')+action('refuse','❌ Refuse')+(state.stage==='review'?action('send','📤 Send','send'):'');
+      host.innerHTML=`<div class="embed"><h3>${title}</h3>${top}${source}${context}${answer}${warning}<div class="quiet section">Email case demo · 1/1</div></div><div class="actions">${buttons}</div>`;
+    }
+    root.addEventListener('click',event=>{
+      const button=event.target.closest('button');if(!button)return;
+      if(button.dataset.channel){state.channel=button.dataset.channel;state.mode='card';render();return;}
+      const action=button.dataset.action;
+      if(action==='prepare'){state.stage='review';state.channel='reply';state.mode='card';state.body=draft();}
+      if(action==='parcel')state.mode='parcel';
+      if(action==='choose'){const value=root.querySelector('#dm-number').value.trim();if(value!=='123456789'){root.querySelector('#dm-number').setCustomValidity('This demo contains only parcel 123456789.');root.querySelector('#dm-number').reportValidity();return;}state.number=value;state.stage='review';state.mode='card';state.body=draft();}
+      if(action==='edit')state.mode='edit';
+      if(action==='save'){const value=root.querySelector('#dm-body').value.trim();if(!value)return;state.body=value;state.mode='card';}
+      if(action==='cancel')state.mode='card';
+      if(action==='refuse'){state.stage='inbox';state.channel='inbox';state.mode='card';state.body='';}
+      if(action==='send')state.mode='confirm';
+      if(action==='confirm'){state.mode='card';if(!state.fresh){state.fresh=true;state.stage='changed';state.body='';}else state.stage='sent';}
+      render();window.openai?.setWidgetState?.({modelContent:{stage:state.stage,fresh:state.fresh},privateContent:null})?.catch(()=>{});
+    });
+    state.channel=state.stage==='inbox'?'inbox':'reply';render();
+  })();
+  </script>
+</div>

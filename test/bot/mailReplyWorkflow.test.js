@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createMailReplyStore } from '../../bot/src/mailReplyStore.js';
 import { createMailReplyWorkflow } from '../../bot/src/mailReplyWorkflow.js';
 
-const source = overrides => ({version:1,id:'mail1',threadId:'thread1',mailbox:'depot@example.test',from:'Sender <sender@example.test>',subject:'Parcel 123456789',text:'Please check parcel 123456789.',to:'sender@example.test',revision:'a'.repeat(64),consignments:['123456789'],replyAllowed:true,...overrides});
+const source = overrides => ({version:1,id:'mail1',threadId:'thread1',mailbox:'depot@example.test',from:'Sender <sender@example.test>',subject:'Parcel 123456789',text:'Please check parcel 123456789.',to:'sender@example.test',revision:'a'.repeat(64),consignments:['123456789'],replyAllowed:true,context:{messages:[],truncated:false,unavailable:false},...overrides});
 async function setup(context, overrides={}) {
   const directory=await mkdtemp(join(tmpdir(),'mail-reply-workflow-'));
   context.after(()=>rm(directory,{recursive:true,force:true}));
@@ -15,7 +15,7 @@ async function setup(context, overrides={}) {
   const calls={read:0,lookup:0,propose:0,send:[]};
   const workflow=createMailReplyWorkflow({store,now:()=>2000,
     readMessage:async()=>{calls.read++;return source();},
-    lookup:async number=>{calls.lookup++;return {consNumber:number,scans:[{date:'12/12/2026'}]};},
+    lookup:async number=>{calls.lookup++;return {consNumber:number,scans:[{parcel:'1',type:'At Depot',date:'12/12/2026',time:'10:00:00'}]};},
     propose:async()=>{calls.propose++;return {status:'ok',replyText:'Your parcel is at the depot.',needsHuman:false};},
     send:async args=>{calls.send.push(args);return {version:1,status:'sent',messageId:'sent1'};},...overrides});
   const entry=await store.upsertInbox(source());
@@ -105,13 +105,81 @@ test('publication shows preparation before AI and disables Send before transport
   const phases=[];
   const first=await setup(context,{onChange:async record=>phases.push(record.state),propose:async()=>{
     assert.deepEqual(phases,['preparing']);return {status:'ok',replyText:'Reviewed response.',needsHuman:false};
-  },send:async()=>{assert.deepEqual(phases,['preparing','review','sending']);return {status:'sent',messageId:'sent1'};}});
+  },send:async()=>{assert.deepEqual(phases,['preparing','review','checking','sending']);return {status:'sent',messageId:'sent1'};}});
   const ready=await first.workflow.prepare(first.id,'owner');
   await first.workflow.confirm(first.id,{ownerId:'owner',revision:ready.revision});
-  assert.deepEqual(phases,['preparing','review','sending','sent']);
+  assert.deepEqual(phases,['preparing','review','checking','sending','sent']);
   const failed=await setup(context,{onChange:async record=>{if(record.state==='sending')throw new Error('Discord unavailable');}});
   const review=await failed.workflow.prepare(failed.id,'owner');
   await assert.rejects(failed.workflow.confirm(failed.id,{ownerId:'owner',revision:review.revision}),/Discord unavailable/);
   assert.equal(failed.calls.send.length,0);assert.equal((await failed.store.get(failed.id)).state,'sending');
   await assert.rejects(failed.workflow.confirm(failed.id,{ownerId:'owner',revision:review.revision}),/changed/);
+});
+
+test('preparation records parcel-specific facts and checks depot and email again before sending',async context=>{
+  let current=source(),scans=[{parcel:'1',type:'Delivered',date:'12/12/2026',time:'10:00:00'},{parcel:'2',type:'At Depot',date:'12/12/2026',time:'09:00:00'}];
+  const values=[];
+  const {workflow,id,calls}=await setup(context,{readMessage:async()=>current,lookup:async consNumber=>({consNumber,scans}),propose:async value=>{values.push(value);return {status:'ok',replyText:'Please review both parcels.',needsHuman:true};}});
+  const first=await workflow.prepare(id,'owner');
+  assert.equal(first.evidence.consignment,'123456789');assert.equal(first.evidence.checkedAt,2000);
+  assert.deepEqual(first.evidence.facts.map(fact=>fact.parcel),['1','2']);assert.match(first.evidence.revision,/^[a-f0-9]{64}$/);
+  assert.equal(first.requestSummary,source().text);assert.equal(values[0].subject,source().subject);
+  scans=[...scans,{parcel:'2',type:'Delivered',date:'12/12/2026',time:'11:00:00'}];
+  const changed=await workflow.confirm(id,{ownerId:'owner',revision:first.revision});
+  assert.equal(changed.state,'needs_input');assert.equal(changed.reason,'depot_changed');assert.equal(calls.send.length,0);
+  const second=await workflow.prepare(id,'owner');
+  current=source({revision:'b'.repeat(64)});
+  const newMail=await workflow.confirm(id,{ownerId:'owner',revision:second.revision});
+  assert.equal(newMail.reason,'source_changed');assert.equal(calls.send.length,0);
+});
+
+test('explicit parcel choice handles missing or multiple numbers with exact lookup and no guessing',async context=>{
+  for(const incoming of [source({subject:'Question',text:'Please help',consignments:[]}),source({text:'123456789 and 123456780'})]) {
+    const lookedUp=[];
+    const {workflow,id}=await setup(context,{readMessage:async()=>incoming,lookup:async consNumber=>{lookedUp.push(consNumber);return {consNumber,scans:[]};}});
+    const stopped=await workflow.prepare(id,'owner');assert.equal(stopped.state,'needs_input');assert.equal(lookedUp.length,0);
+    const chosen=await workflow.prepare(id,'owner','123456780');
+    assert.equal(chosen.state,'review');assert.equal(chosen.selectedConsignment,'123456780');assert.deepEqual(lookedUp,['123456780']);
+    await assert.rejects(workflow.prepare(id,'owner','123'),/consignment/i);
+  }
+});
+
+test('preflight failure and legacy drafts fail closed before any send; context reaches proposal intact',async context=>{
+  let fail=false;let proposed;
+  const incoming=source({context:{messages:[{id:'earlier',from:'Sender',date:1000,text:'Earlier question'}],truncated:false}});
+  const {workflow,id,store,calls}=await setup(context,{readMessage:async()=>{if(fail)throw new Error('offline');return incoming;},propose:async value=>{proposed=value;return {status:'ok',replyText:'Reviewed.',needsHuman:false};}});
+  const prepared=await workflow.prepare(id,'owner');assert.deepEqual(proposed.context,incoming.context);
+  fail=true;const stopped=await workflow.confirm(id,{ownerId:'owner',revision:prepared.revision});
+  assert.equal(stopped.state,'needs_input');assert.equal(stopped.reason,'preflight_unavailable');assert.equal(calls.send.length,0);
+  fail=false;const fresh=await workflow.prepare(id,'owner');
+  await store.update(id,item=>({...item,evidence:null}));
+  const legacy=await workflow.confirm(id,{ownerId:'owner',revision:fresh.revision});
+  assert.equal(legacy.reason,'evidence_missing');assert.equal(calls.send.length,0);
+  for(const contextValue of [undefined,{messages:[],truncated:false,unavailable:true}]) {
+    const unavailable=await setup(context,{readMessage:async()=>source({context:contextValue})});
+    const stopped=await unavailable.workflow.prepare(unavailable.id,'owner','123456789');
+    assert.equal(stopped.reason,'context_unavailable');assert.equal(unavailable.calls.propose,0);assert.equal(unavailable.calls.lookup,0);
+  }
+});
+
+test('restart during preflight returns to manual review without treating an unsent email as uncertain',async context=>{
+ const {workflow,id,store,path,calls}=await setup(context);
+ await workflow.prepare(id,'owner');
+ await store.update(id,item=>({...item,state:'checking',revision:item.revision+1}));
+ const restarted=createMailReplyStore({path});
+ const recovered=await restarted.get(id);
+ assert.equal(recovered.state,'needs_input');assert.equal(recovered.reason,'preflight_interrupted');
+ assert.equal(calls.send.length,0);
+ await assert.rejects(workflow.confirm(id,{ownerId:'owner',revision:recovered.revision}),/changed|state/);
+});
+
+test('oversized email keeps fresh depot evidence so an owner-written reply can still be checked and sent',async context=>{
+ const full=source({text:'Please check parcel 123456789. '+ 'x'.repeat(12000)});
+ const {workflow,id,calls}=await setup(context,{readMessage:async()=>full});
+ const prepared=await workflow.prepare(id,'owner');
+ assert.equal(prepared.state,'needs_input');assert.equal(prepared.reason,'input_too_long');
+ assert.ok(prepared.evidence);assert.equal(calls.propose,0);
+ const edited=await workflow.edit(id,{ownerId:'owner',revision:prepared.revision,body:'My manually reviewed reply.'});
+ const sent=await workflow.confirm(id,{ownerId:'owner',revision:edited.revision});
+ assert.equal(sent.state,'sent');assert.equal(calls.send.length,1);
 });

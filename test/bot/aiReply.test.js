@@ -57,3 +57,31 @@ test('AI reads the complete supported email and refuses oversized input without 
  const result=await proposeReply({parcel,query:'123456789',text:'a'.repeat(12001),fetch:async()=>{called=true;}});
  assert.equal(result.reason,'input_too_long');assert.equal(called,false);
 });
+
+test('AI receives bounded masked conversation context with exact parcel-specific facts',async()=>{
+  const context={messages:[{id:'prior',from:'jane@example.com',date:1000,text:'Call 087 123 4567. Is parcel 123456789 delayed?'}],truncated:true};
+  const multi={...parcel,scans:[...parcel.scans,{parcel:'2',type:'At Depot',date:'02/11/2026',time:'13:00:00'}]};
+  await proposeReply({parcel:multi,query:'123456789',text:'Yes, that is correct.',subject:'Re: delivery',context,fetch:ollama({reply_text:'Please review.',needs_human:true})});
+  const payload=JSON.parse(ollama.last.body.messages[1].content);
+  assert.equal(payload.subject,'Re: delivery');assert.equal(payload.conversation_context.truncated,true);
+  assert.match(payload.conversation_context.messages[0].text,/123456789/);
+  assert.doesNotMatch(JSON.stringify(payload),/jane@example.com|087 123 4567/);
+  assert.deepEqual([...new Set(payload.depot_facts.map(fact=>fact.parcel))],['1','2']);
+  assert.match(ollama.last.body.messages[0].content,/physical parcel/i);
+  let called=false;
+  const oversized=await proposeReply({parcel,query:'123456789',text:'a'.repeat(10000),context:{messages:[{id:'x',from:'Sender',date:1000,text:'b'.repeat(3000)}],truncated:false},fetch:async()=>{called=true;}});
+  assert.equal(oversized.reason,'input_too_long');assert.equal(called,false);
+});
+
+test('all tied latest scan facts survive model selection or the model call is refused',async()=>{
+ const scans=Array.from({length:39},(_,index)=>({parcel:String(index+1),type:'At Depot',date:'15/12/2026',time:'10:00'}));
+ const {mailReplyEvidence}=await import('../../bot/src/mailReplyEvidence.js');
+ assert.equal(mailReplyEvidence({consNumber:'123456789',scans},'123456789',1000).revision,mailReplyEvidence({consNumber:'123456789',scans:[...scans].reverse()},'123456789',2000).revision,'source ordering and check time do not invent a depot change');
+ scans.push({...scans[0],type:'Delivered',time:'10:00:00'});
+ await proposeReply({parcel:{consNumber:'123456789',scans},query:'123456789',text:'Question',fetch:ollama({reply_text:'Please review.',needs_human:true})});
+ const facts=JSON.parse(ollama.last.body.messages[1].content).depot_facts;
+ assert.equal(facts.length,40);assert.deepEqual(facts.filter(fact=>fact.parcel==='1').map(fact=>fact.type),['At Depot','Delivered']);
+ let called=false;
+ const refused=await proposeReply({parcel:{consNumber:'123456789',scans:[...scans,{...scans[0],parcel:'40'}]},query:'123456789',text:'Question',fetch:async()=>{called=true;}});
+ assert.equal(refused.reason,'depot_facts_unavailable');assert.equal(called,false);
+});

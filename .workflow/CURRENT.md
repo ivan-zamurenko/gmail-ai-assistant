@@ -1,3 +1,20 @@
+# S09-35 evidence/context/freshness follow-up — 2026-12-15
+Root/integrator done; no active writer. Owner-approved context, exact parcel selection,
+visible Scanning History/check time, recheck-before-send and Discord preview implemented.
+Bounded4-message context excludes CHAT/DRAFT; unavailable context stops replies.
+Review cards survive Gmail read. Changed source/depot stops send; prepare again available.
+Manual long-email reply retains evidence and the same pre-send checks.
+Versions root135/bot41/client146. Independent ACCEPT; final evidence below.
+Synthetic local Qwen6cases: guard6/6, manual3usable/3needs-edit; human review required.
+Preview .workflow/previews/mail-discord-workflow.html, synthetic only; Chrome checks pass.
+Evidence .workflow/evidence/S09-35-CONTEXT-FRESHNESS.json.
+Task remains env_blocked pending owner private AI-channel ACL/work-PC146 and bot41
+activation; prior rollout checks are historical. No live Gmail/depot/Discord action.
+Existing Todo Tree edits, earlier journals and push destination-trust block preserved.
+
+
+---
+
 # S09-35 — Discord email AI review/send — 2026-12-12
 Root integrator active, codex. Owner approved private emails→emails-ai-reply,
 Edit/Refuse/Send with final exact-text confirmation. Implementation complete offline;

@@ -1606,3 +1606,21 @@ another channel. New real-store/fake-Discord regression checks private link-only
 command output, configured panel destination, repeated invocation without duplicate
 posts, provider failure wording, mismatched panel binding and publication failure.
 RED1/6 then GREEN6/6. Live Discord routing and running bot activation remain untested.
+
+### S09-35 context/evidence/freshness follow-up (2026-12-15)
+Transport synthetic regressions protect bounded previous-thread text, CHAT/DRAFT and
+malformed labels, unavailable-context zero-send, revision changes from prior content,
+and a new reply arriving during context hydration. Workflow tests cover explicit
+selection, evidence fingerprints, checking reservation, changed source/scans and
+unavailable/legacy evidence zero-send. AI tests retain all tied latest parcel facts
+or refuse excess, mask context and bound the prompt. Board/card regressions cover
+manual parcel modal, retained review after Gmail read, evidence/time display, latest
+scan ties and retry when previous selectedConsignment is null.
+Local Qwen evaluation is separate from deterministic tests:6 synthetic cases,3 drafts
+usable/3 needing editorial edits, although6/6 passed guards. It is not proof of factual
+accuracy or authorization for automatic sending. Live Gmail/depot/Discord remains
+untested; cross-system changes after last check cannot be atomically prevented.
+
+Long-email regression protects the existing manual-edit path: capture depot evidence
+before AI size refusal, no truncated model prompt, manual reply still requires fresh
+Gmail/depot checks. RED11/12 then GREEN12/12. checking restart separately verified.

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-35",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "Synthetic transport/workflow/UI regressions before implementation",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "Workflow5/15 failed; UI2/16; transport context3/7. Review follow-ups: transport3/10, UI latest-tie1/4, null retry1/13, manual long-email1/12 failed as expected."
+    },
+    {
+      "command": "Independent mail_review final scoped reviews",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "ACCEPT; UI17/17 and final workflow12/12 independently passed; transport unavailable/labels/thread-hydration race blockers fixed."
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "466/466 PASS"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS client6.3.0.146"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "77tasks PASS"
+    },
+    {
+      "command": "node tools/check-docs.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "147 files PASS"
+    },
+    {
+      "command": "git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "Headless Chrome synthetic preview interaction/layout checks",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "8/8 at desktop and narrow viewport: channel transfer/edit/exact preview/change blocks send/clear stale text/refresh send/width. Desktop screenshot visually inspected."
+    },
+    {
+      "command": "Existing local Ollama synthetic evaluation",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "6 cases; guard6/6, manual3usable/3needs-editorial-edits; see S09-35-SYNTHETIC-MODEL.json. No real data or service startup."
+    }
+  ],
+  "versions": {
+    "root": "1.1.135",
+    "bot": "0.3.41",
+    "extension": "6.3.0.146"
+  },
+  "untested": [
+    "Live Gmail/depot/Discord end-to-end behavior",
+    "Work-PC146 installation and bot41 activation",
+    "Current AI-channel privacy (owner manages ACL)",
+    "Model general accuracy beyond six synthetic cases"
+  ],
+  "limitations": [
+    "Independent Gmail/depot systems cannot guarantee atomic freshness after last lookup",
+    "Legacy source responses without context and drafts without evidence fail closed",
+    "Truncated/multi-parcel model output requires human review; no automatic sending"
+  ],
+  "delivery": "Implementation committed locally; existing push destination-trust block unresolved; state remains env_blocked for rollout."
+}

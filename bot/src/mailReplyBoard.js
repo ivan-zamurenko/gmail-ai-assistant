@@ -110,10 +110,17 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,resol
     if(interaction.guildId!==guildId || interaction.user.id!==ownerId || interaction.channelId!==channel.id || !record || record.revision!==revision)throw new Error('Email action unavailable or changed');
     const binding=record.bindings?.[kind];
     if(!binding?.messageId)throw new Error('Email card unavailable');
-    if(['edit_save','confirm','preview'].includes(action)) {
-      const approval=ticket(action==='preview'?extra:value,record,interaction,action==='edit_save'?'edit':'send',action!=='preview');
+    if(['edit_save','parcel_save','confirm','preview'].includes(action)) {
+      const approval=ticket(action==='preview'?extra:value,record,interaction,action==='edit_save'?'edit':action==='parcel_save'?'parcel':'send',action!=='preview');
       if(approval.message!==binding.messageId)throw new Error('Email card changed');
     } else if(interaction.message?.id!==binding.messageId || interaction.message?.author?.id!==channel.client.user.id)throw new Error('Email card mismatch');
+    if(action==='parcel') {
+      if(!['review','needs_input'].includes(record.state)||!record.source.replyAllowed)throw new Error('Parcel cannot be selected');
+      const nonce=issue(record,interaction,'parcel');
+      const input=new TextInputBuilder().setCustomId('consignment').setLabel('Exact consignment number (9 or 14 digits)').setStyle(TextInputStyle.Short).setRequired(true).setMinLength(9).setMaxLength(14);
+      if(record.selectedConsignment)input.setValue(record.selectedConsignment);
+      await interaction.showModal(new ModalBuilder().setCustomId(`mailai:${id}:${revision}:parcel_save:${nonce}`).setTitle('Choose the parcel for this reply').addComponents(new ActionRowBuilder().addComponents(input)));return;
+    }
     if(action==='edit') {
       if(!['review','needs_input'].includes(record.state)||!record.source.replyAllowed)throw new Error('Email cannot be edited');
       const nonce=issue(record,interaction,'edit');
@@ -131,8 +138,10 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,resol
     if(action==='page')await refresh(id,Number(value));
     else if(action==='prepare') {
       // Publish progress after the domain reserves this case; only a human click calls prepare.
-      const work=workflow.prepare(id,ownerId);
+      const work=workflow.prepare(id,ownerId,record.selectedConsignment ?? undefined);
       await work;await refresh(id);
+    } else if(action==='parcel_save') {
+      await workflow.prepare(id,ownerId,interaction.fields.getTextInputValue('consignment').trim());await refresh(id);
     } else if(action==='edit_save') {await workflow.edit(id,{ownerId,revision,body:interaction.fields.getTextInputValue('body')});await refresh(id);}
     else if(action==='refuse') {await workflow.refuse(id,{ownerId,revision});await refresh(id);}
     else if(action==='confirm') {await workflow.confirm(id,{ownerId,revision});await refresh(id);}

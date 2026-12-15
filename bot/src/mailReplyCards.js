@@ -1,6 +1,12 @@
 import { ActionRowBuilder,ButtonBuilder,ButtonStyle,EmbedBuilder } from 'discord.js';
-const labels={inbox:'📩 EMAIL',preparing:'⏳ Preparing AI reply',review:'🤖 AI REPLY · 🟡 Awaiting review',needs_input:'⚠️ Needs your input',sending:'📤 Sending — do not retry',sent:'✅ Sent',uncertain:'⚠️ Send result unknown — check Gmail',dismissed:'📩 No longer in unread Inbox'};
+const labels={inbox:'📩 EMAIL',preparing:'⏳ Preparing AI reply',review:'🤖 AI REPLY · 🟡 Awaiting review',needs_input:'⚠️ Needs your input',checking:'🔎 Checking latest Gmail and depot data',sending:'📤 Sending — do not retry',sent:'✅ Sent',uncertain:'⚠️ Send result unknown — check Gmail',dismissed:'📩 No longer in unread Inbox'};
 const reasons={
+ depot_changed:'Depot facts changed. Prepare a new reply before sending.',
+ evidence_missing:'This draft has no saved depot evidence. Prepare it again.',
+ preflight_unavailable:'Latest Gmail or depot data could not be checked. Nothing was sent.',
+ preflight_interrupted:'The latest-data check was interrupted. Nothing was sent; prepare again.',
+ context_unavailable:'Conversation context could not be read completely. Check Gmail and prepare again.',
+
  source_changed:'The conversation changed. Review the latest email in Gmail.',source_ineligible:'This email cannot be answered automatically. Open Gmail to review it.',
  source_text_unavailable:'The complete email text could not be read.',parcel_ambiguous:'More than one parcel or an ambiguous lookup needs your review.',parcel_missing:'No exact parcel number was found.',
  input_too_long:'This long email needs a manually written reply. The original text is available on these pages.',proposal_unavailable:'AI could not prepare a verified reply. You can write one with Edit.',
@@ -9,10 +15,35 @@ const reasons={
  send_interrupted:'The bot restarted during sending. Check Gmail; automatic retry is disabled.',preparation_interrupted:'Preparation was interrupted. You can edit manually or return the email to the Inbox.',
 };
 const safe=value=>String(value??'').replace(/[\\`*_{}[\]()#+|>~<-]/g,'\\$&');
+function evidenceText(record) {
+  const evidence=record.evidence;
+  if(!evidence)return '';
+  const latest=new Map();
+  const key=fact=>`${fact.date.split('/').reverse().join('-')} ${fact.time.length===5?fact.time+':00':fact.time}`;
+  for(const fact of evidence.facts ?? []) {
+    const prior=latest.get(fact.parcel);
+    if(!prior || key(fact)>key(prior[0]))latest.set(fact.parcel,[fact]);
+    else if(key(fact)===key(prior[0]))prior.push(fact);
+  }
+  const lines=[`🔎 **Scanning History · ${safe(evidence.consignment)}**`,
+    `Checked <t:${Math.floor(evidence.checkedAt/1000)}:f>`,
+    ...[...latest.values()].flat().map(fact=>`Parcel ${safe(fact.parcel)} · ${safe(fact.type)} · ${safe(fact.date)} ${safe(fact.time)}`)];
+  if(!latest.size)lines.push('No verified scan facts — manual review required.');
+  if(latest.size>1)lines.push('Each physical parcel has its own status.');
+  return lines.join('\n')+'\n\n';
+}
+function contextText(source) {
+  if(!source.context)return '';
+  const context=source.context;
+  const entries=context.messages.map(item=>`**${safe(item.from)} · <t:${Math.floor(item.date/1000)}:f>**\n${safe(item.subject)}\n${safe(item.text)}`);
+  return `\n\n💬 **Recent conversation · ${entries.length} earlier message(s)**\n${entries.join('\n\n') || 'No earlier messages.'}${context.truncated?'\n⚠️ Context shortened — review the conversation in Gmail.':''}${context.unavailable?'\n⚠️ Some context could not be read.':''}`;
+}
 export function renderReplyCard(record,{page=0,confirmation=false,nonce}={}) {
   const source=record.source??{};
-  const full=confirmation?`📤 **Confirm email send**\n\n👤 **To**\n${safe(source.to)}\n\n📌 **Subject**\n${safe(source.subject)}\n\n🤖 **Final reply**\n${safe(record.body)}`:
-    `👤 **From**\n${safe(source.from)}\n\n📌 **Subject**\n${safe(source.subject)}\n\n📨 **Original message**\n${source.noText?'⚠️ Full text unavailable — open Gmail.':safe(source.text)}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n🤖 **Suggested reply**\n${safe(record.body)||'Not prepared yet.'}${record.reason?`\n\n⚠️ ${safe(reasons[record.reason]??record.reason)}`:''}`;
+  const evidence=evidenceText(record);
+  const request=record.requestSummary?`💬 **Request excerpt**\n${safe(record.requestSummary)}\n\n`:'';
+  const full=confirmation?`📤 **Confirm email send**\n\n${evidence}Gmail and depot facts will be checked again before sending.\n\n👤 **To**\n${safe(source.to)}\n\n📌 **Subject**\n${safe(source.subject)}\n\n🤖 **Final reply**\n${safe(record.body)}`:
+    `${request}${evidence}👤 **From**\n${safe(source.from)}\n\n📌 **Subject**\n${safe(source.subject)}\n\n📨 **Original message**\n${source.noText?'⚠️ Full text unavailable — open Gmail.':safe(source.text)}${contextText(source)}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n🤖 **Suggested reply**\n${safe(record.body)||'Not prepared yet.'}${record.reason?`\n\n⚠️ ${safe(reasons[record.reason]??record.reason)}`:''}`;
   const chunks=[];let chunk='';
   for(const char of full){if(chunk.length+char.length>3500){chunks.push(chunk);chunk='';}chunk+=char;}
   if(chunk||!chunks.length)chunks.push(chunk);
@@ -23,13 +54,15 @@ export function renderReplyCard(record,{page=0,confirmation=false,nonce}={}) {
   if(confirmation)actions.push(button(`confirm:${nonce}`,'✅ Confirm send',ButtonStyle.Danger));
   else if(record.state==='inbox')actions.push(button('prepare','🤖 Prepare AI reply',ButtonStyle.Primary));
   else if(['review','needs_input'].includes(record.state)) {
+    actions.push(button('prepare','🔄 Prepare again'));
+    if(source.replyAllowed)actions.push(button('parcel','🔎 Choose parcel'));
     if(source.replyAllowed)actions.push(button('edit','✏️ Edit'));
     actions.push(button('refuse','❌ Refuse'));
     if(record.body && source.replyAllowed)actions.push(button('send','📤 Send',ButtonStyle.Primary));
   }
   if(!confirmation && source.threadId && source.mailbox)actions.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('✉️ Gmail').setURL(`https://mail.google.com/mail/?authuser=${encodeURIComponent(source.mailbox)}#all/${encodeURIComponent(source.threadId)}`));
   const components=[];
-  if(actions.length)components.push(new ActionRowBuilder().addComponents(actions));
+  for(let offset=0;offset<actions.length;offset+=5)components.push(new ActionRowBuilder().addComponents(actions.slice(offset,offset+5)));
   if(chunks.length>1)components.push(new ActionRowBuilder().addComponents(
     button(`${confirmation?'preview':'page'}:${page-1}${confirmation?`:${nonce}`:''}`,'← Back').setDisabled(page===0),
     button(`${confirmation?'preview':'page'}:${page+1}${confirmation?`:${nonce}`:''}`,'Next →').setDisabled(page===chunks.length-1)));

@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 
 const clone=value=>globalThis.structuredClone(value);
 const identifier=value=>typeof value==='string' && /^[A-Za-z0-9_-]{1,256}$/.test(value);
-const states=new Set(['inbox','preparing','review','needs_input','sending','sent','uncertain','dismissed']);
+const states=new Set(['inbox','preparing','review','needs_input','checking','sending','sent','uncertain','dismissed']);
 const mailbox=value=>typeof value==='string' && /^[^\s@]{1,128}@[^\s@]{1,125}$/.test(value);
 function validSource(source){
   return source && identifier(source.id) && identifier(source.threadId) && mailbox(source.mailbox)
@@ -44,8 +44,8 @@ export function createMailReplyStore({path,now=Date.now}){
     state=existing;
     let changed=false;
     for(const entry of Object.values(existing.entries)){
-      if(entry.state==='sending' || entry.state==='preparing'){
-        entry.reason=entry.state==='sending'?'send_interrupted':'preparation_interrupted';
+      if(entry.state==='sending' || entry.state==='preparing' || entry.state==='checking'){
+        entry.reason=entry.state==='sending'?'send_interrupted':entry.state==='checking'?'preflight_interrupted':'preparation_interrupted';
         entry.state=entry.state==='sending'?'uncertain':'needs_input';
         entry.revision++;entry.updatedAt=now();changed=true;
       }

@@ -26,3 +26,23 @@ test('emoji-rich emails respect UTF-16 embed limits without losing text',()=>{
  do {result=renderReplyCard(record,{page});joined+=result.embeds[0].data.description;assert.ok(result.embeds[0].data.description.length<=3500);page++;}while(page<result.pageCount);
  assert.ok(joined.includes(record.source.text));
 });
+
+test('review card exposes per-parcel evidence and check time; stale draft offers refresh instead of send',()=>{
+ const evidence={consignment:'123456789',checkedAt:1797332400000,revision:'b'.repeat(64),facts:[
+  {parcel:'1',type:'At depot',date:'14/12/2026',time:'09:00'},
+  {parcel:'1',type:'Delivered',date:'15/12/2026',time:'10:00'},
+  {parcel:'1',type:'Exception',date:'15/12/2026',time:'10:00:00'},
+  {parcel:'2',type:'At depot',date:'15/12/2026',time:'09:00'},
+ ]};
+ const record={id:'case',revision:2,state:'review',source:{from:'Demo',subject:'Question',text:'Where are both parcels?',replyAllowed:true},body:'Draft',evidence,requestSummary:'Where are both parcels?',selectedConsignment:'123456789'};
+ const render=renderReplyCard(record);
+ const text=render.embeds[0].data.description;
+ assert.match(text,/Scanning History/);assert.match(text,/<t:1797332400:f>/);
+ assert.match(text,/Parcel 1.*Delivered/);assert.match(text,/Parcel 1.*Exception/);assert.match(text,/Parcel 2.*At depot/);
+ assert.doesNotMatch(text,/Parcel 1.*At depot/);
+ const stale=renderReplyCard({...record,state:'needs_input',body:'',reason:'depot_changed'});
+ const buttons=stale.components.flatMap(row=>row.components).map(button=>button.data.label);
+ assert.ok(buttons.includes('🔄 Prepare again'));assert.ok(buttons.includes('🔎 Choose parcel'));assert.ok(!buttons.includes('📤 Send'));
+ assert.match(stale.embeds[0].data.description,/depot.*changed/i);
+ assert.ok(stale.components.every(row=>row.components.length<=5));
+});

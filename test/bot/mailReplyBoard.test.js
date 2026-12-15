@@ -7,7 +7,7 @@ import { createMailReplyStore } from '../../bot/src/mailReplyStore.js';
 import { createMailReplyWorkflow } from '../../bot/src/mailReplyWorkflow.js';
 import { createMailReplyBoard } from '../../bot/src/mailReplyBoard.js';
 
-const mail=(id='source1')=>({version:1,id,threadId:`thread_${id}`,mailbox:'depot@example.test',from:'Sender <sender@example.test>',subject:'Parcel 123456789',text:'Please check parcel 123456789.',to:'sender@example.test',revision:'a'.repeat(64),consignments:['123456789'],replyAllowed:true,date:1000});
+const mail=(id='source1')=>({version:1,id,threadId:`thread_${id}`,mailbox:'depot@example.test',from:'Sender <sender@example.test>',subject:'Parcel 123456789',text:'Please check parcel 123456789.',to:'sender@example.test',revision:'a'.repeat(64),consignments:['123456789'],replyAllowed:true,context:{messages:[],truncated:false,unavailable:false},date:1000});
 const json=value=>value?.toJSON?.()??value;
 const controls=payload=>(payload.components??[]).flatMap(row=>json(row).components);
 const action=(payload,label)=>controls(payload).find(button=>button.label===label)?.custom_id;
@@ -47,7 +47,7 @@ async function setup(context,options={}){
   const summaries=(options.summaries??[mail()]).map(({id,threadId,mailbox,from,subject,text,date})=>({id,threadId,mailbox,from,subject,text,date}));
   const readMessage=async id=>{calls.read.push(id);return options.read?options.read(id):mail(id);};
   let board;
-  const workflow=createMailReplyWorkflow({store,readMessage,lookup:async query=>({consNumber:query}),
+  const workflow=createMailReplyWorkflow({store,readMessage,lookup:async query=>({consNumber:query,scans:[{parcel:'1',type:'At depot',date:'15/12/2026',time:'09:00'}]}),
     propose:options.propose??(async()=>({status:'ok',replyText:'Your parcel is at the depot.',needsHuman:false})),
     send:async args=>{calls.send.push(args);return {status:'sent',messageId:'sent1'};},onChange:record=>board.refresh(record.id)});
   const mailStore={meta:async key=>key==='mailbox'?'depot@example.test':key==='health'?{error:false}:key==='sync'?{completedAt:1,runId:'snapshot1'}:null,
@@ -230,4 +230,33 @@ test('a delayed refresh cannot publish a dismissed Inbox case in the AI channel'
  const {board,channels,store,summaries}=await setup(context);await board.sync();
  const record=(await store.list())[0];summaries.length=0;await board.sync();
  await board.refresh(record.id);assert.equal(channels.reply.sendCalls,0);assert.equal(channels.inbox.all().length,0);
+});
+
+test('operator can enter an exact parcel and prepare again; work remains after Gmail read',async context=>{
+ const {board,channels,store,summaries}=await setup(context,{read:async id=>({...mail(id),subject:'Delivery question',text:'Please check this.',consignments:[]})});
+ await board.sync();let card=await prepare(board,channels);
+ assert.equal((await store.list())[0].state,'needs_input');
+ const choose=interaction(action(card.payload,'🔎 Choose parcel'),card);await board.handle(choose);
+ const modal=choose.responses.modal;
+ assert.ok(modal.custom_id.includes(':parcel_save:'));
+ await assert.rejects(board.handle(interaction(modal.custom_id,null,{channelId:'reply',user:{id:'other'},fields:{getTextInputValue:()=> '123456789'}})),/unavailable/);
+ await board.handle(interaction(modal.custom_id,null,{channelId:'reply',fields:{getTextInputValue:()=> '123456789'}}));
+ assert.equal((await store.list())[0].state,'review');
+ card=channels.reply.all()[0];assert.match(card.embeds[0].description,/123456789/);
+ summaries.splice(0);await board.sync();
+ assert.equal(channels.reply.all().length,1,'reading in Gmail must not discard an active review');
+ const updated=channels.reply.all()[0];
+ await board.handle(interaction(action(updated.payload,'🔄 Prepare again'),updated));
+ assert.equal((await store.list())[0].state,'review');
+});
+
+test('Prepare again retries an unresolved case without treating null as an explicit parcel',async context=>{
+ let resolved=false;
+ const {board,channels,store}=await setup(context,{read:async id=>resolved?mail(id):({...mail(id),subject:'Question',text:'Please check.',consignments:[]})});
+ await board.sync();await prepare(board,channels);
+ assert.equal((await store.list())[0].selectedConsignment,null);
+ resolved=true;
+ const card=channels.reply.all()[0];
+ await board.handle(interaction(action(card.payload,'🔄 Prepare again'),card));
+ assert.equal((await store.list())[0].state,'review');
 });

@@ -3,11 +3,13 @@ import { CONSTANTS } from '../utils/constants.js';
 import { normalizeReplyText } from './replyText.js';
 import { mailDisplayHeaders } from './displayHeaders.js';
 import { decideReply } from '../workflow/replyPolicy.js';
-import { MAIL_REPLY_VERSION, validateMailSend, validateMailMessage } from '../../shared/mailReply.js';
+import { MAIL_REPLY_VERSION, MAIL_CONTEXT_LIMIT, MAIL_CONTEXT_MESSAGES, validateMailSend, validateMailMessage } from '../../shared/mailReply.js';
 const API=CONSTANTS.GMAIL_API_BASE;
 const inFlight=new Map();
 const result=(status,extra={})=>({version:MAIL_REPLY_VERSION,status,...extra});
 const identifier=value=>typeof value==='string' && /^[A-Za-z0-9_-]{1,256}$/.test(value);
+const labelsValid=value=>Array.isArray(value) && value.every(label=>typeof label==='string');
+const excluded=labels=>labels.includes('DRAFT') || labels.includes('CHAT');
 const msgId=value=>typeof value==='string' && !control(value) && /^<[^<>\s]{1,200}@[^<>\s]{1,200}>$/.test(value);
 const control=value=>[...value].some(char=>char.charCodeAt(0)<32 || char.charCodeAt(0)===127);
 const b64=value=>globalThis.btoa(String.fromCharCode(...new TextEncoder().encode(value)));
@@ -35,23 +37,60 @@ async function call(fetchImpl,token,path,init={}) {
  if(!response.ok)throw Object.assign(new Error('Gmail reply unavailable'),{code:'http',status:response.status});
  return response.json();
 }
+/** Recent prior messages only; never hydrate drafts/chats or file attachments. */
+async function readContext({token,raw,members,fetchImpl}) {
+ const context={messages:[],truncated:false,unavailable:false};
+ const previous=members.filter(item=>item.id!==raw.id && Number(item.internalDate)<Number(raw.internalDate))
+  .sort((a,b)=>Number(b.internalDate)-Number(a.internalDate) || a.id.localeCompare(b.id));
+ context.truncated=previous.length>MAIL_CONTEXT_MESSAGES;
+ let remaining=MAIL_CONTEXT_LIMIT;
+ for(const member of previous.slice(0,MAIL_CONTEXT_MESSAGES)) {
+  if(!remaining){context.truncated=true;break;}
+  try {
+   const earlier=await call(fetchImpl,token,`/messages/${encodeURIComponent(member.id)}?format=full`);
+   if(earlier?.id!==member.id || earlier.threadId!==raw.threadId || String(earlier.internalDate)!==String(member.internalDate)
+    || !Array.isArray(earlier.labelIds) || earlier.labelIds.some(label=>typeof label!=='string')
+    || earlier.labelIds.some(label=>['DRAFT','CHAT'].includes(label)))throw new Error('Mail context changed');
+   const normalized=await normalizeReplyText(earlier,{fetchAttachment:attachmentId=>call(fetchImpl,token,`/messages/${encodeURIComponent(member.id)}/attachments/${encodeURIComponent(attachmentId)}`)});
+   if(!normalized.text)throw new Error('Mail context body unavailable');
+   const headers=mailDisplayHeaders(earlier);
+   let text=normalized.text.slice(0,remaining);
+   // Do not split a Unicode code point at the context budget boundary.
+   if(/[\uD800-\uDBFF]$/.test(text))text=text.slice(0,-1);
+   if(text.length<normalized.text.length)context.truncated=true;
+   context.messages.push({id:member.id,from:decodeHeader(headers.from),subject:decodeHeader(headers.subject),text,date:Number(member.internalDate)});
+   remaining-=text.length;
+  } catch {context.unavailable=true;}
+ }
+ context.messages.reverse();return context;
+}
+async function threadMembers({token,threadId,fetchImpl}) {
+ const thread=await call(fetchImpl,token,`/threads/${encodeURIComponent(threadId)}?format=metadata`);
+ if(thread?.id!==threadId || !Array.isArray(thread.messages) || thread.messages.length>1000
+  || thread.messages.some(item=>!identifier(item?.id) || !Number.isSafeInteger(Number(item.internalDate)) || Number(item.internalDate)<=0 || !labelsValid(item.labelIds))
+  || new Set(thread.messages.map(item=>item.id)).size!==thread.messages.length)throw new Error('Mail thread unavailable');
+ // Validate even excluded members before trusting the retained set.
+ return thread.messages.filter(item=>!excluded(item.labelIds)).map(item=>({id:item.id,internalDate:Number(item.internalDate)}));
+}
+const memberRevision=members=>JSON.stringify(members.map(item=>[item.id,item.internalDate]).sort((a,b)=>a[0].localeCompare(b[0])));
+const sourceLatest=(members,raw)=>members.some(item=>item.id===raw.id && item.internalDate===Number(raw.internalDate))
+ && members.every(item=>item.id===raw.id || item.internalDate<Number(raw.internalDate));
 async function sourceSnapshot({token,mailbox,messageId,fetchImpl,cryptoImpl}) {
  if(!identifier(messageId) || mailboxAddress(mailbox)!==mailbox)throw new Error('Mail source invalid');
  const profile=await call(fetchImpl,token,'/profile');
  if(String(profile?.emailAddress??'').toLowerCase()!==mailbox)throw new Error('Mail account changed');
  const raw=await call(fetchImpl,token,`/messages/${encodeURIComponent(messageId)}?format=full`);
  if(raw?.id!==messageId || !identifier(raw.threadId))throw new Error('Mail source mismatch');
+ if(!labelsValid(raw.labelIds) || excluded(raw.labelIds))throw new Error('Mail source labels invalid');
  const normalized=await normalizeReplyText(raw,{fetchAttachment:attachmentId=>call(fetchImpl,token,`/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}`)});
  let display;
  try {display=mailDisplayHeaders(raw);} catch {display={from:'Ambiguous sender — open Gmail',subject:'Ambiguous subject — open Gmail'};}
  try {display={from:decodeHeader(display.from),subject:decodeHeader(display.subject)};} catch {display={from:'Unsupported sender header — open Gmail',subject:'Unsupported subject header — open Gmail'};}
- const thread=await call(fetchImpl,token,`/threads/${encodeURIComponent(raw.threadId)}?format=metadata`);
- if(thread?.id!==raw.threadId || !Array.isArray(thread.messages) || thread.messages.length>1000)throw new Error('Mail thread unavailable');
- const members=thread.messages.filter(item=>!item.labelIds?.includes('DRAFT'));
- const valid=members.every(item=>identifier(item.id)&&Number.isSafeInteger(Number(item.internalDate))&&Number(item.internalDate)>0);
- const sourceDate=Number(raw.internalDate);
- const latest=valid && members.some(item=>item.id===messageId && Number(item.internalDate)===sourceDate)
-  && members.every(item=>item.id===messageId || Number(item.internalDate)<sourceDate);
+ const members=await threadMembers({token,threadId:raw.threadId,fetchImpl});
+ const context=await readContext({token,raw,members,fetchImpl});
+ // Context hydration adds network requests; verify the thread again before authorizing a reply.
+ const currentMembers=await threadMembers({token,threadId:raw.threadId,fetchImpl});
+ const latest=sourceLatest(members,raw) && sourceLatest(currentMembers,raw) && memberRevision(members)===memberRevision(currentMembers);
  const headers=normalized.headers;
  let policy=decideReply(normalized);
  const from=headers.from.length===1?mailboxAddress(headers.from[0]):null;
@@ -63,13 +102,16 @@ async function sourceSnapshot({token,mailbox,messageId,fetchImpl,cryptoImpl}) {
  const references=headers.references.length<=1?(headers.references[0]??'').trim():null;
  const refs=references?references.split(/\s+/):[];
  if(!from || !to || !msgId(messageIdHeader) || !subject || references===null || !refs.every(msgId))policy={decision:'blocked',reason:'reply_headers_invalid'};
+ // Missing parcel identity is resolved explicitly by the bot workflow before drafting.
+ if(policy.reason==='no_consignment')policy={...policy,decision:'draft',consignments:[]};
+ if(context.unavailable)policy={decision:'blocked',reason:'context_unavailable'};
  if(!latest)policy={decision:'blocked',reason:'thread_changed'};
  const replyAllowed=policy.decision==='draft';
  const revision=await sha(JSON.stringify({mailbox,id:raw.id,threadId:raw.threadId,headers:raw.payload?.headers,text:normalized.text,
-  members:members.map(item=>[item.id,item.internalDate]).sort((a,b)=>a[0].localeCompare(b[0]))}),cryptoImpl);
+  context,members:members.map(item=>[item.id,item.internalDate]).sort((a,b)=>a[0].localeCompare(b[0]))}),cryptoImpl);
  const message=validateMailMessage({version:MAIL_REPLY_VERSION,id:raw.id,threadId:raw.threadId,mailbox,...display,text:normalized.text,
   noText:!normalized.text,replyAllowed,reason:normalized.reason || (replyAllowed?null:policy.reason),to:replyAllowed?to:'',revision,
-  consignments:policy.consignments ?? []});
+  consignments:policy.consignments ?? [],context});
  return {message,subject,messageIdHeader,references:refs};
 }
 export async function readMailReply({token,mailbox,messageId,fetchImpl=globalThis.fetch,cryptoImpl=globalThis.crypto}) {

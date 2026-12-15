@@ -944,3 +944,33 @@ only a private link, with no email list or source content. Email panel buttons o
 owner-bound private lists in the configured mail channel. No /email alias requested.
 Explicit publication verification precedes the link; sync errors remain visible.
 No AI reply-channel semantics, Gmail read flags or service activation changed.
+
+### 2026-12-15 — S09-35 contextual, evidence-backed email review
+Owner approved the proposed workflow and Discord preview. Inbox remains Gmail unread
+only; taking a case into AI review retains it when the source becomes read in Gmail.
+For that explicit reply workflow only, read up to four nearest earlier messages in
+the same thread (including prior sent/read email, excluding CHAT/DRAFT). Prior body
+budget12000 characters, explicit truncation/unavailable; original source stays separate.
+Source identity/revision binds current headers/text, thread membership and context;
+thread membership is checked again after hydration. Context unavailable blocks replies.
+
+Select/enter an exact9/14digit consignment when missing/ambiguous; never infer or
+shorten it. Safe no-number personal emails may reach this selection step; automated,
+no-reply, ambiguous-recipient and unsupported-message safeguards remain. Fresh exact
+lookup precedes generation. Card shows exact request excerpt, selected consignment,
+latest Scanning History facts per physical parcel (all tied latest events) and check time.
+Stored evidence fingerprints all validated scan facts, independent of check time/order.
+Model input retains latest facts for every physical parcel and only bounded older scans;
+more than40 latest facts stops generation, never silently drops a parcel. Multiple
+parcels, missing facts or truncated context require manual review.
+
+Confirm reserves checking, rereads Gmail and depot, and proceeds to sending only when
+source and evidence match. Changed/missing/unavailable evidence clears the old draft
+and requires review; no automatic send/replay. checking restart means safe needs_input;
+sending restart remains uncertain. Final Gmail transport rechecks source again.
+There is no atomic transaction between Gmail and depot; facts can change after the
+last lookup. No claim of perfect freshness. Manual edit remains human responsibility.
+
+Qwen2.5:7b remains local Ollama. Six synthetic cases: guard6/6; manual assessment3
+usable drafts/3 needing edits,2.3–9.1s. This is a tiny sample, not a general accuracy claim;
+human review remains mandatory. See S09-35-SYNTHETIC-MODEL evidence. No customer data used.

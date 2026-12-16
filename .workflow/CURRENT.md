@@ -1,3 +1,17 @@
+# S09-28 deleted mail panel recovery delivered — 2026-12-16
+Root/integrator done; no active writer. Confirmed10008 deleted panel caused /mail failure.
+Exact missing-message recovery persists fresh marker, handles fetch/edit deletion,
+preserves no-replay after uncertain send and refuses permission/network/author mismatch.
+468tests/lint/build and77tasks147docs/diff PASS; independent ACCEPT8/8.
+Root136/bot42/client146 unchanged. Exact service restarted after active queue0;
+running/fresh ready, replacement bot-authored panel and healthy completed sync verified.
+Next owner retries /mail. Separate AI-channel everyone deny still missing; owner
+manages ACL. No email send or permission mutation. Prior push block/unrelated work kept.
+Evidence .workflow/evidence/S09-28-DELETED-PANEL.json.
+
+
+---
+
 # S09-35 evidence/context/freshness follow-up — 2026-12-15
 Root/integrator done; no active writer. Owner-approved context, exact parcel selection,
 visible Scanning History/check time, recheck-before-send and Discord preview implemented.

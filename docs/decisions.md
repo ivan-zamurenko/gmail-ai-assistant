@@ -974,3 +974,11 @@ last lookup. No claim of perfect freshness. Manual edit remains human responsibi
 Qwen2.5:7b remains local Ollama. Six synthetic cases: guard6/6; manual assessment3
 usable drafts/3 needing edits,2.3–9.1s. This is a tiny sample, not a general accuracy claim;
 human review remains mandatory. See S09-35-SYNTHETIC-MODEL evidence. No customer data used.
+
+### 2026-12-16 — S09-28 deleted mail panel recovery
+Owner reported /mail unavailable. Metadata-only diagnosis confirmed Discord10008 for
+the stored panel message while channel/privacy/client146 and Inbox sync were valid.
+Replace only after definitive Unknown Message from the exact bound fetch/edit. Save
+new durable publication marker before send; a lost send acknowledgement still requires
+marker recovery and never blind replay. Permission/network/wrong-author/channel failures
+do not permit replacement. Existing private mail result routing remains unchanged.

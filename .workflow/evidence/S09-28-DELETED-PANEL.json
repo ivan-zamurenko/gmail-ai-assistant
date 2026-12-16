@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-28",
+  "outcome": "passed",
+  "checks": [
+    {
+      "command": "Metadata-only incident diagnosis",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Stored panel message returned10008; channel exists/private, work-PC146 supports mail_read; Inbox sync healthy. Initial uncached-guild probe corrected without modifying application."
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/mailCases.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "New deletion/replacement regressions RED2/8, caught new-marker payload mismatch at7/8"
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/mailCases.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "8/8; independent read-only ACCEPT8/8"
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "468/468 PASS"
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS; extension146 unchanged"
+    },
+    {
+      "command": "node tools/roadmap.mjs validate",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "77tasks PASS"
+    },
+    {
+      "command": "node tools/check-docs.mjs",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "147 files PASS"
+    },
+    {
+      "command": "git diff --check",
+      "phase": "green",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "Exact project service idle check and restart",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Active queue0; matching launch agent restarted, running and fresh Bot online confirmed"
+    },
+    {
+      "command": "Metadata-only panel verification after restart",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Replacement exists and bot-authored in configured private channel; healthy completed Inbox snapshot. AI everyone deny still missing, separate CARD_SYNC_FAILED; no raw mail logged."
+    }
+  ],
+  "versions": {
+    "root": "1.1.136",
+    "bot": "0.3.42",
+    "extension": "6.3.0.146"
+  },
+  "untested": [
+    "Operator invoking /mail again",
+    "AI workflow blocked by separately owner-managed channel privacy"
+  ],
+  "delivery": "Running bot restarted; aggregate panel recovery verified. No customer send or ACL mutation. Push remains blocked by prior destination-trust review."
+}

@@ -159,3 +159,40 @@ test('/mail publishes to the configured email panel and returns only a private l
   const unavailable=createMailCaseViews({store,guildId,channelId,poll:async()=>{},refresh:async()=>{throw new Error('Synthetic publication failure');}});
   await unavailable.command(interaction);assert.match(reply.content,/unavailable/i);assert.doesNotMatch(reply.content,/https:/);
 });
+
+test('deleted mail panel recovers once after fetch or edit10008 but never after permission/network/author failure',async context=>{
+ for(const phase of ['fetch','edit']){
+  const store=createMailCases({path:await database(context)});
+  await store.setMeta('panel',{channelId:'channel',messageId:'old',marker:'old-marker',attempted:true,pending:false});
+  let sends=0,edits=0;
+  const replacement={id:'new',author:{id:'bot'},edit:async()=>{edits++;}};
+  const channel={id:'channel',guildId:'g',client:{user:{id:'bot'}},isTextBased:()=>true,
+   messages:{fetch:async id=>{if(id==='new')return replacement;if(phase==='fetch')throw Object.assign(new Error('Deleted'),{code:10008});return {author:{id:'bot'},edit:async()=>{throw Object.assign(new Error('Deleted during edit'),{code:10008});}};}},
+   send:async()=>{sends++;const binding=await store.meta('panel');assert.equal(binding.attempted,true);assert.equal(binding.messageId,undefined);assert.notEqual(binding.marker,'old-marker');return replacement;}};
+  const queue=createMailQueue({store,guildId:'g',getChannel:async()=>channel});
+  await queue.refresh();await queue.refresh();
+  assert.equal(sends,1);assert.equal(edits,1);assert.equal((await store.meta('panel')).messageId,'new');
+ }
+ for(const kind of [50001,50013,'network','author']){
+  const store=createMailCases({path:await database(context)});
+  const binding={channelId:'channel',messageId:'old',marker:'marker'};await store.setMeta('panel',binding);
+  let sends=0;
+  const channel={id:'channel',guildId:'g',client:{user:{id:'bot'}},isTextBased:()=>true,
+   messages:{fetch:async()=>{if(kind==='author')return {author:{id:'other'}};throw Object.assign(new Error('Unavailable'),{code:kind});}},send:async()=>{sends++;}};
+  await assert.rejects(createMailQueue({store,guildId:'g',getChannel:async()=>channel}).refresh());
+  assert.equal(sends,0);assert.deepEqual(await store.meta('panel'),binding);
+ }
+});
+
+test('replacement panel with lost send acknowledgement recovers by its new marker without another send',async context=>{
+ const store=createMailCases({path:await database(context)});
+ await store.setMeta('panel',{channelId:'channel',messageId:'deleted',marker:'old',attempted:true});
+ let sends=0,posted;
+ const channel={id:'channel',guildId:'g',client:{user:{id:'bot'}},isTextBased:()=>true,
+  messages:{fetch:async arg=>{if(typeof arg==='object')return new Map([['new',posted]]);throw Object.assign(new Error('Deleted'),{code:10008});}},
+  send:async payload=>{sends++;posted={id:'new',author:{id:'bot'},embeds:payload.embeds.map(embed=>embed.toJSON()),edit:async()=>{}};throw new Error('Lost acknowledgement');}};
+ const options={store,guildId:'g',getChannel:async()=>channel};
+ await assert.rejects(createMailQueue(options).refresh(),/Lost/);
+ await createMailQueue(options).refresh();
+ assert.equal(sends,1);assert.equal((await store.meta('panel')).messageId,'new');
+});

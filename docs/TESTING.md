@@ -1624,3 +1624,9 @@ untested; cross-system changes after last check cannot be atomically prevented.
 Long-email regression protects the existing manual-edit path: capture depot evidence
 before AI size refusal, no truncated model prompt, manual reply still requires fresh
 Gmail/depot checks. RED11/12 then GREEN12/12. checking restart separately verified.
+
+### S09-28 deleted panel regression (2026-12-16)
+`mailCases.test.js` now exercises fetch/edit10008 recovery with real SQLite, one replacement
+across repeated refresh, zero new posts on permission/network/wrong-author errors, and
+lost replacement-send acknowledgement recovered by the new marker. RED2/8, intermediate
+marker-mismatch caught1/8, final GREEN8/8. No customer data used in fixtures.

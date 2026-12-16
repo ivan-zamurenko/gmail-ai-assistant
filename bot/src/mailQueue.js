@@ -22,11 +22,20 @@ export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,
     let binding=await store.meta('panel');
     if(!binding){binding={channelId:channel.id,marker:randomUUID(),pending:true};await store.setMeta('panel',binding);}
     if(binding.channelId!==channel.id)throw new Error('Mail channel changed');
-    const payload=renderMailPanel(await store.summary(),await store.meta('health'),await store.meta('sync'),binding.marker);
+    const render=async()=>renderMailPanel(await store.summary(),await store.meta('health'),await store.meta('sync'),binding.marker);
+    let payload=await render();
     if(binding.messageId){
-      const message=await channel.messages.fetch(binding.messageId);
-      if(message.author?.id!==channel.client.user.id)throw new Error('Mail panel mismatch');
-      await message.edit(payload);return;
+      try {
+        const message=await channel.messages.fetch(binding.messageId);
+        if(message.author?.id!==channel.client.user.id)throw new Error('Mail panel mismatch');
+        await message.edit(payload);return;
+      } catch(error) {
+        // Only a definitive Unknown Message permits replacing this exact bound panel.
+        if(error.code!==10008)throw error;
+        binding={channelId:channel.id,marker:randomUUID(),pending:true};
+        await store.setMeta('panel',binding);
+        payload=await render();
+      }
     }
     if(binding.attempted){
       const recent=await channel.messages.fetch({limit:100});

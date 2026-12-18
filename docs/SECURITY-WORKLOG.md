@@ -855,3 +855,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-18 root — Overview centering activation waited for active task completion and idle0; exact existing service verified. Bound Discord message checked in memory with metadata booleans only. No raw content/identifiers emitted, source or ACL changes.
 
 - 2026-12-18 root — Owner reschedule incident: read latest executor-scoped retained preparation result in memory; emitted only status/age/counts, no account or parcel identifiers. No queue task created, reschedule replay, depot mutation or permission changes.
+
+- 2026-12-18 root — Owner-authorized confirmed-zero protected sender support: fail-closed account-bound proof, zero alert counts and existing link validation; synthetic tests only, no live depot request, reschedule replay or expanded diagnostics.

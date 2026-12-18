@@ -1,0 +1,24 @@
+{
+  "task": "S09-32",
+  "date": "2026-12-18",
+  "scope": "Owner-approved confirmed-empty protected sender support",
+  "versions": {
+    "root": "1.1.144",
+    "extension": "6.3.0.152",
+    "bot": "unchanged0.3.46"
+  },
+  "checks": {
+    "red": "source9/10",
+    "focused": "16/16",
+    "full": "488/488",
+    "lint": "PASS",
+    "build": "PASS",
+    "roadmap": "PASS77",
+    "docs": "PASS147",
+    "review": "ACCEPT, independent source11/11"
+  },
+  "behavior": "Accept empty known table only with unique exact account filter/Customer mode and explicit zero My Depot Total/Pending including alerts plus validated links. Other unavailable sources remain blocked.",
+  "untested": "Real empty Dashboard HTML not verified; specific incident resolution requires owner check after extension reload.",
+  "liveActions": "None; no reschedule or automatic replay",
+  "next": "Install/reload extension152 on work PC and validate source read"
+}

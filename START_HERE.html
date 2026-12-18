@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Overview centered counters / separators — 2026-12-18<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Confirmed empty protected sender — 2026-12-18<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,18 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Overview centered counters / separators — 2026-12-18</h1><pre class="markdown"># Overview centered counters / separators — 2026-12-18
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Confirmed empty protected sender — 2026-12-18</h1><pre class="markdown"># Confirmed empty protected sender — 2026-12-18
+Root implementation complete; no active writer. Confirmed-zero sender handling delivered.
+Only explicit account-bound zero Total/Pending including alerts may produce an empty
+protected list; unreadable/ambiguous responses still block apply. Read-only review delegated.
+Ext152/root144; bot46 unchanged. RED9/10→focused16/16, full488/lint/build PASS.
+Independent review ACCEPT/source11/11. Docs147/roadmap77 PASS.
+Evidence S09-32-ZERO-SENDER.json. Next owner install/reload extension152 and verify
+real empty Dashboard response; no live reschedule run or service restart performed.
+
+---
+
+# Overview centered counters / separators — 2026-12-18
 Root done; no active writer. Owner-requested centered digits and separators delivered.
 Use fixed-width text table (embed has no alignment option), preserve emoji/buttons/marker.
 Scope overview presentation/existing tests/version/docs; no domain changes.
@@ -4785,6 +4796,10 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Centered overview delivered:486full/lint/build and roadmap/docs PASS. Active task finished before idle0 verified and exact service restarted. Live metadata confirms same panel, centered text table, separators and four buttons; fresh ready/no overview failure. Root143/bot46; extension unchanged. Native mobile/desktop rendering not visually inspected.
 
 - 2026-12-18 root — Reschedule all screenshot diagnosed read-only: latest assigned preparation result completed with one failed protected sender account out of three; Pending source present. Planner correctly refuses incomplete exclusion lists before apply. Exact adapter cause remains only in work-PC console [DPD sender scan]; no rerun/live mutation. Next obtain static reason/stage from that console.
+
+- 2026-12-18 root — Confirmed-empty sender regression RED9/10→focused16/16; explicit response account/zero counters required, missing/ambiguous proof rejected. Read-only reviewer accepted narrow conditions and noted live empty HTML unverified. Ext152/root144; next full gates and commit/push, owner reload.
+
+- 2026-12-18 root — Confirmed-zero support complete:488full/lint/build,77roadmap/147docs PASS; independent ACCEPT/source11/11. Ext152/root144 built, bot unchanged. No live execution. Next owner reload152 and verify empty-page format; evidence S09-32-ZERO-SENDER.json.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -6960,6 +6975,14 @@ have no alignment property; use one fixed-width text table with centered values 
 vertical column rules, retain emoji labels. Add horizontal text rules above subsequent
 section headings. Keep native text/buttons and existing durable marker, no image or
 Components V2 migration. Count/freshness/access behavior unchanged.
+
+### 2026-12-18 — Confirmed empty protected sender
+Owner authorizes continuing reschedule preparation when a protected sender has zero
+parcels. Empty children alone remain insufficient: require unique exact response
+account filter/Customer mode, known empty table, one My Depot parent with Total and
+Pending both 0/0 including alerts, and validated links. Same adapter returns empty
+sender scan results. Missing/unreadable proof still blocks apply; no automatic replay.
+Live empty-page shape unverified. Extension152/root144; bot unchanged.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9692,6 +9715,13 @@ update before old expiry. RED1/2 toGREEN2/2.
 
 Explicit return-without-OFD regression prevents borrowing an earlier stay CAD; a new
 CAD after return starts age, missing new CAD leaves arrival unknown and excludes export.
+
+### Confirmed empty protected sender (2026-12-18)
+Synthetic serialized adapter tests require an exact unique account filter, Customer
+mode, empty known My Depot table and explicit zero Total/Pending including alerts.
+Missing/conflicting evidence stays unavailable. Adapter-to-plan regression proves
+ordinary Pending remains eligible with a confirmed-empty protected list. Live empty
+Dashboard markup has not yet been captured/verified; no inferred empty fallback.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

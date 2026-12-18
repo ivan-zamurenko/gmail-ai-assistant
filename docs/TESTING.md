@@ -1676,3 +1676,10 @@ update before old expiry. RED1/2 toGREEN2/2.
 
 Explicit return-without-OFD regression prevents borrowing an earlier stay CAD; a new
 CAD after return starts age, missing new CAD leaves arrival unknown and excludes export.
+
+### Confirmed empty protected sender (2026-12-18)
+Synthetic serialized adapter tests require an exact unique account filter, Customer
+mode, empty known My Depot table and explicit zero Total/Pending including alerts.
+Missing/conflicting evidence stays unavailable. Adapter-to-plan regression proves
+ordinary Pending remains eligible with a confirmed-empty protected list. Live empty
+Dashboard markup has not yet been captured/verified; no inferred empty fallback.

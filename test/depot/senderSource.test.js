@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
-function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789',parentAlerts=false,blueZero=false,accountAlerts=false}={}) {
+function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789',parentAlerts=false,blueZero=false,accountAlerts=false,emptyAccount=false,zeroProof='valid'}={}) {
  const calls=[],logs=[];
  const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
  const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
@@ -14,26 +14,32 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitie
   accountRow.cells[6]=node('1/1',{querySelectorAll:()=>[link(1,'900','T'),link(1,'908','TA')]});
  }
  if(wrongAccount)accountRow.cells[0].textContent='OTHER01 - Other';
- const group=node('',{querySelectorAll:selector=>selector.includes('tbody > tr')?[accountRow]:[]});
+ const group=node('',{querySelectorAll:selector=>selector.includes('tbody > tr')?(emptyAccount?[]:[accountRow]):selector.endsWith('tbody')&&zeroProof!=='missing-table'?[node()]:[]});
  const pendingRow=node('',{cells:[node('My Depot'),node(wrongCount?'2/0':'1/0',{querySelectorAll:()=>[link(wrongCount?2:1,'902','P')]}),...Array.from({length:8},()=>node())]});
  if(parentAlerts)pendingRow.cells[1]=node(blueZero?'0/2':'1/2',{querySelectorAll:()=>[link(blueZero?0:1,'902','P'),link(2,'903','PA')]});
  const alertsRow=node('',{cells:[node('Alerts'),node('3',{querySelectorAll:()=>[link(3,'904','PA')]}),...Array.from({length:8},()=>node())]});
  const otherRow=node('',{cells:[node('Other Depot'),node('1/2',{querySelectorAll:()=>[link(1,'905','P'),link(2,'906','PA')]}),...Array.from({length:8},()=>node())]});
- const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group]:selector==='tr'?[alertsRow,otherRow,pendingRow]:[],querySelector:()=>null};
+ const unfilteredRow={...pendingRow,cells:[...pendingRow.cells]};
+ if(emptyAccount) {
+  pendingRow.cells[1]=node(zeroProof==='pending'?'1/0':'0/0');
+  pendingRow.cells[6]=node(zeroProof==='total'?'1/0':zeroProof==='alerts'?'0/1':zeroProof==='malformed'?'No data':'0/0');
+ }
+ const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group,...(zeroProof==='duplicate-group'?[group]:[])]:selector==='#fillByCS'||selector==='#viewNameCS'?(dashboard.querySelector(selector)?[dashboard.querySelector(selector),...(zeroProof==='duplicate-filter'?[dashboard.querySelector(selector)]:[])]:[]):selector==='tr'?[alertsRow,otherRow,...(zeroProof==='missing-parent'?[]:[pendingRow]),...(zeroProof==='duplicate-parent'?[pendingRow]:[])]:[],
+  querySelector:selector=>!emptyAccount?null:selector==='#fillByCS'?(zeroProof==='missing-filter'?null:{value:zeroProof==='wrong-filter'?'OTHER01':'DEMO01'}):selector==='#viewNameCS'?{value:zeroProof==='wrong-mode'?'Depot':'Customer'}:null};
  const identityLink=node(listNumber,{getAttribute:()=>"javascript:chooseItem('123','PopUp')"});
  const listRow=node('',{cells:[node(),node('',{querySelectorAll:()=>[identityLink]}),...Array.from({length:8},()=>node())]});
  const list={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:selector=>selector==='#MAINTABLE tbody tr'?[listRow]:[]};
  const detail={querySelector:()=>null,querySelectorAll:()=>[],getElementById:id=>({value:id==='hiddenConsBarcodeValue'?(wrongIdentity?'999999999':'123456789'):'123'})};
  const cells=[node(),node('V16'),node('22'),node('CAD',{getAttribute:name=>name==='title'?'CAD scan':null}),node('04/12/202608:00:00'),node(),node(),node('1'),node(),node(),node('Bay: 12'),node()];
  const history={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:()=>[node('',{querySelectorAll:()=>cells})]};
- const documents={dashboard,list,detail,history};
+ const documents={dashboard,unfiltered:{...dashboard,querySelectorAll:selector=>selector==='tr'?[unfilteredRow]:dashboard.querySelectorAll(selector)},list,detail,history};
  const script=node("function loadDataCS(pageName) { var url='/scripts/cgiip.exe/WService=wsInterlink/woCSDashBoard.p?session=DEMO&Index='+viewByCS+'&Page='+pageName+'&FillByCS='+fillByCS+'&rnd='+my_num+'&UID=DEMO'; } function lookupConsignmentList() { var url='/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?session=DEMO&UID=DEMO'; }");
  const context={console:{warn:(...args)=>logs.push(args)},URL:globalThis.URL,URLSearchParams:globalThis.URLSearchParams,TextDecoder:globalThis.TextDecoder,AbortController:globalThis.AbortController,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,Date,
   window:{location:{href:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woIndex.p'}},
   document:{querySelectorAll:selector=>selector==='#menubar ul#depot > li'?[node('Depot 22')]:selector==='script'?[script]:[]},
   DOMParser:class {parseFromString(value){return documents[value.trim()];}},
   fetch:async(url,options)=>{calls.push({url:new globalThis.URL(url),options});const pathname=new globalThis.URL(url).pathname;
-   const key=pathname.endsWith('woCSDashBoard.p')?'dashboard':pathname.endsWith('woConsignmentList.p')?'list':pathname.endsWith('woConsignmentDetails.p')?'detail':'history';
+   const key=pathname.endsWith('woCSDashBoard.p')?(emptyAccount && new globalThis.URL(url).searchParams.get('FillByCS')===''?'unfiltered':'dashboard'):pathname.endsWith('woConsignmentList.p')?'list':pathname.endsWith('woConsignmentDetails.p')?'detail':'history';
    return new globalThis.Response(key+(key==='list'?' '.repeat(listBytes):''),{headers:{'content-type':'text/html; charset=ISO-8859-1'}});},
  };
  return {calls,logs,context,run:()=>vm.runInNewContext(`(${depotSenderScan.toString()})(['DEMO01'],'',${identitiesOnly},${includePending})`,context)};
@@ -151,4 +157,29 @@ test('sender browser diagnostics identify safe failure reasons without source da
   assert.doesNotMatch(JSON.stringify(data.logs),/private|secret|DEMO|session=/);
  }
  const success=fixture();await success.run();assert.deepEqual(success.logs,[]);
+});
+
+
+test('confirmed account-bound empty depot accepts zero; missing or conflicting proof stays blocked',async()=>{
+ for(const identitiesOnly of [false,true]) {
+  const data=fixture({emptyAccount:true,identitiesOnly});const result=await data.run();
+  assert.deepEqual(JSON.parse(JSON.stringify(result.source.accounts[0])),identitiesOnly?{account:'DEMO01',items:[]}:{account:'DEMO01',total:0,items:[]});
+  assert.equal(data.calls.length,1);assert.deepEqual(data.logs,[]);
+ }
+ for(const zeroProof of ['missing-filter','wrong-filter','wrong-mode','missing-table','duplicate-parent','missing-parent','duplicate-filter','duplicate-group','malformed','pending','total','alerts']) {
+  const data=fixture({emptyAccount:true,identitiesOnly:true,zeroProof});const result=await data.run();
+  assert.equal(result.source.accounts[0].error,true,zeroProof);
+  assert.equal(data.calls.length,1);assert.equal(data.logs[0][1].reason,'ACCOUNT_FORMAT');
+ }
+});
+
+
+test('bulk plan continues with ordinary Pending when protected sender is confirmed empty',async()=>{
+ const {planReschedule}=await import('../../bot/src/reschedulePlan.js');
+ const data=fixture({emptyAccount:true,identitiesOnly:true,includePending:true});
+ const result=await data.run();const now=Date.now();
+ const plan=planReschedule(result.source,{version:2,revision:1,issuedAt:now,expiresAt:now+60000,senders:[{account:'DEMO01',category:'food'}]},now);
+ assert.deepEqual(plan.targets,[{consId:'123',consNumber:'123456789',type:'PopUp'}]);
+ assert.deepEqual(plan.protectedSkipped,{food:0,pharma:0});
+ assert.equal(data.calls.length,3);assert.deepEqual(data.logs,[]);
 });

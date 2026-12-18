@@ -704,3 +704,7 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Centered overview delivered:486full/lint/build and roadmap/docs PASS. Active task finished before idle0 verified and exact service restarted. Live metadata confirms same panel, centered text table, separators and four buttons; fresh ready/no overview failure. Root143/bot46; extension unchanged. Native mobile/desktop rendering not visually inspected.
 
 - 2026-12-18 root — Reschedule all screenshot diagnosed read-only: latest assigned preparation result completed with one failed protected sender account out of three; Pending source present. Planner correctly refuses incomplete exclusion lists before apply. Exact adapter cause remains only in work-PC console [DPD sender scan]; no rerun/live mutation. Next obtain static reason/stage from that console.
+
+- 2026-12-18 root — Confirmed-empty sender regression RED9/10→focused16/16; explicit response account/zero counters required, missing/ambiguous proof rejected. Read-only reviewer accepted narrow conditions and noted live empty HTML unverified. Ext152/root144; next full gates and commit/push, owner reload.
+
+- 2026-12-18 root — Confirmed-zero support complete:488full/lint/build,77roadmap/147docs PASS; independent ACCEPT/source11/11. Ext152/root144 built, bot unchanged. No live execution. Next owner reload152 and verify empty-page format; evidence S09-32-ZERO-SENDER.json.

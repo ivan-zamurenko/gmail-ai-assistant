@@ -1064,3 +1064,11 @@ have no alignment property; use one fixed-width text table with centered values 
 vertical column rules, retain emoji labels. Add horizontal text rules above subsequent
 section headings. Keep native text/buttons and existing durable marker, no image or
 Components V2 migration. Count/freshness/access behavior unchanged.
+
+### 2026-12-18 — Confirmed empty protected sender
+Owner authorizes continuing reschedule preparation when a protected sender has zero
+parcels. Empty children alone remain insufficient: require unique exact response
+account filter/Customer mode, known empty table, one My Depot parent with Total and
+Pending both 0/0 including alerts, and validated links. Same adapter returns empty
+sender scan results. Missing/unreadable proof still blocks apply; no automatic replay.
+Live empty-page shape unverified. Extension152/root144; bot unchanged.

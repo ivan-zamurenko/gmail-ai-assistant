@@ -140,8 +140,22 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
       const groups = [...dashboard.querySelectorAll('#MyDepot')];
       if (groups.length !== 1) unavailable();
       const accountRows = [...groups[0].querySelectorAll(':scope > #contentMyDepot > table > tbody > tr')];
-      // A filtered fragment must demonstrate exact account membership. An empty,
-      // unrecognised response is unavailable, never evidence of zero parcels.
+      // Missing children alone are not proof of zero. Require a response-bound
+      // account filter plus explicit zero totals, including protected alerts.
+      if (accountRows.length === 0) {
+        const filters = [...dashboard.querySelectorAll('#fillByCS')];
+        const modes = [...dashboard.querySelectorAll('#viewNameCS')];
+        const bodies = [...groups[0].querySelectorAll(':scope > #contentMyDepot > table > tbody')];
+        const parents = [...dashboard.querySelectorAll('tr')].filter(row =>
+          /^\+?\s*My Depot$/i.test(cleanText(row.cells[0])));
+        if (filters.length !== 1 || filters[0].value !== account
+          || modes.length !== 1 || modes[0].value !== 'Customer' || bodies.length !== 1
+          || parents.length !== 1 || parents[0].cells.length !== 10
+          || ![1,6].every(column => /^0\s*\/\s*0$/.test(cleanText(parents[0].cells[column])))) unavailable();
+        await readLists(parents[0],[[6,['T','TA']],[1,['P','PA']]],{parentRow:true});
+        return identitiesOnly ? {account,items:[]} : {account,total:0,items:[]};
+      }
+      // Populated fragments must demonstrate exact account membership.
       if (accountRows.length !== 1 || accountRows[0].cells.length !== 10
         || cleanText(accountRows[0].cells[0]).split(/\s+-\s+/)[0] !== account) unavailable();
       const consignments = await readLists(accountRows[0],[[6,['T','TA']],[1,['P','PA']]]);

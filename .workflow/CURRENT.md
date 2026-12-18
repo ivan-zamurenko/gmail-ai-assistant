@@ -1,3 +1,14 @@
+# Confirmed empty protected sender — 2026-12-18
+Root implementation complete; no active writer. Confirmed-zero sender handling delivered.
+Only explicit account-bound zero Total/Pending including alerts may produce an empty
+protected list; unreadable/ambiguous responses still block apply. Read-only review delegated.
+Ext152/root144; bot46 unchanged. RED9/10→focused16/16, full488/lint/build PASS.
+Independent review ACCEPT/source11/11. Docs147/roadmap77 PASS.
+Evidence S09-32-ZERO-SENDER.json. Next owner install/reload extension152 and verify
+real empty Dashboard response; no live reschedule run or service restart performed.
+
+---
+
 # Overview centered counters / separators — 2026-12-18
 Root done; no active writer. Owner-requested centered digits and separators delivered.
 Use fixed-width text table (embed has no alignment option), preserve emoji/buttons/marker.

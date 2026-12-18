@@ -1,0 +1,42 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "todo-tree.tree.showCountsInTree": true,
+    "todo-tree.highlights.enabled": true,
+    "todo-tree.tree.scanMode": "workspace",
+    "todo-tree.filtering.excludeGlobs": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.git/**",
+      "**/bot/data/**",
+      "**/private/**",
+      "**/.private/**",
+      "**/checks/**",
+      "**/private-productivity-analysis/**",
+      "**/labels_example/**",
+      "**/src/config/local.js",
+      "**/bot/config/local.js",
+      "**/bot/config/serviceAccount.json"
+    ],
+    "todo-tree.general.tags": [
+      "TODO",
+      "DONE",
+      "BLOCKED",
+      "ENV_BLOCKED",
+      "IN_PROGRESS"
+    ],
+    "todo-tree.filtering.includeGlobs": [
+      "**/roadmap/TODO.md"
+    ],
+    "todo-tree.tree.groupedByTag": true,
+    "todo-tree.tree.expanded": true,
+    "todo-tree.tree.hideTreeWhenEmpty": false,
+    "todo-tree.regex.regex": "^\\s*-\\s+($TAGS)\\b",
+    "todo-tree.ripgrep.ripgrep": "/Applications/Visual Studio Code.app/Contents/Resources/app/node_modules.asar.unpacked/@vscode/ripgrep-universal/bin/darwin-arm64/rg",
+    "todo-tree.general.debug": true
+  }
+}

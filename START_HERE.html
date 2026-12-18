@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DPD Assistance - Markdown execution kit</title><style>
 :root{color-scheme:light dark;--bg:#f5f6f7;--panel:#fff;--text:#20282f;--muted:#53616c;--line:#d7dde2;--accent:#aa1735}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}header{padding:16px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}header strong{font-size:20px}header span{color:var(--muted)}button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}button{cursor:pointer}#toggle{margin-left:auto}#layout{display:grid;grid-template-columns:320px minmax(0,1fr)}aside{height:calc(100vh - 85px);position:sticky;top:0;overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}#search{width:100%;margin-bottom:10px}.nav{display:block;padding:10px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line);line-height:1.4}.nav small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.nav.active{border-left:4px solid var(--accent);background:var(--bg)}main{min-width:0;padding:28px clamp(18px,4vw,64px)}article{max-width:1100px;margin:auto}h1{font-size:32px;line-height:1.2}.path{font-size:13px;overflow-wrap:anywhere}a{color:var(--accent)}.markdown{font:15px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:8px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}body.dark{--bg:#15191d;--panel:#20262c;--text:#e6ebef;--muted:#aebac3;--line:#46515b;--accent:#ff9eb2}@media(max-width:850px){#layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:40vh;border-bottom:1px solid var(--line)}main{padding:20px 12px}.markdown{padding:14px}h1{font-size:25px}}
-</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 54 задачі / 145 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
+</style></head><body><header><strong>DPD Assistance</strong><span>Комплект v1.2 / 77 задач / 147 Markdown-файлів</span><button id="toggle" type="button">Світла / темна</button></header><div id="layout"><aside aria-label="Документи"><label for="search">Пошук</label><input id="search" type="search" placeholder="S01-01, dryRun, Gmail..."><p id="count" class="hint" aria-live="polite"></p><nav><a class="nav" href="#doc-0" data-target="doc-0">DPD Assistance — робочий комплект v1.2<small>00_READ_FIRST.md</small></a>
 <a class="nav" href="#doc-1" data-target="doc-1">DPD Assistance<small>README.md</small></a>
 <a class="nav" href="#doc-2" data-target="doc-2">Установка комплекта без потери существующей работы<small>INSTALL_RU.md</small></a>
 <a class="nav" href="#doc-3" data-target="doc-3">DPD Assistance — Agent Instructions<small>AGENTS.md</small></a>
@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Todo Tree setup / roadmap audit completed — 2026-12-11<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Pending72h / DPD downloadable reports implemented — 2026-12-18<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -143,8 +143,10 @@
 <a class="nav" href="#doc-140" data-target="doc-140">S09-31 — Sender status categories<small>roadmap/tasks/S09-31.md</small></a>
 <a class="nav" href="#doc-141" data-target="doc-141">S09-32 — Bot-owned sender protection<small>roadmap/tasks/S09-32.md</small></a>
 <a class="nav" href="#doc-142" data-target="doc-142">S09-33 — Unread Inbox only<small>roadmap/tasks/S09-33.md</small></a>
-<a class="nav" href="#doc-143" data-target="doc-143">Локальные инструменты комплекта<small>tools/README.md</small></a>
-<a class="nav" href="#doc-144" data-target="doc-144">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
+<a class="nav" href="#doc-143" data-target="doc-143">S09-35 — Discord email AI review and send<small>roadmap/tasks/S09-35.md</small></a>
+<a class="nav" href="#doc-144" data-target="doc-144">Roadmap — Todo Tree<small>roadmap/TODO.md</small></a>
+<a class="nav" href="#doc-145" data-target="doc-145">Локальные инструменты комплекта<small>tools/README.md</small></a>
+<a class="nav" href="#doc-146" data-target="doc-146">Рабочий процесс DPD Assistance<small>WORKFLOW_RU.md</small></a></nav></aside><main><p class="hint">Документи доступні офлайн. Тут показано повний Markdown; джерелом залишаються файли .md. Поточні статуси задач дивіться в .workflow/CURRENT.md та .workflow/state.json.</p><article id="doc-0" tabindex="-1"><p class="path"><a href="00_READ_FIRST.md">00_READ_FIRST.md</a></p><h1>DPD Assistance — робочий комплект v1.2</h1><pre class="markdown"># DPD Assistance — робочий комплект v1.2
 
 Комплект встановлено в чинний `gmail-ai-assistant`, гілка `codex`.
 Мета цього налаштування — узгоджені інструкції, документація, roadmap і локальні
@@ -1280,6 +1282,25 @@ on the next refreshed snapshot; local case status/history remains. Reading here 
 mark Gmail messages read. Larger inboxes are paginated; a partial scan is labeled as such.
 Update/reload extension6.3.0.137 once, sign into the work mailbox, then run `/mail`.
 Previously cached all-Inbox messages stay hidden until confirmed eligible by the new sync.
+
+
+## Private email AI workflow (S09-35)
+Requires bot0.3.39 and work-PC extension6.3.0.144, existing work Gmail authorization,
+and local Ollama qwen2.5:7b. No slash registration or Firestore rule deployment change.
+Use existing owner-only emails-📩 and emails-ai-reply-🤖 (plain names also accepted;
+multiple matches stop startup publication). Everyone must explicitly lack ViewChannel;
+only owner/bot member grants and the bot managed role may grant visibility. Other
+Administrator roles cause fail-closed refusal; permissions are never silently edited.
+On each mail poll at most10 source bodies are hydrated; /mail does not wait for full
+card backfill. Full supported text is paginated, never silently clipped. Prepare moves
+the case to AI review; Edit opens a4000character modal; Refuse returns the case.
+Send previews exact recipient/body and Confirm send authorizes one original-thread
+reply. Edited or expired confirmations fail. New incoming conversation content blocks
+stale replies. Sent/uncertain states remain durable; uncertain send requires checking
+Gmail manually, not retrying the command. No automatic reply-all, labels or read-state
+change. Files/images are not imported as source text. Unsupported/&gt;64KiB sources need
+manual handling; &gt;12000character AI input asks for manual editing while preserving
+full source display. Keep the existing single LaunchAgent; do not launch a second bot.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -2196,7 +2217,121 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Todo Tree setup / roadmap audit completed — 2026-12-11</h1><pre class="markdown"># Todo Tree setup / roadmap audit completed — 2026-12-11
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Pending72h / DPD downloadable reports implemented — 2026-12-18</h1><pre class="markdown"># Pending72h / DPD downloadable reports implemented — 2026-12-18
+Root/integrator done; no active writer. Scope complete,481tests/lint/build and77tasks147docs PASS.
+Root138/bot43/extension148. Independent reviews corrected today Sequence after OFD and
+Discord long-list overflow. Durable neutral pending panel, private list/parcel/PDF,
+food/pharma/rescheduled owner-admin channel export,12h expiry; no automatic daily scan.
+Readiness: existing3channels ready, work-PC146 needs148, pending channel absent.
+Private channel create rejected Discord50013; owner asked to create pending-📦.
+Idle0 verified; exact existing service restarted, fresh ready and running confirmed. No live depot read.
+Evidence .workflow/evidence/S09-22-72H-REPORTS.json; synthetic PDF in previews.
+Push completed18.12 through189cdb2; prior destination-trust block resolved by owner authorization. Next owner client/channel setup, then real /pending review smoke.
+
+---
+
+# S09-31 browser diagnostics delivered locally — 2026-12-18
+Root/integrator complete, no active writer. Owner requested sender scan console errors.
+Extension6.3.0.147/root1.1.137; bot unchanged. MAIN-world console warns with safe
+scope/stage/reason, ordinal counters and HTTP status; shared FETCH contract preserved.
+RED8/9 then GREEN9/9; final469tests/lint/build and77tasks147docs/diff PASS.
+Independent review compatibility finding fixed and regression-covered.
+No live Chrome/depot run. Next owner reloads dist147 on work PC, opens Dashboard
+DevTools Console with Warnings enabled, filters DPD sender scan, reruns command.
+Existing unrelated changes and prior push destination-trust block preserved.
+Evidence: .workflow/evidence/S09-31-CONSOLE.json.
+
+---
+
+# S09-28 deleted mail panel recovery delivered — 2026-12-16
+Root/integrator done; no active writer. Confirmed10008 deleted panel caused /mail failure.
+Exact missing-message recovery persists fresh marker, handles fetch/edit deletion,
+preserves no-replay after uncertain send and refuses permission/network/author mismatch.
+468tests/lint/build and77tasks147docs/diff PASS; independent ACCEPT8/8.
+Root136/bot42/client146 unchanged. Exact service restarted after active queue0;
+running/fresh ready, replacement bot-authored panel and healthy completed sync verified.
+Next owner retries /mail. Separate AI-channel everyone deny still missing; owner
+manages ACL. No email send or permission mutation. Prior push block/unrelated work kept.
+Evidence .workflow/evidence/S09-28-DELETED-PANEL.json.
+
+---
+
+# S09-35 rollout check — 2026-12-15
+Owner says implement after preview. Root metadata-only readiness check complete;
+no active writer. Source implementation already committedbb389c6,466tests PASS.
+Fresh facts: Inbox privacy PASS; AI reply channel missing everyone View Channel deny;
+work-PC144 supports mail_read/mail_send but context requires146; active queue tasks0.
+Existing bot service running, not restarted. Owner retained ACL changes personally.
+Next owner sets AI-channel privacy and installs/reloads dist146 on work PC, then
+activate bot41 and verify operator workflow. No automatic repeated polling.
+Evidence .workflow/evidence/S09-35-ROLLOUT-2026-12-15.json; no source/customer data read.
+
+---
+
+# S09-35 evidence/context/freshness follow-up — 2026-12-15
+Root/integrator done; no active writer. Owner-approved context, exact parcel selection,
+visible Scanning History/check time, recheck-before-send and Discord preview implemented.
+Bounded4-message context excludes CHAT/DRAFT; unavailable context stops replies.
+Review cards survive Gmail read. Changed source/depot stops send; prepare again available.
+Manual long-email reply retains evidence and the same pre-send checks.
+Versions root135/bot41/client146. Independent ACCEPT; final evidence below.
+Synthetic local Qwen6cases: guard6/6, manual3usable/3needs-edit; human review required.
+Preview .workflow/previews/mail-discord-workflow.html, synthetic only; Chrome checks pass.
+Evidence .workflow/evidence/S09-35-CONTEXT-FRESHNESS.json.
+Task remains env_blocked pending owner private AI-channel ACL/work-PC146 and bot41
+activation; prior rollout checks are historical. No live Gmail/depot/Discord action.
+Existing Todo Tree edits, earlier journals and push destination-trust block preserved.
+
+---
+
+# S09-28 /mail result channel follow-up — 2026-12-15
+Root/integrator done; no active writer. Owner wants /mail result in emails-📩.
+Command updates existing dedicated panel, returns only ephemeral link where invoked.
+Detail sessions require configured email channel; panel failure never claims success.
+450tests/lint/build and77tasks147docs/diff PASS. Root134/bot40/client145 unchanged.
+Evidence .workflow/evidence/S09-28-MAIL-CHANNEL.json. No live bot activation.
+Next activate bot40 under existing rollout prerequisites; owner reloads work-PC145.
+S09-35/privacy/push boundaries and unrelated Todo Tree edits preserved.
+
+---
+
+# S09-33 unread mail / no chats follow-up — 2026-12-15
+Root/integrator done; no active writer. Owner assigned Discord /mail.
+Query unread Inbox excluding chats, detail CHAT guard, no date predicates.
+Root1.1.133/client6.3.0.145, bot unchanged. Focused10/10 and independent ACCEPT.
+Live read-mail symptom not reproduced; no customer mail accessed or services restarted.
+Next owner installs/reloads dist client145 on work PC and runs /mail refresh.
+Evidence .workflow/evidence/S09-33-NO-CHATS.json. Prior S09-35/privacy/push
+boundaries and unrelated Todo Tree changes preserved.
+
+---
+
+# S09-35 — Discord email AI review/send — 2026-12-12
+Root integrator waiting on owner; no active writer, codex. Owner approved private emails→emails-ai-reply,
+Edit/Refuse/Send with final exact-text confirmation. Implementation complete offline;
+new adapter/domain/UI integrated, independent ACCEPT and448tests/lint/build passed.
+Versions root132/bot39/client144. No customer emails sent or live bot restarted.
+Read-only runtime: configured work-PC141 lacks new mail commands; Ollama required
+model available and synthetic proposal accepted; emails-📩 privacy passes;
+emails-ai-reply-🤖 lacks everyone deny. Owner will adjust AI-channel ACL personally; agent must not change it. Local commit4142c1b; push rejected by automatic destination-trust review.
+Next owner privacy/client144 update, then runtime activation/verification.
+Existing Todo Tree kit/journal changes preserved and excluded from product commit.
+Evidence .workflow/evidence/S09-35.json; task env_blocked after three unchanged
+read-only rollout checks. Resume after owner privacy/client144 update; no automatic polling.
+
+---
+
+# Todo Tree roadmap integration — 2026-12-11
+Owner assigns fixing Todo Tree UI and transferring roadmap visibility. Root sole writer,
+basee7c8325 codex. Scope tools generator/test/reader, roadmap/TODO.md, manifest,
+VS Code local settings/tasks and docs/journal. todo_review read-only. Source status
+remains .workflow/state.json; no product/task status change or live services.
+Avoid global synthetic keystrokes: prior UI attempts may have targeted chat.
+Next deterministic generated task view, stale check and direct VS Code UI targeting.
+
+---
+
+# Todo Tree setup / roadmap audit completed — 2026-12-11
 Root writer done; no active writer. Installed Todo Tree0.0.226 activation confirmed
 in VS Code extension-host log; local workspace highlights/counts/scan enabled.
 Dependencies/build/runtime/private paths excluded; extension recommendation tracked.
@@ -4513,6 +4648,62 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-11 root — S09-34 delivered offline: retained rescheduled-📅 summaries/private categories,12h expiry, measured phase/total timing, all modes/recovery without replay.416full/lint/build PASS, final independent17 ACCEPT; blue-source42 PASS. Root131/bot38/client143. Next live bot/channel activation and owner dry-run; push remains blocked by prior destination review. No live depot writes.
 
 - 2026-12-11 root — Owner-requested Todo Tree setup: installed226 activation confirmed in extension-host log; local scan/highlights/counts configured, private/build/dependency paths excluded, recommendation added. Deprecated setting removed; UI show command sent, panel visibility unverified. Independent roadmap audit76tasks/145docs PASS,64done/10todo/2blocked; complete evidence/dependencies consistent. S06-01 recommended only; stale AI adapter wording noted. No product/task status change; prior activation/push boundaries remain.
+
+- 2026-12-12 root — S09-35 assigned: owner approved private mail cards, AI review/edit/refuse and explicit Discord-confirmed Gmail sending. Starting bounded implementation/test-first; no customer email send authorized for validation. Next adapter/workflow integration.
+
+- 2026-12-12 root — S09-35 implemented offline: full plain/HTML cards, grounded local AI, Edit/Refuse and one-time confirmed Gmail send; source/revision/privacy/duplicate guards. Initial RED→focused GREEN,447full/lint/build PASS before final delayed-refresh regression. Read-only runtime verifies model and Inbox privacy; AI ACL and client141→144 rollout pending. No customer email sent. Next final gate/review and scoped commit.
+
+- 2026-12-12 root — S09-35 final offline gate:448tests/lint/build PASS, independent ACCEPT29focused. Owner will adjust AI-channel ACL personally; no permission mutation performed. Local synthetic Ollama check passed; work-PC141→144 required. Next scoped commit and operator rollout; no real mail sent.
+
+- 2026-12-12 root — S09-35 committed4142c1b, unrelated kit changes excluded. Automatic review rejected push because GitHub destination trust/privacy is unconfirmed; requested explicit owner trust confirmation. Implementation448tests/lint/build and independent ACCEPT passed. Await owner AI-channel privacy and work-PC144; no bot restart or customer send.
+
+- 2026-12-12 root — S09-35 rollout env_blocked: three consecutive checks still show AI privacy prerequisite unmet and client141 without mail_read/mail_send. Owner handles ACL personally; no permission mutation, bot restart or email send. Automatic rechecks stopped; resume after owner update, then activate/verify.
+
+- 2026-12-15 root — S09-33 owner narrowed follow-up to Discord /mail: synthetic regressions RED3/5 reproduce missing chat exclusion; unread detail guard already works. Added query/detail CHAT exclusion and removed before query; no live mailbox read or mutation. Next gates/review and client145 handoff.
+
+- 2026-12-15 root — S09-33 no-chat follow-up delivered offline:449full/lint/build,77tasks147docs/diff PASS; independent ACCEPT10/10. Initial tooling failure was transient active state; final rerun passed. Root133/client145; bot unchanged39. Live read-mail cause unconfirmed. Next owner reloads work-PC145 and /mail; prior push trust block remains, unrelated edits preserved.
+
+- 2026-12-15 root — S09-28 owner requests /mail result in emails-📩. Test-first RED1/6 then GREEN6/6: reuse durable panel, invocation returns private link only, detail views channel-bound. Root sole writer; mail_review read-only. Next full gates/review; no live bot restart or Discord publication.
+
+- 2026-12-15 root — S09-28 routing delivered offline:450full/lint/build and77tasks147docs/diff PASS; independent ACCEPT11/11. /mail uses existing email-channel panel and private link; no source content in invoking channel. Root134/bot40/client145 unchanged. Next activate updated bot after existing rollout prerequisites; no live posts or restart, prior push trust block remains.
+
+- 2026-12-15 root — S09-35 follow-up assigned by owner: contextual mail, explicit parcel choice, visible facts/timestamps and fresh pre-send validation plus Discord preview. Bounded transport/workflow agents, root UI/integrator; no live sends or ACL/service changes. Next synthetic regressions and integration.
+
+- 2026-12-15 root — S09-35 integration: context/workflow regressions RED then focused43GREEN; reviewer found context-unavailable/label/thread-race gaps, fixed with RED3/10→GREEN plus contract regression. UI RED2/16→GREEN; tie display RED1/4 fixed, null retry RED1/13 fixed. Local Qwen6synthetic guard6/6 but manual3usable/3needs-edit; no customer data. Next final gates/review and interactive preview verification.
+
+- 2026-12-15 root — S09-35 contextual review delivered offline:466tests/lint/build and77tasks147docs/diff PASS; independent ACCEPT, desktop/narrow synthetic preview8/8 each. Exact parcel selection, per-parcel facts/time, Gmail+depot preflight, safe interrupted-check recovery and manual long-email path verified. Root135/bot41/client146. Local Qwen6cases guard6/6 but3drafts need edits. Next owner AI-channel privacy/work-PC146 and separate bot activation; no live sends, prior push block and unrelated work preserved.
+
+- 2026-12-15 root — Owner could not see inline Discord preview. Exported existing synthetic mockup to standalone HTML and copied previously verified PNG for direct local links. Export structure checked; product unchanged. Next owner opens preview in browser.
+
+- 2026-12-15 root — Owner resumed implementation after preview. Fresh metadata-only rollout check: Inbox privacy PASS, AI everyone deny still missing, work-PC144 now supports mail_read/mail_send but needs146, active queue0, existing service running. No mail/parcel content, ACL changes, publications, restart or send. Implementation remains committed and verified; next owner privacy/client146 then bot activation. No automatic rechecks.
+
+- 2026-12-15 root — Owner-requested improvement review, read-only product analysis: checked current mail storage/workflow/cards, diagnostics and open roadmap. Proposals: finish rollout/pilot, extend dependency readiness, improve draft quality from synthetic evaluation, clarify case priorities, reconcile uncertain send without replay, define retention and release packaging. No proposal approved or implemented; no live checks/customer access. Next owner selects scope.
+
+- 2026-12-16 root — /mail incident diagnosis: metadata confirms stored panel deleted10008, configured private channel valid, work-PC146 ready, healthy partial Inbox sync. AI privacy everyone deny remains separate. No content/PII printed, one probe acknowledged. Next exact deletion recovery with no uncertain-send duplicates.
+
+- 2026-12-16 root — S09-28 deleted panel fix: RED2/8 reproduced permanent missing-message failure; recovery marker payload regression caught at7/8 then fixed, focused8/8 PASS. Only exact10008 permits replacement; permission/network/wrong-author and uncertain-send protections retained. Next gates/review and existing bot restart after idle-queue check.
+
+- 2026-12-16 root — S09-28 deletion recovery delivered:468full/lint/build,77tasks147docs/diff PASS; independent ACCEPT8/8. Root136/bot42/client146 unchanged. Exact existing bot restarted after active queue0, fresh ready verified; replacement bot panel exists and healthy Inbox sync completed. Next operator /mail; separate AI-channel privacy remains owner action. No customer send/ACL mutation; prior push block and unrelated edits preserved.
+
+- 2026-12-18 root — Owner asks intermittent report Map unavailable. Read-only source/log review: optional geocode/static-image each hard-capped1000ms, no retry; failed media retained per report session. Last3000 log lines contain5 TIMEOUT/3 HTTP allowlisted Maps failures, no screenshot-specific correlation. No raw customer data/provider URLs logged or outbound lookup. Proposed bounded timeout/retry and clearer safe diagnostic codes; no implementation assigned.
+
+- 2026-12-18 root — Read-only /senders scan diagnosis: unavailable counts account groups, not parcels; sequential accounts share230s deadline, requests capped10s. Per-account catch drops diagnostic to error:true; publisher also counts expired snapshots whose cleanup failed. Screenshot-specific cause cannot be recovered from message. No live requests/product changes. Proposed preserve safe per-account reasons and isolate list discovery from lengthy history work.
+
+- 2026-12-18 root — S09-31 owner requests browser error logging. Regression RED8/9 then GREEN9/9; self-contained adapter logs local safe reasons at failure boundaries, no identifiers/raw exceptions. Extension147/root137, no bot change. Full gates and independent read-only review next.
+
+- 2026-12-18 root — S09-31 console diagnostics complete locally: final469tests/lint/build,77tasks147docs/diff PASS. Independent review identified shared FETCH compatibility, fixed and regression-covered. No live verification; owner reloads dist147 and uses Dashboard Console filter DPD sender scan. Unrelated work and prior push block preserved.
+
+- 2026-12-18 root — Recorded owner-approved pending72h/current-stay-first-CAD, separate channel, two minimal views, today latest CAD Sequence or none, last status excluding Nearest route. New DPD-style per-channel report request under read-only design review; output format clarification pending. No implementation/publication claimed.
+
+- 2026-12-18 root — Owner-approved pending72h/two views/channel PDF implemented with scoped agents. Tests caught today Sequence lost after OFD and Discord content overflow; corrected independent sequence and bounded embed.481full/lint/build PASS before final docs; synthetic PDF inspected. Metadata: three channels ready, work-PC146 needs148; pending absent, creation refused Discord50013, owner notified. No live depot read. Next final checks, scoped commit and idle bot activation; owner channel/client rollout pending.
+
+- 2026-12-18 root — Pending72h/report rollout: active task finished, idle0 verified; exact existing project LaunchAgent restarted bot43, fresh ready/running and no import/syntax/pending cleanup failures. Client148 build ready; work-PC146 and missing private pending channel remain owner setup. Existing3channels PDF buttons appear on next card refresh. No real depot read or customer send.
+
+- 2026-12-18 root — Owner explicitly authorized commits and push. Added synthetic PDF/PNG preview commit189cdb2; pushed11 accumulated commits to existing origin/codex (512d90a..189cdb2). Remote-tracking/local branch synchronized0/0. Previous destination-trust block resolved by current explicit authorization. Unrelated dirty work preserved; no main merge.
+
+- 2026-12-18 root — Owner explicitly requests remaining commit after push. Reviewed outstanding Todo Tree generator/tests/workspace, synthetic email previews and historical journals. Updated current S09-35 blocker to latest verified client/bot/push facts while retaining dated evidence. Next kit checks/rebuild and separate tooling/documentation commits; no product behavior or live actions.
+
+- 2026-12-18 root — Remaining changes reviewed for owner-requested commits: kit40/40,77tasks147docs/diff PASS; rebuilt offline reader and verified generated Todo Tree. Synthetic email PNG inspected, no live data. Documentation/state records and tooling grouped into separate commits; no app release bump for governance-only work.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -4858,6 +5049,12 @@ Owner approved created overview channel; root sole writer, overview_review read-
 Owner approved rescheduled-📅 channel, sender-style categories/12h retention and timing.
 Root integrates; report_module owns isolated report module/test, blue_audit read-only.
 Current roadmap76 tasks. No automatic replay or live depot changes for validation.
+
+
+### S09-35 — private email review/send, 2026-12-12
+Owner approved emails→emails-ai-reply and explicitly confirmed Gmail sending from
+Discord. Root integrates; gmail_transport owns adapter/contracts, mail_workflow owns
+isolated domain/store/tests, mail_review read-only.77tasks; no actual send for testing.
 </pre></article>
 <article id="doc-29" tabindex="-1" hidden><p class="path"><a href="docs/ai-boundary.md">docs/ai-boundary.md</a></p><h1>AI-подсистема: отделить планы от работающей интеграции</h1><pre class="markdown"># AI-подсистема: отделить планы от работающей интеграции
 
@@ -6530,6 +6727,113 @@ without measured total show unavailable, not an invented number. Uncertain sends
 reconciled by durable intent and bot-owned marker, never blindly resent.
 Bot38, root131; client143 remains required. Live service activation and channel smoke
 are separate from offline evidence; no live date writes are part of this assignment.
+
+
+### 2026-12-12 — S09-35: owner-confirmed Discord email sending
+Owner approved two owner-only channels, emails and emails-ai-reply. Prepare moves
+only the local case, not the Gmail message. Cards show sender, subject, complete
+supported original text, separator and proposed reply, paginated without clipping.
+Edit replaces the draft; Refuse returns the case to emails. Send displays the
+recipient and exact draft; a single-use owner/revision-bound Confirm send authorizes
+one Gmail reply in the original conversation. This supersedes draft-only policy
+for this workflow only; no automatic sending or reply-all. The latest Gmail source,
+account, recipient and thread must match at execution. Durable send intent and
+uncertain outcomes forbid blind replay. No real customer send is a validation step.
+Local Ollama remains the selected provider. Full original text up to64KiB is
+supported, including inert HTML extraction; model input above12000characters goes
+to explicit manual review rather than silently dropping the end of the letter.
+
+### 2026-12-15 — S09-33 Discord unread mail without chats or date filters
+Owner confirmed the affected surface is Discord /mail. Query now uses
+`in:inbox is:unread -in:chats`, with INBOX+UNREAD and absence of CHAT checked on
+individual detail responses before export. No before/after/age predicates; since/until
+remain compatible sync metadata only. This supersedes the fixed-before query above.
+A completed refresh replaces snapshot membership; failed sync retains the last known
+snapshot with its error indicator. Existing review/sent cards have separate semantics.
+Live read-mail symptom is not reproduced; work-PC client145 rollout remains required.
+
+### 2026-12-15 — S09-28 /mail result stays in emails-📩
+Owner clarified unread means Gmail UNREAD, not whether a Discord card was opened.
+/mail updates the existing dedicated email panel; the invocation channel receives
+only a private link, with no email list or source content. Email panel buttons open
+owner-bound private lists in the configured mail channel. No /email alias requested.
+Explicit publication verification precedes the link; sync errors remain visible.
+No AI reply-channel semantics, Gmail read flags or service activation changed.
+
+### 2026-12-15 — S09-35 contextual, evidence-backed email review
+Owner approved the proposed workflow and Discord preview. Inbox remains Gmail unread
+only; taking a case into AI review retains it when the source becomes read in Gmail.
+For that explicit reply workflow only, read up to four nearest earlier messages in
+the same thread (including prior sent/read email, excluding CHAT/DRAFT). Prior body
+budget12000 characters, explicit truncation/unavailable; original source stays separate.
+Source identity/revision binds current headers/text, thread membership and context;
+thread membership is checked again after hydration. Context unavailable blocks replies.
+
+Select/enter an exact9/14digit consignment when missing/ambiguous; never infer or
+shorten it. Safe no-number personal emails may reach this selection step; automated,
+no-reply, ambiguous-recipient and unsupported-message safeguards remain. Fresh exact
+lookup precedes generation. Card shows exact request excerpt, selected consignment,
+latest Scanning History facts per physical parcel (all tied latest events) and check time.
+Stored evidence fingerprints all validated scan facts, independent of check time/order.
+Model input retains latest facts for every physical parcel and only bounded older scans;
+more than40 latest facts stops generation, never silently drops a parcel. Multiple
+parcels, missing facts or truncated context require manual review.
+
+Confirm reserves checking, rereads Gmail and depot, and proceeds to sending only when
+source and evidence match. Changed/missing/unavailable evidence clears the old draft
+and requires review; no automatic send/replay. checking restart means safe needs_input;
+sending restart remains uncertain. Final Gmail transport rechecks source again.
+There is no atomic transaction between Gmail and depot; facts can change after the
+last lookup. No claim of perfect freshness. Manual edit remains human responsibility.
+
+Qwen2.5:7b remains local Ollama. Six synthetic cases: guard6/6; manual assessment3
+usable drafts/3 needing edits,2.3–9.1s. This is a tiny sample, not a general accuracy claim;
+human review remains mandatory. See S09-35-SYNTHETIC-MODEL evidence. No customer data used.
+
+### 2026-12-16 — S09-28 deleted mail panel recovery
+Owner reported /mail unavailable. Metadata-only diagnosis confirmed Discord10008 for
+the stored panel message while channel/privacy/client146 and Inbox sync were valid.
+Replace only after definitive Unknown Message from the exact bound fetch/edit. Save
+new durable publication marker before send; a lost send acknowledgement still requires
+marker recovery and never blind replay. Permission/network/wrong-author/channel failures
+do not permit replacement. Existing private mail result routing remains unchanged.
+
+### 2026-12-18 — sender scan browser diagnostics
+Owner requested browser console errors. MAIN-world sender adapter warns locally with
+[DPD sender scan], static scope/stage/reason, ordinal account/item index and optional
+HTTP status. No account IDs, parcel IDs, URLs, source bodies or exception objects.
+Shared read adapter also serves reschedule preparation; no retries or limits changed.
+Open Dashboard DevTools Console, enable Warnings and filter DPD sender scan.
+
+### 2026-12-18 — Pending 72h and channel report follow-up (approved requirements)
+Owner replaces prior second-calendar-day threshold with72 elapsed hours from the
+first CAD in the current local-depot stay. Repeated CAD does not reset arrival;
+owner accepted a new stay after a delivery outing/return. Not yet implemented.
+Publish in pending-📦 with individual-parcel and compact-list views. Requested fields:
+con_id, bay, sequence_for_today, date_arrive, days_at_depot, Last_status_scan.
+sequence_for_today is from the latest CAD today for the exact physical parcel;
+missing value is literal none. Last_status_scan excludes Nearest route events.
+Retain parcel identity when consignments contain multiple physical parcels.
+Owner additionally requests DPD-styled reports for pharma-deliveries, food-deliveries
+and rescheduled, referencing the earlier branded presentation. PDF versus Discord
+output clarification pending; no channel creation, report publication or deployment.
+
+### 2026-12-18 — Pending72h / channel PDF implementation
+Owner authorized implementation and downloadable PDF output. Implemented pending result
+snapshot v2; queue request remains v1 and bot gates client148+. Actual elapsed72h replaces
+calendar-day threshold. Latest today same-depot CAD Sequence independent of current-stay
+age; missing value none. Last status excludes Nearest route and ambiguous ties. Keep
+physical parcel number alongside con_id. Unknown age/location/constraints stay review;
+no change to depot date mutation rules. Pending source still cannot prove absent notes.
+One neutral panel in exact private pending-📦; compact list and individual details are
+admin-only ephemeral, with requested fields and unknown-age findings clearly identified.
+12h snapshot expiry; new scan replaces data, viewing does not renew retention. Save intent
+before publication; uncertain send recovers by marker, never blindly duplicates.
+DPD PDF buttons export retained same-channel authorized sender snapshots or reschedule
+operations, and pending snapshot. Food/pharma/rescheduled retain owner+admin policy;
+PDF states source times, repeated-source rows, partial limits and DRY RUN/LIVE. No depot
+reread to export. Local logo/fonts/PDFKit, bounded pages/bytes, no remote document service.
+No automatic daily scan. New buttons appear when existing cards next publish/refresh.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9166,6 +9470,76 @@ publication before ACK, preflight before queue, delivery failure retention and r
 without depot replay. Coordinator test measures read+apply wall phases including wait.
 Channel tests enforce exact rescheduled-📅 selection, permissions and saved-ID recovery.
 All data are synthetic; live channel permissions/client rollout need operator smoke.
+
+
+### S09-35 email review/send
+Synthetic mailReplyWorkflow/mailReplyBoard tests protect owner/revision-bound review,
+Edit/Refuse transfers, full preview, nonce expiry, click races, durable restart and
+publication recovery without duplicate send. mailReplyCards tests protect full text
+pagination (including UTF-16 emoji) and private channel overwrites. Gmail replySend
+and queue tests protect exact source/account/thread/recipient, MIME threading, durable
+send intent and uncertain/no-repeat behavior. replyText fixtures cover inert HTML,
+entity decoding, inline body hydration, unsupported and oversized text; no real mail.
+AI input tests prohibit silent tail clipping. These offline tests do not prove live
+Discord permissions, work-PC installation, local-model quality or actual Gmail delivery.
+
+### S09-33 unread-only/no-chat follow-up (2026-12-15)
+`test/gmail/inbox.test.js` checks both Discord readers against old/recent unread,
+read, archived and CHAT messages returned by a synthetic list, including shared thread
+identity. CHAT is rejected at detail level and query level; no date query predicates.
+Existing SQLite membership regression covers newer cached read vs older unread mail.
+RED3/5 before fix, focused10/10 after; no live mailbox or installed-client proof.
+
+### S09-28 /mail result routing (2026-12-15)
+Existing mailCases pagination test now enters through the email panel and rejects
+another channel. New real-store/fake-Discord regression checks private link-only
+command output, configured panel destination, repeated invocation without duplicate
+posts, provider failure wording, mismatched panel binding and publication failure.
+RED1/6 then GREEN6/6. Live Discord routing and running bot activation remain untested.
+
+### S09-35 context/evidence/freshness follow-up (2026-12-15)
+Transport synthetic regressions protect bounded previous-thread text, CHAT/DRAFT and
+malformed labels, unavailable-context zero-send, revision changes from prior content,
+and a new reply arriving during context hydration. Workflow tests cover explicit
+selection, evidence fingerprints, checking reservation, changed source/scans and
+unavailable/legacy evidence zero-send. AI tests retain all tied latest parcel facts
+or refuse excess, mask context and bound the prompt. Board/card regressions cover
+manual parcel modal, retained review after Gmail read, evidence/time display, latest
+scan ties and retry when previous selectedConsignment is null.
+Local Qwen evaluation is separate from deterministic tests:6 synthetic cases,3 drafts
+usable/3 needing editorial edits, although6/6 passed guards. It is not proof of factual
+accuracy or authorization for automatic sending. Live Gmail/depot/Discord remains
+untested; cross-system changes after last check cannot be atomically prevented.
+
+Long-email regression protects the existing manual-edit path: capture depot evidence
+before AI size refusal, no truncated model prompt, manual reply still requires fresh
+Gmail/depot checks. RED11/12 then GREEN12/12. checking restart separately verified.
+
+### S09-28 deleted panel regression (2026-12-16)
+`mailCases.test.js` now exercises fetch/edit10008 recovery with real SQLite, one replacement
+across repeated refresh, zero new posts on permission/network/wrong-author errors, and
+lost replacement-send acknowledgement recovered by the new marker. RED2/8, intermediate
+marker-mismatch caught1/8, final GREEN8/8. No customer data used in fixtures.
+
+### S09-31 browser diagnostics — 2026-12-18
+Serialized senderSource regression captures console warnings for account/identity/count/size,
+HTTP, timeout, network and shared scan deadline failures. It asserts static reasons and
+no source identifiers, credentials or raw exception text; successful scans stay silent.
+Synthetic VM coverage, not live Chrome/depot verification.
+
+### Pending72h and downloadable DPD channel reports — 2026-12-18
+Pending domain regressions cover exact72h/Dublin DST/current-stay reset, repeated CAD,
+latest today&#39;s parcel CAD sequence even after OFD, missing sequence none, last status
+excluding Nearest route and ambiguous ties. Snapshot v2 validates arrival/elapsed age;
+v1 stays readable only for legacy private recovery. Source fixture verifies structured
+bay/sequence extraction without notes; clientHealth refuses pending clients below148.
+Pending board tests real durable files and fake Discord: one neutral panel, private
+list/parcel/PDF, lost-send ACK reconciliation, expiry, wrong channel, long8-row embed
+within Discord limits; orchestration proves preflight/publish-before-ACK and no ACK
+on publication failure. Sender/reschedule reports protect owner/admin/channel/message
+bindings, active snapshot selection, partial disclosures, DRY RUN/LIVE and real PDF.
+Renderer tests bound data/pages/bytes and repeated headings/footers with final row kept.
+Synthetic preview visually inspected; live pending read and work-PC148 not verified.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -14854,7 +15228,271 @@ Owner approved2026-12-07. Root sole writer.
 2. Versioned resumable full snapshots hide unverified legacy/read/archived cache while preserving case history.
 3. Clear English UI, minimum concrete regressions, release with honest live verification boundaries.
 </pre></article>
-<article id="doc-143" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
+<article id="doc-143" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-35.md">roadmap/tasks/S09-35.md</a></p><h1>S09-35 — Discord email AI review and send</h1><pre class="markdown"># S09-35 — Discord email AI review and send
+Owner approved 2026-12-12. Root integrator; bounded Gmail/domain writers and read-only review.
+
+## Acceptance
+1. Owner-only emails cards show sender, subject and full original text with pagination.
+2. Prepare moves case to emails-ai-reply; local grounded AI response separated below source.
+3. Edit updates exact draft; Refuse returns case to emails; durable state survives restart.
+4. Send previews recipient/text, requires single-use current-owner confirmation and replies in same Gmail thread.
+5. Fresh source/account/recipient/thread guards and persistent send intent prevent blind duplicate sends.
+6. Privacy, long text, concurrency, stale controls, persistence and uncertain outcomes covered by tests; live rollout boundaries explicit.
+</pre></article>
+<article id="doc-144" tabindex="-1" hidden><p class="path"><a href="roadmap/TODO.md">roadmap/TODO.md</a></p><h1>Roadmap — Todo Tree</h1><pre class="markdown"># Roadmap — Todo Tree
+
+Автоматичне представлення [tasks.json](tasks.json) та [state.json](../.workflow/state.json).
+Статуси змінюються у state.json; цей файл не редагується вручну.
+Оновлення: `node tools/todo-tree.mjs`. Перевірка: `node tools/todo-tree.mjs --check`.
+
+Усього: 77. Завершено: 64. Заплановано: 10. У роботі: 0. Заблоковано: 3.
+
+Завершення реалізації не означає виконання live-перевірок: межі в evidence і CURRENT.
+Наступна доступна задача є рекомендацією, а не дозволом починати роботу.
+
+## BLOCKED · 2
+
+- BLOCKED S00-05 — Проверить обнаружение инструкций в выбранном агенте
+  [Картка](tasks/S00-05.md) · [Перевірки](../.workflow/evidence/S00-05.json)
+  Причина: Потрібен список файлів із Chat: Open Customizations → Instructions або References відповіді; власник підтвердив лише «без помилок», References порожні, debug-логів Copilot Chat за 2026-10-23 немає.
+
+- BLOCKED S04-05 — Проверить Drive на разрешённой тестовой папке
+  [Картка](tasks/S04-05.md)
+  Причина: Чекає ручного прогону власника в робочій папці Drive: спершу Dry run (скрін + чи Drive не змінився), потім Live з Cancel.
+
+## ENV_BLOCKED · 1
+
+- ENV_BLOCKED S09-35 — Private email cards, AI review and Discord-confirmed Gmail sending
+  [Картка](tasks/S09-35.md) · [Перевірки](../.workflow/evidence/S09-35.json)
+  Причина: Очікується приватність emails-ai-reply, яку налаштовує власник, і live-перевірка AI email workflow. Остання перевірка ACL16.12: everyone deny відсутній. Work-PC146 підтверджено18.12; bot43 активовано. Push виконано18.12. Попередні блокери client144/bot rollout/push більше не актуальні.
+
+## TODO · 10
+
+- TODO S06-01 — Зафиксировать контракт и выбор AI provider
+  [Картка](tasks/S06-01.md)
+
+- TODO S06-04 — Проверить AI в разрешённом shadow режиме
+  [Картка](tasks/S06-04.md)
+
+- TODO S06-05 — Связать ответ ИИ, ручную проверку и черновик Gmail
+  [Картка](tasks/S06-05.md)
+
+- TODO S07-01 — Показывать фактический прогресс и partial outcomes
+  [Картка](tasks/S07-01.md)
+
+- TODO S07-03 — Проверить клавиатуру, ошибки и устойчивость popup
+  [Картка](tasks/S07-03.md)
+
+- TODO S08-01 — Проверить собранное расширение в Chrome
+  [Картка](tasks/S08-01.md)
+
+- TODO S08-02 — Собирать чистый релизный артефакт
+  [Картка](tasks/S08-02.md)
+
+- TODO S08-03 — Провести ограниченный межсервисный пилот
+  [Картка](tasks/S08-03.md)
+
+- TODO S08-04 — Подготовить допуск, остановку и rollback релиза
+  [Картка](tasks/S08-04.md)
+
+- TODO S09-12 — Провести разрешённый пилот существующего бота
+  [Картка](tasks/S09-12.md)
+
+## DONE · 64
+
+- DONE S00-01 — Безопасно принять существующий репозиторий
+  [Картка](tasks/S00-01.md) · [Перевірки](../.workflow/evidence/S00-01.json)
+
+- DONE S00-02 — Воспроизводимо установить и собрать toolchain
+  [Картка](tasks/S00-02.md) · [Перевірки](../.workflow/evidence/S00-02.json)
+
+- DONE S00-03 — Создать независимый fixture test harness
+  [Картка](tasks/S00-03.md) · [Перевірки](../.workflow/evidence/S00-03.json)
+
+- DONE S00-04 — Подключить обязательные CI проверки
+  [Картка](tasks/S00-04.md) · [Перевірки](../.workflow/evidence/S00-04.json)
+
+- DONE S01-01 — Сделать Drive Dry Run действительно немутирующим
+  [Картка](tasks/S01-01.md) · [Перевірки](../.workflow/evidence/S01-01.json)
+
+- DONE S01-02 — Проверять вкладку, origin и границу инъекции
+  [Картка](tasks/S01-02.md) · [Перевірки](../.workflow/evidence/S01-02.json)
+
+- DONE S01-03 — Убрать чувствительные данные из журналов и ошибок
+  [Картка](tasks/S01-03.md) · [Перевірки](../.workflow/evidence/S01-03.json)
+
+- DONE S01-04 — Разделить API ошибки и ограничить повторы
+  [Картка](tasks/S01-04.md) · [Перевірки](../.workflow/evidence/S01-04.json)
+
+- DONE S01-05 — Валидировать локальную конфигурацию двух runtime
+  [Картка](tasks/S01-05.md) · [Перевірки](../.workflow/evidence/S01-05.json)
+
+- DONE S02-01 — Зафиксировать поддерживаемые barcode форматы
+  [Картка](tasks/S02-01.md) · [Перевірки](../.workflow/evidence/S02-01.json)
+
+- DONE S02-02 — Не скрывать неоднозначность номера и parcel
+  [Картка](tasks/S02-02.md) · [Перевірки](../.workflow/evidence/S02-02.json)
+
+- DONE S02-03 — Уточнить дату и детерминированное именование
+  [Картка](tasks/S02-03.md) · [Перевірки](../.workflow/evidence/S02-03.json)
+
+- DONE S02-04 — Проверять извлечение consignment из текста
+  [Картка](tasks/S02-04.md) · [Перевірки](../.workflow/evidence/S02-04.json)
+
+- DONE S03-01 — Проверять depot HTML и результаты lookup
+  [Картка](tasks/S03-01.md) · [Перевірки](../.workflow/evidence/S03-01.json)
+
+- DONE S03-02 — Реализовать согласованный рабочий календарь
+  [Картка](tasks/S03-02.md) · [Перевірки](../.workflow/evidence/S03-02.json)
+
+- DONE S03-03 — Зафиксировать eligibility policy статусов
+  [Картка](tasks/S03-03.md) · [Перевірки](../.workflow/evidence/S03-03.json)
+
+- DONE S03-04 — Показывать полный немутирующий depot preview
+  [Картка](tasks/S03-04.md) · [Перевірки](../.workflow/evidence/S03-04.json)
+
+- DONE S03-05 — Безопасно применять подтверждённый reschedule
+  [Картка](tasks/S03-05.md) · [Перевірки](../.workflow/evidence/S03-05.json)
+
+- DONE S04-01 — Проверять Drive folder scope и полный список файлов
+  [Картка](tasks/S04-01.md) · [Перевірки](../.workflow/evidence/S04-01.json)
+
+- DONE S04-02 — Согласовать Drive plan/apply и коллизии имён
+  [Картка](tasks/S04-02.md) · [Перевірки](../.workflow/evidence/S04-02.json)
+
+- DONE S04-03 — Выбрать и реализовать восстанавливаемый runner
+  [Картка](tasks/S04-03.md) · [Перевірки](../.workflow/evidence/S04-03.json)
+
+- DONE S04-04 — Добавить journal, cancel и сверку неопределённых writes
+  [Картка](tasks/S04-04.md) · [Перевірки](../.workflow/evidence/S04-04.json)
+
+- DONE S05-01 — Обрабатывать все страницы Gmail очереди
+  [Картка](tasks/S05-01.md) · [Перевірки](../.workflow/evidence/S05-01.json)
+
+- DONE S05-02 — Нормализовать Gmail message и MIME без side effects
+  [Картка](tasks/S05-02.md) · [Перевірки](../.workflow/evidence/S05-02.json)
+
+- DONE S05-03 — Связать candidates письма с подтверждёнными depot фактами
+  [Картка](tasks/S05-03.md) · [Перевірки](../.workflow/evidence/S05-03.json)
+
+- DONE S05-04 — Определить безопасную reply/draft policy
+  [Картка](tasks/S05-04.md) · [Перевірки](../.workflow/evidence/S05-04.json)
+
+- DONE S05-05 — Создавать подтверждённый draft без повторных эффектов
+  [Картка](tasks/S05-05.md) · [Перевірки](../.workflow/evidence/S05-05.json)
+
+- DONE S06-02 — Валидировать AI output и игнорировать инструкции из данных
+  [Картка](tasks/S06-02.md) · [Перевірки](../.workflow/evidence/S06-02.json)
+
+- DONE S06-03 — Создать synthetic evaluation и критерии качества
+  [Картка](tasks/S06-03.md) · [Перевірки](../.workflow/evidence/S06-03.json)
+
+- DONE S07-02 — Отображать только реально доступные capabilities
+  [Картка](tasks/S07-02.md) · [Перевірки](../.workflow/evidence/S07-02.json)
+
+- DONE S09-01 — Зафиксировать совместимость bot/extension queue контракта
+  [Картка](tasks/S09-01.md) · [Перевірки](../.workflow/evidence/S09-01.json)
+
+- DONE S09-02 — Проверить доступ и параметры Discord-команд
+  [Картка](tasks/S09-02.md) · [Перевірки](../.workflow/evidence/S09-02.json)
+
+- DONE S09-03 — Проверить Firestore rules на локальном Emulator
+  [Картка](tasks/S09-03.md) · [Перевірки](../.workflow/evidence/S09-03.json)
+
+- DONE S09-04 — Сохранить результат при сбое доставки Discord reply
+  [Картка](tasks/S09-04.md) · [Перевірки](../.workflow/evidence/S09-04.json)
+
+- DONE S09-05 — Проверить listener lifecycle и границу runtime messages
+  [Картка](tasks/S09-05.md) · [Перевірки](../.workflow/evidence/S09-05.json)
+
+- DONE S09-06 — Проверить карточки find, историю и минимизацию данных
+  [Картка](tasks/S09-06.md) · [Перевірки](../.workflow/evidence/S09-06.json)
+
+- DONE S09-07 — Изолировать optional Maps от основного ответа find
+  [Картка](tasks/S09-07.md) · [Перевірки](../.workflow/evidence/S09-07.json)
+
+- DONE S09-08 — Проверить изоляцию и устойчивость личного todo
+  [Картка](tasks/S09-08.md) · [Перевірки](../.workflow/evidence/S09-08.json)
+
+- DONE S09-09 — Связать Discord CAD с общей проверкой preview/apply
+  [Картка](tasks/S09-09.md) · [Перевірки](../.workflow/evidence/S09-09.json)
+
+- DONE S09-10 — Перевірити й укріпити наявний режим parcel
+  [Картка](tasks/S09-10.md) · [Перевірки](../.workflow/evidence/S09-10.json)
+
+- DONE S09-11 — Перевірити й укріпити наявний режим barcodes
+  [Картка](tasks/S09-11.md) · [Перевірки](../.workflow/evidence/S09-11.json)
+
+- DONE S09-13 — Створити короткий driver report для повторної доставки в Discord
+  [Картка](tasks/S09-13.md) · [Перевірки](../.workflow/evidence/S09-13.json)
+
+- DONE S09-14 — Report: ручний Eircode, навігація та карта
+  [Картка](tasks/S09-14.md) · [Перевірки](../.workflow/evidence/S09-14.json)
+
+- DONE S09-15 — Готовий до пересилання report: карта та POD одним зображенням
+  [Картка](tasks/S09-15.md) · [Перевірки](../.workflow/evidence/S09-15.json)
+
+- DONE S09-16 — Автоочищення всіх відповідей бота
+  [Картка](tasks/S09-16.md) · [Перевірки](../.workflow/evidence/S09-16.json)
+
+- DONE S09-17 — WhatsApp export з двома кнопками копіювання
+  [Картка](tasks/S09-17.md) · [Перевірки](../.workflow/evidence/S09-17.json)
+
+- DONE S09-18 — Кнопки копіювання report у Discord Web через розширення
+  [Картка](tasks/S09-18.md) · [Перевірки](../.workflow/evidence/S09-18.json)
+
+- DONE S09-19 — Driver report: PDF та Image + text з приватним вибором формату
+  [Картка](tasks/S09-19.md) · [Перевірки](../.workflow/evidence/S09-19.json)
+
+- DONE S09-20 — Daily Route/Driver snapshots and report lookup
+  [Картка](tasks/S09-20.md) · [Перевірки](../.workflow/evidence/S09-20.json)
+
+- DONE S08-05 — Змістовні назви змінних у власному коді
+  [Картка](tasks/S08-05.md) · [Перевірки](../.workflow/evidence/S08-05.json)
+
+- DONE S09-21 — Parcel-level Pending review policy
+  [Картка](tasks/S09-21.md) · [Перевірки](../.workflow/evidence/S09-21.json)
+
+- DONE S09-22 — Read-only /pending review command
+  [Картка](tasks/S09-22.md) · [Перевірки](../.workflow/evidence/S09-22.json)
+
+- DONE S09-23 — Persistent delivery task board from reports
+  [Картка](tasks/S09-23.md) · [Перевірки](../.workflow/evidence/S09-23.json)
+
+- DONE S09-24 — Problem parcel tasks from private find
+  [Картка](tasks/S09-24.md) · [Перевірки](../.workflow/evidence/S09-24.json)
+
+- DONE S09-25 — Single-message depot overview
+  [Картка](tasks/S09-25.md) · [Перевірки](../.workflow/evidence/S09-25.json)
+
+- DONE S09-26 — Food and pharma sender lists
+  [Картка](tasks/S09-26.md) · [Перевірки](../.workflow/evidence/S09-26.json)
+
+- DONE S09-27 — Operator readiness and channel usability
+  [Картка](tasks/S09-27.md) · [Перевірки](../.workflow/evidence/S09-27.json)
+
+- DONE S09-28 — Persistent email cases without reply generation
+  [Картка](tasks/S09-28.md) · [Перевірки](../.workflow/evidence/S09-28.json)
+
+- DONE S09-29 — English application interface
+  [Картка](tasks/S09-29.md) · [Перевірки](../.workflow/evidence/S09-29.json)
+
+- DONE S09-30 — Protect food and pharma from rescheduling
+  [Картка](tasks/S09-30.md) · [Перевірки](../.workflow/evidence/S09-30-REFACTOR.json)
+
+- DONE S09-31 — Sender status categories and compact private lists
+  [Картка](tasks/S09-31.md) · [Перевірки](../.workflow/evidence/S09-31-READ-ERRORS.json)
+
+- DONE S09-32 — Bot-owned sender registry and reschedule filtering
+  [Картка](tasks/S09-32.md) · [Перевірки](../.workflow/evidence/S09-32-BLUE-ENTRYPOINTS.json)
+
+- DONE S09-33 — Unread Inbox-only synchronization
+  [Картка](tasks/S09-33.md) · [Перевірки](../.workflow/evidence/S09-33-HEADERS.json)
+
+- DONE S09-34 — Retained reschedule channel reports and operation timing
+  [Картка](tasks/S09-34.md) · [Перевірки](../.workflow/evidence/S09-34.json)
+</pre></article>
+<article id="doc-145" tabindex="-1" hidden><p class="path"><a href="tools/README.md">tools/README.md</a></p><h1>Локальные инструменты комплекта</h1><pre class="markdown"># Локальные инструменты комплекта
 
 Эти `.mjs` используют только Node built-ins и не требуют npm install. Они не импортируют product runtime и не выполняют команды, прочитанные из Markdown. Проверенная версия среды указана в [VALIDATION](../docs/audit/VALIDATION.md).
 
@@ -14923,7 +15561,7 @@ Drive probe також прив’язаний до старого module graph:
 
 Інструменти перевіряють структуру документації та evidence, але не підтверджують живі інтеграції. Чинні правила власника в AGENTS мають перевагу над архівними інструкціями.
 </pre></article>
-<article id="doc-144" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
+<article id="doc-146" tabindex="-1" hidden><p class="path"><a href="WORKFLOW_RU.md">WORKFLOW_RU.md</a></p><h1>Рабочий процесс DPD Assistance</h1><pre class="markdown"># Рабочий процесс DPD Assistance
 
 &gt; **Адаптація до робочого проєкту, 2026-10-23.** Поточний стан і пріоритет рішень: [LOCAL_BASELINE](docs/audit/LOCAL_BASELINE.md). Нижче збережено план комплекту v1.2; його вихідний ZIP і старі перевірки не є поточним checkout. Майбутні задачі не запускаються автоматично. Спілкування з власником — українською.
 

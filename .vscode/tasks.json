@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Roadmap: sync Todo Tree",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "tools/todo-tree.mjs"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Roadmap: check Todo Tree",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "tools/todo-tree.mjs",
+        "--check"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

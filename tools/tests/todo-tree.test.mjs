@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {renderTodoTree,syncTodoTree} from '../todo-tree.mjs';
+import {loadProject} from '../roadmap.mjs';
+
+test('Todo Tree exports each roadmap task once with exact state, links and blocked reason',()=>{
+ const statuses=['todo','done','blocked','in_progress','env_blocked'];
+ const tasks=statuses.map((status,i)=>({id:`S00-0${i+1}`,title:`Task ${i+1}`,stage:'S00',path:`roadmap/tasks/S00-0${i+1}.md`,depends_on:[],gates:[]}));
+ const state={tasks:Object.fromEntries(tasks.map((task,i)=>[task.id,{status:statuses[i],block_reason:statuses[i].includes('blocked')?'Awaiting owner\nconfirmation':null}]))};
+ const text=renderTodoTree({metadata:{tasks},state});
+ for(const [i,status]of statuses.entries())assert.equal(text.split('\n').filter(line=>line.startsWith(`- ${status.toUpperCase()} S00-0${i+1} `)).length,1);
+ assert.match(text,/Awaiting owner confirmation/);assert.match(text,/\(tasks\/S00-01.md\)/);
+ assert.deepEqual(state.tasks['S00-02'],{status:'done',block_reason:null});
+ assert.throws(()=>renderTodoTree({metadata:{tasks},state:{tasks:{}}}));
+});
+test('generated roadmap stays current and check mode detects drift without modifying files',t=>{
+ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+ const project=loadProject(root);const text=renderTodoTree(project);
+ assert.equal(fs.readFileSync(path.join(root,'roadmap/TODO.md'),'utf8'),text);
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'todo-tree-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(dir,'roadmap'));fs.mkdirSync(path.join(dir,'.workflow'));
+ fs.writeFileSync(path.join(dir,'roadmap/tasks.json'),JSON.stringify({tasks:[]}));
+ fs.writeFileSync(path.join(dir,'.workflow/state.json'),JSON.stringify({tasks:{}}));
+ assert.throws(()=>syncTodoTree(dir),/Task list|schema/);
+ assert.equal(fs.existsSync(path.join(dir,'roadmap/TODO.md')),false);
+ fs.mkdirSync(path.join(dir,'roadmap/tasks'));
+ fs.writeFileSync(path.join(dir,'roadmap/tasks/S00-01.md'),'# Task\n');
+ fs.writeFileSync(path.join(dir,'roadmap/tasks.json'),JSON.stringify({schema_version:1,stages:{S00:{}},tasks:[{id:'S00-01',title:'Task',stage:'S00',path:'roadmap/tasks/S00-01.md',depends_on:[],gates:[],context:[],acceptance_count:1}]}));
+ fs.writeFileSync(path.join(dir,'.workflow/state.json'),JSON.stringify({schema_version:1,active_task:null,gates:{},tasks:{'S00-01':{status:'todo'}}}));
+ const before=fs.readFileSync(path.join(dir,'.workflow/state.json'),'utf8');
+ syncTodoTree(dir);assert.equal(fs.readFileSync(path.join(dir,'.workflow/state.json'),'utf8'),before);
+ fs.writeFileSync(path.join(dir,'roadmap/TODO.md'),'# Stale\n');
+ assert.throws(()=>syncTodoTree(dir,{check:true}),/stale/);
+ assert.equal(fs.readFileSync(path.join(dir,'roadmap/TODO.md'),'utf8'),'# Stale\n');
+ assert.deepEqual(syncTodoTree(root,{check:true}),{tasks:project.metadata.tasks.length,current:true});
+});

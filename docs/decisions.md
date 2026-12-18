@@ -1019,3 +1019,10 @@ operations, and pending snapshot. Food/pharma/rescheduled retain owner+admin pol
 PDF states source times, repeated-source rows, partial limits and DRY RUN/LIVE. No depot
 reread to export. Local logo/fonts/PDFKit, bounded pages/bytes, no remote document service.
 No automatic daily scan. New buttons appear when existing cards next publish/refresh.
+
+### 2026-12-18 — Pending review independent list tokens
+Owner reports PENDING_REVIEW_LINK. Code wrongly required identical RowNo for P/PA,
+unlike the existing sender adapter. Use each exact My Depot list token independently,
+accept either quote style, preserve unique row/type validation and both-source scope.
+Safe local LINK diagnostics distinguish row, link and session failures. No source
+fallback, mutation, zero-list semantics or broad reschedule policy changes.

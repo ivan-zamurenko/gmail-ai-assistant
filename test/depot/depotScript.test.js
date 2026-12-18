@@ -35,6 +35,9 @@ async function runReschedule(mode, {
   blueCount = 1,
   headerAlert = false,
   duplicateBlue = false,
+  pendingTokens = {P:'123',PA:'123'},
+  linkQuote = "'",
+  linkClosingQuote = null,
   emptyAlertResponse = false,
   detailNumber = null,
   detailId = null,
@@ -165,7 +168,7 @@ async function runReschedule(mode, {
     querySelectorAll: selector => selector === 'tr' ? [
       {cells:[fakeText('Other Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:CL('999', 'P')"}]}]},
       {cells:[fakeText('My Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:collections()"}]}]},
-      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>(duplicateBlue?['P','P','PA']:['P','PA']).map(type=>({textContent:String(type==='P'?blueCount:2),getAttribute:()=>`javascript:CL('123', '${type}')`}))}]}]),
+      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>(duplicateBlue?['P','P','PA']:['P','PA']).map(type=>({textContent:String(type==='P'?blueCount:2),getAttribute:()=>`javascript:CL(${linkQuote}${pendingTokens[type]}${linkClosingQuote ?? linkQuote}, ${linkQuote}${type}${linkClosingQuote ?? linkQuote})`}))}]}]),
     ] : selector === '#menubar ul#depot > li' ? depotMenuItems.map(fakeText) : [],
     querySelector: () => ({
       getAttribute: () => headerAlert ? "javascript:CL('999', 'PA')" : "javascript:CL('123', 'P')",
@@ -206,7 +209,7 @@ async function runReschedule(mode, {
     else if (String(url).includes('woConsignmentList.p')) {
       if (mode === 'pending_review' || headerAlert) {
         const listUrl = new globalThis.URL(url, globalThis.window.location.href);
-        assert.equal(listUrl.searchParams.get('RowNo'),'123');
+        assert.equal(listUrl.searchParams.get('RowNo'),pendingTokens[pendingReads===0?'P':'PA']);
         assert.equal(listUrl.searchParams.get('Type'),pendingReads === 0 ? 'Pending' : 'PendingAlert');
       }
       pendingReads += 1;
@@ -874,3 +877,20 @@ test('protected sender policy blocks all reschedule modes before writes, includi
   assert.equal(ambiguous.pendingReads,0);
   assert.ok(ambiguous.result.__error);
  });
+
+
+test('pending review follows distinct P/PA tokens and either quote style without admitting ambiguous links',async()=>{
+ for(const linkQuote of ["'",'"']) {
+  const result=await runReschedule('pending_review',{serialized:true,pendingTokens:{P:'123',PA:'456'},linkQuote});
+  assert.equal(result.result.pendingReviewSource?.total,1);
+  assert.equal(result.pendingReads,2);assert.equal(result.saveWrites,0);
+ }
+ for(const settings of [{duplicateBlue:true},{pendingTokens:{P:'123',PA:'not-a-number'}},{missingMyDepot:true},{linkQuote:"'",linkClosingQuote:'"'}]){
+  const result=await runReschedule('pending_review',{serialized:true,...settings});
+  assert.equal(result.result.__error,'PENDING_REVIEW_LINK');assert.equal(result.pendingReads,0);assert.equal(result.saveWrites,0);
+  const diagnostic=result.diagnostics.find(args=>args[0]==='[DPD pending review]');
+  assert.ok(diagnostic);assert.equal(diagnostic[1].stage,'LINK');
+  assert.match(diagnostic[1].reason,/^(MY_DEPOT_ROW_MISSING_OR_AMBIGUOUS|PENDING_LINK_MISSING_OR_DUPLICATED)$/);
+  assert.doesNotMatch(JSON.stringify(diagnostic),/session|UID|123|456|interlink/);
+ }
+});

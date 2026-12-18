@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Pending72h / DPD downloadable reports implemented — 2026-12-18<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Pending review LINK repair delivered — 2026-12-18<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Pending72h / DPD downloadable reports implemented — 2026-12-18</h1><pre class="markdown"># Pending72h / DPD downloadable reports implemented — 2026-12-18
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Pending review LINK repair delivered — 2026-12-18</h1><pre class="markdown"># Pending review LINK repair delivered — 2026-12-18
+Root done; no active writer. Ext149/root139, bot43 unchanged.
+Removed incorrect equal P/PA RowNo assumption; preserves exact one My Depot row and
+one P/PA each, accepts paired single/double quotes, refuses malformed/duplicate links.
+Safe browser console LINK reasons added. RED32/33 then33/33;482full passed,
+review quote-pair finding fixed and focused33/33 rerun. No live depot read.
+Next owner reloads dist149 on work PC, refreshes Dashboard and retries /pending review.
+Screenshot-specific source not inspected; if still failing, use safe console reason.
+Evidence .workflow/evidence/S09-22-LINK.json.
+
+---
+
+# Pending72h / DPD downloadable reports implemented — 2026-12-18
 Root/integrator done; no active writer. Scope complete,481tests/lint/build and77tasks147docs PASS.
 Root138/bot43/extension148. Independent reviews corrected today Sequence after OFD and
 Discord long-list overflow. Durable neutral pending panel, private list/parcel/PDF,
@@ -4704,6 +4716,8 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Owner explicitly requests remaining commit after push. Reviewed outstanding Todo Tree generator/tests/workspace, synthetic email previews and historical journals. Updated current S09-35 blocker to latest verified client/bot/push facts while retaining dated evidence. Next kit checks/rebuild and separate tooling/documentation commits; no product behavior or live actions.
 
 - 2026-12-18 root — Remaining changes reviewed for owner-requested commits: kit40/40,77tasks147docs/diff PASS; rebuilt offline reader and verified generated Todo Tree. Synthetic email PNG inspected, no live data. Documentation/state records and tooling grouped into separate commits; no app release bump for governance-only work.
+
+- 2026-12-18 root — Owner PENDING_REVIEW_LINK screenshot: reproduced incorrect P/PA shared RowNo assumption RED32/33, fixed independent tokens and quote styles GREEN33/33. Review quote-pair hardening added negative case.482full PASS; no live source inspection, next client149 Dashboard refresh/retry. Static console diagnostics safe; bot unchanged.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -6834,6 +6848,13 @@ operations, and pending snapshot. Food/pharma/rescheduled retain owner+admin pol
 PDF states source times, repeated-source rows, partial limits and DRY RUN/LIVE. No depot
 reread to export. Local logo/fonts/PDFKit, bounded pages/bytes, no remote document service.
 No automatic daily scan. New buttons appear when existing cards next publish/refresh.
+
+### 2026-12-18 — Pending review independent list tokens
+Owner reports PENDING_REVIEW_LINK. Code wrongly required identical RowNo for P/PA,
+unlike the existing sender adapter. Use each exact My Depot list token independently,
+accept either quote style, preserve unique row/type validation and both-source scope.
+Safe local LINK diagnostics distinguish row, link and session failures. No source
+fallback, mutation, zero-list semantics or broad reschedule policy changes.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9540,6 +9561,12 @@ on publication failure. Sender/reschedule reports protect owner/admin/channel/me
 bindings, active snapshot selection, partial disclosures, DRY RUN/LIVE and real PDF.
 Renderer tests bound data/pages/bytes and repeated headings/footers with final row kept.
 Synthetic preview visually inspected; live pending read and work-PC148 not verified.
+
+### Pending LINK repair — 2026-12-18
+Serialized depotScript regression accepts distinct Pending/PendingAlert RowNo tokens
+and single/double quotes; duplicate, missing and malformed links still stop before reads.
+Static browser console diagnostics contain no tokens/session/source values. RED32/33
+then GREEN33/33. Screenshot-specific source not inspected; live retry still needed.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

@@ -1650,3 +1650,9 @@ on publication failure. Sender/reschedule reports protect owner/admin/channel/me
 bindings, active snapshot selection, partial disclosures, DRY RUN/LIVE and real PDF.
 Renderer tests bound data/pages/bytes and repeated headings/footers with final row kept.
 Synthetic preview visually inspected; live pending read and work-PC148 not verified.
+
+### Pending LINK repair — 2026-12-18
+Serialized depotScript regression accepts distinct Pending/PendingAlert RowNo tokens
+and single/double quotes; duplicate, missing and malformed links still stop before reads.
+Static browser console diagnostics contain no tokens/session/source values. RED32/33
+then GREEN33/33. Screenshot-specific source not inspected; live retry still needed.

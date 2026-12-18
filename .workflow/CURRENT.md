@@ -1,3 +1,15 @@
+# Pending review LINK repair delivered — 2026-12-18
+Root done; no active writer. Ext149/root139, bot43 unchanged.
+Removed incorrect equal P/PA RowNo assumption; preserves exact one My Depot row and
+one P/PA each, accepts paired single/double quotes, refuses malformed/duplicate links.
+Safe browser console LINK reasons added. RED32/33 then33/33;482full passed,
+review quote-pair finding fixed and focused33/33 rerun. No live depot read.
+Next owner reloads dist149 on work PC, refreshes Dashboard and retries /pending review.
+Screenshot-specific source not inspected; if still failing, use safe console reason.
+Evidence .workflow/evidence/S09-22-LINK.json.
+
+---
+
 # Pending72h / DPD downloadable reports implemented — 2026-12-18
 Root/integrator done; no active writer. Scope complete,481tests/lint/build and77tasks147docs PASS.
 Root138/bot43/extension148. Independent reviews corrected today Sequence after OFD and

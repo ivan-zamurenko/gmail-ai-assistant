@@ -1,0 +1,18 @@
+{
+  "task": "S09-22",
+  "date": "2026-12-18",
+  "versions": {
+    "root": "1.1.139",
+    "extension": "6.3.0.149",
+    "bot": "unchanged0.3.43"
+  },
+  "red": "32/33; distinct P/PA tokens rejected",
+  "green": "33/33 incl malformed-quote hardening;482full",
+  "review": "Independent review found mismatched-quote acceptance; corrected paired backrefs and negative case",
+  "checks": [
+    "lint",
+    "build",
+    "diff check"
+  ],
+  "boundary": "No live source inspected; screenshot-specific cause not confirmed. Owner must reload149 and retry. Both list scope and fail-closed validation preserved."
+}

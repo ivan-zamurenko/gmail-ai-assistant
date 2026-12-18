@@ -288,18 +288,23 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   // Dashboard has separate My Depot / Other Depot rows and a second Collections table.
   // Read only the two confirmed Pending links from the My Depot delivery row.
   function getMyDepotPendingUrls() {
+    const unavailable=reason=>{
+      console.warn('[DPD pending review]',{stage:'LINK',reason});
+      throw new Error('My Depot Pending links unavailable');
+    };
     const candidates = [...document.querySelectorAll('tr')].filter(row =>
       /^\+?\s*My Depot$/i.test(row.cells[0]?.textContent.trim() ?? '')
-    ).map(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].map(link =>
-      (link.getAttribute('href') ?? '').match(/CL\(\s*'([^']+)'\s*,\s*'([^']+)'\s*\)/)
-    ).filter(match => match && ['P','PA'].includes(match[2]))).filter(links => links.length);
-    if (candidates.length !== 1) throw new Error('My Depot Pending links unavailable');
+    ).map(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].map(link => {
+      const match=(link.getAttribute('href') ?? '').match(/CL\(\s*(['"])(\d+)\1\s*,\s*(['"])(P|PA)\3\s*\)/);
+      return match ? [match[0],match[2],match[4]] : null;
+    }).filter(Boolean)).filter(links => links.length);
+    if (candidates.length !== 1) unavailable('MY_DEPOT_ROW_MISSING_OR_AMBIGUOUS');
     const links = candidates[0];
     if (links.length !== 2 || new Set(links.map(match => match[2])).size !== 2
-        || links.some(match => !/^\d+$/.test(match[1]))
-        || new Set(links.map(match => match[1])).size !== 1) throw new Error('My Depot Pending links ambiguous');
+        || links.some(match => !/^\d+$/.test(match[1]))) unavailable('PENDING_LINK_MISSING_OR_DUPLICATED');
     const {session,uid} = getSessionParams();
-    if (!session || !uid) throw new Error('Depot session unavailable');
+    if (!session || !uid) unavailable('SESSION_MISSING');
+    // Each list owns its token; Pending and PendingAlert need not share RowNo.
     return ['P','PA'].map(type => {
       const match = links.find(link => link[2] === type);
       const parameters = new URLSearchParams({session,UID:uid,RowNo:match[1],Type:CONS_LIST_TYPE[type],DashName:'Customer'});

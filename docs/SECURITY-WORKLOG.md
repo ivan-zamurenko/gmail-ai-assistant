@@ -849,3 +849,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-18 root — Owner narrows pending report to confirmed in-depot over48h. Versioned projected boolean avoids guessing location from missing Delivered; private access/export controls preserved. Legacy snapshots cannot be relabelled or reused for new report. No new customer fields or permissions.
 
 - 2026-12-18 root — Activated >48h Pending output only after idle0 and exact existing LaunchAgent verification. Fresh logs inspected as booleans only. Bot44 running; no depot read/mutation or email send, no channel/ACL changes.
+
+- 2026-12-18 root — Owner-requested overview readability activated after idle0 and exact service verification. Existing bound message checked in memory; output only author/layout/button booleans. No raw content/identifiers emitted, no channel permissions or source scope changed.

@@ -146,7 +146,7 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
           const unresolved=summary.onDelivery+summary.waiting+summary.attention+summary.unknown;
           if(!unresolved&&!summary.unread)return [];
           const name=getSenders().find(sender=>sender.account===entry.account)?.name ?? entry.account;
-          return [`${name}: **${unresolved}** without Delivered · unchecked **${summary.unread}** (snapshot ${entry.checkedAt.slice(0,10)})`];
+          return [`**${String(name).replace(/([\\`*_~|>])/g,'\\$1')}**\n📦 Without Delivered: **${unresolved}** · 🔎 Unchecked: **${summary.unread}**\n🗓️ Snapshot: ${entry.checkedAt.slice(0,10).split('-').reverse().join('.')}`];
         });
     });},
     async handle(interaction,openDetails,refresh) {

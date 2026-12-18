@@ -1,0 +1,27 @@
+{
+  "task": "S09-25",
+  "date": "2026-12-18",
+  "scope": "Owner-requested overview readability",
+  "versions": {
+    "root": "1.1.142",
+    "bot": "0.3.45",
+    "extension": "unchanged6.3.0.151"
+  },
+  "checks": {
+    "red": "5/6 overview",
+    "focused": "15/15",
+    "full": "486/486",
+    "finalCopy": "6/6",
+    "lint": "PASS",
+    "build": "PASS"
+  },
+  "activation": "Idle0; exact existing service restarted, fresh ready/no overview failure",
+  "liveVerification": {
+    "samePanel": true,
+    "botAuthored": true,
+    "newLayout": true,
+    "shortDates": true,
+    "fourButtons": true
+  },
+  "privacy": "Only metadata booleans emitted; no raw message contents, source data or ACL changes"
+}

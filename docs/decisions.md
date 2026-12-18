@@ -1050,3 +1050,10 @@ stay private. Legacy72h snapshots are retired at cleanup, never relabelled as ne
 An explicit Returned to depot event also starts a new stay boundary when the outing
 scan is absent. Only the first subsequent CAD supplies date_arrive; never reuse an old
 CAD across that return to claim continuous48h presence.
+
+### 2026-12-18 — Depot overview readability
+Owner keeps current style/emojis but requests clearer layout. Task status counters
+lead; overdue/unassigned share one block; expired sender summaries separate name,
+counts and snapshot date. Client status compact, driver/pending results separate with
+short date/time and explicit partial warning. No counter, freshness, privacy, marker
+or button semantics changed. Bot-only release; extension151 remains unchanged.

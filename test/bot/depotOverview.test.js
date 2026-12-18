@@ -54,6 +54,18 @@ test('overview shows aggregate counts and explicit partial freshness, persisting
   assert.ok(!(await readFile(state.options.path,'utf8')).includes('SECRET'));
   const payload=overviewPayload({counts:{waiting:0,working:0,problem:0,total:0,overdue:0,unassigned:0},state:{},day:'2026-12-03',boardUrl:'https://discord.com/channels/1/2',now:new Date('2026-12-03T10:00:00Z')});
   assert.match(JSON.stringify(payload),/Active tasks/);
+  const detailed=overviewPayload({counts:{waiting:2,working:1,problem:1,total:4,overdue:2,unassigned:1},
+   state:{drivers:{at:'2026-12-18T11:47:00Z',date:'2026-12-18'},pending:{at:'2026-12-18T11:41:00Z',complete:false}},
+   day:'2026-12-18',boardUrl:'https://discord.com/channels/1/2',now:new Date('2026-12-18T12:00:00Z'),
+   clientStatus:{state:'ready',dashboardReady:true,extensionVersion:'6.3.0.151',lastSeen:Date.parse('2026-12-18T11:59:00Z')},senderSummary:['Demo sender\nNot delivered: **2** · Unchecked: **0**\nSnapshot: 17.12.2026']});
+  const fields=detailed.embeds[0].fields;
+  assert.deepEqual(fields.slice(0,3).map(field=>field.name),['⏳ Waiting','🚚 In progress','⚠️ Problem']);
+  assert.deepEqual(fields.slice(0,3).map(field=>field.value),['**2**','**1**','**1**']);
+  assert.match(fields.find(field=>field.name==='📌 Task attention').value,/Overdue: \*\*2\*\*/);
+  assert.match(fields.find(field=>field.name==='🔎 Last Pending review').value,/⚠️ Partial/);
+  assert.match(fields.find(field=>field.name==='🚚 Last driver import').value,/<t:\d+:d> · <t:\d+:t>/);
+  assert.match(fields.find(field=>field.name==='⚠️ Previous sender lists').value,/previous snapshot/i);
+
 });
 
 test('overview controls require guild, administrator and saved message before private queue commands',async()=>{

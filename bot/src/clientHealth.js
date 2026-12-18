@@ -51,8 +51,8 @@ export function createClientHealth({enqueueAndWait,acknowledgeResult,guildId,now
 }
 export function clientHealthText(status) {
   if(!status)return '⚪ Not checked yet';
-  const contact=status.lastSeen?`\nLast response: <t:${Math.floor(status.lastSeen/1000)}:R>`:'';
+  const contact=status.lastSeen?`\n🕒 Last response: <t:${Math.floor(status.lastSeen/1000)}:R>`:'';
   if(status.state==='outdated')return '🟠 Client connected; update required'+contact;
   if(status.state!=='ready')return '⚪ No recent connection confirmation'+contact;
-  return `🟢 Client ${status.extensionVersion} connected\n${status.dashboardReady?'Dashboard found':'⚠️ Open the Dashboard for one depot'}${contact}`;
+  return `🟢 **Connected** · v${status.extensionVersion}\n${status.dashboardReady?'✅ Dashboard ready':'⚠️ Open the Dashboard for one depot'}${contact}`;
 }

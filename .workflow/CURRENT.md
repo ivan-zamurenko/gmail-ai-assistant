@@ -1,3 +1,15 @@
+# Depot overview readability delivered — 2026-12-18
+Root done; no active writer. Root142/bot45, extension151 unchanged.
+Grouped task counts first, spaced sender snapshots, compact health/dates, separate
+last driver/pending results and explicit partial warning. Marker/access/counts unchanged.
+RED5/6→focused15/15,full486/lint/build PASS; final text regression6/6 PASS.
+Idle0 then verified existing service restarted; fresh ready/no overview failure.
+Live metadata confirms same bot-authored overview panel,new layout,short timestamps,
+four buttons. No customer fields emitted. No client update needed for formatting.
+Evidence .workflow/evidence/S09-25-READABILITY.json.
+
+---
+
 # Pending >48h confirmed-depot report delivered — 2026-12-18
 Root done; no active writer. Root141/bot44/client151. Owner-approved emoji card and
 strict >48h confirmed-local-depot filter shared by list, parcel and PDF. Snapshot v3,

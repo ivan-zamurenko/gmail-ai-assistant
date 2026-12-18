@@ -7,24 +7,24 @@ import { irishDay } from '../../shared/depotCalendar.js';
 const marker = 'DPD depot overview';
 const timestamp = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
-const discordTime = value => `<t:${Math.floor(Date.parse(value)/1000)}:f>`;
+const discordTime = value => {const seconds=Math.floor(Date.parse(value)/1000);return `<t:${seconds}:d> · <t:${seconds}:t>`;};
 export function overviewPayload({counts,state,day,boardUrl,now,clientStatus,senderSummary=[]}) {
   const freshness = (value, pending=false) => !value ? 'Not recorded'
-    : `${discordTime(value.at)}${pending ? (value.complete ? ' · complete' : ' · ⚠️ partial') : ''}`;
+    : `${discordTime(value.at)}${pending ? (value.complete ? '\n✅ Complete check' : '\n⚠️ Partial result — open the Pending report') : ''}`;
   return {content:'',allowedMentions:{parse:[]},embeds:[{
     title:`🔖 Depot overview · ${day.split('-').reverse().join('.')}`,color:0x3498DB,
-    description:`**Active tasks: ${counts.total}**\nOperator tasks, including unfinished work from previous days.`,
+    description:`**Active tasks: ${counts.total}**\nUnfinished work, including previous days.`,
     fields:[
-      ...(senderSummary.length?[{name:'⚠️ Unresolved when the list expired',value:senderSummary.join('\n').slice(0,1000)+'\nThis is a previous snapshot. Check the latest scans.'}]:[]),
-      ...(clientStatus?[{name:'🖥️ Work-PC client',value:clientHealthText(clientStatus)}]:[]),
-      {name:'⏳ Waiting',value:String(counts.waiting),inline:true},
-      {name:'🚚 In progress',value:String(counts.working),inline:true},
-      {name:'⚠️ Problem',value:String(counts.problem),inline:true},
-      {name:'📅 Overdue',value:String(counts.overdue),inline:true},
-      {name:'👤 Unassigned',value:String(counts.unassigned),inline:true},
-      {name:'🕒 Latest successful results',value:`**Driver import:** ${freshness(state.drivers)}${state.drivers?.date ? ' · archive for '+state.drivers.date : ''}\n**Pending review:** ${freshness(state.pending,true)}`},
+      {name:'⏳ Waiting',value:`**${counts.waiting}**`,inline:true},
+      {name:'🚚 In progress',value:`**${counts.working}**`,inline:true},
+      {name:'⚠️ Problem',value:`**${counts.problem}**`,inline:true},
+      {name:'📌 Task attention',value:`📅 Overdue: **${counts.overdue}**\n👤 Unassigned: **${counts.unassigned}**`},
+      ...(senderSummary.length?[{name:'⚠️ Previous sender lists',value:senderSummary.join('\n\n').slice(0,930)+'\n\nPrevious snapshot — check the latest scans.'}]:[]),
+      ...(clientStatus?[{name:'🖥️ Work-PC connection',value:clientHealthText(clientStatus)}]:[]),
+      {name:'🚚 Last driver import',value:freshness(state.drivers)+(state.drivers?.date && state.drivers.date!==day ? '\nArchive: '+state.drivers.date : '')},
+      {name:'🔎 Last Pending review',value:freshness(state.pending,true)},
     ],
-    footer:{text:`${marker} · ${state.publication?.token ?? ''}\nOverdue and unassigned tasks are included in active tasks. Task dates use Europe/Dublin.`},
+    footer:{text:`${marker} · ${state.publication?.token ?? ''}\nOverdue / unassigned are included above · Europe/Dublin.`},
     timestamp:now.toISOString(),
   }],components:[{type:1,components:[
     {type:2,style:5,label:'📋 Open tasks',url:boardUrl},

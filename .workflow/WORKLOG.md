@@ -694,3 +694,7 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Owner requested emoji Pending output and >48h confirmed-depot-only report. Domain RED13/19→19/19, board RED0/2→2/2,485full PASS. Independent review caught legacy panel retirement retry after failed Discord edit; persisted intent RED1/2→2/2. All views/PDF same strict filter, snapshotv3/client151. Next final gates and idle service activation; no live depot read.
 
 - 2026-12-18 root — Pending >48h emoji report delivered:486full/lint/build,77tasks147docs PASS; independent review return-without-OFD regression fixed. Idle0 verified, exact service restarted bot44 and fresh ready/no error markers. Root141/client151 built; next owner reload151 and review. All views/PDF exclude unknown location/age and OFD. No real pending read performed.
+
+- 2026-12-18 root — Owner overview readability follow-up. Existing layout regression RED5/6 then focused15/15 PASS. Grouped counts, spaced sender snapshots, compact health/dates, separate successful imports/reviews with explicit partial warning. Bot45/root142; extension151 unchanged. Next gates and idle overview activation.
+
+- 2026-12-18 root — Overview readability delivered bot45/root142:486full/lint/build,focused15/15 and final6/6 PASS. Idle0 verified, exact service restarted; live same-panel metadata confirms layout/short dates/four buttons, fresh ready/no overview error. Extension unchanged; no parcel read, ACL change or email send.

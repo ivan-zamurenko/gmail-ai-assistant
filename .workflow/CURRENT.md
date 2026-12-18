@@ -1,3 +1,15 @@
+# Pending LIST compatibility repair delivered — 2026-12-18
+Root done; no active writer. Ext150/root140, bot43 unchanged.
+Pending-only8digit canonicalization and paired chooseItem quotes; exact detail identity
+retained. Explicit Dashboard0 skips corresponding source; nonzero empty remains failure.
+Safe console LIST reasons distinguish format/identity/empty/size/HTTP/timeouts/login.
+RED33/34 then34/34;483full/lint/build PASS; independent ACCEPT34/34.
+No live incident HTML inspected; screenshot-specific cause remains unconfirmed.
+Next owner reloads dist150 and retries; if LIST persists capture only safe reason.
+Evidence .workflow/evidence/S09-22-LIST.json. No bot restart required.
+
+---
+
 # Pending review LINK repair delivered — 2026-12-18
 Root done; no active writer. Ext149/root139, bot43 unchanged.
 Removed incorrect equal P/PA RowNo assumption; preserves exact one My Depot row and

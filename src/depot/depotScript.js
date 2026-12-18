@@ -17,7 +17,8 @@
 export async function depotMain({ dryRun = true, mode = 'cad', date = '', targets = [], calendar, senderPolicy, executionPlan } = {}) {
 
   const reviewDeadline = Date.now() + 4 * 60_000;
-  let reviewStage = 'DEPOT';
+  let reviewStage = 'DEPOT', reviewReason='SOURCE_UNAVAILABLE';
+  const reviewFailure=reason=>{reviewReason=reason;throw new Error('Pending review source unavailable');};
 
   function safeFailure(error, fallback = 'Depot operation failed') {
     const known = new Set([
@@ -230,12 +231,13 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
   async function fetchDoc(url) {
     if (mode === 'pending_review') {
       const remainingMs = reviewDeadline - Date.now();
-      if (remainingMs <= 0) throw new Error('Review deadline reached');
+      if (remainingMs <= 0) reviewFailure('REVIEW_TIMEOUT');
+      reviewReason='SOURCE_READ';
       const controller = new globalThis.AbortController();
       const timer = setTimeout(() => controller.abort(), Math.min(remainingMs,10000));
       try {
         const response = await fetch(sameOrigin(url), { method:'GET', credentials:'include', redirect:'error', signal:controller.signal });
-        if (!response.ok) throw new Error('Review source unavailable');
+        if (!response.ok) reviewFailure('SOURCE_HTTP');
         let html;
         if (response.body?.getReader) {
           const charset = /charset=([^;\s]+)/i.exec(response.headers.get('content-type') ?? '')?.[1] ?? 'utf-8';
@@ -248,17 +250,22 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
               const chunk = await reader.read();
               if (chunk.done) break;
               bytes += chunk.value.byteLength;
-              if (bytes > 2_000_000) throw new Error('Review source too large');
+              if (bytes > 2_000_000) reviewFailure('SOURCE_SIZE_LIMIT');
               html += decoder.decode(chunk.value,{stream:true});
             }
             html += decoder.decode();
           } finally { await reader.cancel().catch(() => {}); }
         } else {
           html = await response.text();
-          if (html.length > 2_000_000) throw new Error('Review source too large');
+          if (html.length > 2_000_000) reviewFailure('SOURCE_SIZE_LIMIT');
         }
-        return new DOMParser().parseFromString(html, 'text/html');
-      } finally { clearTimeout(timer); }
+        const source=new DOMParser().parseFromString(html, 'text/html');
+        if(source.querySelector?.('input[type="password"]'))reviewFailure('SOURCE_LOGIN');
+        return source;
+      } catch(error) {
+        if(controller.signal.aborted || error?.name==='AbortError')reviewReason='SOURCE_TIMEOUT';
+        throw new Error('Pending review source unavailable');
+      } finally { clearTimeout(timer);controller.abort(); }
     }
     const response = await fetch(sameOrigin(url), { credentials: 'include' });
     if (!response.ok) throw new Error(`Depot page returned HTTP ${response.status}`);
@@ -296,19 +303,20 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       /^\+?\s*My Depot$/i.test(row.cells[0]?.textContent.trim() ?? '')
     ).map(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].map(link => {
       const match=(link.getAttribute('href') ?? '').match(/CL\(\s*(['"])(\d+)\1\s*,\s*(['"])(P|PA)\3\s*\)/);
-      return match ? [match[0],match[2],match[4]] : null;
+      return match ? [match[0],match[2],match[4],link.textContent.trim()] : null;
     }).filter(Boolean)).filter(links => links.length);
     if (candidates.length !== 1) unavailable('MY_DEPOT_ROW_MISSING_OR_AMBIGUOUS');
     const links = candidates[0];
     if (links.length !== 2 || new Set(links.map(match => match[2])).size !== 2
-        || links.some(match => !/^\d+$/.test(match[1]))) unavailable('PENDING_LINK_MISSING_OR_DUPLICATED');
+        || links.some(match => !/^\d+$/.test(match[1]) || !/^\d{1,4}$/.test(match[3]))) unavailable('PENDING_LINK_MISSING_OR_DUPLICATED');
     const {session,uid} = getSessionParams();
     if (!session || !uid) unavailable('SESSION_MISSING');
     // Each list owns its token; Pending and PendingAlert need not share RowNo.
-    return ['P','PA'].map(type => {
+    return ['P','PA'].flatMap(type => {
       const match = links.find(link => link[2] === type);
+      if(Number(match[3])===0)return []; // Explicit Dashboard zero, never inferred from an empty response.
       const parameters = new URLSearchParams({session,UID:uid,RowNo:match[1],Type:CONS_LIST_TYPE[type],DashName:'Customer'});
-      return `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`;
+      return [`/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`];
     });
   }
 
@@ -329,15 +337,21 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       const cells  = pendingRow.querySelectorAll('td');
       const link = cells[1]?.querySelector('a');
       if (!link) {
-        if (mode === 'pending_review') throw new Error('Pending list row unreadable');
+        if (mode === 'pending_review') reviewFailure('LIST_ROW_FORMAT');
         return [];
       }
-      const selectionMatch = (link.getAttribute('href') ?? '').match(/chooseItem\('([^']+)'\s*,\s*'([^']+)'\)/);
+      let selectionMatch = (link.getAttribute('href') ?? '').match(/chooseItem\('([^']+)'\s*,\s*'([^']+)'\)/);
+      if(mode==='pending_review') {
+        const exact=(link.getAttribute('href') ?? '').match(/chooseItem\(\s*(['"])(\d+)\1\s*,\s*(['"])(PopUp)\3\s*\)/);
+        selectionMatch=exact?[exact[0],exact[2],exact[4]]:null;
+      }
       if (!selectionMatch) {
-        if (mode === 'pending_review') throw new Error('Pending list row unreadable');
+        if (mode === 'pending_review') reviewFailure('LIST_ROW_FORMAT');
         return [];
       }
-      return [{ consNumber: link.textContent.trim(), consId: selectionMatch[1], type: selectionMatch[2],
+      const displayedNumber=link.textContent.trim();
+      const consNumber=mode==='pending_review' && /^\d{8}$/.test(displayedNumber)?`0${displayedNumber}`:displayedNumber;
+      return [{ consNumber, consId: selectionMatch[1], type: selectionMatch[2],
                 route: cells[routeColumnIndex]?.textContent.trim().toLowerCase() ?? '' }];
     });
   }
@@ -644,15 +658,15 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
       for (const pendingUrl of pendingUrls) {
         const sourceRows = parseRows(await fetchDoc(pendingUrl));
         // A blank/login response is not evidence that this part of Pending is empty.
-        if (!sourceRows.length) throw new Error('Pending source completeness unverified');
+        if (!sourceRows.length) reviewFailure('LIST_EMPTY_UNVERIFIED');
         pendingRows.push(...sourceRows);
       }
-      if (!pendingRows.length || pendingRows.length > 5000) throw new Error('Pending list unavailable or empty; completeness unverified');
-      if (pendingRows.some(row => !/^\d{9}$/.test(row.consNumber) || !/^\d+$/.test(row.consId))) throw new Error('Invalid pending identity');
+      if (pendingRows.length > 5000) reviewFailure('LIST_ROW_LIMIT');
+      if (pendingRows.some(row => !/^\d{9}$/.test(row.consNumber) || !/^\d+$/.test(row.consId))) reviewFailure('LIST_IDENTITY');
       const targetsById = new Map();
       for (const row of pendingRows) {
         const previous = targetsById.get(row.consId);
-        if (previous && previous.consNumber !== row.consNumber) throw new Error('Conflicting pending identity');
+        if (previous && previous.consNumber !== row.consNumber) reviewFailure('LIST_IDENTITY_CONFLICT');
         targetsById.set(row.consId,row);
       }
       reviewStage = 'HISTORY';
@@ -737,7 +751,10 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     return result;
 
   } catch (caughtError) {
-    if (mode === 'pending_review') return {__error:`PENDING_REVIEW_${reviewStage}`};
+    if (mode === 'pending_review') {
+      if(reviewStage==='LIST')console.warn('[DPD pending review]',{stage:reviewStage,reason:reviewReason});
+      return {__error:`PENDING_REVIEW_${reviewStage}`};
+    }
     console.error('[DPD reschedule] FATAL |', safeFailure(caughtError));
     return { __error: safeFailure(caughtError) };
   } finally {

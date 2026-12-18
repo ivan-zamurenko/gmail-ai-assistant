@@ -686,3 +686,7 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Remaining changes reviewed for owner-requested commits: kit40/40,77tasks147docs/diff PASS; rebuilt offline reader and verified generated Todo Tree. Synthetic email PNG inspected, no live data. Documentation/state records and tooling grouped into separate commits; no app release bump for governance-only work.
 
 - 2026-12-18 root — Owner PENDING_REVIEW_LINK screenshot: reproduced incorrect P/PA shared RowNo assumption RED32/33, fixed independent tokens and quote styles GREEN33/33. Review quote-pair hardening added negative case.482full PASS; no live source inspection, next client149 Dashboard refresh/retry. Static console diagnostics safe; bot unchanged.
+
+- 2026-12-18 root — Owner /report Dashboard-not-ready screenshot: fresh assigned client-status probe returns ready/client148/dashboardReady true; exact pending channel now exists/private/bot-ready, all four report channels ready. Historical screenshot cause not recoverable from boolean; readiness cache45s can retain transient false. No report or parcel lookup executed. Next owner retry report and update149 for separate Pending LINK fix.
+
+- 2026-12-18 root — Pending LIST fix: RED33/34 to34/34,483full/lint/build PASS; independent ACCEPT.8digit established marker, quote parsing, explicit zero lists and static diagnostics; no live source accessed, exact incident cause unverified. Ext150/root140; next owner reload/retry and safe reason if needed.

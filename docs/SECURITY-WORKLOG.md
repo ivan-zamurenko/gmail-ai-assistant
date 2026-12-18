@@ -841,3 +841,7 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-18 root — PDF release activated only after active queue0 and exact LaunchAgent project path verified; fresh log inspection emitted boolean markers only. Service running bot43. Pending channel remained uncreated due Discord50013; no permission escalation, parcel read or customer email send.
 
 - 2026-12-18 root — Pending LINK repair uses each validated My Depot P/PA token separately. New console output contains only static stage/reason; synthetic assertions reject session/token data. No live depot access or expanded source scope.
+
+- 2026-12-18 root — Dashboard incident metadata-only status probe and channel permission reads output booleans/version only. Pending channel confirmed private and bot-ready; work-PC148/dashboard ready. No customer content, report execution, ACL change or email send.
+
+- 2026-12-18 root — Pending LIST repair: synthetic legacy identity/zero-count fixtures, exact detail guard retained. Only static reason/stage logs, timeout abort cleanup and login-page refusal. No live depot read, customer content or session values accessed.

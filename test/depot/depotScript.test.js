@@ -33,6 +33,9 @@ async function runReschedule(mode, {
   depotMenuItems = ['Depot 22'],
   missingMyDepot = false,
   blueCount = 1,
+  alertCount = 2,
+  listNumber = '123456789',
+  listHref = "javascript:chooseItem('7654321', 'PopUp')",
   headerAlert = false,
   duplicateBlue = false,
   pendingTokens = {P:'123',PA:'123'},
@@ -83,8 +86,8 @@ async function runReschedule(mode, {
   let saveBody = '';
 
   const link = {
-    textContent: '123456789',
-    getAttribute: () => "javascript:chooseItem('7654321', 'PopUp')",
+    textContent: listNumber,
+    getAttribute: () => listHref,
   };
   const documents = {
     emptyPending: {querySelectorAll:()=>[]},
@@ -168,7 +171,7 @@ async function runReschedule(mode, {
     querySelectorAll: selector => selector === 'tr' ? [
       {cells:[fakeText('Other Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:CL('999', 'P')"}]}]},
       {cells:[fakeText('My Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:collections()"}]}]},
-      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>(duplicateBlue?['P','P','PA']:['P','PA']).map(type=>({textContent:String(type==='P'?blueCount:2),getAttribute:()=>`javascript:CL(${linkQuote}${pendingTokens[type]}${linkClosingQuote ?? linkQuote}, ${linkQuote}${type}${linkClosingQuote ?? linkQuote})`}))}]}]),
+      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>(duplicateBlue?['P','P','PA']:['P','PA']).map(type=>({textContent:String(type==='P'?blueCount:alertCount),getAttribute:()=>`javascript:CL(${linkQuote}${pendingTokens[type]}${linkClosingQuote ?? linkQuote}, ${linkQuote}${type}${linkClosingQuote ?? linkQuote})`}))}]}]),
     ] : selector === '#menubar ul#depot > li' ? depotMenuItems.map(fakeText) : [],
     querySelector: () => ({
       getAttribute: () => headerAlert ? "javascript:CL('999', 'PA')" : "javascript:CL('123', 'P')",
@@ -209,8 +212,9 @@ async function runReschedule(mode, {
     else if (String(url).includes('woConsignmentList.p')) {
       if (mode === 'pending_review' || headerAlert) {
         const listUrl = new globalThis.URL(url, globalThis.window.location.href);
-        assert.equal(listUrl.searchParams.get('RowNo'),pendingTokens[pendingReads===0?'P':'PA']);
-        assert.equal(listUrl.searchParams.get('Type'),pendingReads === 0 ? 'Pending' : 'PendingAlert');
+        const listType=mode==='pending_review' && blueCount===0?'PA':pendingReads===0?'P':'PA';
+        assert.equal(listUrl.searchParams.get('RowNo'),pendingTokens[listType]);
+        assert.equal(listUrl.searchParams.get('Type'),listType==='P'?'Pending':'PendingAlert');
       }
       pendingReads += 1;
       body = emptyAlertResponse && pendingReads === 2 ? 'emptyPending' : 'pending';
@@ -892,5 +896,26 @@ test('pending review follows distinct P/PA tokens and either quote style without
   assert.ok(diagnostic);assert.equal(diagnostic[1].stage,'LINK');
   assert.match(diagnostic[1].reason,/^(MY_DEPOT_ROW_MISSING_OR_AMBIGUOUS|PENDING_LINK_MISSING_OR_DUPLICATED)$/);
   assert.doesNotMatch(JSON.stringify(diagnostic),/session|UID|123|456|interlink/);
+ }
+});
+
+
+test('review accepts established8digit list identity and quoted selection; zero counts need no empty-list fetch',async()=>{
+ for(const listHref of ["javascript:chooseItem('7654321', 'PopUp')",'javascript:chooseItem("7654321", "PopUp")']) {
+  const outcome=await runReschedule('pending_review',{serialized:true,listNumber:'12345678',detailNumber:'12345678',listHref});
+  assert.equal(outcome.result.pendingReviewSource?.rows[0].consNumber,'012345678');
+  assert.equal(outcome.scanReads,1);assert.equal(outcome.saveWrites,0);
+ }
+ const noAlerts=await runReschedule('pending_review',{serialized:true,alertCount:0,emptyAlertResponse:true});
+ assert.equal(noAlerts.pendingReads,1);assert.equal(noAlerts.result.pendingReviewSource?.total,1);
+ const onlyAlerts=await runReschedule('pending_review',{serialized:true,blueCount:0,alertCount:1,pendingTokens:{P:'123',PA:'456'}});
+ assert.equal(onlyAlerts.pendingReads,1);assert.equal(onlyAlerts.result.pendingReviewSource?.total,1);
+ const empty=await runReschedule('pending_review',{serialized:true,blueCount:0,alertCount:0});
+ assert.equal(empty.pendingReads,0);assert.equal(empty.scanReads,0);assert.equal(empty.result.pendingReviewSource?.total,0);
+ for(const settings of [{listNumber:'1234567'},{listNumber:'1234567890'},{emptyAlertResponse:true},{malformedPendingRow:true}]) {
+  const outcome=await runReschedule('pending_review',{serialized:true,...settings});
+  assert.equal(outcome.result.__error,'PENDING_REVIEW_LIST');assert.equal(outcome.scanReads,0);assert.equal(outcome.saveWrites,0);
+  const log=outcome.diagnostics.find(args=>args[0]==='[DPD pending review]' && args[1]?.stage==='LIST');assert.ok(log);
+  assert.doesNotMatch(JSON.stringify(log),/session|UID|123456|interlink/);
  }
 });

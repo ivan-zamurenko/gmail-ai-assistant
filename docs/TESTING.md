@@ -1656,3 +1656,9 @@ Serialized depotScript regression accepts distinct Pending/PendingAlert RowNo to
 and single/double quotes; duplicate, missing and malformed links still stop before reads.
 Static browser console diagnostics contain no tokens/session/source values. RED32/33
 then GREEN33/33. Screenshot-specific source not inspected; live retry still needed.
+
+### Pending LIST compatibility — 2026-12-18
+Serialized read-only regression covers8digit list numbers with exact detail lookup,
+paired chooseItem quote styles, explicit zero alert/blue counts without fetching empty
+lists, nonzero blank response refusal, malformed identities/rows and safe console reasons.
+RED33/34 then GREEN34/34. Real failing HTML not inspected; reason remains to verify.

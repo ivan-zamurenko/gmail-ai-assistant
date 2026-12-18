@@ -1026,3 +1026,11 @@ unlike the existing sender adapter. Use each exact My Depot list token independe
 accept either quote style, preserve unique row/type validation and both-source scope.
 Safe local LINK diagnostics distinguish row, link and session failures. No source
 fallback, mutation, zero-list semantics or broad reschedule policy changes.
+
+### 2026-12-18 — Pending LIST compatibility repair
+Owner reports LIST after LINK fix. Pending-only parser now uses established leading0
+marker for8digit list numbers and paired quote handling; exact detail identity unchanged.
+A list with explicit Dashboard count0 is not fetched; both verified zero counts yield
+an empty snapshot. Empty/nonconforming response for a positive count remains failure.
+Local LIST diagnostics expose static reason only; no raw provider errors/source IDs.
+No actual incident payload inspected and no claim that screenshot cause is proven.

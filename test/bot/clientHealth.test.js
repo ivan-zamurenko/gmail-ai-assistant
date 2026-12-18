@@ -19,8 +19,8 @@ test('reachable legacy client is outdated, not offline; probe cache expires and 
  }
  clock+=60000;result.parcel.clientStatus.extensionVersion='6.3.0.143';
  for(const command of result.parcel.clientStatus.commands)await health.requireReady(command);
- clock+=60000;result.parcel.clientStatus.commands=['pending_review'];result.parcel.clientStatus.extensionVersion='6.3.0.147';
+ clock+=60000;result.parcel.clientStatus.commands=['pending_review'];result.parcel.clientStatus.extensionVersion='6.3.0.150';
  await assert.rejects(health.requireReady('pending_review'),/outdated/);
- clock+=60000;result.parcel.clientStatus.extensionVersion='6.3.0.148';await health.requireReady('pending_review');
+ clock+=60000;result.parcel.clientStatus.extensionVersion='6.3.0.151';await health.requireReady('pending_review');
  clock+=91000;assert.equal(health.get().state,'unknown');
 });

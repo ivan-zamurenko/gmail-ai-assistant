@@ -1,3 +1,17 @@
+# Pending >48h confirmed-depot report delivered — 2026-12-18
+Root done; no active writer. Root141/bot44/client151. Owner-approved emoji card and
+strict >48h confirmed-local-depot filter shared by list, parcel and PDF. Snapshot v3,
+minimum client151; unknown location, age and current OFD excluded. Exact48h excluded.
+Unknown customer arrangement does not erase physical CAD proof. Explicit return starts
+new stay even when outbound scan missing; only following first CAD supplies arrival.
+Legacy72h panels retired; durable retry after failed edit. Domain20/20, board2/2,
+full486/lint/build and77tasks147docs PASS. Independent review findings fixed/tested.
+Idle0 then exact existing LaunchAgent restarted; bot44 fresh ready/running, no errors.
+No live new-policy pending scan. Next owner reloads dist151 and /pending review.
+Evidence .workflow/evidence/S09-22-48H.json.
+
+---
+
 # Pending LIST compatibility repair delivered — 2026-12-18
 Root done; no active writer. Ext150/root140, bot43 unchanged.
 Pending-only8digit canonicalization and paired chooseItem quotes; exact detail identity

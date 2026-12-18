@@ -845,3 +845,7 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-18 root — Dashboard incident metadata-only status probe and channel permission reads output booleans/version only. Pending channel confirmed private and bot-ready; work-PC148/dashboard ready. No customer content, report execution, ACL change or email send.
 
 - 2026-12-18 root — Pending LIST repair: synthetic legacy identity/zero-count fixtures, exact detail guard retained. Only static reason/stage logs, timeout abort cleanup and login-page refusal. No live depot read, customer content or session values accessed.
+
+- 2026-12-18 root — Owner narrows pending report to confirmed in-depot over48h. Versioned projected boolean avoids guessing location from missing Delivered; private access/export controls preserved. Legacy snapshots cannot be relabelled or reused for new report. No new customer fields or permissions.
+
+- 2026-12-18 root — Activated >48h Pending output only after idle0 and exact existing LaunchAgent verification. Fresh logs inspected as booleans only. Bot44 running; no depot read/mutation or email send, no channel/ACL changes.

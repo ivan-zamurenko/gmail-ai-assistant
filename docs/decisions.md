@@ -1034,3 +1034,19 @@ A list with explicit Dashboard count0 is not fetched; both verified zero counts 
 an empty snapshot. Empty/nonconforming response for a positive count remains failure.
 Local LIST diagnostics expose static reason only; no raw provider errors/source IDs.
 No actual incident payload inspected and no claim that screenshot cause is proven.
+
+### 2026-12-18 — Pending strictly over48h, confirmed depot only
+Latest owner decision supersedes72h: report only parcels confirmed physically at our
+depot for strictly more than48 elapsed hours from first CAD of current stay. At48h
+exactly excluded. Out-for-delivery, Delivered, unknown age/location excluded from
+Discord list and PDF alike. Verified held/arranged parcels may remain if still confirmed
+at depot; report is not an instruction to dispatch against an arrangement.
+New v3 snapshot adds explicit depotConfirmed, independent of unknown customer notes;
+unknown arrangements alone do not negate verified CAD location. Client151 minimum.
+Neutral emoji card mirrors other channel reports: parcel count,48h explanation, checked
+count/time and conditional partial warning, list/parcel/PDF/refresh buttons. Exact rows
+stay private. Legacy72h snapshots are retired at cleanup, never relabelled as new data.
+
+An explicit Returned to depot event also starts a new stay boundary when the outing
+scan is absent. Only the first subsequent CAD supplies date_arrive; never reuse an old
+CAD across that return to claim continuous48h presence.

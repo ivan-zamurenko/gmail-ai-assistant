@@ -1,0 +1,24 @@
+{
+  "task": "S09-22",
+  "date": "2026-12-18",
+  "scope": "Strict >48h confirmed-depot report and emoji output",
+  "versions": {
+    "root": "1.1.141",
+    "bot": "0.3.44",
+    "client": "6.3.0.151"
+  },
+  "checks": {
+    "domain": "20/20 including explicit return without OFD RED15/16 then16/16",
+    "board": "RED0/2 then2/2; independent cleanup retry RED1/2 then2/2",
+    "full": "486/486 final gate",
+    "lint": "PASS",
+    "build": "PASS",
+    "docs": "77tasks147docs PASS"
+  },
+  "review": "Independent review fixed durable legacy cleanup retry and explicit return stay-boundary; each regression test-first",
+  "rollout": "Idle0 verified; exact LaunchAgent restarted bot44, fresh ready/running/no import/syntax/cleanup errors. Owner must reload client151 and rerun pending review.",
+  "untested": [
+    "Live depot scan with new policy",
+    "Real Discord card view after client update"
+  ]
+}

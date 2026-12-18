@@ -22,7 +22,7 @@ export function projectPendingReview(source) {
     const parcels = Array.isArray(scans) ? [...new Set(scans.map(scan => scan?.parcel).filter(parcel => /^[1-9]\d{0,5}$/.test(parcel ?? '')))] : [];
     if (consignment.error || !parcels.length) {
       failed++; counts.review++;
-      rows.push({consNumber:consignment.consNumber,parcel:null,category:'review',reason:'source-unavailable',cadDates:[],waitingDays:null,latest:null,bay:'none',sequence_for_today:'none',date_arrive:null,days_at_depot:null,Last_status_scan:'none'});
+      rows.push({consNumber:consignment.consNumber,parcel:null,category:'review',reason:'source-unavailable',cadDates:[],waitingDays:null,latest:null,bay:'none',sequence_for_today:'none',date_arrive:null,days_at_depot:null,Last_status_scan:'none',depotConfirmed:false});
       continue;
     }
     for (const parcel of parcels) {
@@ -39,6 +39,6 @@ export function projectPendingReview(source) {
   // The result is a temporary queue snapshot, not a daily history archive.
   const limitedRows = rows.slice(0,1000);
   while (new TextEncoder().encode(JSON.stringify(limitedRows)).byteLength > 650000) limitedRows.pop();
-  return validatePendingReviewSnapshot({version:2,depot:source.depot,checkedAt:source.checkedAt,total:source.total,processed:source.rows.length,
+  return validatePendingReviewSnapshot({version:3,depot:source.depot,checkedAt:source.checkedAt,total:source.total,processed:source.rows.length,
     unchecked:source.total-source.rows.length,failed,counts,rows:limitedRows,omitted:rows.length-limitedRows.length});
 }

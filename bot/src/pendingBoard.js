@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { AttachmentBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapshot.js';
 import { composeChannelReportPdf } from './channelReportPdf.js';
-const lifetime=12*60*60*1000, marker='DPD pending 72h', pageSize=8;
+const lifetime=12*60*60*1000, marker='DPD pending', pageSize=8;
 const snowflake=value=>/^\d{17,20}$/.test(value ?? '');
 const uuid=value=>/^[a-f0-9-]{36}$/.test(value ?? '');
 const localTime=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Dublin',dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'none';
@@ -12,36 +12,43 @@ const text=value=>String(value ?? 'none').replace(/[\r\n`*_~|>]/g,' ').slice(0,1
 const columns=[{key:'consNumber',label:'con_id',width:1.2},{key:'parcel',label:'Parcel',width:0.5},{key:'bay',label:'Bay',width:0.5},
  {key:'sequence_for_today',label:'Seq today',width:0.7},{key:'date_arrive',label:'Arrival (Ireland)',width:1.3},
  {key:'days_at_depot',label:'Days',width:0.6},{key:'Last_status_scan',label:'Last status scan',width:1.3},{key:'category',label:'Category',width:0.9}];
-const rowsFor=review=>review.rows.filter(row=>row.days_at_depot===null || row.days_at_depot>=3);
+const rowsFor=review=>review.rows.filter(row=>row.depotConfirmed===true && Number.isFinite(row.days_at_depot) && row.days_at_depot>2 && row.category!=='on_delivery');
 const displayRow=row=>({...row,parcel:row.parcel ?? 'unknown',date_arrive:localTime(row.date_arrive),days_at_depot:row.days_at_depot===null?'unknown':row.days_at_depot.toFixed(2)});
-const summary=review=>[`Consignments checked: ${review.processed}/${review.total}`,
- `72h+ findings: ${rowsFor(review).filter(row=>row.days_at_depot!==null).length}; unknown age: ${rowsFor(review).filter(row=>row.days_at_depot===null).length}`,
- `Partial result: unchecked ${review.unchecked}; read errors ${review.failed}; omitted ${review.omitted}.`,
- 'Unknown-age findings require review and are not confirmed 72h+ parcels. Saved snapshot; no delivery dates changed.'];
+const completeness=review=>review.unchecked || review.failed || review.omitted
+ ? `⚠️ Partial check · unchecked: ${review.unchecked} · read errors: ${review.failed} · omitted: ${review.omitted}`
+ : '✅ All listed consignments checked';
+const summary=review=>[`Confirmed at depot over 48 hours: ${rowsFor(review).length}`,
+ `Consignments checked: ${review.processed}/${review.total}`,
+ completeness(review).replace(/^[^A-Za-z]+/,''),
+ 'Age starts at first CAD in the current depot stay. Only confirmed depot presence; saved snapshot.'];
 function panel(entry){
- return {content:'',allowedMentions:{parse:[]},embeds:[{title:'📦 DPD · Pending 72h+',color:0xDC0032,
- description:summary(entry.review).join('\n')+'\n\nChoose a compact list or an individual parcel. Details and PDF are private.',
- fields:[{name:'Checked (Ireland)',value:localTime(entry.review.checkedAt)},{name:'Expires',value:localTime(entry.expiresAt)}],footer:{text:`${marker} · ${entry.token}`}}],
- components:[{type:1,components:[['list','📋 Compact list'],['parcel','📦 Individual parcel'],['pdf','📄 Download DPD Report'],['refresh','🔄 Refresh']].map(([action,label])=>({type:2,style:2,label,custom_id:`pendingboard:${action}:${entry.token}:${entry.revision}`}))}]};
+ const review=entry.review;
+ return {content:'',allowedMentions:{parse:[]},embeds:[{title:'📦 Pending · Over 2 days at depot',color:0xDC0032,
+ description:[`🔴 **Parcels at depot: ${rowsFor(review).length}**`,'',
+ '⏱️ More than **48 hours** since the first CAD in the current stay.',
+ `🔎 Consignments checked: **${review.processed}/${review.total}**`,'',completeness(review),'',
+ '📋 Open the list or select a parcel below. Details and PDF are private.'].join('\n'),
+ fields:[{name:'🕒 Checked · Ireland',value:localTime(review.checkedAt)},{name:'⌛ Snapshot expires',value:localTime(entry.expiresAt)}],footer:{text:`${marker} · ${entry.token}`}}],
+ components:[{type:1,components:[['list','📋 Parcel list'],['parcel','📦 Individual parcel'],['pdf','📄 Download DPD Report'],['refresh','🔄 Refresh']].map(([action,label])=>({type:2,style:2,label,custom_id:`pendingboard:${action}:${entry.token}:${entry.revision}`}))}]};
 }
 function privatePage(entry,sessionId,page,mode){
  const rows=rowsFor(entry.review),pages=Math.max(1,Math.ceil(rows.length/pageSize));
  if(!Number.isInteger(page)||page<0||page>=pages)throw new Error('Invalid page');
  const current=rows.slice(page*pageSize,(page+1)*pageSize);
- const content=current.map(row=>{const value=displayRow(row);return `${value.consNumber} · P${value.parcel} | bay ${text(value.bay)} | seq ${text(value.sequence_for_today)}\n${value.date_arrive} | ${value.days_at_depot} days | ${text(value.Last_status_scan)} · ${value.category}`;}).join('\n\n');
+ const content=current.map(row=>{const value=displayRow(row);return `📦 **${value.consNumber} · P${value.parcel}**\n📍 Bay: ${text(value.bay)} · 🔢 Seq today: ${text(value.sequence_for_today)}\n📅 Arrived: ${value.date_arrive} · ⏱️ ${value.days_at_depot} days\n🔎 ${text(value.Last_status_scan)}`;}).join('\n\n');
  const components=[];
  if(current.length)components.push({type:1,components:[{type:3,custom_id:`pendingview:item:${sessionId}:${page}`,placeholder:'Select a physical parcel',
  options:current.map((row,index)=>({label:`${row.consNumber} · Parcel ${row.parcel ?? '?'}`,value:String(page*pageSize+index)}))}]});
  if(pages>1)components.push({type:1,components:[{type:2,style:2,label:'← Back',custom_id:`pendingview:page:${sessionId}:${page-1}`,disabled:page===0},
  {type:2,style:2,label:'Next →',custom_id:`pendingview:page:${sessionId}:${page+1}`,disabled:page===pages-1}]});
- return {content:'Pending snapshot · private view',embeds:[{color:0xDC0032,description:`**${mode==='parcel'?'Select a parcel':'Compact list'} · Pending 72h+**\ncon_id · parcel · bay · sequence_for_today\ndate_arrive · days_at_depot · Last_status_scan\n\n${content || 'No saved findings at 72h+ or with unknown age.'}\n\nPage ${page+1}/${pages} · Ireland · Snapshot ${localTime(entry.review.checkedAt)}\n${summary(entry.review)[2]}`}],
+ return {content:'Pending snapshot · private view',embeds:[{color:0xDC0032,description:`**${mode==='parcel'?'Select a parcel':'Compact list'} · Pending · Over 2 days at depot**\ncon_id · parcel · bay · sequence_for_today\ndate_arrive · days_at_depot · Last_status_scan\n\n${content || 'No confirmed parcels at depot for more than 48 hours in this snapshot.'}\n\nPage ${page+1}/${pages} · Ireland · Snapshot ${localTime(entry.review.checkedAt)}\n${summary(entry.review)[2]}`}],
  allowedMentions:{parse:[]},components};
 }
 /** One durable neutral channel panel; all exact rows/files are ephemeral. No depot IO. */
 export function createPendingBoard({path,guildId,resolveChannel,botId,now=Date.now,renderPdf=composeChannelReportPdf}){
  let queue=Promise.resolve();const sessions=new Map();
  const serial=fn=>{const next=queue.then(fn);queue=next.catch(()=>{});return next;};
- const owned=(message,entry)=>message?.author?.id===botId()&&message.embeds?.some(embed=>embed.footer?.text===`${marker} · ${entry.token}`);
+ const owned=(message,entry)=>message?.author?.id===botId()&&message.embeds?.some(embed=>[`${marker} · ${entry.token}`,`DPD pending 72h · ${entry.token}`].includes(embed.footer?.text));
  async function load(){try {const entry=JSON.parse(await readFile(path,'utf8'));
   if(entry.guildId!==guildId||!uuid(entry.token)||!uuid(entry.revision)||!snowflake(entry.channelId)||!Number.isFinite(Date.parse(entry.expiresAt)))throw new Error('Invalid pending state');
   if(entry.review)validatePendingReviewSnapshot(entry.review);return entry;
@@ -59,7 +66,7 @@ export function createPendingBoard({path,guildId,resolveChannel,botId,now=Date.n
   preflight:()=>ready(),
   publish(result,actor){return serial(async()=>{
    const review=validatePendingReviewSnapshot(result.parcel?.pendingReview);
-   if(review.version!==2||actor.guildId!==guildId||!snowflake(actor.requestedBy)||typeof result.id!=='string'
+   if(review.version!==3||actor.guildId!==guildId||!snowflake(actor.requestedBy)||typeof result.id!=='string'
     ||Date.parse(review.checkedAt)>now()+60000||Date.parse(review.checkedAt)+lifetime<=now())throw new Error('Pending result incompatible or expired');
    let entry=await load();const channel=await ready(entry?.channelId);let message=null;
    if(entry){
@@ -67,17 +74,19 @@ export function createPendingBoard({path,guildId,resolveChannel,botId,now=Date.n
     message=await boundMessage(channel,entry);
    }
    if(!message)entry={guildId,channelId:channel.id,token:randomUUID()};
-   Object.assign(entry,{review,expiredCleaned:false,resultId:result.id,revision:randomUUID(),expiresAt:new Date(Date.parse(review.checkedAt)+lifetime).toISOString()});
+   Object.assign(entry,{review,expiredCleaned:false,legacyRetirement:false,resultId:result.id,revision:randomUUID(),expiresAt:new Date(Date.parse(review.checkedAt)+lifetime).toISOString()});
    await save(entry); // Persist intent before send; uncertain send is recovered by the marker.
    const payload=panel(entry);message=message?await message.edit(payload):await channel.send(payload);
    entry.messageId=message.id;await save(entry);
    return `https://discord.com/channels/${guildId}/${channel.id}/${message.id}`;
   });},
   cleanup(){return serial(async()=>{for(const [id,session] of sessions)if(session.expiresAt<=now())sessions.delete(id);
-   const entry=await load();if(!entry||entry.expiredCleaned||Date.parse(entry.expiresAt)>now())return;
-   delete entry.review;await save(entry);
+   const entry=await load();if(!entry||entry.expiredCleaned)return;
+   const legacy=entry.legacyRetirement || (entry.review && entry.review.version!==3);
+   if(!legacy && Date.parse(entry.expiresAt)>now())return;
+   entry.legacyRetirement=Boolean(legacy);delete entry.review;await save(entry);
    const channel=await ready(entry.channelId),message=await boundMessage(channel,entry);
-   if(message)await message.edit({content:'Pending snapshot expired. Run /pending review to refresh.',embeds:[{footer:{text:`${marker} · ${entry.token}`},description:'Snapshot expired.'}],components:[]});
+   if(message)await message.edit({content:legacy?'📦 Pending now shows only confirmed parcels at depot over 48 hours. Update the extension and run /pending review.':'Pending snapshot expired. Run /pending review to refresh.',embeds:[{footer:{text:`${marker} · ${entry.token}`},description:legacy?'🔄 New check required.':'Snapshot expired.'}],components:[]});
    entry.expiredCleaned=true;await save(entry);
   });},
   async handle(interaction,refresh){
@@ -85,7 +94,7 @@ export function createPendingBoard({path,guildId,resolveChannel,botId,now=Date.n
    try{
     const action=await serial(async()=>{
      if(interaction.guildId!==guildId||!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator))throw new Error('Pending access denied');
-     const entry=await load();if(!entry?.review||entry.review.version!==2||entry.channelId!==interaction.channelId||Date.parse(entry.expiresAt)<=now())throw new Error('Pending expired');
+     const entry=await load();if(!entry?.review||entry.review.version!==3||entry.channelId!==interaction.channelId||Date.parse(entry.expiresAt)<=now())throw new Error('Pending expired');
      let match=/^pendingboard:(list|parcel|pdf|refresh):([a-f0-9-]{36}):([a-f0-9-]{36})$/.exec(interaction.customId ?? '');
      if(match){
       if(match[2]!==entry.token||match[3]!==entry.revision||interaction.message?.id!==entry.messageId||!owned(interaction.message,entry))throw new Error('Pending control replaced');
@@ -104,11 +113,11 @@ export function createPendingBoard({path,guildId,resolveChannel,botId,now=Date.n
      const index=Number(interaction.values?.[0]),rows=rowsFor(entry.review);
      if(interaction.values?.length!==1||!/^\d{1,4}$/.test(interaction.values[0])||index<page*pageSize||index>=(page+1)*pageSize||!rows[index])throw new Error('Invalid parcel');
      const row=displayRow(rows[index]);
-     return {payload:{content:`**Parcel ${row.parcel} · ${row.category}**\n`+[['con_id',row.consNumber],['bay',row.bay],['sequence_for_today',row.sequence_for_today],['date_arrive',row.date_arrive],['days_at_depot',row.days_at_depot],['Last_status_scan',row.Last_status_scan]].map(([key,value])=>`**${key}:** ${text(value)}`).join('\n')+`\nSnapshot: ${localTime(entry.review.checkedAt)} · Ireland`,allowedMentions:{parse:[]}}};
+     return {payload:{content:`📦 **Parcel ${row.parcel} · At depot over 2 days**\n`+[['con_id',row.consNumber],['bay',row.bay],['sequence_for_today',row.sequence_for_today],['date_arrive',row.date_arrive],['days_at_depot',row.days_at_depot],['Last_status_scan',row.Last_status_scan]].map(([key,value])=>`**${key}:** ${text(value)}`).join('\n')+`\nSnapshot: ${localTime(entry.review.checkedAt)} · Ireland`,allowedMentions:{parse:[]}}};
     });
     if(action.refresh){if(!refresh)throw new Error('Refresh unavailable');return await refresh(interaction);}
     if(action.pdf){const review=action.pdf;
-     const file=await renderPdf({title:'Pending 72h+ · Depot report',checkedAt:review.checkedAt,summary:summary(review),columns,rows:rowsFor(review).map(displayRow),notice:'Age starts at the first CAD in the current depot stay. Today sequence: none when absent. Nearest route excluded from last status.'});
+     const file=await renderPdf({title:'Pending · Over 2 days at depot · Depot report',checkedAt:review.checkedAt,summary:summary(review),columns,rows:rowsFor(review).map(displayRow),notice:'Age starts at the first CAD in the current depot stay. Today sequence: none when absent. Nearest route excluded from last status.'});
      await serial(async()=>{const current=await load();if(!current?.review||current.revision!==action.revision||Date.parse(current.expiresAt)<=now())throw new Error('Pending export expired');});
      await interaction.editReply({content:'Saved pending snapshot · DPD report',files:[new AttachmentBuilder(file,{name:'dpd-pending-report.pdf'})],allowedMentions:{parse:[]}});
     }else await interaction.editReply(action.payload);

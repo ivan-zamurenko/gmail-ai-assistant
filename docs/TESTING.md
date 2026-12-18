@@ -1662,3 +1662,17 @@ Serialized read-only regression covers8digit list numbers with exact detail look
 paired chooseItem quote styles, explicit zero alert/blue counts without fetching empty
 lists, nonzero blank response refusal, malformed identities/rows and safe console reasons.
 RED33/34 then GREEN34/34. Real failing HTML not inspected; reason remains to verify.
+
+### Pending >48h confirmed-depot report — 2026-12-18
+Domain tests protect strict48h boundary and explicit depot presence separately from
+unverified delivery arrangements; v3 validator and client151 gate refuse legacy input
+for new output. Board regression sends mixed-age/location rows through real publication,
+private list and PDF projection: only eligible confirmed-depot rows appear consistently.
+Emoji card and bounded long list remain covered. Synthetic only, live source unverified.
+
+Legacy72h panel retirement regression restarts after a failed Discord edit: private
+rows are removed immediately, persisted retirement intent retries the neutral panel
+update before old expiry. RED1/2 toGREEN2/2.
+
+Explicit return-without-OFD regression prevents borrowing an earlier stay CAD; a new
+CAD after return starts age, missing new CAD leaves arrival unknown and excludes export.

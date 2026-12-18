@@ -111,14 +111,16 @@ test('today first CAD remains new despite earlier non-CAD intake events', () => 
 });
 
 
-test('72-hour threshold uses first CAD in current stay and repeated CAD never resets it',()=>{
- const history=[scan('CAD','27/11/2026',{time:'16:00'}),scan('CAD','29/11/2026')];
+test('strictly more than 48 hours uses first CAD in current stay and repeated CAD never resets it',()=>{
+ const history=[scan('CAD','28/11/2026',{time:'16:00'}),scan('CAD','29/11/2026')];
  const before=review(history,{checkedAt:'2026-11-30T15:59:59Z'});
- assert.equal(before.category,'ordinary');
- const exact=review(history);assert.equal(exact.category,'attention');assert.equal(exact.days_at_depot,3);
- assert.equal(exact.date_arrive,'2026-11-27T16:00:00.000Z');
+ assert.equal(before.category,'ordinary');assert.equal(before.depotConfirmed,true);
+ const exact=review(history);assert.equal(exact.category,'ordinary');assert.equal(exact.days_at_depot,2);
+ const after=review(history,{checkedAt:'2026-11-30T16:00:01Z'});
+ assert.equal(after.category,'attention');assert.equal(after.depotConfirmed,true);
+ assert.equal(after.date_arrive,'2026-11-28T16:00:00.000Z');
  const returned=[...history,scan('Out for Delivery','29/11/2026',{time:'09:00'}),scan('Returned to depot','29/11/2026',{time:'12:00'}),scan('CAD','29/11/2026',{time:'12:10'})];
- const newStay=review(returned);assert.equal(newStay.category,'ordinary');
+ const newStay=review(returned);assert.equal(newStay.category,'ordinary');assert.equal(newStay.depotConfirmed,true);
  assert.equal(newStay.date_arrive,'2026-11-29T12:10:00.000Z');
  assert.equal(review([...history,scan('Out for Delivery','29/11/2026',{time:'09:00'})]).date_arrive,null);
 });
@@ -142,12 +144,45 @@ test('today CAD sequence is parcel-specific and last status skips Nearest route'
  assert.equal(otherDepot.sequence_for_today,'5');
 });
 
-test('72 elapsed hours cross Irish DST correctly and nonexistent spring clock times fail closed',()=>{
+test('48 elapsed hours cross Irish DST correctly and nonexistent spring clock times fail closed',()=>{
  const history=[scan('CAD','27/03/2026',{time:'10:00'})];
- assert.equal(review(history,{checkedAt:'2026-03-30T09:00:00Z'}).category,'ordinary');
- assert.equal(review(history,{checkedAt:'2026-03-30T10:00:00Z'}).days_at_depot,3);
- assert.equal(review(history,{checkedAt:'2026-03-30T10:00:00Z'}).category,'attention');
- const autumn=review([scan('CAD','23/10/2026',{time:'10:00'})],{checkedAt:'2026-10-26T09:00:00Z'});
- assert.equal(autumn.category,'attention');assert.equal(autumn.days_at_depot,3);
+ assert.equal(review(history,{checkedAt:'2026-03-29T09:00:00Z'}).category,'ordinary');
+ assert.equal(review(history,{checkedAt:'2026-03-29T10:00:00Z'}).days_at_depot,2);
+ assert.equal(review(history,{checkedAt:'2026-03-29T10:00:01Z'}).category,'attention');
+ const autumn=review([scan('CAD','23/10/2026',{time:'10:00'})],{checkedAt:'2026-10-25T09:00:01Z'});
+ assert.equal(autumn.category,'attention');assert.equal(autumn.days_at_depot,2+1/86400);
  assert.equal(review([scan('CAD','29/03/2026',{time:'01:30'})],{checkedAt:'2026-03-30T10:00:00Z'}).category,'review');
+});
+
+
+test('confirmed depot presence is independent of unknown arrangements and never inferred from missing Delivered',()=>{
+ const old=scan('CAD','27/11/2026');const unknown={deliveryConstraint:{kind:'unknown'}};
+ const confirmed=review([old],unknown);
+ assert.equal(confirmed.category,'review');assert.equal(confirmed.reason,'unverified-delivery-constraint');assert.equal(confirmed.depotConfirmed,true);
+ for(const latest of [scan('Out for Delivery'),scan('Failed Delivery'),scan('Unrecognised Movement'),scan('CAD',undefined,{depot:'99'}),scan('Delivered')]) {
+  assert.equal(review([old,latest],unknown).depotConfirmed,false);
+ }
+ for(const latest of [scan('Pending'),scan('Nearest Route Assigned',undefined,{route:'NearRoute'})]) {
+  assert.equal(review([old,latest],unknown).depotConfirmed,true);
+  assert.equal(review([old,scan('Failed Delivery','29/11/2026'),latest],unknown).depotConfirmed,false);
+  assert.equal(review([old,scan('Unknown movement','29/11/2026'),latest],unknown).depotConfirmed,false);
+  assert.equal(review([old,scan('Returned to depot','29/11/2026'),latest],unknown).depotConfirmed,true);
+ }
+ const held=review([old,scan('Goods Held')],unknown);assert.equal(held.depotConfirmed,true);assert.equal(held.category,'waiting');
+ const conflict=review([old,scan('CAD'),scan('Delivered')],unknown);assert.equal(conflict.depotConfirmed,false);
+ assert.equal(review([old],{parcel:'2',...unknown}).depotConfirmed,false);
+});
+
+
+test('explicit return starts a new stay even when its departure scan is absent',()=>{
+ const old=scan('CAD','14/12/2026',{time:'08:00'});
+ const returned=scan('Returned to depot','18/12/2026',{time:'10:00'});
+ const options={checkedAt:'2026-12-18T12:00:00Z'};
+ const withoutCad=review([old,returned],options);
+ assert.equal(withoutCad.depotConfirmed,true);assert.equal(withoutCad.date_arrive,null);assert.equal(withoutCad.days_at_depot,null);
+ assert.equal(withoutCad.category,'review');assert.equal(withoutCad.reason,'local-cad-missing');
+ const current=review([old,returned,scan('CAD','18/12/2026',{time:'10:05'})],options);
+ assert.equal(current.category,'ordinary');assert.equal(current.date_arrive,'2026-12-18T10:05:00.000Z');
+ const oldReturn=review([old,scan('Returned to depot','15/12/2026',{time:'10:00'}),scan('CAD','15/12/2026',{time:'10:05'})],options);
+ assert.equal(oldReturn.category,'attention');assert.equal(oldReturn.reason,'returned-after-attempt');
 });

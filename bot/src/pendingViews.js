@@ -2,6 +2,7 @@ import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapsho
 import { AttachmentBuilder, MessageFlags } from 'discord.js';
 
 const reasons = {
+  'within-48-hours':'At depot for 48 hours or less',
   'under-72-hours':'Less than 72 hours in the current depot stay',
   'repeated-cad-days':'CAD scans on multiple days',
   'previous-day-pending':'Still pending from a previous day',

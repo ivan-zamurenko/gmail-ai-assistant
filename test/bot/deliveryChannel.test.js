@@ -40,3 +40,16 @@ test('reschedule reports resolve only exact rescheduled calendar channel, includ
  channels=[{...channel,name:'rescheduled-other'}];await assert.rejects(resolveRescheduledChannel(client,'guild'));
  channels=[channel];allowed=false;await assert.rejects(resolveRescheduledChannel(client,'guild'));
 });
+
+test('pending resolves exact channel and refuses public visibility or missing attachment permission',async()=>{
+ const {resolvePendingChannel}=await import('../../bot/src/deliveryChannel.js');
+ let publicView=false,allowed=true;
+ const everyone={id:'everyone'},bot={id:'bot'};
+ const channel={id:'channel',guildId:'guild',name:'pending-📦',type:0,permissionsFor:member=>({has:()=>member===everyone?publicView:allowed})};
+ let channels=[channel];
+ const client={guilds:{fetch:async()=>({roles:{everyone},members:{me:bot},channels:{fetch:async id=>id?channels.find(item=>item.id===id):new Map(channels.map((item,index)=>[index,item]))}})}};
+ assert.equal(await resolvePendingChannel(client,'guild'),channel);
+ publicView=true;await assert.rejects(resolvePendingChannel(client,'guild'));publicView=false;
+ channels=[{...channel,name:'pending-old'}];await assert.rejects(resolvePendingChannel(client,'guild'));
+ channels=[channel];allowed=false;await assert.rejects(resolvePendingChannel(client,'guild'));
+});

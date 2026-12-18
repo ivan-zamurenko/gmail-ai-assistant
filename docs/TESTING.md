@@ -1636,3 +1636,17 @@ Serialized senderSource regression captures console warnings for account/identit
 HTTP, timeout, network and shared scan deadline failures. It asserts static reasons and
 no source identifiers, credentials or raw exception text; successful scans stay silent.
 Synthetic VM coverage, not live Chrome/depot verification.
+
+### Pending72h and downloadable DPD channel reports — 2026-12-18
+Pending domain regressions cover exact72h/Dublin DST/current-stay reset, repeated CAD,
+latest today's parcel CAD sequence even after OFD, missing sequence none, last status
+excluding Nearest route and ambiguous ties. Snapshot v2 validates arrival/elapsed age;
+v1 stays readable only for legacy private recovery. Source fixture verifies structured
+bay/sequence extraction without notes; clientHealth refuses pending clients below148.
+Pending board tests real durable files and fake Discord: one neutral panel, private
+list/parcel/PDF, lost-send ACK reconciliation, expiry, wrong channel, long8-row embed
+within Discord limits; orchestration proves preflight/publish-before-ACK and no ACK
+on publication failure. Sender/reschedule reports protect owner/admin/channel/message
+bindings, active snapshot selection, partial disclosures, DRY RUN/LIVE and real PDF.
+Renderer tests bound data/pages/bytes and repeated headings/footers with final row kept.
+Synthetic preview visually inspected; live pending read and work-PC148 not verified.

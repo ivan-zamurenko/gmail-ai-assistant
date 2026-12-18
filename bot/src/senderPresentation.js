@@ -58,6 +58,7 @@ export function senderListPayload({sender,group,checkedAt,depot,token,revision,e
   ].join('\n');
   const components = categoryButtons(counts,category => `senders:filter:${token}:${revision}:${category}`);
   components[1].components.push({type:2,style:2,label:'🔄 Refresh statuses',custom_id:`senders:refresh:${token}:${revision}:0`});
+  components.push({type:1,components:[{type:2,style:2,label:'📄 Download DPD Report',custom_id:`senders:pdf:${token}:${revision}:0`}]});
   return {content:'',allowedMentions:{parse:[]},embeds:[{
     title:`${sender.category === 'food' ? '🥑' : '🏥'} ${sender.name} · ${sender.account}`,
     color:sender.category === 'food' ? 0x43A047 : 0xE53935,description,

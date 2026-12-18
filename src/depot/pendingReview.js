@@ -1,9 +1,13 @@
 /** Read-only parcel policy. No depot IO, customer notes, persistence or rescheduling. */
-export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-12-01.2';
+export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-12-18.1';
 const normalize = value => String(value ?? '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
 const parcelIdentity = value => typeof value === 'string' && /^[1-9]\d{0,5}$/.test(value);
 const depotIdentity = value => typeof value === 'string' && /^\d{1,4}$/.test(value);
 const DAY_MS = 86_400_000;
+const irishFormatter=new Intl.DateTimeFormat('en-GB', {
+  timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',
+});
+const operationalValue = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,23}$/.test(value) ? value : 'none';
 
 function calendarDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -17,9 +21,7 @@ function irishClock(checkedAt) {
   const instant = new Date(checkedAt);
   if (!Number.isFinite(instant.getTime()) || Number(checkedAt.slice(11,13)) > 23
       || Number(checkedAt.slice(14,16)) > 59 || Number(checkedAt.slice(17,19)) > 59) return null;
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',
-  }).formatToParts(instant);
+  const parts = irishFormatter.formatToParts(instant);
   const part = name => parts.find(datePart => datePart.type === name).value;
   return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}:${part('second')}`;
 }
@@ -47,11 +49,13 @@ function parseScan(scan, checkedStamp) {
   const time = `${timeMatch[1]}:${timeMatch[2]}:${timeMatch[3] ?? '00'}`;
   const stamp = `${date}T${time}`;
   if (stamp > checkedStamp) return null;
-  // Depot timestamps have no UTC offset. During the Irish autumn overlap two
-  // different instants can both say 01:xx; never invent their event ordering.
-  if (time.startsWith('01:') && irishClock(`${date}T00${time.slice(2)}Z`) === stamp
-      && irishClock(`${date}T${time}Z`) === stamp) return null;
-  return {type:scan.type.trim(),kind:scanKind(scan),date,time,stamp,depot:scan.depot};
+  // Depot provides Irish wall time without an offset. Only a unique instant is
+  // evidence: reject the spring gap and autumn overlap instead of guessing.
+  const wallMs=Date.parse(stamp+'Z');
+  const instants=[wallMs,wallMs-3600000].filter(value=>irishClock(new Date(value).toISOString())===stamp);
+  if(instants.length!==1)return null;
+  return {type:scan.type.trim(),kind:scanKind(scan),date,time,stamp,instant:instants[0],depot:scan.depot,
+    bay:operationalValue(scan.bay),sequence:operationalValue(scan.sequence)};
 }
 
 /**
@@ -59,7 +63,7 @@ function parseScan(scan, checkedStamp) {
  * status is only the consignment-level hint, never a substitute for parcel scans.
  * deliveryConstraint must be verified by the caller: none, held, scheduled(date)
  * or unknown. An arbitrary arrangedDate is not evidence of customer agreement.
- * checkedAt is an explicit UTC ISO instant; aging counts Irish calendar dates.
+ * checkedAt is an explicit UTC ISO instant; aging uses elapsed time from the first CAD in the current depot stay.
  * Returns evidence, not an instruction to mutate depot or an automatic task.
  */
 export function classifyPendingParcel(input = {}) {
@@ -67,7 +71,8 @@ export function classifyPendingParcel(input = {}) {
   const checkedStamp = irishClock(checkedAt);
   const reviewDate = checkedStamp?.slice(0,10) ?? null;
   const evidence = {policyVersion:PENDING_REVIEW_POLICY,parcel:parcelIdentity(parcel) ? parcel : null,
-    checkedAt:checkedStamp ? checkedAt : null,reviewDate,cadDates:[],waitingDays:null,latest:null,agreedDeliveryDate:null};
+    checkedAt:checkedStamp ? checkedAt : null,reviewDate,cadDates:[],waitingDays:null,latest:null,agreedDeliveryDate:null,
+    bay:'none',sequence_for_today:'none',date_arrive:null,days_at_depot:null,Last_status_scan:'none'};
   const result = (category,reason) => ({...evidence,category,reason});
   if (!checkedStamp || !parcelIdentity(parcel) || !depotIdentity(depot)) return result('review','invalid-review-context');
   if (!Array.isArray(scans) || !scans.length || scans.length > 10000) return result('review','missing-or-invalid-history');
@@ -79,24 +84,42 @@ export function classifyPendingParcel(input = {}) {
   if (parsed.some(scan => !scan)) return result('review','invalid-scan-evidence');
   parsed.sort((left,right) => left.stamp.localeCompare(right.stamp) || left.type.localeCompare(right.type) || left.depot.localeCompare(right.depot));
   const latest = parsed.at(-1);
-  evidence.latest = {type:latest.type,date:latest.date,time:latest.time,depot:latest.depot};
+  const lastStatus=parsed.findLast(scan=>!['nearest route','nearest route assigned'].includes(normalize(scan.type)));
+  if(lastStatus) {
+    evidence.latest = {type:lastStatus.type,date:lastStatus.date,time:lastStatus.time,depot:lastStatus.depot};
+    evidence.Last_status_scan=lastStatus.type;
+  }
   // Conflicts anywhere in the timeline can invalidate a claimed delivery/attempt cycle.
   const eventsByStamp = new Map();
   for (const scan of parsed) {
     const events = eventsByStamp.get(scan.stamp) ?? new Set();
-    events.add(`${scan.kind}:${scan.depot}`); eventsByStamp.set(scan.stamp,events);
+    events.add(`${scan.kind}:${scan.depot}${scan.kind==='cad'?`:${scan.bay}:${scan.sequence}`:''}`); eventsByStamp.set(scan.stamp,events);
   }
-  if ([...eventsByStamp.values()].some(events => events.size > 1)) return result('review','conflicting-scans');
+  if ([...eventsByStamp.values()].some(events => events.size > 1)) {
+    evidence.latest=null;evidence.Last_status_scan='none';
+    return result('review','conflicting-scans');
+  }
+  // This is today's recorded CAD sequence, not a claim that the parcel still
+  // occupies that position. Keep it even after a later delivery departure.
+  const todayCad=parsed.findLast(scan=>scan.kind==='cad' && scan.depot===depot && scan.date===reviewDate);
+  evidence.sequence_for_today=todayCad?.sequence ?? 'none';
   if (latest.kind === 'delivered') return result('delivered','confirmed-parcel-delivery');
   if (parsed.some(scan => scan.kind === 'delivered')) return result('review','movement-after-delivery');
   if (latest.kind === 'unknown') return result('review','unknown-latest-scan');
   // CADs at another depot do not age this depot's workload. A later inter-depot
   // event starts a new local segment; do not borrow its earlier local CADs.
-  const lastOtherDepot = parsed.findLastIndex(scan => scan.depot !== depot);
-  const localScans = parsed.slice(lastOtherDepot + 1);
+  const lastDeparture = parsed.findLastIndex(scan => scan.depot !== depot || ['ofd','failed'].includes(scan.kind));
+  const localScans = parsed.slice(lastDeparture + 1);
   if (latest.depot !== depot) return result('review','latest-scan-other-depot');
   evidence.cadDates = [...new Set(localScans.filter(scan => scan.kind === 'cad').map(scan => scan.date))].sort();
-  if (evidence.cadDates.length) evidence.waitingDays = Math.round((Date.parse(reviewDate) - Date.parse(evidence.cadDates[0])) / DAY_MS) + 1;
+  const firstCad=localScans.find(scan=>scan.kind==='cad');
+  if(firstCad) {
+    evidence.date_arrive=new Date(firstCad.instant).toISOString();
+    evidence.days_at_depot=(Date.parse(checkedAt)-firstCad.instant)/DAY_MS;
+    evidence.waitingDays=evidence.days_at_depot;
+    const latestCad=localScans.findLast(scan=>scan.kind==='cad');
+    evidence.bay=latestCad.bay;
+  }
   if (latest.kind === 'held') return result('waiting','goods-held-scan');
   const constraintKnown = deliveryConstraint && ['none','held','scheduled'].includes(deliveryConstraint.kind)
     && (deliveryConstraint.kind !== 'scheduled' || Boolean(calendarDate(deliveryConstraint.date)));
@@ -110,7 +133,7 @@ export function classifyPendingParcel(input = {}) {
   if (deferred) return result('waiting',deliveryConstraint.kind === 'held' ? 'confirmed-hold' : 'agreed-future-date');
   // Neither factual current OFD nor a new CAD-only day demands dispatch. Unknown
   // agreements need review only before promoting an aged parcel to attention.
-  if (normalize(status) === 'pending' && latest.kind === 'cad' && evidence.waitingDays === 1) return result('ordinary','first-day');
+  if (normalize(status) === 'pending' && latest.kind === 'cad' && firstCad?.date === reviewDate) return result('ordinary','under-72-hours');
   if (!constraintKnown) return result('review','unverified-delivery-constraint');
   if (!['cad','returned','pending','nearroute'].includes(latest.kind)) return result('review','depot-return-unconfirmed');
   if (['nearroute','pending'].includes(latest.kind)) {
@@ -122,10 +145,8 @@ export function classifyPendingParcel(input = {}) {
   if (!evidence.cadDates.length) return result('review','local-cad-missing');
   // A stale aggregate Delivered headline must not hide another parcel's CAD.
   if (!['pending','delivered'].includes(normalize(status))) return result('review','aggregate-status-needs-review');
-  if (evidence.waitingDays < 2) return result('ordinary','first-day');
-  const firstCadStamp = localScans.find(scan => scan.kind === 'cad').stamp;
-  const attempted = localScans.some(scan => scan.kind === 'ofd' && scan.stamp > firstCadStamp
-    && localScans.some(later => later.stamp > scan.stamp && ['returned','cad'].includes(later.kind)));
+  if (evidence.days_at_depot < 3) return result('ordinary','under-72-hours');
+  const attempted = lastDeparture >= 0 && ['ofd','failed'].includes(parsed[lastDeparture].kind);
   if (attempted) return result('attention','returned-after-attempt');
   return result('attention',evidence.cadDates.length > 1 ? 'repeated-cad-days' : 'previous-day-pending');
 }

@@ -989,3 +989,33 @@ Owner requested browser console errors. MAIN-world sender adapter warns locally 
 HTTP status. No account IDs, parcel IDs, URLs, source bodies or exception objects.
 Shared read adapter also serves reschedule preparation; no retries or limits changed.
 Open Dashboard DevTools Console, enable Warnings and filter DPD sender scan.
+
+### 2026-12-18 — Pending 72h and channel report follow-up (approved requirements)
+Owner replaces prior second-calendar-day threshold with72 elapsed hours from the
+first CAD in the current local-depot stay. Repeated CAD does not reset arrival;
+owner accepted a new stay after a delivery outing/return. Not yet implemented.
+Publish in pending-📦 with individual-parcel and compact-list views. Requested fields:
+con_id, bay, sequence_for_today, date_arrive, days_at_depot, Last_status_scan.
+sequence_for_today is from the latest CAD today for the exact physical parcel;
+missing value is literal none. Last_status_scan excludes Nearest route events.
+Retain parcel identity when consignments contain multiple physical parcels.
+Owner additionally requests DPD-styled reports for pharma-deliveries, food-deliveries
+and rescheduled, referencing the earlier branded presentation. PDF versus Discord
+output clarification pending; no channel creation, report publication or deployment.
+
+### 2026-12-18 — Pending72h / channel PDF implementation
+Owner authorized implementation and downloadable PDF output. Implemented pending result
+snapshot v2; queue request remains v1 and bot gates client148+. Actual elapsed72h replaces
+calendar-day threshold. Latest today same-depot CAD Sequence independent of current-stay
+age; missing value none. Last status excludes Nearest route and ambiguous ties. Keep
+physical parcel number alongside con_id. Unknown age/location/constraints stay review;
+no change to depot date mutation rules. Pending source still cannot prove absent notes.
+One neutral panel in exact private pending-📦; compact list and individual details are
+admin-only ephemeral, with requested fields and unknown-age findings clearly identified.
+12h snapshot expiry; new scan replaces data, viewing does not renew retention. Save intent
+before publication; uncertain send recovers by marker, never blindly duplicates.
+DPD PDF buttons export retained same-channel authorized sender snapshots or reschedule
+operations, and pending snapshot. Food/pharma/rescheduled retain owner+admin policy;
+PDF states source times, repeated-source rows, partial limits and DRY RUN/LIVE. No depot
+reread to export. Local logo/fonts/PDFKit, bounded pages/bytes, no remote document service.
+No automatic daily scan. New buttons appear when existing cards next publish/refresh.

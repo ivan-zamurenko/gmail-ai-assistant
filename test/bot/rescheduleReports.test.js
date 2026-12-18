@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, readFile } from 'node:fs/promises';
@@ -96,5 +97,27 @@ test('barcode photo, target, retry and error aggregates remain visible without p
    }
    assert.doesNotMatch(JSON.stringify(f.payload),/123456789/);
   }
+ }finally{await f.close();}
+});
+
+test('channel PDF keeps LIVE and DRY RUN separate, exports only authorized retained operations and denies forged controls',async()=>{
+ const f=await fixture();let report,payload,renders=0,flags;
+ try {
+  f.options.renderReport=async data=>{renders++;report=data;return Buffer.from('%PDF-synthetic');};
+  const reports=f.create();await reports.publish(result(true),f.actor);
+  await reports.publish({...result(false),id:'foreign-run',summary:'Foreign owner result'}, {...f.actor,requestedBy:'777777777777777777'});
+  await reports.publish({...result(false),id:'live-run'},f.actor);
+  const button=f.payload.components.flatMap(row=>row.components).find(value=>value.label==='📄 Download DPD Report');assert.ok(button);
+  const interaction={customId:button.custom_id,user:{id:owner},guildId,channelId,message:f.message,memberPermissions:{has:()=>true},
+   deferReply:async value=>{flags=value.flags;},editReply:async value=>{payload=value;}};
+  await reports.handle(interaction);assert.equal(flags,64);assert.equal(renders,1);assert.equal(payload.files[0].name,'dpd-rescheduled.pdf');
+  assert.equal(report.rows.length,4);assert.doesNotMatch(JSON.stringify(report),/Foreign owner result/);assert.deepEqual(new Set(report.rows.map(row=>row.mode)),new Set(['DRY RUN','LIVE']));
+  const {composeChannelReportPdf}=await import('../../bot/src/channelReportPdf.js');
+  assert.equal((await composeChannelReportPdf(report)).subarray(0,5).toString(),'%PDF-');
+  assert.match(report.notice,/not.*repeat|no.*operation/i);assert.match(report.notice,/omitted|limited/i);assert.match(JSON.stringify(report),/123456789/);
+  for(const override of [{user:{id:'777777777777777777'}},{memberPermissions:{has:()=>false}},{channelId:'888888888888888888'},{message:{...f.message,author:{id:'999999999999999999'}}}]){
+   payload=null;await reports.handle({...interaction,...override});assert.equal(renders,1);assert.ok(!payload.files);
+  }
+  f.clock=completed+12*60*60*1000;await reports.handle(interaction);assert.equal(renders,1);
  }finally{await f.close();}
 });

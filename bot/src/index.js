@@ -1,3 +1,4 @@
+import { createPendingBoard } from './pendingBoard.js';
 import { createMailReplyStore } from './mailReplyStore.js';
 import { createMailReplyWorkflow } from './mailReplyWorkflow.js';
 import { createMailReplyBoard } from './mailReplyBoard.js';
@@ -13,7 +14,7 @@ import { createDepotOverview } from './depotOverview.js';
 import { createDeliveryTasks } from './deliveryTasks.js';
 import { createDeliveryBoard } from './deliveryBoard.js';
 import { createDeliveryReports } from './deliveryReports.js';
-import { resolveDeliveryChannel, resolveReportsChannel, resolveOverviewChannel, resolveSenderChannel, resolveRescheduledChannel } from './deliveryChannel.js';
+import { resolveDeliveryChannel, resolveReportsChannel, resolveOverviewChannel, resolveSenderChannel, resolveRescheduledChannel, resolvePendingChannel } from './deliveryChannel.js';
 import { fileURLToPath } from 'node:url';
 import { createDriverAssignments } from './driverAssignments.js';
 import { createResponseLifecycle } from './responseLifecycle.js';
@@ -124,6 +125,12 @@ client.once(Events.ClientReady,()=>{
   void cleanup();globalThis.setInterval(()=>void cleanup(),60_000).unref();
 });
 const reschedule=createRescheduleCoordinator({registry:senderRegistryStore,enqueueAndWait,acknowledgeResult,guildId:config.guildId});
+const pendingBoard=createPendingBoard({path:fileURLToPath(new globalThis.URL(`../data/pending-${config.guildId}.json`,import.meta.url)),
+  guildId:config.guildId,botId:()=>client.user.id,resolveChannel:channelId=>resolvePendingChannel(client,config.guildId,channelId)});
+client.once(Events.ClientReady,()=>{
+  const cleanup=()=>pendingBoard.cleanup().catch(()=>console.warn('[pending] CLEANUP_FAILED'));
+  void cleanup();globalThis.setInterval(()=>void cleanup(),60_000).unref();
+});
 const senderLists = createSenderLists({
   path:fileURLToPath(new globalThis.URL(`../data/senders-${config.guildId}.json`,import.meta.url)),
   guildId:config.guildId,registry:senderRegistry,botId:()=>client.user.id,
@@ -142,7 +149,7 @@ const enqueueReadyTask=async(task,options)=>{
   return enqueueAndWait(task,options);
 };
 const handleInteraction = createInteractionHandler({
-  driverStore, deliveryBoard, deliveryReports, overview, senderLists, rescheduleReports, senderRegistry, senderRegistryStore, clientHealth,
+  driverStore, deliveryBoard, deliveryReports, overview, senderLists, pendingBoard, rescheduleReports, senderRegistry, senderRegistryStore, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
   mail: mailWatch ? { store: mailStore, poll: pollMail, refresh:mailWatch.refresh, matches:mailWatch.matches, channelId: mailChannelId } : null,

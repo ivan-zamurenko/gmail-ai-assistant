@@ -64,7 +64,7 @@ export async function resolveSenderChannel(client,guildId,category,channelId) {
   if(!channel || channel.guildId!==guildId || channel.type!==ChannelType.GuildText)throw new Error('Sender channel unavailable');
   const permissions=channel.permissionsFor(guild.members.me ?? await guild.members.fetchMe());
   if(!permissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,
-    PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks]))throw new Error('Sender channel permissions unavailable');
+    PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks,PermissionFlagsBits.AttachFiles]))throw new Error('Sender channel permissions unavailable');
   return channel;
 }
 
@@ -83,6 +83,25 @@ export async function resolveRescheduledChannel(client,guildId,channelId) {
   if(!channel || channel.guildId!==guildId || channel.type!==ChannelType.GuildText)throw new Error('Rescheduled channel unavailable');
   const permissions=channel.permissionsFor(guild.members.me ?? await guild.members.fetchMe());
   if(!permissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,
-    PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks]))throw new Error('Rescheduled channel permissions unavailable');
+    PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.EmbedLinks,PermissionFlagsBits.AttachFiles]))throw new Error('Rescheduled channel permissions unavailable');
+  return channel;
+}
+
+/** Dedicated private pending channel; never create a channel or change its ACL. */
+export async function resolvePendingChannel(client,guildId,channelId){
+  const guild=await client.guilds.fetch(guildId);
+  let channel;
+  if(channelId)channel=await guild.channels.fetch(channelId);
+  else {
+    const channels=await guild.channels.fetch();
+    const matches=[...channels.values()].filter(item=>item?.type===ChannelType.GuildText && item.name.replace(/\uFE0F/g,'')==='pending-📦');
+    if(matches.length!==1)throw new Error('One pending channel is required');
+    channel=matches[0];
+  }
+  if(!channel||channel.guildId!==guildId||channel.type!==ChannelType.GuildText)throw new Error('Pending channel unavailable');
+  if(channel.permissionsFor(guild.roles.everyone)?.has(PermissionFlagsBits.ViewChannel)!==false)throw new Error('Pending channel must be private');
+  const permissions=channel.permissionsFor(guild.members.me ?? await guild.members.fetchMe());
+  if(!permissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.ReadMessageHistory,
+    PermissionFlagsBits.EmbedLinks,PermissionFlagsBits.AttachFiles]))throw new Error('Pending permissions unavailable');
   return channel;
 }

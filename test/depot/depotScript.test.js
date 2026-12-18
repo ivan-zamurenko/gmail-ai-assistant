@@ -130,7 +130,7 @@ async function runReschedule(mode, {
         const day = irishDay(new RealDate(now)).split('-').reverse().join('/');
         const history = (scanReads > 1 && afterScans) || scans || [{ parcel: '1', type: 'CAD scan', date: day, time: '09:00:00' }];
         return history.map(scan => ({ querySelectorAll: () => Array.from({ length: 12 }, (_, cellIndex) => ({
-          textContent: ({ 1: scan.route ?? 'cad', 2: scan.depot ?? '22', 3: scan.type, 4: scan.dateTimeText ?? `${scan.date} ${scan.time}`, 7: scan.parcel })[cellIndex] ?? '',
+          textContent: ({ 1: scan.route ?? 'cad', 2: scan.depot ?? '22', 3: scan.type, 10:scan.notes ?? '', 4: scan.dateTimeText ?? `${scan.date} ${scan.time}`, 7: scan.parcel })[cellIndex] ?? '',
           getAttribute: () => null,
         })) }));
       },
@@ -730,11 +730,14 @@ test('a second live run in the same tab is refused while one is writing', async 
 
 test('pending review reads verified evidence without calendar or mutation even with dryRun false', async () => {
   const outcome = await runReschedule('pending_review', { dryRun:false, realNotesPage:true, scans:[
-    {parcel:'1',type:'CAD scan',date:'02/11/2026',time:'09:00:00'},
+    {parcel:'1',type:'CAD scan',date:'02/11/2026',time:'09:00:00',notes:'Bay: 12, Sequence: 5, private note'},
     {parcel:'1',type:'CAD scan',date:'03/11/2026',time:'09:00:00'},
   ] });
   assert.equal(outcome.result.pendingReviewSource.version,1);
   assert.equal(outcome.result.pendingReviewSource.rows[0].scans[0].depot,'22');
+  assert.equal(outcome.result.pendingReviewSource.rows[0].scans[0].bay,'12');
+  assert.equal(outcome.result.pendingReviewSource.rows[0].scans[0].sequence,'5');
+  assert.doesNotMatch(JSON.stringify(outcome.result),/private note/);
   assert.deepEqual(outcome.result.pendingReviewSource.rows[0].deliveryConstraint,{kind:'unknown'}, 'blank notes cannot prove no restrictions');
   assert.equal(outcome.saveWrites,0); assert.equal(outcome.rescheduleReads,0); assert.equal(outcome.logWrites,0);
   assert.doesNotMatch(JSON.stringify(outcome.result),/No restrictions|session=|UID=/);

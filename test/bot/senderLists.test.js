@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { safeErrorMessage } from '../../bot/src/errors.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -130,4 +131,32 @@ test('read errors expose only private consignment IDs, paginate and explain lega
  const legacy=senderParcelListPayload({...entry,group:{...group,failed:1}},'session','errors',0);
  assert.match(legacy.embeds[0].description,/Refresh statuses/);
  assert.match(legacy.embeds[0].title,/Read errors · 1/);
+});
+
+test('sender PDF exports retained same-channel snapshots privately with provenance and no refresh',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'sender-pdf-'));
+ const channelId='333333333333333333',botId='555555555555555555';let payload,flags,captured,clock=new Date(snapshot.checkedAt),renders=0;
+ const token='11111111-1111-1111-1111-111111111111';
+ const entry={account:sender.account,checkedAt:snapshot.checkedAt,expiresAt:'2026-12-05T22:00:00Z',status:'posted',owner:actor.requestedBy,channelId,token,revision:'12345678',messageId:'444444444444444444',depot:'22',group};
+ const path=join(directory,'state.json');
+ const entries=[entry,{...entry,account:'DEMO02',token:'22222222-2222-2222-2222-222222222222',group:{...group,account:'DEMO02',total:3,processed:2,failed:1,unchecked:1},checkedAt:'2026-12-05T09:00:00Z'},
+  {...entry,account:'PHARMA01',group:{...group,account:'PHARMA01'},channelId:'777777777777777777'},
+  {...entry,account:'OTHER01',group:{...group,account:'OTHER01'},owner:'888888888888888888'}];
+ await writeFile(path,JSON.stringify({version:1,guildId:actor.guildId,entries}));
+ const lists=createSenderLists({path,guildId:actor.guildId,registry:[sender,{...sender,account:'DEMO02'},{...sender,account:'PHARMA01',category:'pharma'},{...sender,account:'OTHER01'}],botId:()=>botId,now:()=>clock,
+  renderReport:async data=>{renders++;captured=data;return Buffer.from('%PDF-synthetic');},resolveChannel:async()=>{throw new Error('must not fetch or publish');}});
+ const message={id:entry.messageId,author:{id:botId},embeds:[{footer:{text:`DPD sender list · ${token}\n`}}]};
+ const interaction={customId:`senders:pdf:${token}:${entry.revision}:0`,user:{id:actor.requestedBy},guildId:actor.guildId,channelId,message,memberPermissions:{has:()=>true},deferReply:async value=>{flags=value.flags;},editReply:async value=>{payload=value;}};
+ try {
+  const card=senderListPayload({...entry,sender});assert.ok(card.components.flatMap(row=>row.components).some(button=>button.label==='📄 Download DPD Report'));
+  await lists.handle(interaction);assert.equal(flags,64);assert.equal(renders,1);assert.equal(payload.files[0].name,'dpd-food-deliveries.pdf');
+  assert.equal(captured.rows.length,2);assert.equal(captured.rows[0].cons_id,'123456789');assert.match(captured.summary.join(' '),/Read errors: 1/);
+  const {composeChannelReportPdf}=await import('../../bot/src/channelReportPdf.js');
+  assert.equal((await composeChannelReportPdf(captured)).subarray(0,5).toString(),'%PDF-');
+  assert.match(captured.notice,/owner|authorized/i);assert.ok(captured.rows.every(row=>row.parcel==='1'));assert.doesNotMatch(JSON.stringify(captured),/PHARMA01|OTHER01/);
+  for(const override of [{user:{id:'999999999999999999'}},{memberPermissions:{has:()=>false}},{channelId:'999999999999999999'},{message:{...message,author:{id:'999999999999999999'}}}]) {
+   payload=null;await lists.handle({...interaction,...override});assert.equal(renders,1);assert.ok(!payload.files);
+  }
+  clock=new Date(entry.expiresAt);await lists.handle(interaction);assert.equal(renders,1);
+ } finally {await rm(directory,{recursive:true,force:true});}
 });

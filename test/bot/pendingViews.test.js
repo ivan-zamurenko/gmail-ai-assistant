@@ -44,3 +44,15 @@ test('review failures expose only allowlisted diagnostic codes', () => {
   const unknown=pendingReviewPayload({status:'error',summary:'private-source-string'});
   assert.doesNotMatch(unknown.content,/private-source-string/);
 });
+
+test('pending command preflights channel, publishes before ACK and never acknowledges failed publication',async()=>{
+ const {createPendingViews}=await import('../../bot/src/pendingViews.js');
+ const events=[];let failure=false,channelFailure=false;
+ const result={id:'review-new',status:'done',parcel:{pendingReview:{version:1,total:0,processed:0,unchecked:0,failed:0,omitted:0,checkedAt:'2026-12-18T12:00:00Z',counts:{attention:0,review:0,on_delivery:0,waiting:0,ordinary:0,delivered:0},rows:[]}}};
+ const views=createPendingViews({board:{preflight:async()=>{if(channelFailure)throw new Error('channel');events.push('preflight');},publish:async()=>{events.push('publish');if(failure)throw new Error('publish');return 'https://discord.com/channels/1/2/3';}},
+ enqueueAndWait:async()=>{events.push('queue');return result;},acknowledge:async()=>events.push('ack')});
+ const interaction={deferred:true,user:{id:'owner'},guildId:'guild',editReply:async payload=>{events.push('reply');if(!failure&&!channelFailure)assert.match(payload.content,/https:\/\/discord/);}};
+ await views.command(interaction,'review');assert.deepEqual(events,['preflight','queue','publish','reply','ack']);
+ events.length=0;failure=true;await views.command(interaction,'review');assert.deepEqual(events,['preflight','queue','publish','reply']);
+ events.length=0;channelFailure=true;await views.command(interaction,'review');assert.deepEqual(events,['reply']);
+});

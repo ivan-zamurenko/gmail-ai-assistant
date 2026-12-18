@@ -12,7 +12,7 @@ export function validatePendingReviewSnapshot(review) {
   const integer = value => Number.isSafeInteger(value) && value >= 0 && value <= 100000;
   const shownCategories = ['attention','review','on_delivery','waiting'];
   const categories = [...shownCategories,'ordinary','delivered'];
-  if (review?.version !== 1 || !Array.isArray(review.rows) || review.rows.length > 1000
+  if (![1,2].includes(review?.version) || !Array.isArray(review.rows) || review.rows.length > 1000
       || !validReviewInstant(review.checkedAt)
       || !['total','processed','unchecked','failed','omitted'].every(key => integer(review[key]))
       || !categories.every(key => integer(review.counts?.[key]))) invalid();
@@ -27,6 +27,18 @@ export function validatePendingReviewSnapshot(review) {
   for (const row of review.rows) {
     if (!row || !shownCategories.includes(row.category) || !/^\d{9}$/.test(row.consNumber ?? '')
         || !(row.parcel === null || (typeof row.parcel === 'string' && /^[1-9]\d{0,5}$/.test(row.parcel)))) invalid();
+    if(review.version===2) {
+      const operational=value=>typeof value==='string' && /^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,23}$/.test(value);
+      if(!operational(row.bay) || !operational(row.sequence_for_today)
+        || typeof row.Last_status_scan!=='string' || !row.Last_status_scan.trim() || row.Last_status_scan.length>120
+        || /[\r\n\t]/.test(row.Last_status_scan) || /^nearest[ _-]+route(?:[ _-]+assigned)?$/i.test(row.Last_status_scan.trim())
+        || (row.date_arrive!==null && (!validReviewInstant(row.date_arrive) || Date.parse(row.date_arrive)>Date.parse(review.checkedAt)))
+        || (row.days_at_depot!==null && (!Number.isFinite(row.days_at_depot) || row.days_at_depot<0 || row.days_at_depot>100000))
+        || (row.date_arrive===null)!==(row.days_at_depot===null)
+        || (row.date_arrive!==null && (!validReviewInstant(row.checkedAt) || Date.parse(row.checkedAt)>Date.parse(review.checkedAt)
+          || Math.abs((Date.parse(row.checkedAt)-Date.parse(row.date_arrive))/86400000-row.days_at_depot)>1e-8))
+        || (row.category==='attention' && (row.days_at_depot===null || row.days_at_depot<3))) invalid();
+    }
     const identity = `${row.consNumber}:${row.parcel}`;
     if (identities.has(identity)) invalid();
     identities.add(identity);

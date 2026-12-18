@@ -1,7 +1,7 @@
 import { readFile, mkdir, writeFile, rename, chmod } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { AttachmentBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { rescheduleLines } from './rescheduleViews.js';
 import { formatRow, formatSummary } from './messageFormat.js';
 
@@ -39,7 +39,8 @@ function publicPayload(entry){
   color:entry.dryRun?0x3498DB:entry.resultStatus==='done'?0x43A047:0xE53935,description,
   fields:[{name:'⏱️ Operation time',value:timingText},{name:'🕒 Completed',value:`${timestamp(entry.completedAt)}\nClears at ${timestamp(entry.expiresAt)}`}],
   footer:{text:`${marker} · ${entry.token}\nSaved result, not a new operation. Details are private.`}}],
-  components:[{type:1,components:categories.map(key=>({type:2,style:2,label:`${text[key]} · ${counts[key]}`,custom_id:`rescheduled:open:${entry.token}:${key}`}))}]};
+  components:[{type:1,components:categories.map(key=>({type:2,style:2,label:`${text[key]} · ${counts[key]}`,custom_id:`rescheduled:open:${entry.token}:${key}`}))},
+   {type:1,components:[{type:2,style:2,label:'📄 Download DPD Report',custom_id:`rescheduled:pdf:${entry.token}`}]}]};
 }
 function privatePayload(entry,id,filter,page){
  const rows=entry.lines.filter(line=>filter==='all'||category(line)===filter),pages=[];let current='';
@@ -54,7 +55,8 @@ function privatePayload(entry,id,filter,page){
   color:0x5865F2,description:pages[page],...(filter==='all'?{fields:[{name:'Operation summary',value:formatSummary(entry.summary).slice(0,1000)||'No summary available.'}]}:{}),footer:{text:`Page ${page+1}/${pages.length} · Saved result · Private view`}}],components};
 }
 /** Durable reports only. This module has no queue/depot port and cannot repeat work. */
-export function createRescheduleReports({path,guildId,resolveChannel,botId,now=()=>new Date()}){
+export function createRescheduleReports({path,guildId,resolveChannel,botId,now=()=>new Date(),
+ renderReport=data=>import('./channelReportPdf.js').then(module=>module.composeChannelReportPdf(data))}){
  let queue=Promise.resolve();const sessions=new Map();
  const serial=operation=>{const result=queue.then(operation);queue=result.catch(()=>{});return result;};
  const owned=(message,token)=>message?.author?.id===botId()&&message.embeds?.some(embed=>embed.footer?.text?.startsWith(`${marker} · ${token}\n`));
@@ -128,6 +130,7 @@ export function createRescheduleReports({path,guildId,resolveChannel,botId,now=(
   });},
   cleanup(){return serial(async()=>{if(await cleanupState(await load()))throw new Error('Some reschedule reports could not be removed');});},
   async handle(interaction){
+   const pdf=/^rescheduled:pdf:([a-f0-9-]{36})$/.exec(interaction.customId??'');
    const open=/^rescheduled:open:([a-f0-9-]{36}):(changed|skipped|review|errors|all)$/.exec(interaction.customId??'');
    const view=/^rescheduled:view:([a-f0-9-]{36}):(changed|skipped|review|errors|all):(-?\d{1,4})$/.exec(interaction.customId??'');
    if(view)await interaction.deferUpdate();else await interaction.deferReply({flags:MessageFlags.Ephemeral});
@@ -135,7 +138,22 @@ export function createRescheduleReports({path,guildId,resolveChannel,botId,now=(
     for(const [id,session]of sessions)if(session.expiresAt<=now().getTime())sessions.delete(id);
     await serial(async()=>{
      const state=await load();
-     if(open){const entry=bound(state,open[1],interaction);
+     if(pdf) {
+      const entry=bound(state,pdf[1],interaction);
+      if(interaction.message?.id!==entry.messageId||!owned(interaction.message,entry.token))throw new Error('Report source mismatch');
+      const entries=state.entries.filter(value=>value.status==='posted' && value.channelId===entry.channelId
+       && value.owner===interaction.user.id && Date.parse(value.expiresAt)>now().getTime());
+      const rows=entries.flatMap((value,index)=>value.lines.length?value.lines.map(line=>({operation:String(index+1),mode:value.dryRun?'DRY RUN':'LIVE',
+       completed:value.completedAt,result:value.resultStatus,detail:line})): [{operation:String(index+1),mode:value.dryRun?'DRY RUN':'LIVE',completed:value.completedAt,result:value.resultStatus,detail:'No retained detail rows. See operation summary.'}]);
+      const data={title:'DPD Rescheduled',subtitle:'Retained operation results',checkedAt:entries.map(value=>value.completedAt).sort()[0],
+       summary:entries.map((value,index)=>`Operation ${index+1} | ${value.dryRun?'DRY RUN — no dates changed':'LIVE'} | ${value.completedAt} UTC | ${value.resultStatus}: ${value.summary}`),
+       notice:'Only authorized owner operations still retained in this channel are included. No depot operation is repeated. DRY RUN is a preview, not a completed change. Rows are saved result details, not current parcel status; upstream limits may have omitted details. Repeated consignments refer to separate operations. Completion timestamps are UTC.',
+       columns:[{key:'operation',label:'Run',width:0.5},{key:'mode',label:'Mode',width:0.9},{key:'completed',label:'Completed (UTC)',width:1.4},{key:'result',label:'Result',width:0.8},{key:'detail',label:'Saved detail',width:4}],rows};
+      const buffer=await renderReport(data);
+      bound(state,pdf[1],interaction);
+      if(entries.some(value=>Date.parse(value.expiresAt)<=now().getTime()))throw new Error('Report expired');
+      await interaction.editReply({content:'📄 DPD report — saved results, not a new operation.',allowedMentions:{parse:[]},files:[new AttachmentBuilder(buffer,{name:'dpd-rescheduled.pdf'})]});
+     }else if(open){const entry=bound(state,open[1],interaction);
       if(interaction.message?.id!==entry.messageId||!owned(interaction.message,entry.token))throw new Error('Report source mismatch');
       const id=randomUUID();const message=await interaction.editReply(privatePayload(entry,id,open[2],0));
       while(sessions.size>=16)sessions.delete(sessions.keys().next().value);

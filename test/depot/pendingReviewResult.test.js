@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapshot.js';
 import { projectPendingReview } from '../../src/depot/pendingReviewResult.js';
 
 test('review projects exact parcel evidence, honest partial counts and no source notes', () => {
   const result=projectPendingReview({version:1,depot:'22',total:3,checkedAt:'2026-12-01T12:00:00Z',rows:[
     {consNumber:'123456789',status:'PENDING',checkedAt:'2026-12-01T12:00:00Z',deliveryConstraint:{kind:'none'},notes:'PRIVATE',scans:[
-      {parcel:'1',type:'CAD',date:'30/11/2026',time:'08:00',depot:'22'},
+      {parcel:'1',type:'CAD',date:'27/11/2026',time:'08:00',depot:'22'},
       {parcel:'2',type:'Delivered',date:'01/12/2026',time:'09:00',depot:'22'},
     ]}, {consNumber:'987654321',error:'SOURCE_UNAVAILABLE'},
   ]});
+  assert.equal(result.version,2);assert.equal(result.rows[0].sequence_for_today,'none');
   assert.equal(result.counts.attention,1);assert.equal(result.counts.delivered,1);
   assert.equal(result.unchecked,1);assert.equal(result.failed,1);
   assert.equal(result.rows[0].parcel,'1');assert.doesNotMatch(JSON.stringify(result),/PRIVATE|notes|signature/);
@@ -21,4 +23,20 @@ test('snapshot cannot silently mix Irish calendar days or future row checks', ()
   assert.throws(()=>projectPendingReview(source),/snapshot/i);
   source.rows[0].checkedAt='2026-07-01T23:00:02Z';
   assert.throws(()=>projectPendingReview(source),/snapshot/i);
+});
+
+
+test('v2 snapshot rejects unsafe fields, invented age and Nearest route as last status',()=>{
+ const snapshot=projectPendingReview({version:1,depot:'22',total:1,checkedAt:'2026-12-01T12:00:00Z',rows:[
+  {consNumber:'123456789',status:'PENDING',checkedAt:'2026-12-01T12:00:00Z',deliveryConstraint:{kind:'none'},scans:[
+   {parcel:'1',type:'CAD',date:'27/11/2026',time:'08:00',depot:'22',bay:'32',sequence:'2'},
+  ]},
+ ]});
+ for(const field of [{bay:'https://private'},{sequence_for_today:undefined},{date_arrive:'2026-11-31T08:00:00Z'},
+  {days_at_depot:100},{days_at_depot:2},{Last_status_scan:'Nearest Route Assigned'},
+  {Last_status_scan:'private\ntext'},{checkedAt:'2026-12-02T12:00:00Z'}]) {
+  const invalid=globalThis.structuredClone(snapshot);Object.assign(invalid.rows[0],field);
+  assert.throws(()=>validatePendingReviewSnapshot(invalid));
+ }
+ assert.equal(snapshot.rows[0].bay,'32');assert.equal(snapshot.rows[0].sequence_for_today,'none');
 });

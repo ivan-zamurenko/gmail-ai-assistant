@@ -11,12 +11,12 @@ const review = (scans, extra = {}) => classifyPendingParcel({
 test('today-only CAD is ordinary; age and distinct CAD days are different facts', () => {
   const fresh = review([scan('CAD'), scan('CAD scan', undefined, {time:'09:00'})]);
   assert.equal(fresh.category,'ordinary'); assert.equal(fresh.cadDates.length,1);
-  const old = review([scan('CAD','29/11/2026')]);
-  assert.equal(old.category,'attention'); assert.equal(old.waitingDays,2); assert.equal(old.cadDates.length,1);
-  const repeated = review([scan('CAD'),scan('CAD','29/11/2026'),scan('CAD','28/11/2026')]);
-  assert.equal(repeated.category,'attention'); assert.equal(repeated.waitingDays,3);
+  const old = review([scan('CAD','27/11/2026')]);
+  assert.equal(old.category,'attention'); assert.equal(old.waitingDays,3+8/24); assert.equal(old.cadDates.length,1);
+  const repeated = review([scan('CAD'),scan('CAD','28/11/2026'),scan('CAD','27/11/2026')]);
+  assert.equal(repeated.category,'attention'); assert.equal(repeated.waitingDays,3+8/24);
   assert.equal(repeated.reason,'repeated-cad-days');
-  assert.deepEqual(repeated.cadDates,['2026-11-28','2026-11-29','2026-11-30']);
+  assert.deepEqual(repeated.cadDates,['2026-11-27','2026-11-28','2026-11-30']);
 });
 
 test('current OFD is separate; yesterday OFD and failures without a return need review', () => {
@@ -24,7 +24,7 @@ test('current OFD is separate; yesterday OFD and failures without a return need 
     const history=[scan('CAD','29/11/2026'),scan('Out for Delivery','29/11/2026',{time:'09:00'}),scan(failure,'29/11/2026',{time:'12:00'})];
     assert.equal(review(history).category,'review');
     const returned=review([...history,scan('Returned to depot')]);
-    assert.equal(returned.category,'attention'); assert.equal(returned.reason,'returned-after-attempt');
+    assert.equal(returned.category,'review'); assert.equal(returned.reason,'local-cad-missing');
   }
   assert.equal(review([scan('CAD','29/11/2026'),scan('Out for Delivery')]).category,'on_delivery');
   assert.equal(review([scan('CAD','29/11/2026'),scan('Out for Delivery','29/11/2026',{time:'09:00'})]).category,'review');
@@ -32,7 +32,7 @@ test('current OFD is separate; yesterday OFD and failures without a return need 
 });
 
 test('delivery belongs to one physical parcel; post-delivery movement needs review', () => {
-  const history=[scan('CAD','29/11/2026'),scan('Delivered'),scan('CAD','28/11/2026',{parcel:'2'})];
+  const history=[scan('CAD','29/11/2026'),scan('Delivered'),scan('CAD','27/11/2026',{parcel:'2'})];
   assert.equal(review(history).category,'delivered');
   assert.equal(review(history,{parcel:'2',status:'DELIVERED'}).category,'attention');
   assert.equal(review([scan('Delivered','29/11/2026'),scan('CAD')]).category,'review');
@@ -41,7 +41,7 @@ test('delivery belongs to one physical parcel; post-delivery movement needs revi
 });
 
 test('only verified constraints explain waiting; arranged date alone is not consent', () => {
-  const history=[scan('CAD','29/11/2026')];
+  const history=[scan('CAD','27/11/2026')];
   assert.equal(review(history,{deliveryConstraint:{kind:'held'}}).category,'waiting');
   assert.equal(review(history,{deliveryConstraint:{kind:'scheduled',date:'2026-12-01'}}).category,'waiting');
   assert.equal(review(history,{deliveryConstraint:{kind:'scheduled',date:'2026-11-30'}}).category,'attention');
@@ -59,15 +59,15 @@ test('malformed, future, simultaneous conflicting and unknown evidence never bec
   assert.equal(review([]).category,'review');
   assert.equal(review([scan('CAD','29/11/2026',{parcel:''})]).category,'review');
   assert.equal(review([scan('CAD','29/11/2026',{depot:'99'})]).category,'review');
-  assert.equal(review([scan('CAD','29/11/2026'),scan('Nearest Route Assigned',undefined,{route:'NearRoute'})]).category,'attention');
+  assert.equal(review([scan('CAD','27/11/2026'),scan('Nearest Route Assigned',undefined,{route:'NearRoute'})]).category,'attention');
   assert.equal(review([scan('CAD','29/11/2026'),scan('Nearest Route Assigned')]).category,'review');
 });
 
-test('Irish calendar days cross summer midnight; output is minimal and input remains untouched', () => {
+test('elapsed aging does not increase at Irish midnight; output is minimal and input remains untouched', () => {
   const history=[scan('CAD','01/07/2026',{notes:'PRIVATE',signature:'PRIVATE',coords:{lat:1,lng:2},eventId:'PRIVATE'}),scan('Administrative','01/07/2026',{parcel:'0'})];
   const before=JSON.stringify(history);
   const result=review(history,{checkedAt:'2026-07-01T23:30:00Z'});
-  assert.equal(result.category,'attention'); assert.equal(result.reviewDate,'2026-07-02'); assert.equal(result.waitingDays,2);
+  assert.equal(result.category,'ordinary'); assert.equal(result.reviewDate,'2026-07-02'); assert.equal(result.waitingDays,16.5/24);
   assert.doesNotMatch(JSON.stringify(result),/PRIVATE|notes|signature|coords|eventId/);
   assert.equal(JSON.stringify(history),before);
   const ordered=[scan('CAD','29/11/2026'),scan('CAD')];
@@ -88,7 +88,7 @@ test('administrative scans cannot restore depot location after an unsuccessful a
   const history=[scan('CAD','29/11/2026'),scan('Failed Delivery','29/11/2026',{time:'10:00'})];
   for(const administrative of [scan('Pending'),scan('Nearest Route Assigned',undefined,{route:'NearRoute'})]) {
     assert.equal(review([...history,administrative]).category,'review');
-    assert.equal(review([...history,scan('Returned to depot','29/11/2026',{time:'15:00'}),administrative]).category,'attention');
+    assert.equal(review([...history,scan('Returned to depot','29/11/2026',{time:'15:00'}),administrative]).category,'review');
   }
 });
 
@@ -108,4 +108,46 @@ test('today first CAD remains new despite earlier non-CAD intake events', () => 
   const history=[scan('Received into depot','29/11/2026'),scan('CAD')];
   assert.equal(review(history,{deliveryConstraint:{kind:'unknown'}}).category,'ordinary');
   assert.equal(review([...history,scan('CAD','29/11/2026',{time:'10:00'})],{deliveryConstraint:{kind:'unknown'}}).category,'review');
+});
+
+
+test('72-hour threshold uses first CAD in current stay and repeated CAD never resets it',()=>{
+ const history=[scan('CAD','27/11/2026',{time:'16:00'}),scan('CAD','29/11/2026')];
+ const before=review(history,{checkedAt:'2026-11-30T15:59:59Z'});
+ assert.equal(before.category,'ordinary');
+ const exact=review(history);assert.equal(exact.category,'attention');assert.equal(exact.days_at_depot,3);
+ assert.equal(exact.date_arrive,'2026-11-27T16:00:00.000Z');
+ const returned=[...history,scan('Out for Delivery','29/11/2026',{time:'09:00'}),scan('Returned to depot','29/11/2026',{time:'12:00'}),scan('CAD','29/11/2026',{time:'12:10'})];
+ const newStay=review(returned);assert.equal(newStay.category,'ordinary');
+ assert.equal(newStay.date_arrive,'2026-11-29T12:10:00.000Z');
+ assert.equal(review([...history,scan('Out for Delivery','29/11/2026',{time:'09:00'})]).date_arrive,null);
+});
+
+test('today CAD sequence is parcel-specific and last status skips Nearest route',()=>{
+ const history=[scan('CAD','26/11/2026',{bay:'12',sequence:'2'}),
+  scan('CAD',undefined,{time:'09:00',bay:'32',sequence:'5'}),
+  scan('CAD',undefined,{time:'10:00',bay:'99',sequence:'88',parcel:'2'}),
+  scan('Nearest Route Assigned',undefined,{time:'11:00',route:'NearRoute'})];
+ const result=review(history);assert.equal(result.bay,'32');assert.equal(result.sequence_for_today,'5');
+ assert.equal(result.Last_status_scan,'CAD');assert.equal(result.latest.time,'09:00:00');
+ assert.equal(review(history.filter(s=>s.time!=='09:00')).sequence_for_today,'none');
+ const noSequence=review([...history,scan('CAD',undefined,{time:'12:00',bay:'14'})]);
+ assert.equal(noSequence.sequence_for_today,'none');assert.equal(noSequence.bay,'14');
+ const conflict=review([...history,scan('CAD',undefined,{time:'09:00',bay:'31',sequence:'9'})]);
+ assert.equal(conflict.category,'review');assert.equal(conflict.Last_status_scan,'none');assert.equal(conflict.latest,null);
+ const dispatched=review([...history,scan('Out for Delivery',undefined,{time:'12:00'})]);
+ assert.equal(dispatched.category,'on_delivery');assert.equal(dispatched.sequence_for_today,'5');
+ assert.equal(dispatched.date_arrive,null);
+ const otherDepot=review([...history,scan('CAD',undefined,{time:'12:00',sequence:'90',depot:'99'})]);
+ assert.equal(otherDepot.sequence_for_today,'5');
+});
+
+test('72 elapsed hours cross Irish DST correctly and nonexistent spring clock times fail closed',()=>{
+ const history=[scan('CAD','27/03/2026',{time:'10:00'})];
+ assert.equal(review(history,{checkedAt:'2026-03-30T09:00:00Z'}).category,'ordinary');
+ assert.equal(review(history,{checkedAt:'2026-03-30T10:00:00Z'}).days_at_depot,3);
+ assert.equal(review(history,{checkedAt:'2026-03-30T10:00:00Z'}).category,'attention');
+ const autumn=review([scan('CAD','23/10/2026',{time:'10:00'})],{checkedAt:'2026-10-26T09:00:00Z'});
+ assert.equal(autumn.category,'attention');assert.equal(autumn.days_at_depot,3);
+ assert.equal(review([scan('CAD','29/03/2026',{time:'01:30'})],{checkedAt:'2026-03-30T10:00:00Z'}).category,'review');
 });

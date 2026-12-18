@@ -2,6 +2,7 @@ import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapsho
 import { AttachmentBuilder, MessageFlags } from 'discord.js';
 
 const reasons = {
+  'under-72-hours':'Less than 72 hours in the current depot stay',
   'repeated-cad-days':'CAD scans on multiple days',
   'previous-day-pending':'Still pending from a previous day',
   'returned-after-attempt':'Returned after a delivery attempt',
@@ -66,9 +67,13 @@ export function pendingReviewPayload(result) {
     files:lines.length ? [new AttachmentBuilder(Buffer.from(report,'utf8'),{name:'pending-review.txt'})] : []};
 }
 
-export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async()=>{}}) {
+export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async()=>{},board=null}) {
   async function deliver(result,interaction) {
-    const payload=pendingReviewPayload(result);
+    let payload=pendingReviewPayload(result);
+    if(result?.status==='done' && board){
+      const link=await board.publish(result,{requestedBy:interaction.user.id,guildId:interaction.guildId});
+      payload={content:`✅ Pending review updated: ${link}`,allowedMentions:{parse:[]}};
+    }
     if(result?.status==='done') {
       const review=validatePendingReviewSnapshot(result.parcel?.pendingReview);
       await onReviewed({at:review.checkedAt,complete:!review.unchecked && !review.failed && !review.omitted}).catch(()=>{});
@@ -82,6 +87,9 @@ export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async(
       if (action !== 'review') return;
       if (!interaction.deferred) await interaction.deferReply({flags:MessageFlags.Ephemeral});
       try {
+        try{await board?.preflight();}catch{
+          await interaction.editReply('⚠️ Pending channel unavailable. A private pending-📦 text channel with bot view/send/history/embed/attachment permissions is required. Review has not started.');return;
+        }
         const result = await enqueueAndWait({command:'pending_review',args:{reviewVersion:1},requestedBy:interaction.user.id,guildId:interaction.guildId}, {timeoutMs:5*60_000});
         await deliver(result,interaction);
       } catch (error) {

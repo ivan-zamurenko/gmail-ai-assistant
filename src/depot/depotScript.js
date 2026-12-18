@@ -441,7 +441,10 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
         // textContent does not insert whitespace for <br> in detached depot HTML.
         // Fixed date width permits an unambiguous adjacent date/time boundary.
         const stamp = /^(\d{2}\/\d{2}\/\d{4})\s*(\d{2}:\d{2}(?::\d{2})?)$/.exec(text(cells[4]));
-        return [{ parcel, ...(mode === 'pending_review' && {depot:text(cells[2])}), route: text(cells[1]), type: cells[3].getAttribute('title')?.trim() || text(cells[3]),
+        const scanNotes=cells[10].getAttribute('title')?.trim() || text(cells[10]);
+        const field=label=>new RegExp(`(?:^|[,|]\\s*)${label}:\\s*([^,|]+)`,'i').exec(scanNotes)?.[1]?.trim() ?? '';
+        const safeField=value=>/^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,23}$/.test(value)?value:'';
+        return [{ parcel, ...(mode === 'pending_review' && {depot:text(cells[2]),bay:safeField(field('Bay')),sequence:safeField(field('Sequence'))}), route: text(cells[1]), type: cells[3].getAttribute('title')?.trim() || text(cells[3]),
           date: stamp?.[1] ?? '', time: stamp?.[2] ?? '' }];
       });
     }

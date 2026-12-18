@@ -1,3 +1,17 @@
+# Pending72h / DPD downloadable reports implemented — 2026-12-18
+Root/integrator done; no active writer. Scope complete,481tests/lint/build and77tasks147docs PASS.
+Root138/bot43/extension148. Independent reviews corrected today Sequence after OFD and
+Discord long-list overflow. Durable neutral pending panel, private list/parcel/PDF,
+food/pharma/rescheduled owner-admin channel export,12h expiry; no automatic daily scan.
+Readiness: existing3channels ready, work-PC146 needs148, pending channel absent.
+Private channel create rejected Discord50013; owner asked to create pending-📦.
+Idle0 verified; exact existing service restarted, fresh ready and running confirmed. No live depot read.
+Evidence .workflow/evidence/S09-22-72H-REPORTS.json; synthetic PDF in previews.
+Preserve unrelated work and prior push destination-trust block. Next owner client/channel setup, then real /pending review smoke.
+
+
+---
+
 # S09-28 deleted mail panel recovery delivered — 2026-12-16
 Root/integrator done; no active writer. Confirmed10008 deleted panel caused /mail failure.
 Exact missing-message recovery persists fresh marker, handles fetch/edit deletion,

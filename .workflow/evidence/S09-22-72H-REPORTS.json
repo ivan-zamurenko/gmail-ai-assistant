@@ -1,0 +1,40 @@
+{
+  "task": "S09-22",
+  "date": "2026-12-18",
+  "scope": "Owner-approved pending72h two views and downloadable DPD PDF for pending/food/pharma/rescheduled",
+  "versions": {
+    "root": "1.1.138",
+    "extension": "6.3.0.148",
+    "bot": "0.3.43"
+  },
+  "checks": {
+    "domain": "RED8/16 then17/17; later today-sequence-after-OFD RED13/14 then14/14",
+    "sourceAndClientGate": "RED0/2 then35/35 integrated",
+    "pendingBoard": "test-first missing module then7/7 including view delivery",
+    "channelButtons": "RED13/15 then15/15 with real PDF",
+    "pdf": "2/2; synthetic PDF visually inspected",
+    "full": "481/481 PASS",
+    "lint": "PASS",
+    "build": "PASS",
+    "docs": "147files PASS",
+    "roadmap": "77tasks PASS"
+  },
+  "review": [
+    "Independent domain review found lost today sequence after OFD; fixed/regression protected",
+    "Independent integration review found >2000 content; moved bounded8rows into embed and max-field regression",
+    "PDF source timestamps/partial data/DRY RUN vs LIVE and owner/admin boundaries checked"
+  ],
+  "rollout": {
+    "workPC": "6.3.0.146; update148 required",
+    "channels": "food/pharma/rescheduled ready; pending absent",
+    "createPending": "Discord50013 missing permissions; owner asked to create private channel",
+    "service": "Idle0 verified after active task completed; exact project LaunchAgent restarted; fresh Discord ready, running, no syntax/import/pending-cleanup failure"
+  },
+  "untested": [
+    "Live pending depot read with client148",
+    "Real channel PDF click after deployment",
+    "New pending channel ACL until owner creates it"
+  ],
+  "preview": "Synthetic .workflow/previews/dpd-channel-report-demo.pdf",
+  "push": "Prior automatic destination-trust rejection remains; not retried"
+}

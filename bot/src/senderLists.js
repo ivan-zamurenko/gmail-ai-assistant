@@ -1,7 +1,7 @@
 import { readFile, mkdir, writeFile, rename, chmod } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { MessageFlags } from 'discord.js';
+import { AttachmentBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { validateSenderRegistry, validateSenderSnapshot } from '../../shared/senderScan.js';
 import { senderListPayload, SENDER_MARKER as marker, SENDER_PAGE_SIZE as pageSize } from './senderPresentation.js';
 import { createSenderParcelViews } from './senderParcelViews.js';
@@ -11,7 +11,8 @@ export { senderListPayload } from './senderPresentation.js';
 const lifetimeMs = 12*60*60*1000;
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
 /** Local retained view, with intent-before-send and restart-safe expiry. No depot port. */
-export function createSenderLists({path,guildId,registry,resolveChannel,botId,now=()=>new Date()}) {
+export function createSenderLists({path,guildId,registry,resolveChannel,botId,now=()=>new Date(),
+  renderReport=data=>import('./channelReportPdf.js').then(module=>module.composeChannelReportPdf(data))}) {
   const getSenders = () => validateSenderRegistry(typeof registry==='function'?registry():registry);
   let queue = Promise.resolve();
   const serial = operation => {const result=queue.then(operation);queue=result.catch(()=>{});return result;};
@@ -150,14 +151,39 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
     });},
     async handle(interaction,openDetails,refresh) {
       if (interaction.customId?.startsWith('senders:view:')) return parcelViews.handle(interaction,openDetails);
-      const match=/^senders:(page|open|refresh|filter):([a-f0-9-]{36}):([a-f0-9]{8}):(-?\d{1,4}|all|ofd|delivered|failed|depot|cancelled|other|errors)$/.exec(interaction.customId ?? '');
+      const match=/^senders:(page|open|refresh|filter|pdf):([a-f0-9-]{36}):([a-f0-9]{8}):(-?\d{1,4}|all|ofd|delivered|failed|depot|cancelled|other|errors)$/.exec(interaction.customId ?? '');
       if(match?.[1]==='page')await interaction.deferUpdate();
       else await interaction.deferReply({flags:MessageFlags.Ephemeral});
       try {
         const selected=await serial(async()=>{
-          const entry=boundEntry(await load(),match?.[2],match?.[3],interaction);
+          const state=await load();
+          const entry=boundEntry(state,match?.[2],match?.[3],interaction);
           if (interaction.message?.id !== entry.messageId || !owned(interaction.message,entry.token)) throw new Error('Sender control expired');
           const sender=entry.sender;
+          if(match[1]==='pdf') {
+            if(!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator))throw new Error('Report unavailable');
+            // Preserve each sender's provenance: overlapping rows are not unique parcel totals.
+            const entries=state.entries.filter(value=>value.status==='posted' && value.channelId===entry.channelId
+              && value.owner===interaction.user.id && Date.parse(value.expiresAt)>now().getTime()
+              && getSenders().some(source=>source.enabled && source.account===value.account && source.category===sender.category));
+            const rows=entries.flatMap(value=>value.group.rows.map(row=>({sender:value.account,cons_id:row.consNumber,
+              parcel:row.parcel,status:row.status,route:row.route||'none',bay:row.bay||'none',
+              last_scan:`${row.date} ${row.time}`,snapshot:value.checkedAt})));
+            const sum=key=>entries.reduce((total,value)=>total+value.group[key],0);
+            const report={title:`DPD ${sender.category==='food'?'Food':'Pharma'} deliveries`,
+              subtitle:'Retained sender snapshots',checkedAt:entries.map(value=>value.checkedAt).sort()[0],
+              summary:[`Sender snapshots: ${entries.length} | Rows: ${rows.length} (not unique parcel totals)`,
+                `Consignments checked: ${sum('processed')}/${sum('total')} | Read errors: ${sum('failed')} | Unchecked: ${sum('unchecked')}`],
+              notice:'Only authorized owner snapshots still retained in this channel are included. Snapshot times may differ; no fresh depot lookup. Missing or expired senders are not evidence of completion. Repeated parcel rows preserve sender provenance. Times in last_scan are Europe/Dublin; snapshot values are UTC.',
+              columns:[{key:'sender',label:'Sender',width:1.1},{key:'cons_id',label:'con_id',width:1.4},{key:'parcel',label:'Parcel',width:0.6},
+                {key:'status',label:'Last scan',width:1.4},{key:'route',label:'Route',width:0.7},{key:'bay',label:'Bay',width:0.6},
+                {key:'last_scan',label:'Scan time',width:1.3},{key:'snapshot',label:'Checked (UTC)',width:1.5}],rows};
+            const buffer=await renderReport(report);
+            boundEntry(state,match[2],match[3],interaction);
+            if(entries.some(value=>Date.parse(value.expiresAt)<=now().getTime()))throw new Error('Report expired');
+            await interaction.editReply({content:'📄 DPD report — saved snapshots, not a new scan.',allowedMentions:{parse:[]},
+              files:[new AttachmentBuilder(buffer,{name:`dpd-${sender.category}-deliveries.pdf`})]});return null;
+          }
           if(match[1]==='filter')return {view:entry,category:match[4]};
           if(match[1]==='refresh')return {refreshOrigin:{account:entry.account,token:entry.token,expiresAt:entry.expiresAt}};
           const page=Number(match[4]),pageCount=Math.max(1,Math.ceil(entry.group.rows.length/pageSize));

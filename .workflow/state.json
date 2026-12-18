@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_task": "S09-35",
+  "active_task": null,
   "tasks": {
     "S00-01": {
       "status": "done",
@@ -383,9 +383,9 @@
       "block_reason": null
     },
     "S09-35": {
-      "status": "in_progress",
+      "status": "env_blocked",
       "evidence": ".workflow/evidence/S09-35.json",
-      "block_reason": null
+      "block_reason": "Очікується приватність emails-ai-reply, яку налаштовує власник, і live-перевірка AI email workflow. Остання перевірка ACL16.12: everyone deny відсутній. Work-PC146 підтверджено18.12; bot43 активовано. Push виконано18.12. Попередні блокери client144/bot rollout/push більше не актуальні."
     }
   },
   "gates": {

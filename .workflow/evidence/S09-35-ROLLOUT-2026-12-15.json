@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-35",
+  "outcome": "blocked",
+  "checks": [
+    {
+      "command": "Metadata-only Discord channel resolver and assigned client_status probe",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Inbox privacy and configured channel match PASS; AI reply channel everyone deny missing; active tasks0; client ready6.3.0.144 supports mail_read/mail_send but contextual workflow needs146."
+    },
+    {
+      "command": "dpd-bot status",
+      "phase": "manual",
+      "exit_code": 0,
+      "result": "Existing service running; not restarted."
+    }
+  ],
+  "blockers": [
+    "Owner-managed AI channel must deny View Channel to everyone while preserving intended owner/bot access",
+    "Work PC must install/reload6.3.0.146"
+  ],
+  "untested": [
+    "Live contextual mail workflow",
+    "New bot0.3.41 activation"
+  ],
+  "data_access": "No mail content, parcel lookup, channel publication, ACL changes or email send. Only allowlisted booleans/version/count emitted."
+}

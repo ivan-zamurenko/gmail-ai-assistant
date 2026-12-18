@@ -652,24 +652,33 @@ only, free prose remains unverified; no external AI data transmission.
 
 - 2026-11-04 root — investigated owner-supplied depot screenshot in conversation; used only de-identified synthetic row structure for regression. No image/session/customer/tracking data copied into repository or logs, no live depot access. Narrow administrative-row parser fix retains unknown movement identity guards.
 
+- 2026-11-23 root — owner-requested Discord restart after token rotation: inspected config metadata only (no secret values); fresh startup rejected with TokenInvalid. Stopped LaunchAgent to prevent failed restart loop. Updated local dpd-bot launcher to reload configuration on start/restart and propagate launchctl failures; sh syntax check passed. Awaiting owner update of gitignored bot/config/local.js; no credentials recorded.
+- 2026-11-23 root — owner saved replacement token locally and authorized restart. LaunchAgent restarted; fresh Discord ready marker confirmed, no fresh invalid-token/error markers. Secret values not inspected or printed; no command registration or permission changes.
+
 - 2026-11-29 root — owner-authorized report formats: local PDF with existing recipient/phone/map/POD, private bounded snapshot and actor/guild/channel/admin checks; no new recipient/provider, automatic WhatsApp send, customer disk cache or depot mutation. Synthetic tests/visual artifacts only; live Discord/mobile handling untested.
 
 - 2026-11-29 root — owner authorized new-report activation: inspected service metadata and fresh log markers only, no secret/raw log contents exposed. Restarted exact bot LaunchAgent; Discord ready confirmed. No permission/rules change, command registration or manual customer/depot action.
+
 - 2026-11-29 root — PDF style follow-up uses existing local DPD SVG; no new outbound provider or data. Supplied customer PDF inspected only for page dimensions/link count; no content printed, copied into tests or screenshotted. Regression/preview use synthetic data.
+
 - 2026-11-29 root — applied PDF style update using existing owner runtime authorization: exact service metadata verified, restarted bot0.3.1, fresh ready marker/no startup errors confirmed without raw log output. No command registration or manual depot/WhatsApp action.
 
 - 2026-11-29 root — selected PDF variant4 uses same source fields/local assets; synthetic visual/tests only, no new provider/access/storage. Existing-authorized exact LaunchAgent restarted after checks, fresh ready and no startup error markers verified without raw log output.
 
 - 2026-11-29 root — S09-19 approved Routes enrichment sends only two coordinate pairs to Google Routes, key in header; bounded one attempt/no raw logs/no persistent data. Tests use synthetic mocked requests, no real customer data or billed API request.
+
 - 2026-11-29 root — S09-19 route activation: exact project LaunchAgent verified and restarted under existing owner authorization; fresh log inspected only for readiness/error booleans, no raw log or PII output. No live route or depot operation triggered.
 
 - 2026-11-30 root — S09-19 owner requests original straight connector: removed Routes outbound calls and geometry processing; existing Geocoding/Static Maps unchanged, synthetic regression only. No key/config or cloud billing changes.
+
 - 2026-11-30 root — S09-19 straight connector activation: exact authorized LaunchAgent restart verified fresh ready/running; only readiness/error booleans inspected, no PII/raw logs or live API/depot request.
 
 - 2026-11-30 root — Report names now include existing report consignment identifier and generation time. Unsafe IDs fall back to unknown; no path separators accepted. Private attachment handling unchanged. Copy helper only widens filename pattern on existing allowed Discord hosts; no new outbound provider.
+
 - 2026-11-30 root — S09-19 filename activation: exact authorized LaunchAgent restarted; readiness/error booleans only, no raw logs/customer data or live depot request. Client filename allowlist retains host and bounded image checks.
 
 - 2026-11-30 root — S09-20: implemented bounded same-origin read-only GET, projecting only depot/date/Route/Driver to assigned queue and private guild-scoped SQLite. No phone/customer columns/session exported. SQL stdin hex literals, no shell/raw error logs,0600DB/0700dir and rolling backup. Synthetic tests only; supplied screenshots not copied into fixtures or docs.
+
 - 2026-11-30 root — S09-20 activation: registered current8 guild commands including private admin-only /drivers, exact project LaunchAgent restarted; fresh readiness/errors inspected as booleans. No live Drivers Routes GET, DB import, depot mutation or raw log output.
 
 - 2026-12-01 root — S09-22 read-only main-tab GET path with exact identities, same-origin redirects denied, request/time/result bounds. Raw notes/history/session stay local; minimal parcel findings in assigned transient queue and ephemeral admin response. No new OAuth/rules, no SQLite snapshots or channel posts. Synthetic tests only.
@@ -681,6 +690,7 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-16/S09-18 follow-up: Discord-origin bootstrap expanded for SPA; scanning remains channels-only, strict original JPEG allowlist and credential-free bounded fetch retained. Five-minute best-effort cleanup includes direct channel/mail sends. No live depot data read or persisted; browser verification pending.
 
 - 2026-12-01 root — S09-23: task projection excludes recipient/photo/contact; local SQLite0600, owner/admin/message-bound controls and reactions, no depot mutation. Read-only Discord channel/role inspection printed booleans only; unique named board is everyone-visible, new resolver refuses publication. No task messages or permission changes.
+
 - 2026-12-01 root — S09-23 activation:10guild command definitions registered and exact local bot restarted after gates. No customer/task posts, channel permission changes, WhatsApp sends or depot actions. Private-board configuration awaits explicit owner decision because it changes existing participant access.
 
 - 2026-12-01 root — S09-20 blank-driver fix uses sanitized counts only; strict same-origin GET/route/duplicate bounds preserved, no archive deletion or live depot read. Exact bot restart verified after gates; channel permissions remain unchanged.
@@ -688,6 +698,7 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-01 root — S09-23 visible-board approval: explicit owner instruction supersedes private-channel prerequisite for minimal task cards. Removed only everyone visibility check; bot access and owner/admin/message checks retained, full reports remain private. No permission mutation or task posting; authorized bot restart verified after tests.
 
 - 2026-12-01 root — S09-24: owner-approved short manual reason added to minimal task projection; no automatic customer/Notes transfer. Owner/admin/issued-form/expiry checks, Markdown escaping and no mentions protected by synthetic regressions. No live task posts or depot mutations.
+
 - 2026-12-01 root — S09-24 activation verified after342tests and independent review: existing bot restarted, fresh ready/running. No real task/customer posting, depot request or permission changes; exact selection and full-report privacy retained.
 
 - 2026-12-01 root — S09-24 presentation: owner requested readable task outputs. Owner/admin/guild gates and no-mention payloads retained. Exact bot-owned messages verified by author and task control before PATCH; two active cards updated, no new posts, depot mutations or permission changes. Only counters logged.
@@ -702,6 +713,8 @@ only, free prose remains unverified; no external AI data transmission.
 
 - 2026-12-03 root — S09-22 depot-counter fix uses structural owner diagnostics only; no customer records/session URLs, live reads or mutations. Reject missing/ambiguous identity; excludes only explicit My/Other Depot row-counter matches.
 
+- 2026-12-03 root — Owner-requested repository credential audit: scanned 3132 blobs reachable from local Git refs for common API/private-key/token/depot-session patterns; no matches. Current literal credential assignments are empty/examples or synthetic tests. Private runtime configs, service account, bot/data and dist ignored and absent from queried path history. No private config contents read, no external systems accessed; GitHub release assets, deployed rules and un-fetched remote refs not assessed. No guarantee against unknown secret formats.
+
 - 2026-12-03 root — S09-25: owner explicitly requested aggregate post in created overview channel; only counts/timestamps, no parcel/customer fields. Durable pending-before-send, exact bot message/admin/guild controls and atomic private metadata. Owner HTML used only to identify menu structure; fixtures synthetic. No depot operations or channel permissions changed.
 
 - 2026-12-03 root — S09-25 activation: exact owner-created channel and bot permissions verified read-only, exact existing LaunchAgent restarted. One authorized aggregate post verified by author/reference/count; no customer details, queue operations or permission edits. Runtime state stays ignored; work-PC private sync/review smoke pending.
@@ -711,6 +724,8 @@ only, free prose remains unverified; no external AI data transmission.
 - 2026-12-04 root — Direct report activation: two existing bot-authored active cards verified and updated while bot stopped, then exact service started. No new task messages, no depot action, no identifiers/raw records printed. Runtime readiness assessed as booleans only.
 
 - 2026-12-04 root — Missing Eircode diagnosis: bounded read-only Firestore query scoped to configured guild retained tasks; only last3 report results examined in memory. Output technical booleans/counts only; no raw records, tokens, identifiers or customer files persisted. No ACK, depot query or Discord post. Existing owner-bound correction modal reused; metadata/source unchanged.
+
+- 2026-12-04 root — Food/pharma HTML read-only analysis: supplied local Dashboard/list inspected as untrusted data; scripts not executed. Session/UID values redacted from technical function output, no customer rows copied into fixtures/repo. Only structural counts/field names retained; no live depot request, archive extraction or external upload.
 
 - 2026-12-05 root — S09-26 implementation review: private saved Dashboard/list HTML read only as source structure; no source files, session URLs, recipients or credentials copied into fixtures/Git. New approved category posts contain minimal parcel identifiers/status/date/route/bay only; private detail controls retain administrator/owner/message/revision/expiry gates. Atomic local state is mode600 within mode700 data directory, purges expired parcel facts, isolates deletion failures and prevents blind retry of uncertain publication. Additive queue result projected explicitly; no Firestore rules widening or depot mutation. Live account scan remains owner work-PC validation.
 
@@ -782,11 +797,18 @@ Eight-digit source numbers canonicalized with established0 marker and validated 
 ID. Exact barcode/ConsId pre-write checks and protection unchanged; manual lookup unchanged.
 No new scope, live writes, raw logs or bot restart. Live incident match remains unverified.
 
+
 ### 2026-12-08 — private analysis artifact isolation
 Owner-approved personal analysis stored in a dedicated Git-ignored local directory.
 Directory restricted to owner; workbook/source data remain local, no external upload.
 Verified ignore coverage and absence of workbook macros/external workbook links.
 Only sanitized process notes enter Git; pre-existing unrelated journal edits preserved.
+
+- 2026-12-09 root — Owner explicitly requested queue cleanup and restart. Verified exact LaunchAgent project path; stopped bot, transactionally deleted 12 terminal queue records scoped to configured executor/guild, preserved claimed operations (none). Verified zero remaining before restart. Exact service running with fresh Discord ready and no startup error markers. No credentials, customer data or raw logs emitted; task board/mail stores untouched.
+
+- 2026-12-09 root — Owner-requested cleanup follow-up: empty assigned queue verified twice; residual local policy lease cleared via production finish method with bot stopped. Previous queue inspection contained no claimed work. Sender registry and revision preserved, no depot action or identifier/raw data output. Exact service restart requested.
+
+- 2026-12-09 root — Lease cleanup restart verified: exact service running, fresh Discord ready, no startup error markers. Next owner retries dry-run.
 
 - 2026-12-09 root — S09-32 blue Pending restricts reschedule candidates to the existing My Depot P link. Protected account source union and fresh pre-Save checks unchanged. Synthetic regression only; no live depot operations, new permissions or private source data.
 
@@ -796,11 +818,23 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 
 - 2026-12-12 root — S09-35 read-only deployment checks: production private-channel resolver verified Inbox and refused AI channel without everyone deny; requested owner approval for exact restrictive ACL change. Local Ollama synthetic-only generation passed; assigned client capability probe acknowledged without source data. No channel posts, permission changes, service restarts or email sends performed.
 
+- 2026-12-12 root — Scoped product commit created locally. Automatic approval review rejected outbound Git push for unconfirmed destination trust; no workaround used, explicit owner confirmation requested. Source and documentation remain local; no customer email or permission mutation performed.
+
+- 2026-12-15 root — S09-33: narrowed Discord mail export to unread Inbox non-CHAT details and excluded chats in search; removed date query filter per owner. Synthetic checks only; no mailbox data accessed, no credentials logged, no OAuth or email mutation changes.
+
+- 2026-12-15 root — S09-28 /mail routing: removed email list from invoking-channel response; return only ephemeral verified panel link. Detail controls require configured mail channel plus existing admin/owner/session checks. Synthetic validation only; no live channel posts, ACL changes, customer reads or service activation.
+
 - 2026-12-15 root — S09-35 owner-approved explicit reply context reads up to4 earlier same-thread messages, including read/sent mail but excluding CHAT/DRAFT. Current source and all member labels validated, bounded prior text, unavailable context fails closed, metadata checked after hydration. Confirm rereads source and depot facts before send; source-only final transport recheck retained. Synthetic regressions and local Ollama cases only; no customer mailbox data, live send, ACL mutation or bot activation. Preview contains only synthetic data.
+
+- 2026-12-15 root — S09-35 readiness: read-only Discord metadata resolver and one assigned client_status probe; only boolean/version/count output. Inbox privacy passes; AI reply everyone deny missing. Client144 needs146. Probe acknowledged through queue service. No mailbox/customer data, outbound messages, ACL mutation or service restart.
 
 - 2026-12-16 root — /mail incident: metadata-only local state, exact channel/message and one client_status probe. Confirmed deleted aggregate panel10008; Inbox private/client146 ready, AI everyone deny still missing. No customer content logged or permissions changed. Recovery code only replaces a definitively deleted bot panel; uncertain writes retain marker-based recovery.
 
 - 2026-12-16 root — Applied /mail repair by restarting exact verified project service after active queue0. Existing approved aggregate panel recreated by bot; metadata confirms configured private channel/bot author/healthy sync. No customer emails sent, direct content publication by diagnostic tools or ACL changes. AI privacy guard remains active.
+
+- 2026-12-18 root — Report map diagnosis inspected only allowlisted Maps failure markers from local service logs; output counts only. No raw log lines, coordinates, Eircodes, images, API keys or customer content copied; no Google/depot/Discord requests or configuration changes.
+
+- 2026-12-18 root — Owner-authorized sender console diagnostics implemented with static codes, ordinal counters and HTTP status only. Synthetic privacy assertions reject source identifiers and raw errors. No live depot/Discord requests, new permission or external logging.
 
 - 2026-12-18 root — Owner-authorized pending72h/channel PDF implementation: structured operational fields only, neutral channel panel, admin-bound private details/files,12h retention; PDF bounded local rendering, no remote fonts/services. Metadata readiness found pending channel absent, three existing channels permissions ready, work-PC146. Private pending channel creation requested with everyone denied; Discord rejected50013 (missing permissions), no workaround or ACL changes. Owner asked to create private channel. No live parcel reads/emails/depots mutated.
 

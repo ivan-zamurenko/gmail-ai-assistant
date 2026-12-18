@@ -272,6 +272,8 @@
 - 2026-11-06 Copilot — Goods Held skipped next day: real depot note has author/"Reschedule requested by customer." prefix and final period. RED 20/21 → GREEN 21/21; policy IE-reschedule-2026-11-06.1; ext 6.3.0.113.
 - 2026-11-06 Copilot — Goods Held still skipped: notes URL built in a variable and notes are .form-row, so notes were always empty. RED 21/22 → GREEN 22/22; policy IE-reschedule-2026-11-06.2; ext 6.3.0.114.
 - 2026-11-06 Copilot — Owner: Pending needs CAD today; NearRoute alone → SKIP. Tests updated per decision (RED → GREEN 23/23); policy IE-reschedule-2026-11-06.3; ext 6.3.0.115.
+- 2026-11-23 root — runtime support, blocked: owner requested bot start and terminal launcher update. Local dpd-bot updated and syntax checked; fresh launch confirms TokenInvalid, service stopped. Config modification time is 2026-11-06, only one matching config found under Coding/Downloads/Desktop; no secret contents printed. Next: owner saves replacement token locally, then dpd-bot start and verify Discord ready. Product code/state unchanged.
+- 2026-11-23 root — runtime support completed: owner updated local config; dpd-bot start restarted LaunchAgent, service running and fresh Discord ready confirmed with no startup error markers. Local launcher already updated; no product code changes. Next: owner uses bot; individual Discord commands not smoke-tested.
 
 - 2026-11-29 root — approved implementation: S09-15 dual-format report, spaced picker/PDF, optional recipient/phone, remove Delivered disclaimer; root sole writer/report_review read-only. Current code and access/recovery inspected; next minimal test-first regressions. No live calls.
 - 2026-11-29 root — S09-15 test-first: RED2/5 (removed-line expectation and absent PDF/views modules), implemented private picker/shared media/local PDF; focused18/18. Existing Eircode assertion moved to embed payload per approved UI. Next independent review, synthetic PDF inspection and full gates.
@@ -279,32 +281,45 @@
 - 2026-11-29 root — S09-19 completed offline: PDF/image picker, shared bounded private snapshot, recipient/mobile and clickable Unicode PDF. Full295/295 PASS7; reviewer ACCEPT; actual1page/long3page PDF inspected; orphan-heading regression mutation-sensitive. Bot0.3.0/root1.1.87; no runtime activation. Next scoped commit/push and owner runtime decision.
 
 - 2026-11-29 root — S09-19 activated on explicit owner request: exact LaunchAgent path verified, bot0.3.0 restarted, fresh Discord ready/running/no startup error markers confirmed. Product4c09bfb already pushed; no registration/depot command/WhatsApp send. Next owner fresh /report and PDF mobile smoke.
+
 - 2026-11-29 root — owner-approved S09-19 PDF style follow-up: DPD watermark0.2, no image backgrounds, text navigation links. Existing local SVG found; supplied PDF inspected for page/link structure only without customer output. Root writer/report_review read-only; next test-first.
+
 - 2026-11-29 root — PDF styling implemented test-first RED0/1→GREEN1/1: local watermark20percent, unframed media, text links with pin/house and neutral Carded label; actual synthetic PDF preview inspected. Next full gates/review and authorized report runtime update.
+
 - 2026-11-29 root — PDF style follow-up complete and activated: root1.1.88/bot0.3.1; lint/full295/295/build/tooling38/38 PASS; independent ACCEPT with3page watermark/cursor verification. Exact service restarted, fresh Discord ready/no startup errors. Next owner fresh /report PDF and mobile smoke.
 
 - 2026-11-29 root — owner selected PDF variant4: two aligned facts/media rows, small header logo, no watermark. Root writer/report_review read-only; next test-first. Existing source media/contact/navigation/privacy preserved.
+
 - 2026-11-29 root — variant4 implemented test-first RED0/1→GREEN1/1: aligned two-column report, small header logo/no watermark, plain links; actual fragment bounds and final-address sentinel verified. Missing arrow glyph found in visual preview replaced by vector. Next review/full gates and runtime update.
+
 - 2026-11-29 root — variant4 completed/activated: bot0.3.2/root1.1.89, no watermark, two facts/media columns. Lint/full295/295/build PASS; independent ACCEPT6/6 and10page stress; actual synthetic PDF inspected. Exact bot restarted/fresh Discord ready. Next owner fresh /report PDF/mobile smoke.
 
 - 2026-11-29 root — S09-19 road route implemented: owner chose roads line on embedded map; regression RED7/8 (missing adapter), GREEN14/14 focused, full296/296, lint/build PASS. Bounded Routes geometry, shared media, pins-only fallback; synthetic PDF inspected. Next independent review and authorized activation.
+
 - 2026-11-29 root — S09-19 route complete/activated: report_review ACCEPT; full296/296 and tooling38/38 PASS; exact authorized LaunchAgent restart verified fresh ready/running. Routes enablement and owner live smoke unverified; next fresh /report.
 
 - 2026-11-30 root — S09-19 owner-approved straight connector restoration: RED9/11 proves wrong path/extra provider call; restored original map/media/PDF code and removed Routes adapter. Root1.1.91/bot0.3.4; verification in progress.
+
 - 2026-11-30 root — S09-19 straight connector completed/activated: lint296/296/build PASS; bot0.3.4 fresh ready/running after exact authorized restart. Routes removed, original layout/navigation retained. Next owner fresh report.
 
 - 2026-11-30 root — S09-19 filenames: owner requested conId_date_timestamp; RED3/6 then implementation. Found copy helper exact-name dependency; RED1/2 then backward-compatible allowlist update. Versions root1.1.92/bot0.3.5/ext6.3.0.116; next verification/activation.
+
 - 2026-11-30 root — S09-19 filename completed/activated:297/297 lint/build PASS; bot0.3.5 fresh ready after exact authorized restart. Extension6.3.0.116 supports renamed JPEGs; owner must reload updated work-PC client for copy controls. Next fresh report smoke.
 
 - 2026-11-30 root — Copy controls diagnostic: user ext116 and header/text/navigation/filename pass; missing toolbar. Reproduced same-version stale helper retention (RED1/2), bumped internal controller5/ext117/root1.1.93; full297/297 lint/build PASS. Live cause remains unverified; next review and owner update/smoke.
+
 - 2026-11-30 root — Copy helper upgrade repair reviewed ACCEPT2/2; full297/297 lint/build PASS. Prepared ext117/root1.1.93; no bot change. Next owner update and refresh; live symptom resolution not yet confirmed.
 
 - 2026-11-30 root — S09-20 owner-approved driver archive/GET implementation: storage/source/views each RED0/1 before module, then focused22/22 and full303/303 lint/build PASS. Single SQLite table, conflict confirmation, backup, versioned queue snapshot, exact historical private report lookup. No live GET/registration performed yet; review and deployment next.
+
 - 2026-11-30 root — S09-20 completed/registered:303/303 lint/build and38tooling PASS; review ACCEPT, minor path/date fixes applied.8 guild commands registered, bot0.3.6 fresh ready. Ext118 and real source GET/import remain owner smoke; safe source errors prevent writes.
 
 - 2026-11-30 root — S09-20 raw source diagnosis: confirmed GET ISO-8859-1 and64 one-row tables including1header; menu count51 differs from63data rows. Implemented/tested target-link UID, charset and split-table handling (304/304 lint/build); awaiting safe occupancy counts before release. No customer/session data retained.
+
 - 2026-11-30 root — implemented/verified S09-20 source follow-up: exact GET link, charset, split tables; all63 observed routes including letters and dotted driver codes. Full304/304; live import pending. Next naming review.
+
 - 2026-11-30 root — S08-05 implemented:783 contextual binding renames across runtime/tests/tooling/snippets, AST/binding equality verified including reader inline script. Reviewers checked injected boundaries and naming. Full gates next.
+
 - 2026-11-30 root — S08-05 verified/done:783 renames/115files,304tests/lint/build/38tooling/62tasks/132docs PASS; external keys and34 injected boundaries preserved. Versions1.1.96/0.3.8/120. Next scoped commit/push, work-PC smoke.
 
 - 2026-11-30 root — S08-05 delivered:84ac7cc/594c521 pushed codex. Existing authorized LaunchAgent restarted; exact target/fresh ready/running verified. Work-PC extension120 and live import smoke remain owner action.
@@ -312,6 +327,7 @@
 - 2026-11-30 root — approved decision recorded: four Pending review rules (second-day Pending, current OFD separation, future-date/hold exceptions, parcel identity). Documentation only; review/tasks not implemented. Next implement against synthetic scan scenarios.
 
 - 2026-11-30 root — S09-21 test-first classifier implemented: missing-module RED, constraint/status regression RED6/7 then GREEN7/7. Separate per-parcel policy with explicit constraints, Irish dates and exact evidence. No IO/Discord integration; review/full gates pending.
+
 - 2026-11-30 root — S09-21 verified:9focused/313full tests,lint/build/38tooling/63tasks/133docs PASS. Reviewer stale-location finding and ambiguous Irish DST hour protected test-first. Pure policy only, no command/source activation. Next integrate source and operator workflow.
 
 - 2026-12-01 root — S09-22 implemented/verified: read-only /pending review, bounded source, minimal projection, private result/TXT and recovery. Test-first source/UI/policy and review fixes;321full/38tooling PASS, independent38focused ACCEPT. Notes constraints remain unknown; no live source run. Next commit/register/restart and owner extension122 smoke.
@@ -323,9 +339,11 @@
 - 2026-12-01 root — S09-22 recheck delivered:bf476e9 pushed; exact LaunchAgent restarted, fresh ready/running verified. No command schema change/re-registration or live depot read. Owner extension123/main-tab smoke remains.
 
 - 2026-12-01 root — S09-16/S09-18 follow-up implemented: five-minute reply/channel/DM/mail cleanup; SPA/image-only copy fixes, strict JPEG guards retained. RED4/5 then7/9; GREEN327/327 lint/build. Next scoped release and bot restart; PC smoke pending.
+
 - 2026-12-01 root — S09-16/S09-18 follow-up verified: independent9/9 ACCEPT; full327/327,38tooling,64tasks/134docs PASS. Exact authorized bot restart fresh ready/running; no startup errors. Next extension124 reload and real browser smoke.
 
 - 2026-12-01 root — S09-23 implemented: SQLite minimal task archive, report add/assignment/exact-report/status/✅, private channel resolver, manual list/close recovery. Test-first missing modules and event retention; full335PASS before added recovery case. Independent review/gates pending; live read-only channel found everyone-visible, no messages or permissions changed.
+
 - 2026-12-01 root — S09-23 verified/activated:337full/38tooling/lint/build/65tasks/135docs PASS; independent ACCEPT after history-cap regression.10commands registered, bot fresh ready/running. Channel remains everyone-visible; access-change approval pending, no task posts. Next approved channel configuration and owner smoke.
 
 - 2026-12-01 root — S09-20 blank-driver fix: owner55rows/one empty Driver; skip blanks safely, preserve archive, prioritize Dashboard/no navigation. RED16/18;337full/lint/build and independent19/19 PASS. Versions1.1.102/125/0.3.13; bot fresh ready/running. Next work-PC125 reload and /drivers sync from Dashboard.
@@ -333,6 +351,7 @@
 - 2026-12-01 root — S09-23 visible-board approval implemented: owner explicitly allows everyone visibility. Only visibility gate removed; bot/operator guards retained. RED0/1;337full/lint/build PASS; root1.1.103/bot0.3.14. Exact bot restart fresh ready/running. No permission changes/task posts; next owner smoke.
 
 - 2026-12-01 root — S09-24 implemented test-first: /find exact-parcel reason modal, attention tasks without Delivered, legacy/cross-source dedupe and exact private task lookup. RED5/7 and4/5;342full/lint PASS. No live posts/depot changes; review/build/release next.
+
 - 2026-12-01 root — S09-24 verified/activated:342full/38tooling/lint/build/66tasks136docs PASS; independent14/14 ACCEPT. Root1.1.104/bot0.3.15/ext unchanged125. Exact bot restart fresh ready/running; no registration or live task/depot posts. Next owner fresh /find problem-task smoke.
 
 - 2026-12-01 root — S09-24 presentation complete: inline paginated list, spaced emoji cards, unchanged task actions;345/345/lint/build PASS, independent8/8 ACCEPT. Two existing cards updated in place; bot running/fresh ready/no startup errors;38tooling/66tasks/136docs PASS. Next owner /delivery list visual smoke.
@@ -349,6 +368,8 @@
 
 - 2026-12-03 root — S09-22 depot-counter fix: filter My/Other Depot label counts from visible identity candidates, retain unique header requirement and variable depot. RED28/29;355full/lint/build, independent29 ACCEPT. Root110/ext127; bot unchanged20. Next work-PC127 reload and review smoke.
 
+- 2026-12-03 root — Repository credential audit completed locally: 3132 historical blobs scanned, current credential-like literals reviewed as synthetic/templates; no real credential detected. Private files excluded from Git. Report distinguishes repository source from potentially credential-bearing dist and unassessed GitHub assets/deployed access; see SECURITY-WORKLOG. No product changes.
+
 - 2026-12-03 root — S09-25 implementation: one persistent aggregate overview, exact-message private controls, truthful import/review freshness and owner-verified Pending menu selector. Test-first publication/summary/menu/early-ACK risks;363 full PASS, lint final recheck pending. Independent review caught early-ACK race; corrected. Next build/docs, approved overview activation and scoped commit.
 
 - 2026-12-03 root — S09-25 completed:363 full/lint/build,38tooling/67tasks/137docs PASS; independent6 ACCEPT after early-ACK fix. Exact bot restarted/fresh ready; requested overview verified as one durable post with4 buttons and6 aggregate fields. Root111/bot21/ext128. Next owner work-PC update and live private button smoke; no depot operation executed.
@@ -358,6 +379,8 @@
 - 2026-12-04 root — Direct task report completed:366full/lint/build,38tooling/67tasks/137docs PASS; independent22 ACCEPT. Two existing active card labels refreshed while exact bot stopped; bot started/fresh ready with no startup errors. Root112/bot22/ext unchanged128. Next owner private PDF/image/Eircode smoke; no live depot request by agent.
 
 - 2026-12-04 root — Missing Eircode repair: read-only retained results reproduced ready-report destination failure; test-first7/8 then367full/lint/build and8focused PASS. Correction button now available before standard picker/media; local re-render of both retained results succeeds. Independent8 ACCEPT. Root113/bot23/ext unchanged128; exact bot restarted/fresh ready,38tooling/67tasks/137docs PASS. Next /result owner smoke.
+
+- 2026-12-04 root — Food/pharma discovery only: owner-supplied saved Dashboard/list HTML inspected structurally. Account filter uses GET; Total/TotalAlert mapping exists; sample list has14 rows with Route/Last Scan/POD date columns. Recommend sequential per-account filter/list retrieval and CAD history verification. No product implementation or live request; archives not required for this structural finding.
 
 - 2026-12-05 root — S09-26 implementation: exact-account sequential GET, My Depot Total/Pending union, local physical CAD, compact channel lists/private details and durable12h cleanup. Source reviewer caught plain-text zero counters; RED fixture then correction. Bot reviewer caught cross-account cleanup blockage; RED then isolation. Focused26 passed before final unknown-send regression; lint passed. Next full gates, bot registration/restart and work-PC rollout; no live depot scan performed.
 
@@ -438,6 +461,7 @@ Food/pharma exclusion and ordinary target verified with actual planner. RED6/7 t
 402full/lint/build PASS, independent ACCEPT42/42. Root128/client141; bot unchanged36.
 Next owner client update and dry-run. No live dates changed; live offending row unconfirmed.
 
+
 ### 2026-12-08 — root — personal workbook preparation
 Owner-approved non-product analysis started in a dedicated ignored local folder.
 Input definitions and methodology agreed in chat; source retained locally. Existing
@@ -450,6 +474,7 @@ Independent review ACCEPT;48arithmetic/structure checks and native Excel in-memo
 recalculation/chart refresh passed. Locale-dependent labels fixed. Native save/export
 could not be tested because the installed Excel requires a subscription. Workbook and
 source remain ignored/local; no app/runtime changes. Next owner reviews the workbook.
+
 
 ### 2026-12-08 — root — manager dashboard revision started
 Owner requested a clearer business-value presentation. Existing local workbook backed
@@ -464,6 +489,7 @@ Same calculation model retained; independent visual/story review ACCEPT and 57 c
 PASS. Native Excel recalculation/chart refresh verified; all private artifacts ignored.
 No product changes; unrelated journal edits preserved. Next owner reviews manager PDF.
 
+
 ### 2026-12-08 — root — chart proposals delivered
 Owner requested five simple alternatives, including a line comparison. Prepared local
 conversation preview using the existing model; independent read-only story review used.
@@ -471,11 +497,13 @@ All five chart payloads and source arithmetic verified. Mocked interaction/state
 PASS; browser rendering not inspected. Existing workbook unchanged; private files ignored.
 Next owner compares the alternatives; no product or roadmap changes.
 
+
 ### 2026-12-08 — root — visible chart gallery delivered
 Rendered five owner-requested chart alternatives together as local PNG and vector PDF.
 Source arithmetic and PDF text bounds/labels PASS; independent visual review ACCEPT.
 Cumulative monetary-value caption clarified. All personal artifacts remain ignored;
 existing workbook and unrelated journals preserved. Next owner compares the visuals.
+
 
 ### 2026-12-08 — root — English presentation delivered
 Created eight spacious English slides as local editable PPTX, vector PDF and previews.
@@ -484,12 +512,14 @@ geometry checks PASS. Native presentation-app rendering unavailable; limitation 
 in private README. Existing workbook and unrelated journals preserved; artifacts ignored.
 No product changes. Next owner reviews the English PDF or edits the PowerPoint.
 
+
 ### 2026-12-08 — root — presentation sections delivered
 Added four English chapter dividers and navigation to a separate local PDF/PPTX copy.
 All eight original slide bodies matched exactly in PDF pixels and PPTX shape XML;
 chart order, notes and source files preserved. Layout/geometry PASS; independent visual
 review ACCEPT. Personal artifacts ignored; unrelated journals preserved. Next owner
 reviews the sectioned presentation. No product changes.
+
 
 ### 2026-12-08 — root — DPD Ireland-inspired review delivered
 Created a local branded presentation and two-page management report using public
@@ -552,6 +582,23 @@ fidelity PASS; independent visual review ACCEPT. Native PowerPoint render untest
 Prior private artifacts backed up; unrelated journals preserved. No product changes.
 Root writer done; next owner reviews updated PDF/PPTX.
 
+
+### 2026-12-09 — root — огляд готовності застосунку
+Аналіз на запит власника: 63/75 задач done, 2 blocked, 10 todo; активної задачі немає.
+Два незалежні read-only огляди звірили roadmap, код та межі live-перевірок.
+Свіжі npm test 402/402, lint, roadmap validate (75), check-docs (145) PASS.
+Реалізоване ядро оцінено як робочий MVP на етапі стабілізації; останні client141
+reschedule dry-run, unread-mail v2 та sender refresh не мають нового live-підтвердження.
+Базовий /reply з локальною Ollama є в коді; повний AI review→Gmail acceptance відкритий.
+Продукт, roadmap та сервіси не змінено; попередні зміни журналів збережено.
+Наступне рекомендоване доручення: перевірка актуального клієнта на робочому ПК.
+
+- 2026-12-09 root — На прямий запит власника очищено 12 завершених/помилкових/скасованих записів черги налаштованого бота; активних 0, після очищення 0. Точну LaunchAgent-службу зупинено й запущено; running та новий Discord ready підтверджено, startup errors не виявлено. Дошку задач і поштові справи збережено. Наступне: звичайна робота оператора.
+
+- 2026-12-09 root — Owner screenshot exposed persistent reschedule lease left by prior operation despite empty queue. Stopped exact bot, rechecked no pending/claimed tasks, cleared only matching lease through store.finish; sender registry/revision unchanged. Restart requested; readiness verification follows.
+
+- 2026-12-09 root — Lease cleanup restart verified: exact service running, fresh Discord ready, no startup error markers. Next owner retries dry-run.
+
 - 2026-12-09 root — S09-32 blue Pending: owner clarified My Depot blue only; removed parent PendingAlert inclusion, preserved protected account union. RED7/8 then403full/lint/build PASS; independent43 ACCEPT. Root129/client142, bot unchanged36. Next owner update/reload142 and dry-run; no live depot operations.
 
 ### 2026-12-09 — root — private personal pay report delivered
@@ -588,11 +635,29 @@ No product changes; root writer done. Next owner reads refreshed reports.
 
 - 2026-12-12 root — S09-35 final offline gate:448tests/lint/build PASS, independent ACCEPT29focused. Owner will adjust AI-channel ACL personally; no permission mutation performed. Local synthetic Ollama check passed; work-PC141→144 required. Next scoped commit and operator rollout; no real mail sent.
 
+- 2026-12-12 root — S09-35 committed4142c1b, unrelated kit changes excluded. Automatic review rejected push because GitHub destination trust/privacy is unconfirmed; requested explicit owner trust confirmation. Implementation448tests/lint/build and independent ACCEPT passed. Await owner AI-channel privacy and work-PC144; no bot restart or customer send.
+
+- 2026-12-12 root — S09-35 rollout env_blocked: three consecutive checks still show AI privacy prerequisite unmet and client141 without mail_read/mail_send. Owner handles ACL personally; no permission mutation, bot restart or email send. Automatic rechecks stopped; resume after owner update, then activate/verify.
+
+- 2026-12-15 root — S09-33 owner narrowed follow-up to Discord /mail: synthetic regressions RED3/5 reproduce missing chat exclusion; unread detail guard already works. Added query/detail CHAT exclusion and removed before query; no live mailbox read or mutation. Next gates/review and client145 handoff.
+
+- 2026-12-15 root — S09-33 no-chat follow-up delivered offline:449full/lint/build,77tasks147docs/diff PASS; independent ACCEPT10/10. Initial tooling failure was transient active state; final rerun passed. Root133/client145; bot unchanged39. Live read-mail cause unconfirmed. Next owner reloads work-PC145 and /mail; prior push trust block remains, unrelated edits preserved.
+
+- 2026-12-15 root — S09-28 owner requests /mail result in emails-📩. Test-first RED1/6 then GREEN6/6: reuse durable panel, invocation returns private link only, detail views channel-bound. Root sole writer; mail_review read-only. Next full gates/review; no live bot restart or Discord publication.
+
+- 2026-12-15 root — S09-28 routing delivered offline:450full/lint/build and77tasks147docs/diff PASS; independent ACCEPT11/11. /mail uses existing email-channel panel and private link; no source content in invoking channel. Root134/bot40/client145 unchanged. Next activate updated bot after existing rollout prerequisites; no live posts or restart, prior push trust block remains.
+
 - 2026-12-15 root — S09-35 follow-up assigned by owner: contextual mail, explicit parcel choice, visible facts/timestamps and fresh pre-send validation plus Discord preview. Bounded transport/workflow agents, root UI/integrator; no live sends or ACL/service changes. Next synthetic regressions and integration.
 
 - 2026-12-15 root — S09-35 integration: context/workflow regressions RED then focused43GREEN; reviewer found context-unavailable/label/thread-race gaps, fixed with RED3/10→GREEN plus contract regression. UI RED2/16→GREEN; tie display RED1/4 fixed, null retry RED1/13 fixed. Local Qwen6synthetic guard6/6 but manual3usable/3needs-edit; no customer data. Next final gates/review and interactive preview verification.
 
 - 2026-12-15 root — S09-35 contextual review delivered offline:466tests/lint/build and77tasks147docs/diff PASS; independent ACCEPT, desktop/narrow synthetic preview8/8 each. Exact parcel selection, per-parcel facts/time, Gmail+depot preflight, safe interrupted-check recovery and manual long-email path verified. Root135/bot41/client146. Local Qwen6cases guard6/6 but3drafts need edits. Next owner AI-channel privacy/work-PC146 and separate bot activation; no live sends, prior push block and unrelated work preserved.
+
+- 2026-12-15 root — Owner could not see inline Discord preview. Exported existing synthetic mockup to standalone HTML and copied previously verified PNG for direct local links. Export structure checked; product unchanged. Next owner opens preview in browser.
+
+- 2026-12-15 root — Owner resumed implementation after preview. Fresh metadata-only rollout check: Inbox privacy PASS, AI everyone deny still missing, work-PC144 now supports mail_read/mail_send but needs146, active queue0, existing service running. No mail/parcel content, ACL changes, publications, restart or send. Implementation remains committed and verified; next owner privacy/client146 then bot activation. No automatic rechecks.
+
+- 2026-12-15 root — Owner-requested improvement review, read-only product analysis: checked current mail storage/workflow/cards, diagnostics and open roadmap. Proposals: finish rollout/pilot, extend dependency readiness, improve draft quality from synthetic evaluation, clarify case priorities, reconcile uncertain send without replay, define retention and release packaging. No proposal approved or implemented; no live checks/customer access. Next owner selects scope.
 
 - 2026-12-16 root — /mail incident diagnosis: metadata confirms stored panel deleted10008, configured private channel valid, work-PC146 ready, healthy partial Inbox sync. AI privacy everyone deny remains separate. No content/PII printed, one probe acknowledged. Next exact deletion recovery with no uncertain-send duplicates.
 
@@ -600,8 +665,22 @@ No product changes; root writer done. Next owner reads refreshed reports.
 
 - 2026-12-16 root — S09-28 deletion recovery delivered:468full/lint/build,77tasks147docs/diff PASS; independent ACCEPT8/8. Root136/bot42/client146 unchanged. Exact existing bot restarted after active queue0, fresh ready verified; replacement bot panel exists and healthy Inbox sync completed. Next operator /mail; separate AI-channel privacy remains owner action. No customer send/ACL mutation; prior push block and unrelated edits preserved.
 
+- 2026-12-18 root — Owner asks intermittent report Map unavailable. Read-only source/log review: optional geocode/static-image each hard-capped1000ms, no retry; failed media retained per report session. Last3000 log lines contain5 TIMEOUT/3 HTTP allowlisted Maps failures, no screenshot-specific correlation. No raw customer data/provider URLs logged or outbound lookup. Proposed bounded timeout/retry and clearer safe diagnostic codes; no implementation assigned.
+
+- 2026-12-18 root — Read-only /senders scan diagnosis: unavailable counts account groups, not parcels; sequential accounts share230s deadline, requests capped10s. Per-account catch drops diagnostic to error:true; publisher also counts expired snapshots whose cleanup failed. Screenshot-specific cause cannot be recovered from message. No live requests/product changes. Proposed preserve safe per-account reasons and isolate list discovery from lengthy history work.
+
+- 2026-12-18 root — S09-31 owner requests browser error logging. Regression RED8/9 then GREEN9/9; self-contained adapter logs local safe reasons at failure boundaries, no identifiers/raw exceptions. Extension147/root137, no bot change. Full gates and independent read-only review next.
+
+- 2026-12-18 root — S09-31 console diagnostics complete locally: final469tests/lint/build,77tasks147docs/diff PASS. Independent review identified shared FETCH compatibility, fixed and regression-covered. No live verification; owner reloads dist147 and uses Dashboard Console filter DPD sender scan. Unrelated work and prior push block preserved.
+
 - 2026-12-18 root — Recorded owner-approved pending72h/current-stay-first-CAD, separate channel, two minimal views, today latest CAD Sequence or none, last status excluding Nearest route. New DPD-style per-channel report request under read-only design review; output format clarification pending. No implementation/publication claimed.
 
 - 2026-12-18 root — Owner-approved pending72h/two views/channel PDF implemented with scoped agents. Tests caught today Sequence lost after OFD and Discord content overflow; corrected independent sequence and bounded embed.481full/lint/build PASS before final docs; synthetic PDF inspected. Metadata: three channels ready, work-PC146 needs148; pending absent, creation refused Discord50013, owner notified. No live depot read. Next final checks, scoped commit and idle bot activation; owner channel/client rollout pending.
 
 - 2026-12-18 root — Pending72h/report rollout: active task finished, idle0 verified; exact existing project LaunchAgent restarted bot43, fresh ready/running and no import/syntax/pending cleanup failures. Client148 build ready; work-PC146 and missing private pending channel remain owner setup. Existing3channels PDF buttons appear on next card refresh. No real depot read or customer send.
+
+- 2026-12-18 root — Owner explicitly authorized commits and push. Added synthetic PDF/PNG preview commit189cdb2; pushed11 accumulated commits to existing origin/codex (512d90a..189cdb2). Remote-tracking/local branch synchronized0/0. Previous destination-trust block resolved by current explicit authorization. Unrelated dirty work preserved; no main merge.
+
+- 2026-12-18 root — Owner explicitly requests remaining commit after push. Reviewed outstanding Todo Tree generator/tests/workspace, synthetic email previews and historical journals. Updated current S09-35 blocker to latest verified client/bot/push facts while retaining dated evidence. Next kit checks/rebuild and separate tooling/documentation commits; no product behavior or live actions.
+
+- 2026-12-18 root — Remaining changes reviewed for owner-requested commits: kit40/40,77tasks147docs/diff PASS; rebuilt offline reader and verified generated Todo Tree. Synthetic email PNG inspected, no live data. Documentation/state records and tooling grouped into separate commits; no app release bump for governance-only work.

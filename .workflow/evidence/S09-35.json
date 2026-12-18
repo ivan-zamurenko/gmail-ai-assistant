@@ -2,7 +2,7 @@
   "schema_version": 1,
   "task_id": "S09-35",
   "outcome": "passed",
-  "delivery_status": "implemented_offline_awaiting_rollout",
+  "delivery_status": "env_blocked_awaiting_owner_rollout",
   "versions": {
     "root": "1.1.132",
     "bot": "0.3.39",
@@ -64,5 +64,32 @@
     "Ambiguous or stale conversations stop send; uncertain send never automatically replayed",
     "Other Administrator roles cause fail-closed channel privacy check"
   ],
-  "privacy": "Owner-approved send only after final exact-text confirmation; fresh account/source/recipient/thread check and persistent source/request-bound send ledger. No live customer send performed."
+  "privacy": "Owner-approved send only after final exact-text confirmation; fresh account/source/recipient/thread check and persistent source/request-bound send ledger. No live customer send performed.",
+  "delivery": {
+    "local_commit": "4142c1b",
+    "push": "automatic_review_rejected_destination_trust_unconfirmed",
+    "bot_activation": "not_performed",
+    "owner_actions_pending": [
+      "Make AI channel private",
+      "Install/reload work-PC extension144"
+    ],
+    "customer_emails_sent": 0,
+    "historical_as_of": "2026-12-12"
+  },
+  "rollout_recheck": {
+    "date": "2026-12-12",
+    "consecutive_blocked_goal_turns": 3,
+    "ai_channel_private": false,
+    "client_version": "6.3.0.141",
+    "mail_read": false,
+    "mail_send": false,
+    "automatic_rechecks_stopped": true
+  },
+  "latest_update": {
+    "date": "2026-12-18",
+    "push": "completed; origin/codex synchronized through189cdb2",
+    "bot": "0.3.43 active; fresh ready verified",
+    "client": "6.3.0.146 verified",
+    "remaining": "Owner-managed AI channel privacy and live contextual workflow smoke. ACL last verified2026-12-16; no new ACL check in this commit task."
+  }
 }

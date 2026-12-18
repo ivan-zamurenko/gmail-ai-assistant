@@ -7,8 +7,20 @@ Readiness: existing3channels ready, work-PC146 needs148, pending channel absent.
 Private channel create rejected Discord50013; owner asked to create pending-📦.
 Idle0 verified; exact existing service restarted, fresh ready and running confirmed. No live depot read.
 Evidence .workflow/evidence/S09-22-72H-REPORTS.json; synthetic PDF in previews.
-Preserve unrelated work and prior push destination-trust block. Next owner client/channel setup, then real /pending review smoke.
+Push completed18.12 through189cdb2; prior destination-trust block resolved by owner authorization. Next owner client/channel setup, then real /pending review smoke.
 
+---
+
+# S09-31 browser diagnostics delivered locally — 2026-12-18
+Root/integrator complete, no active writer. Owner requested sender scan console errors.
+Extension6.3.0.147/root1.1.137; bot unchanged. MAIN-world console warns with safe
+scope/stage/reason, ordinal counters and HTTP status; shared FETCH contract preserved.
+RED8/9 then GREEN9/9; final469tests/lint/build and77tasks147docs/diff PASS.
+Independent review compatibility finding fixed and regression-covered.
+No live Chrome/depot run. Next owner reloads dist147 on work PC, opens Dashboard
+DevTools Console with Warnings enabled, filters DPD sender scan, reruns command.
+Existing unrelated changes and prior push destination-trust block preserved.
+Evidence: .workflow/evidence/S09-31-CONSOLE.json.
 
 ---
 
@@ -23,6 +35,17 @@ Next owner retries /mail. Separate AI-channel everyone deny still missing; owner
 manages ACL. No email send or permission mutation. Prior push block/unrelated work kept.
 Evidence .workflow/evidence/S09-28-DELETED-PANEL.json.
 
+---
+
+# S09-35 rollout check — 2026-12-15
+Owner says implement after preview. Root metadata-only readiness check complete;
+no active writer. Source implementation already committedbb389c6,466tests PASS.
+Fresh facts: Inbox privacy PASS; AI reply channel missing everyone View Channel deny;
+work-PC144 supports mail_read/mail_send but context requires146; active queue tasks0.
+Existing bot service running, not restarted. Owner retained ACL changes personally.
+Next owner sets AI-channel privacy and installs/reloads dist146 on work PC, then
+activate bot41 and verify operator workflow. No automatic repeated polling.
+Evidence .workflow/evidence/S09-35-ROLLOUT-2026-12-15.json; no source/customer data read.
 
 ---
 
@@ -40,20 +63,52 @@ Task remains env_blocked pending owner private AI-channel ACL/work-PC146 and bot
 activation; prior rollout checks are historical. No live Gmail/depot/Discord action.
 Existing Todo Tree edits, earlier journals and push destination-trust block preserved.
 
+---
+
+# S09-28 /mail result channel follow-up — 2026-12-15
+Root/integrator done; no active writer. Owner wants /mail result in emails-📩.
+Command updates existing dedicated panel, returns only ephemeral link where invoked.
+Detail sessions require configured email channel; panel failure never claims success.
+450tests/lint/build and77tasks147docs/diff PASS. Root134/bot40/client145 unchanged.
+Evidence .workflow/evidence/S09-28-MAIL-CHANNEL.json. No live bot activation.
+Next activate bot40 under existing rollout prerequisites; owner reloads work-PC145.
+S09-35/privacy/push boundaries and unrelated Todo Tree edits preserved.
+
+---
+
+# S09-33 unread mail / no chats follow-up — 2026-12-15
+Root/integrator done; no active writer. Owner assigned Discord /mail.
+Query unread Inbox excluding chats, detail CHAT guard, no date predicates.
+Root1.1.133/client6.3.0.145, bot unchanged. Focused10/10 and independent ACCEPT.
+Live read-mail symptom not reproduced; no customer mail accessed or services restarted.
+Next owner installs/reloads dist client145 on work PC and runs /mail refresh.
+Evidence .workflow/evidence/S09-33-NO-CHATS.json. Prior S09-35/privacy/push
+boundaries and unrelated Todo Tree changes preserved.
 
 ---
 
 # S09-35 — Discord email AI review/send — 2026-12-12
-Root integrator active, codex. Owner approved private emails→emails-ai-reply,
+Root integrator waiting on owner; no active writer, codex. Owner approved private emails→emails-ai-reply,
 Edit/Refuse/Send with final exact-text confirmation. Implementation complete offline;
 new adapter/domain/UI integrated, independent ACCEPT and448tests/lint/build passed.
 Versions root132/bot39/client144. No customer emails sent or live bot restarted.
 Read-only runtime: configured work-PC141 lacks new mail commands; Ollama required
 model available and synthetic proposal accepted; emails-📩 privacy passes;
-emails-ai-reply-🤖 lacks everyone deny. Owner will adjust AI-channel ACL personally; agent must not change it. Next final gates/review/commit, work-PC144 rollout and activation.
+emails-ai-reply-🤖 lacks everyone deny. Owner will adjust AI-channel ACL personally; agent must not change it. Local commit4142c1b; push rejected by automatic destination-trust review.
+Next owner privacy/client144 update, then runtime activation/verification.
 Existing Todo Tree kit/journal changes preserved and excluded from product commit.
-Evidence .workflow/evidence/S09-35.json; task stays in_progress until rollout.
+Evidence .workflow/evidence/S09-35.json; task env_blocked after three unchanged
+read-only rollout checks. Resume after owner privacy/client144 update; no automatic polling.
 
+---
+
+# Todo Tree roadmap integration — 2026-12-11
+Owner assigns fixing Todo Tree UI and transferring roadmap visibility. Root sole writer,
+basee7c8325 codex. Scope tools generator/test/reader, roadmap/TODO.md, manifest,
+VS Code local settings/tasks and docs/journal. todo_review read-only. Source status
+remains .workflow/state.json; no product/task status change or live services.
+Avoid global synthetic keystrokes: prior UI attempts may have targeted chat.
+Next deterministic generated task view, stale check and direct VS Code UI targeting.
 
 ---
 

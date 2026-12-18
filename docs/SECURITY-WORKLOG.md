@@ -853,3 +853,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-18 root — Owner-requested overview readability activated after idle0 and exact service verification. Existing bound message checked in memory; output only author/layout/button booleans. No raw content/identifiers emitted, no channel permissions or source scope changed.
 
 - 2026-12-18 root — Overview centering activation waited for active task completion and idle0; exact existing service verified. Bound Discord message checked in memory with metadata booleans only. No raw content/identifiers emitted, source or ACL changes.
+
+- 2026-12-18 root — Owner reschedule incident: read latest executor-scoped retained preparation result in memory; emitted only status/age/counts, no account or parcel identifiers. No queue task created, reschedule replay, depot mutation or permission changes.

@@ -698,3 +698,7 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Owner overview readability follow-up. Existing layout regression RED5/6 then focused15/15 PASS. Grouped counts, spaced sender snapshots, compact health/dates, separate successful imports/reviews with explicit partial warning. Bot45/root142; extension151 unchanged. Next gates and idle overview activation.
 
 - 2026-12-18 root — Overview readability delivered bot45/root142:486full/lint/build,focused15/15 and final6/6 PASS. Idle0 verified, exact service restarted; live same-panel metadata confirms layout/short dates/four buttons, fresh ready/no overview error. Extension unchanged; no parcel read, ACL change or email send.
+
+- 2026-12-18 root — Overview centering/separators owner request: verified Discord field API lacks alignment; fixed-width emoji table centers counts, text separators divide sections. Existing regression RED5/6→6/6 protects1/2/3digit centering and separators; lint PASS. Bot46/root143, extension unchanged. Next gates/idle activation.
+
+- 2026-12-18 root — Centered overview delivered:486full/lint/build and roadmap/docs PASS. Active task finished before idle0 verified and exact service restarted. Live metadata confirms same panel, centered text table, separators and four buttons; fresh ready/no overview failure. Root143/bot46; extension unchanged. Native mobile/desktop rendering not visually inspected.

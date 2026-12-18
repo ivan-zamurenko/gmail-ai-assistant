@@ -1,3 +1,14 @@
+# Overview centered counters / separators — 2026-12-18
+Root done; no active writer. Owner-requested centered digits and separators delivered.
+Use fixed-width text table (embed has no alignment option), preserve emoji/buttons/marker.
+Scope overview presentation/existing tests/version/docs; no domain changes.
+Root143/bot46; extension151 unchanged. RED5/6→6/6, full486/lint/build PASS.
+Idle0 then verified service restarted. Same live panel confirms table/separators/four buttons;
+fresh ready and no overview failure. Evidence S09-25-CENTERED.json.
+Native desktop/mobile pixel alignment has not been visually inspected.
+
+---
+
 # Depot overview readability delivered — 2026-12-18
 Root done; no active writer. Root142/bot45, extension151 unchanged.
 Grouped task counts first, spaced sender snapshots, compact health/dates, separate

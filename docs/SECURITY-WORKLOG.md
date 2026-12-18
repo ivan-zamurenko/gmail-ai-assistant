@@ -851,3 +851,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-18 root — Activated >48h Pending output only after idle0 and exact existing LaunchAgent verification. Fresh logs inspected as booleans only. Bot44 running; no depot read/mutation or email send, no channel/ACL changes.
 
 - 2026-12-18 root — Owner-requested overview readability activated after idle0 and exact service verification. Existing bound message checked in memory; output only author/layout/button booleans. No raw content/identifiers emitted, no channel permissions or source scope changed.
+
+- 2026-12-18 root — Overview centering activation waited for active task completion and idle0; exact existing service verified. Bound Discord message checked in memory with metadata booleans only. No raw content/identifiers emitted, source or ACL changes.

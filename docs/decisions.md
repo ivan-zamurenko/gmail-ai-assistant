@@ -1057,3 +1057,10 @@ lead; overdue/unassigned share one block; expired sender summaries separate name
 counts and snapshot date. Client status compact, driver/pending results separate with
 short date/time and explicit partial warning. No counter, freshness, privacy, marker
 or button semantics changed. Bot-only release; extension151 remains unchanged.
+
+### 2026-12-18 — Overview centered counters and separators
+Owner requests centered numbers and category separators. Discord legacy embed fields
+have no alignment property; use one fixed-width text table with centered values and
+vertical column rules, retain emoji labels. Add horizontal text rules above subsequent
+section headings. Keep native text/buttons and existing durable marker, no image or
+Components V2 migration. Count/freshness/access behavior unchanged.

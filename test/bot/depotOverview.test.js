@@ -59,12 +59,19 @@ test('overview shows aggregate counts and explicit partial freshness, persisting
    day:'2026-12-18',boardUrl:'https://discord.com/channels/1/2',now:new Date('2026-12-18T12:00:00Z'),
    clientStatus:{state:'ready',dashboardReady:true,extensionVersion:'6.3.0.151',lastSeen:Date.parse('2026-12-18T11:59:00Z')},senderSummary:['Demo sender\nNot delivered: **2** · Unchecked: **0**\nSnapshot: 17.12.2026']});
   const fields=detailed.embeds[0].fields;
-  assert.deepEqual(fields.slice(0,3).map(field=>field.name),['⏳ Waiting','🚚 In progress','⚠️ Problem']);
-  assert.deepEqual(fields.slice(0,3).map(field=>field.value),['**2**','**1**','**1**']);
-  assert.match(fields.find(field=>field.name==='📌 Task attention').value,/Overdue: \*\*2\*\*/);
-  assert.match(fields.find(field=>field.name==='🔎 Last Pending review').value,/⚠️ Partial/);
-  assert.match(fields.find(field=>field.name==='🚚 Last driver import').value,/<t:\d+:d> · <t:\d+:t>/);
-  assert.match(fields.find(field=>field.name==='⚠️ Previous sender lists').value,/previous snapshot/i);
+  assert.equal(fields[0].name,'📊 Task status');
+  const table=fields[0].value.split('\n');
+  assert.match(table[1],/⏳ Waiting.*│.*🚚 In progress.*│.*⚠️ Problem/);
+  assert.equal(table[2],'───────────────┼───────────────┼───────────────');
+  assert.equal(table[3],'       2       │       1       │       1       ');
+  assert.equal(table[3].length,47);
+  assert.ok(fields.slice(1).every(field=>field.name.startsWith('────────────────────────')));
+  const larger=overviewPayload({counts:{waiting:123,working:10,problem:0,total:133,overdue:0,unassigned:0},state:{},day:'2026-12-18',boardUrl:'https://discord.com/channels/1/2',now:new Date('2026-12-18T12:00:00Z')});
+  assert.equal(larger.embeds[0].fields[0].value.split('\n')[3],'      123      │      10       │       0       ');
+  assert.match(fields.find(field=>field.name.endsWith('📌 Task attention')).value,/Overdue: \*\*2\*\*/);
+  assert.match(fields.find(field=>field.name.endsWith('🔎 Last Pending review')).value,/⚠️ Partial/);
+  assert.match(fields.find(field=>field.name.endsWith('🚚 Last driver import')).value,/<t:\d+:d> · <t:\d+:t>/);
+  assert.match(fields.find(field=>field.name.endsWith('⚠️ Previous sender lists')).value,/previous snapshot/i);
 
 });
 

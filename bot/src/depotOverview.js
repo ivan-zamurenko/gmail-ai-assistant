@@ -8,6 +8,15 @@ const marker = 'DPD depot overview';
 const timestamp = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
 const discordTime = value => {const seconds=Math.floor(Date.parse(value)/1000);return `<t:${seconds}:d> · <t:${seconds}:t>`;};
+const divider='────────────────────────';
+function statusTable(counts) {
+  const labels=['⏳ Waiting','🚚 In progress','⚠️ Problem'];
+  const values=[counts.waiting,counts.working,counts.problem].map(String);
+  const width=Math.max(15,...values.map(value=>value.length));
+  const visualWidth=value=>Array.from(value).reduce((total,character)=>total+(character==='\uFE0F'?0:/\p{Extended_Pictographic}/u.test(character)?2:1),0);
+  const center=value=>{const padding=width-visualWidth(value);return ' '.repeat(Math.floor(padding/2))+value+' '.repeat(Math.ceil(padding/2));};
+  return '```\n'+labels.map(center).join('│')+'\n'+Array(3).fill('─'.repeat(width)).join('┼')+'\n'+values.map(center).join('│')+'\n```';
+}
 export function overviewPayload({counts,state,day,boardUrl,now,clientStatus,senderSummary=[]}) {
   const freshness = (value, pending=false) => !value ? 'Not recorded'
     : `${discordTime(value.at)}${pending ? (value.complete ? '\n✅ Complete check' : '\n⚠️ Partial result — open the Pending report') : ''}`;
@@ -15,15 +24,13 @@ export function overviewPayload({counts,state,day,boardUrl,now,clientStatus,send
     title:`🔖 Depot overview · ${day.split('-').reverse().join('.')}`,color:0x3498DB,
     description:`**Active tasks: ${counts.total}**\nUnfinished work, including previous days.`,
     fields:[
-      {name:'⏳ Waiting',value:`**${counts.waiting}**`,inline:true},
-      {name:'🚚 In progress',value:`**${counts.working}**`,inline:true},
-      {name:'⚠️ Problem',value:`**${counts.problem}**`,inline:true},
+      {name:'📊 Task status',value:statusTable(counts)},
       {name:'📌 Task attention',value:`📅 Overdue: **${counts.overdue}**\n👤 Unassigned: **${counts.unassigned}**`},
       ...(senderSummary.length?[{name:'⚠️ Previous sender lists',value:senderSummary.join('\n\n').slice(0,930)+'\n\nPrevious snapshot — check the latest scans.'}]:[]),
       ...(clientStatus?[{name:'🖥️ Work-PC connection',value:clientHealthText(clientStatus)}]:[]),
       {name:'🚚 Last driver import',value:freshness(state.drivers)+(state.drivers?.date && state.drivers.date!==day ? '\nArchive: '+state.drivers.date : '')},
       {name:'🔎 Last Pending review',value:freshness(state.pending,true)},
-    ],
+    ].map((field,index)=>index?{...field,name:divider+'\n'+field.name}:field),
     footer:{text:`${marker} · ${state.publication?.token ?? ''}\nOverdue / unassigned are included above · Europe/Dublin.`},
     timestamp:now.toISOString(),
   }],components:[{type:1,components:[

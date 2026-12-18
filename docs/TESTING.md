@@ -1630,3 +1630,9 @@ Gmail/depot checks. RED11/12 then GREEN12/12. checking restart separately verifi
 across repeated refresh, zero new posts on permission/network/wrong-author errors, and
 lost replacement-send acknowledgement recovered by the new marker. RED2/8, intermediate
 marker-mismatch caught1/8, final GREEN8/8. No customer data used in fixtures.
+
+### S09-31 browser diagnostics — 2026-12-18
+Serialized senderSource regression captures console warnings for account/identity/count/size,
+HTTP, timeout, network and shared scan deadline failures. It asserts static reasons and
+no source identifiers, credentials or raw exception text; successful scans stay silent.
+Synthetic VM coverage, not live Chrome/depot verification.

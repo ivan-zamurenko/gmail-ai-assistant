@@ -1,7 +1,18 @@
 /** Self-contained MAIN-world adapter. Reads only, never evaluates depot scripts. */
 export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=false,includePending=false) {
   let diagnostic = 'DASHBOARD';
-  const failure = () => ({ok:false,code:'SENDER_SOURCE_UNAVAILABLE',diagnostic});
+  let stage='dashboard', accountIndex=0, itemIndex=0, httpStatus;
+  // Self-contained for MAIN-world injection. Never log source/error objects or URLs.
+  const reportFailure = scope => {
+    try { console.warn('[DPD sender scan]',{scope,stage,reason:diagnostic,accountIndex,itemIndex,
+      ...(httpStatus ? {httpStatus} : {})}); } catch { /* Diagnostics cannot stop the scan. */ }
+  };
+  const failure = () => {
+    reportFailure('scan');
+    // Keep the shared reschedule result contract; detail is local to the console.
+    const transportReasons=['HTTP','TIMEOUT','NETWORK','SCAN_TIMEOUT','AUTH_REQUIRED','RESPONSE_FORMAT'];
+    return {ok:false,code:'SENDER_SOURCE_UNAVAILABLE',diagnostic:transportReasons.includes(diagnostic)?'FETCH':diagnostic};
+  };
   let ownsLock = false;
   let inspected=0,discovered=0;
   const progress=(stage,current,total)=>{if(progressNonce)window.__dpdSenderProgress={nonce:progressNonce,stage,current,total};};
@@ -43,15 +54,17 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
       return url;
     };
     async function readDocument(endpoint,parameters) {
-      diagnostic='FETCH';
+      diagnostic='FETCH';httpStatus=undefined;
+      stage=({'woCSDashBoard.p':'account-dashboard','woConsignmentList.p':'list','woConsignmentDetails.p':'detail','woScanningHistoryList.p':'history'})[endpoint];
       const maxBytes = identitiesOnly && endpoint === 'woConsignmentList.p' ? 12000000 : 2000000;
-      if (Date.now()-startedAt > limitMs) unavailable();
+      if (Date.now()-startedAt > limitMs) unavailable('SCAN_TIMEOUT');
       const controller = new globalThis.AbortController();
       const timer = setTimeout(()=>controller.abort(),Math.min(10000,limitMs-(Date.now()-startedAt)));
       let reader;
       try {
         const response = await fetch(makeUrl(endpoint,parameters).href,{method:'GET',credentials:'include',redirect:'error',signal:controller.signal,cache:'no-store'});
-        if (!response.ok || !response.headers.get('content-type')?.includes('text/html') || !response.body) unavailable();
+        if (!response.ok) {httpStatus=response.status;unavailable('HTTP');}
+        if (!response.headers.get('content-type')?.includes('text/html') || !response.body) unavailable('RESPONSE_FORMAT');
         if (Number(response.headers.get('content-length')) > maxBytes) unavailable('LIST_SIZE');
         const charset = /charset\s*=\s*["']?([^;\s"']+)/i.exec(response.headers.get('content-type'))?.[1] ?? 'utf-8';
         const decoder = new TextDecoder(charset); reader = response.body.getReader();
@@ -63,8 +76,11 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
         }
         html += decoder.decode();
         const parsed = new DOMParser().parseFromString(html,'text/html');
-        if (parsed.querySelector('input[type="password"]')) unavailable();
+        if (parsed.querySelector('input[type="password"]')) unavailable('AUTH_REQUIRED');
         return parsed;
+      } catch(error) {
+        if(diagnostic==='FETCH')diagnostic=controller.signal.aborted || error?.name==='AbortError'?'TIMEOUT':'NETWORK';
+        throw new Error('Sender source unavailable');
       } finally {clearTimeout(timer);controller.abort();if(reader)void reader.cancel().catch(()=>{});}
     }
     async function readLists(sourceRow,columns,{parentRow=false,includeAlerts=true}={}) {
@@ -118,6 +134,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
     }
     async function readAccount(account) {
       const dashboard = await readDocument('woCSDashBoard.p',{Index:'Customer',Page:'INDEX',FillByCS:account,rnd:String(Date.now())});
+      diagnostic='ACCOUNT_FORMAT';
       const filter = dashboard.querySelector('#fillByCS'), mode = dashboard.querySelector('#viewNameCS');
       if ((filter && filter.value !== account) || (mode && mode.value !== 'Customer')) unavailable();
       const groups = [...dashboard.querySelectorAll('#MyDepot')];
@@ -128,14 +145,16 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
       if (accountRows.length !== 1 || accountRows[0].cells.length !== 10
         || cleanText(accountRows[0].cells[0]).split(/\s+-\s+/)[0] !== account) unavailable();
       const consignments = await readLists(accountRows[0],[[6,['T','TA']],[1,['P','PA']]]);
-      if(consignments.size>1000)unavailable();
+      if(consignments.size>1000)unavailable('ACCOUNT_LIMIT');
       if(identitiesOnly)return {account,items:[...consignments].map(([consId,consNumber])=>({consId,consNumber}))};
       discovered+=consignments.size;progress('listing',inspected,discovered);
       const items = [];
       for (const [consId,consNumber] of consignments) {
         if (Date.now()-startedAt > limitMs-10000 || items.length >= 500) break;
+        itemIndex=items.length+1;
         try {
           const detail = await readDocument('woConsignmentDetails.p',{Mode:'CS',Type:'PopUp',ConsId:consId});
+          diagnostic='DETAIL_IDENTITY';
           const barcode = detail.getElementById('hiddenConsBarcodeValue')?.value;
           let actualId = detail.getElementById('hiddenConsIdValue')?.value || detail.querySelector('input[name="ConsId" i]')?.value;
           if (!actualId) {
@@ -145,6 +164,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
           }
           if (barcode !== consNumber.replace(/^0(?=\d{8}$)/,'') || actualId !== consId) unavailable();
           const history = await readDocument('woScanningHistoryList.p',{form:'theForm',ConsBarcode:barcode});
+          diagnostic='HISTORY_FORMAT';
           if (!history.getElementById('MAINTABLE')) unavailable();
           const historyRows = [...history.querySelectorAll('#MAINTABLE tbody tr')];
           if (!historyRows.length || historyRows.length > 1000) unavailable();
@@ -159,7 +179,7 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
               bay:/^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,23}$/.test(bay)?bay:''}];
           });
           items.push({consNumber,scans});
-        } catch {items.push({consNumber,error:true});}
+        } catch {reportFailure('item');items.push({consNumber,error:true});}
         inspected++;progress('listing',inspected,discovered);
       }
       return {account,total:consignments.size,items};
@@ -176,8 +196,9 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
     }
     const results = [];
     for (const account of accounts) {
+      accountIndex++;itemIndex=0;
       try {results.push(await readAccount(account));}
-      catch {results.push({account,error:true});}
+      catch {reportFailure('account');results.push({account,error:true});}
     }
     if(includePending && irishDay(startedAt)!==irishDay(Date.now()))unavailable();
     return {ok:true,source:{...(includePending?{version:1,pending}:{}),depot:depotNumbers[0],checkedAt:new Date(includePending?startedAt:Date.now()).toISOString(),accounts:results}};

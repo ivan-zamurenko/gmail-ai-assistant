@@ -5,7 +5,7 @@ import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
 function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789',parentAlerts=false,blueZero=false,accountAlerts=false}={}) {
- const calls=[];
+ const calls=[],logs=[];
  const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
  const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
  if(pending)accountRow.cells[1]=node('1/0',{querySelectorAll:()=>[link(1,'901','P')]});
@@ -28,7 +28,7 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitie
  const history={querySelector:()=>null,getElementById:()=>node(),querySelectorAll:()=>[node('',{querySelectorAll:()=>cells})]};
  const documents={dashboard,list,detail,history};
  const script=node("function loadDataCS(pageName) { var url='/scripts/cgiip.exe/WService=wsInterlink/woCSDashBoard.p?session=DEMO&Index='+viewByCS+'&Page='+pageName+'&FillByCS='+fillByCS+'&rnd='+my_num+'&UID=DEMO'; } function lookupConsignmentList() { var url='/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?session=DEMO&UID=DEMO'; }");
- const context={URL:globalThis.URL,URLSearchParams:globalThis.URLSearchParams,TextDecoder:globalThis.TextDecoder,AbortController:globalThis.AbortController,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,Date,
+ const context={console:{warn:(...args)=>logs.push(args)},URL:globalThis.URL,URLSearchParams:globalThis.URLSearchParams,TextDecoder:globalThis.TextDecoder,AbortController:globalThis.AbortController,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,Date,
   window:{location:{href:'http://demo.interlink.local/scripts/cgiip.exe/WService=wsInterlink/woIndex.p'}},
   document:{querySelectorAll:selector=>selector==='#menubar ul#depot > li'?[node('Depot 22')]:selector==='script'?[script]:[]},
   DOMParser:class {parseFromString(value){return documents[value.trim()];}},
@@ -36,7 +36,7 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitie
    const key=pathname.endsWith('woCSDashBoard.p')?'dashboard':pathname.endsWith('woConsignmentList.p')?'list':pathname.endsWith('woConsignmentDetails.p')?'detail':'history';
    return new globalThis.Response(key+(key==='list'?' '.repeat(listBytes):''),{headers:{'content-type':'text/html; charset=ISO-8859-1'}});},
  };
- return {calls,run:()=>vm.runInNewContext(`(${depotSenderScan.toString()})(['DEMO01'],'',${identitiesOnly},${includePending})`,context)};
+ return {calls,logs,context,run:()=>vm.runInNewContext(`(${depotSenderScan.toString()})(['DEMO01'],'',${identitiesOnly},${includePending})`,context)};
 }
 test('serialized sender adapter follows own Total token, skips zero Pending, and verifies detail before history',async()=>{
  const fixtureData=fixture();const result=await fixtureData.run();
@@ -119,4 +119,36 @@ test('bulk candidates use only blue My Depot Pending, including blue zero with n
   assert.deepEqual(lists.map(call=>[call.url.searchParams.get('RowNo'),call.url.searchParams.get('Type')]),
    blueZero?[['900','Total']]:[['902','Pending'],['900','Total']]);
  }
+});
+
+
+test('sender browser diagnostics identify safe failure reasons without source data',async()=>{
+ for(const [options,reason,scope] of [
+  [{wrongAccount:true},'ACCOUNT_FORMAT','account'],
+  [{wrongIdentity:true},'DETAIL_IDENTITY','item'],
+  [{listBytes:2000001},'LIST_SIZE','account'],
+  [{includePending:true,identitiesOnly:true,wrongCount:true},'LIST_COUNT','scan'],
+ ]) {
+  const data=fixture(options);await data.run();
+  assert.equal(data.logs.length,1);
+  assert.equal(data.logs[0][0],'[DPD sender scan]');
+  assert.equal(data.logs[0][1].reason,reason);assert.equal(data.logs[0][1].scope,scope);
+  assert.doesNotMatch(JSON.stringify(data.logs),/DEMO|123456789|session=|UID|interlink|ConsId|stack/);
+ }
+ for(const kind of ['http','timeout','network','budget']) {
+  const data=fixture({identitiesOnly:true,includePending:true});
+  if(kind==='budget') {let ticks=0;data.context.Date=class extends Date {static now(){return ticks++===0?0:240000;}};}
+  else data.context.fetch=async()=>{
+   if(kind==='http')return new globalThis.Response('private response',{status:503});
+   if(kind==='timeout')throw Object.assign(new Error('private session=secret'),{name:'AbortError'});
+   throw new Error('private session=secret');
+  };
+  const result=await data.run();
+  assert.equal(result.diagnostic,'FETCH','shared reschedule diagnostic remains compatible');
+  assert.equal(data.logs.length,1);
+  assert.equal(data.logs[0][1].reason,{http:'HTTP',timeout:'TIMEOUT',network:'NETWORK',budget:'SCAN_TIMEOUT'}[kind]);
+  if(kind==='http')assert.equal(data.logs[0][1].httpStatus,503);
+  assert.doesNotMatch(JSON.stringify(data.logs),/private|secret|DEMO|session=/);
+ }
+ const success=fixture();await success.run();assert.deepEqual(success.logs,[]);
 });

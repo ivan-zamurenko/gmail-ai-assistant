@@ -982,3 +982,10 @@ Replace only after definitive Unknown Message from the exact bound fetch/edit. S
 new durable publication marker before send; a lost send acknowledgement still requires
 marker recovery and never blind replay. Permission/network/wrong-author/channel failures
 do not permit replacement. Existing private mail result routing remains unchanged.
+
+### 2026-12-18 — sender scan browser diagnostics
+Owner requested browser console errors. MAIN-world sender adapter warns locally with
+[DPD sender scan], static scope/stage/reason, ordinal account/item index and optional
+HTTP status. No account IDs, parcel IDs, URLs, source bodies or exception objects.
+Shared read adapter also serves reschedule preparation; no retries or limits changed.
+Open Dashboard DevTools Console, enable Warnings and filter DPD sender scan.

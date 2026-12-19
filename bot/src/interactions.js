@@ -55,7 +55,7 @@ export function createInteractionHandler({
     const reportButton = (interaction.isButton?.() || interaction.isModalSubmit?.()) && interaction.customId?.startsWith('report:');
     const recoveryButton = interaction.isButton?.() && interaction.customId?.startsWith('result:');
     const driversButton = interaction.isButton?.() && interaction.customId?.startsWith('drivers:');
-    const mailButton = (interaction.isButton?.() || interaction.isStringSelectMenu?.()) && (interaction.customId?.startsWith('mailq:') || interaction.customId?.startsWith('mail:'));
+    const mailButton = (interaction.isButton?.() || interaction.isStringSelectMenu?.() || interaction.isModalSubmit?.()) && (interaction.customId?.startsWith('mailq:') || interaction.customId?.startsWith('mail:'));
     if (!interaction.isChatInputCommand() && !recoveryButton && !reportButton && !findButton && !rescheduleButton && !mailButton && !driversButton && !deliveryControl && !overviewButton && !senderControl && !rescheduledControl && !pendingControl) return;
 
     // Commands are guild-scoped at registration, but keep a runtime gate too: it

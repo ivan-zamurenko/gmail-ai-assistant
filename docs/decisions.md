@@ -1095,3 +1095,27 @@ unread scan may reopen it if explicitly unread again. Uncertain results retain I
 and are not automatically replayed; restart requires a new owner click.
 Bot48/root146/client153; bot capability check requires mail_mark_read before enqueue.
 Renderer version refreshes existing cards in place. No live Gmail mutation used in tests.
+
+### 2026-12-19 — Compact Discord mail workspace
+Owner approves one persistent private emails panel with five short new-email rows,
+counts, exact-message dropdown and private paginated filters. Subjects/display names/
+parcel references require the existing owner-only channel resolver before publication;
+no full body or raw sender address on the panel. Stable message/thread choices reject
+stale selections. Choosing a case loads full text privately, with AI/parcel/wait/read
+primary controls; no per-email Inbox posts or automatic full-source hydration.
+AI channel holds compact active drafts: excerpt, verified facts/time, draft; original
+and earlier context open privately. Existing exact stored bot Inbox bindings and sent
+bindings retire safely, not by a broad channel purge. Confirmed sent records remain
+for history; completion does not close a newer inbound message. Local Complete retires
+same-source review/needs_input drafts while uncertain/inflight states remain visible.
+Read is Gmail state; Complete is local work resolution. Waiting stores reason and
+relative follow-up hours (0.25–720), shows due timestamp/overdue count and sorts earliest
+first. No unsolicited reminder messages. Explicit working/waiting/completed cases
+remain available after Gmail read; unseen inbound resets local status. Old unprocessed
+read cache never joins New. Existing read-state receipts and send confirmation remain.
+Root147/bot49; extension153 unchanged. Existing channels/ACL unchanged.
+
+Compact rollout also found a retained AI draft whose exact Discord message returns
+Unknown Message10008. Recover that binding only after this definitive fetch/edit
+response; persist new publication intent first. Permission/network/wrong-author or
+uncertain send failures do not permit duplicate replacement or new AI generation.

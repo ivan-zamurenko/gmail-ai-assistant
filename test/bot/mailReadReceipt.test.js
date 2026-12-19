@@ -23,8 +23,8 @@ test('confirmed read receipt removes only its message and preserves newer same-t
  await store.recordRead({messageId:'old',mailbox});
  assert.equal((await store.get('thread1')).id,'new');assert.equal((await store.get('thread1')).status,'waiting');
  await store.recordRead({messageId:'new',mailbox});
- assert.equal(await store.get('thread1'),null);assert.equal((await store.get('thread2')).id,'other');
- assert.equal((await store.summary()).new,1);assert.equal((await store.summary()).waiting,0);
+ assert.equal(await store.getUnread('thread1'),null);assert.equal((await store.get('thread1')).status,'waiting');assert.equal((await store.get('thread1')).unread,false);assert.equal((await store.get('thread2')).id,'other');
+ assert.equal((await store.summary()).new,1);assert.equal((await store.summary()).waiting,1);
 });
 
 test('read receipts survive restart and reject old scan pages but permit later confirmed unread mail',async context=>{

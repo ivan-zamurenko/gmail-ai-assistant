@@ -1,3 +1,21 @@
+# Compact mail workspace delivered — 2026-12-19
+Root done; no active writer. Root147/bot49, extension153 unchanged. One private
+panel with first5 concise new-email rows, stable exact selection and filters;
+full source opens privately, no automatic Inbox cards/full-source hydration.
+Waiting reason/time/due order, retained read work/completed history and distinct
+Gmail read vs local Complete. Active AI drafts compact with private originals;
+sent/completed cards retire, uncertain sends remain visible. Exact legacy bindings
+removed, not broad purge. Deleted active card10008 recovers without regeneration.
+Final520/lint/build PASS, root21/21, board/cards33/33; independent UI review ACCEPT
+and stale waiting/null deadline regressions fixed. Roadmap77/docs147 PASS.
+Idle0/private local backup/exact service restart completed. Live metadata confirms
+one compact panel,0 Inbox/sent bindings,1 preserved active reply with Original button.
+No explicit live Gmail mutation/send/AI generation or ACL change. New interactive
+waiting/read/complete paths tested synthetically, not clicked against customer mail.
+Evidence S09-35-COMPACT.json. Next owner open /mail or use existing panel.
+
+---
+
 # Close exact email as read — 2026-12-19
 Root delivered; no active writer. Root146/bot48/client153. Persistent Inbox cards
 have Close · mark read; only exact Gmail message loses UNREAD after owner click.

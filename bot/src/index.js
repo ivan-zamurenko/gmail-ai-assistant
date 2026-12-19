@@ -41,10 +41,11 @@ client.once(Events.ClientReady, (readyClient) => {
 client.on(Events.Error, (error) => console.error('Client error:', safeErrorMessage(error, 'Discord client failed')));
 // Optional mail channel: only when local config names a private channel.
 const mailChannelId = /^\d{17,20}$/.test(config.mailChannelId ?? '') ? config.mailChannelId : null;
+const resolveMailChannel=createMailChannelResolver(client,config.guildId);
 const mailStore = mailChannelId ? createMailCases({ path: fileURLToPath(new globalThis.URL(`../data/mail-${config.guildId}.sqlite`, import.meta.url)), legacyPath:fileURLToPath(new globalThis.URL('../data/mail.json', import.meta.url)) }) : null;
 const mailWatch = mailChannelId ? createMailQueue({
   enqueueAndWait, acknowledgeResult, store: mailStore, guildId: config.guildId,
-  getChannel: () => client.channels.fetch(mailChannelId),
+  getChannel:async()=>{const {channel}=await resolveMailChannel('inbox');if(channel.id!==mailChannelId)throw new Error('Email channel changed');return channel;},
 }) : null;
 const mailReplyStore=mailStore?createMailReplyStore({path:fileURLToPath(new globalThis.URL(`../data/mail-replies-${config.guildId}.json`,import.meta.url))}):null;
 const mailActor={requestedBy:'mail-reply',guildId:config.guildId};
@@ -75,13 +76,12 @@ const mailReplyBoard=mailStore?createMailReplyBoard({
     if(!health.commands?.includes('mail_mark_read'))throw new Error('Update the work-PC extension to mark email read');
     return mailRequest('mail_mark_read',args,'mailReadState');
   },onRead:()=>mailWatch.refresh(),
-  resolveChannel:createMailChannelResolver(client,config.guildId),guildId:config.guildId,
+  resolveChannel:resolveMailChannel,guildId:config.guildId,
+  onSent:async record=>{await mailStore.completeMessage(record.source.threadId,record.sourceMessageId);await mailWatch.refresh();},
 }):null;
 async function pollMail(){
   await mailWatch.poll();
-  const health=await clientHealth.poll();
-  if(!health.commands?.includes('mail_read'))throw new Error('Email cards need an updated work-PC client');
-  void mailReplyBoard.sync().catch(()=>console.warn('[mail] CARD_SYNC_FAILED'));
+  await mailReplyBoard.sync().catch(()=>console.warn('[mail] CARD_SYNC_FAILED'));
 }
 client.once(Events.ClientReady, () => {
   if (!mailWatch) return;
@@ -157,7 +157,7 @@ const handleInteraction = createInteractionHandler({
   driverStore, deliveryBoard, deliveryReports, overview, senderLists, pendingBoard, rescheduleReports, senderRegistry, senderRegistryStore, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
-  mail: mailWatch ? { store: mailStore, poll: pollMail, refresh:mailWatch.refresh, matches:mailWatch.matches, readMessage:readMailMessage, openReply:mailReplyBoard.openReply, channelId: mailChannelId } : null,
+  mail: mailWatch ? { store: mailStore, poll: pollMail, refresh:mailWatch.refresh, matches:mailWatch.matches, readMessage:readMailMessage, openReply:mailReplyBoard.openReply, markRead:mailReplyBoard.markReadFromCase, onComplete:()=>mailReplyBoard.sync(), readHistory:async entry=>{const mailbox=await mailStore.meta('mailbox');return (await mailReplyStore.list()).find(record=>record.mailbox===mailbox && record.sourceMessageId===entry.id && record.source.threadId===entry.threadId && record.state==='sent');}, channelId: mailChannelId } : null,
 });
 client.on(Events.InteractionCreate, interaction => {
   if(interaction.customId?.startsWith('mailai:')) {

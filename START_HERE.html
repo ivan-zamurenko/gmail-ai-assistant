@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Close exact email as read — 2026-12-19<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Compact mail workspace delivered — 2026-12-19<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,25 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Close exact email as read — 2026-12-19</h1><pre class="markdown"># Close exact email as read — 2026-12-19
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Compact mail workspace delivered — 2026-12-19</h1><pre class="markdown"># Compact mail workspace delivered — 2026-12-19
+Root done; no active writer. Root147/bot49, extension153 unchanged. One private
+panel with first5 concise new-email rows, stable exact selection and filters;
+full source opens privately, no automatic Inbox cards/full-source hydration.
+Waiting reason/time/due order, retained read work/completed history and distinct
+Gmail read vs local Complete. Active AI drafts compact with private originals;
+sent/completed cards retire, uncertain sends remain visible. Exact legacy bindings
+removed, not broad purge. Deleted active card10008 recovers without regeneration.
+Final520/lint/build PASS, root21/21, board/cards33/33; independent UI review ACCEPT
+and stale waiting/null deadline regressions fixed. Roadmap77/docs147 PASS.
+Idle0/private local backup/exact service restart completed. Live metadata confirms
+one compact panel,0 Inbox/sent bindings,1 preserved active reply with Original button.
+No explicit live Gmail mutation/send/AI generation or ACL change. New interactive
+waiting/read/complete paths tested synthetically, not clicked against customer mail.
+Evidence S09-35-COMPACT.json. Next owner open /mail or use existing panel.
+
+---
+
+# Close exact email as read — 2026-12-19
 Root delivered; no active writer. Root146/bot48/client153. Persistent Inbox cards
 have Close · mark read; only exact Gmail message loses UNREAD after owner click.
 Confirmed receipt suppresses stale scans; fresh unread can reopen. No auto-replay,
@@ -4836,6 +4854,12 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-19 root — Exact email Close implementation: board RED16/18→18/18; renderer RED19/20→20/20; transport4/4; receipt RED0/2→2/2; focused30/30 PASS. Root146/bot48/client153. Confirmed-only exact read/dismissal, no thread close or send, stale snapshot receipts and restart handling. Next independent review/full gates and idle bot activation; owner extension reload required.
 
 - 2026-12-19 root — Close mark-read delivered:503full/lint/build and77roadmap/147docs PASS. Independent review race RED20/21→targeted23/23 fixed with serialized state/revision-bound deletion; final ACCEPT. Idle0/exact service restart/fresh ready; live card metadata confirms Close+Prepare controls. Both email channels ready. No click/Gmail mutation; owner install/reload153 required. Evidence S09-35-MARK-READ.json.
+
+- 2026-12-19 root — Compact mail integration: panel RED0/2→2/2; storage5/5 incl migrations and stale completed-wait guard; root21/21 private selection/read/wait/complete tests; board/cards32/32 after compact expectations. Independent review caught null-deadline false overdue and stale modal reopening, both fixed with regression evidence. Root147/bot49, extension153 unchanged. Next full gates and idle migration activation; no live email mutations.
+
+- 2026-12-19 root — Compact initial activation:519full/lint/build and77roadmap/147docs PASS, idle0/private backup/exact service restart. Live panel compact; stored Inbox/sent bindings retired to0, active draft preserved. Exact active Discord fetch returned10008, so adding narrow deleted-card recovery before final delivery; no live email mutation/generation or ACL change.
+
+- 2026-12-19 root — Compact workspace delivered root147/bot49:final520full/lint/build,77roadmap/147docs PASS; independent ACCEPT. Missing active AI card10008 recovered via exact binding with preserved draft, regression33/33. Idle0/exact service restarted; live compact panel+private Original button verified,0 Inbox/sent bindings and active reply preserved. No explicit live Gmail mutation/send/generation; extension153 unchanged. Evidence S09-35-COMPACT.json.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7042,6 +7066,30 @@ unread scan may reopen it if explicitly unread again. Uncertain results retain I
 and are not automatically replayed; restart requires a new owner click.
 Bot48/root146/client153; bot capability check requires mail_mark_read before enqueue.
 Renderer version refreshes existing cards in place. No live Gmail mutation used in tests.
+
+### 2026-12-19 — Compact Discord mail workspace
+Owner approves one persistent private emails panel with five short new-email rows,
+counts, exact-message dropdown and private paginated filters. Subjects/display names/
+parcel references require the existing owner-only channel resolver before publication;
+no full body or raw sender address on the panel. Stable message/thread choices reject
+stale selections. Choosing a case loads full text privately, with AI/parcel/wait/read
+primary controls; no per-email Inbox posts or automatic full-source hydration.
+AI channel holds compact active drafts: excerpt, verified facts/time, draft; original
+and earlier context open privately. Existing exact stored bot Inbox bindings and sent
+bindings retire safely, not by a broad channel purge. Confirmed sent records remain
+for history; completion does not close a newer inbound message. Local Complete retires
+same-source review/needs_input drafts while uncertain/inflight states remain visible.
+Read is Gmail state; Complete is local work resolution. Waiting stores reason and
+relative follow-up hours (0.25–720), shows due timestamp/overdue count and sorts earliest
+first. No unsolicited reminder messages. Explicit working/waiting/completed cases
+remain available after Gmail read; unseen inbound resets local status. Old unprocessed
+read cache never joins New. Existing read-state receipts and send confirmation remain.
+Root147/bot49; extension153 unchanged. Existing channels/ACL unchanged.
+
+Compact rollout also found a retained AI draft whose exact Discord message returns
+Unknown Message10008. Recover that binding only after this definitive fetch/edit
+response; persist new publication intent first. Permission/network/wrong-author or
+uncertain send failures do not permit duplicate replacement or new AI generation.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9799,6 +9847,25 @@ marking_read restart, stale snapshot reopening guard and renderer-version migrat
 Real SQLite receipts protect newer same-thread work and prevent in-flight scans from
 restoring read mail; a fresh complete scan can release the receipt. No live email
 mutation in automation. Existing case-status Close remains a separate local action.
+
+### Compact mail workspace (2026-12-19)
+Private main panel now intentionally contains up to five bounded subjects/display
+names/parcel references, never full bodies; tests replace the older neutral-panel
+expectation per owner approval. Production channel resolution verifies privacy first.
+Exact dropdown choices, automatic full-source identity checks and private pagination
+remain covered. SQLite migration retains only explicit work/history after Gmail read;
+getUnread/listUnread remain actual membership. Waiting modal and storage reject stale
+or already completed sources; null deadlines never show overdue. New unread resets
+wait state, and stale completion cannot finish a newer source.
+Board tests cover zero automatic hydration/Inbox publication, exact legacy-binding
+retirement, compact cards/private original pages, confirmed-send history/retirement,
+read independent of review, retained-read AI reopening, and completed-draft cleanup
+without hiding uncertain sends. Revised old card fixtures preserve owner/nonce/revision,
+identity, publication uncertainty and send no-replay protections.
+
+Active AI-card deletion recovery additionally checks definitive Discord10008 on
+fetch/edit, one replacement, and no replacement after network/permission/author
+failures. Draft contents and send state are reused, never regenerated by recovery.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

@@ -2,22 +2,64 @@ import { randomBytes } from 'node:crypto';
 import { ActionRowBuilder,ModalBuilder,TextInputBuilder,TextInputStyle,MessageFlags } from 'discord.js';
 import { replyCardPayload, MAIL_REPLY_CARD_VERSION } from './mailReplyCards.js';
 /** Persistent cards are sent through raw channels, never the temporary-response lifecycle. */
-export function createMailReplyBoard({store,workflow,mailStore,readMessage,markRead,onRead=async()=>{},resolveChannel,guildId,now=Date.now}) {
-  const issued=new Map(),opening=new Map();let publishing=Promise.resolve();let syncing;
+export function createMailReplyBoard({store,workflow,mailStore,markRead,onRead=async()=>{},onSent=async()=>{},resolveChannel,guildId,now=Date.now}) {
+  const issued=new Map(),opening=new Map(),reading=new Map();let publishing=Promise.resolve();let syncing;
   const serial=operation=>{const job=publishing.then(operation);publishing=job.catch(()=>{});return job;};
+  const inactive=new Set(['inbox','marking_read','dismissed','sent']);
+  async function retireBinding(record,kind){
+    // Migration deletes only an exact persisted bot binding. An uncertain send is
+    // recovered by its unique case footer; no channel-wide deletion or guessing.
+    await store.update(record.id,async current=>{
+      if(kind==='reply' && (!inactive.has(current.state)||current.revision!==record.revision))return current;
+      const binding=current.bindings?.[kind];if(!binding)return current;
+      const {channel}=await resolveChannel(kind);
+      if(channel.id!==binding.channelId)throw new Error('Email channel changed');
+      let message;
+      if(binding.messageId)message=await channel.messages.fetch(binding.messageId).catch(error=>{if(error.code===10008)return null;throw error;});
+      else if(binding.attempted){
+        const recent=await channel.messages.fetch({limit:100});
+        const found=[...recent.values()].filter(item=>item.author.id===channel.client.user.id && item.embeds?.some(embed=>embed.footer?.text?.startsWith(`Email case ${current.id} ·`)));
+        if(found.length!==1)throw new Error('Email card retirement uncertain; inspect channel');
+        [message]=found;
+      }
+      if(message){if(message.author.id!==channel.client.user.id)throw new Error('Email card mismatch');await message.delete();}
+      return {...current,bindings:{...current.bindings,[kind]:null}};
+    });
+  }
   async function publish(record,page) {
-    if(!record || record.state==='dismissed')return;
-    const kind=['inbox','marking_read'].includes(record.state)?'inbox':'reply';
+    if(!record)return;
+    await retireBinding(record,'inbox');
+    if(inactive.has(record.state)){
+      await retireBinding(record,'reply');
+      if(record.state==='sent' && record.completedCaseRevision!==record.revision){
+        await onSent(record);
+        await store.update(record.id,current=>current.state==='sent'&&current.revision===record.revision?({...current,completedCaseRevision:record.revision}):current);
+      }
+      return;
+    }
+    const kind='reply';
     const {channel}=await resolveChannel(kind);
     let binding=record.bindings?.[kind];
     const payload=replyCardPayload(record,{page});
     if(binding?.messageId) {
       if(binding.channelId!==channel.id)throw new Error('Email channel changed');
-      const message=await channel.messages.fetch(binding.messageId);
-      if(message.author.id!==channel.client.user.id)throw new Error('Email card mismatch');
-      if(binding.renderedRevision!==record.revision || binding.renderedCardVersion!==MAIL_REPLY_CARD_VERSION || page!==undefined)await message.edit(payload);
-      if(binding.renderedRevision!==record.revision || binding.renderedCardVersion!==MAIL_REPLY_CARD_VERSION)await store.update(record.id,current=>({...current,bindings:{...current.bindings,[kind]:{...binding,renderedRevision:record.revision,renderedCardVersion:MAIL_REPLY_CARD_VERSION}}}));
-    } else {
+      try{
+        const message=await channel.messages.fetch(binding.messageId);
+        if(message.author.id!==channel.client.user.id)throw new Error('Email card mismatch');
+        if(binding.renderedRevision!==record.revision || binding.renderedCardVersion!==MAIL_REPLY_CARD_VERSION || page!==undefined)await message.edit(payload);
+        if(binding.renderedRevision!==record.revision || binding.renderedCardVersion!==MAIL_REPLY_CARD_VERSION)await store.update(record.id,current=>({...current,bindings:{...current.bindings,[kind]:{...binding,renderedRevision:record.revision,renderedCardVersion:MAIL_REPLY_CARD_VERSION}}}));
+      }catch(error){
+        // Only a definitive missing message permits one replacement. Persist the
+        // cleared exact binding before entering the normal attempted-send path.
+        if(error.code!==10008)throw error;
+        await store.update(record.id,current=>{
+          if(current.revision!==record.revision || inactive.has(current.state) || current.bindings?.[kind]?.messageId!==binding.messageId)throw new Error('Email card changed');
+          return {...current,bindings:{...current.bindings,[kind]:null}};
+        });
+        binding=null;
+      }
+    }
+    if(!binding?.messageId) {
       if(binding?.attempted) {
         const recent=await channel.messages.fetch({limit:100});
         const found=[...recent.values()].filter(message=>message.author.id===channel.client.user.id && message.embeds?.some(embed=>embed.footer?.text?.startsWith(`Email case ${record.id} ·`)));
@@ -31,29 +73,6 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,markR
       }
       await store.update(record.id,current=>({...current,bindings:{...current.bindings,[kind]:binding}}));
     }
-    const oldKind=kind==='inbox'?'reply':'inbox';
-    const old=record.bindings?.[oldKind];
-    if(old?.messageId) {
-      const {channel:oldChannel}=await resolveChannel(oldKind);
-      if(oldChannel.id!==old.channelId)throw new Error('Email channel changed');
-      const previous=await oldChannel.messages.fetch(old.messageId).catch(error=>{if(error.code===10008)return null;throw error;});
-      if(previous && previous.author.id!==oldChannel.client.user.id)throw new Error('Email card mismatch');
-      if(previous)await previous.delete();
-      await store.update(record.id,current=>({...current,bindings:{...current.bindings,[oldKind]:null}}));
-    }
-  }
-  async function removeInbox(record){
-    // Hold the store's serial update while deleting: a fresh unread snapshot must
-    // not reopen this record between its state check and removal of the old card.
-    await store.update(record.id,async current=>{
-      if(current.state!=='dismissed' || current.revision!==record.revision)return current;
-      const binding=current.bindings?.inbox;if(!binding?.messageId)return current;
-      const {channel}=await resolveChannel('inbox');
-      if(channel.id!==binding.channelId)throw new Error('Email channel changed');
-      const message=await channel.messages.fetch(binding.messageId).catch(error=>{if(error.code===10008)return null;throw error;});
-      if(message){if(message.author.id!==channel.client.user.id)throw new Error('Email card mismatch');await message.delete();}
-      return {...current,bindings:{...current.bindings,inbox:null}};
-    });
   }
   async function closeAsRead(record,ownerId){
     const reserved=await store.update(record.id,current=>{
@@ -81,48 +100,43 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,markR
       return {...current,state:'dismissed',reason:'marked_read',markedReadAt:now(),revision:current.revision+1};
     });
     // Gmail already confirmed; Discord cleanup is independently retryable by sync.
-    await serial(()=>removeInbox(dismissed)).catch(()=>{});await onRead().catch(()=>{});return true;
+    await serial(()=>retireBinding(dismissed,'inbox')).catch(()=>{});await onRead().catch(()=>{});return true;
   }
   const refresh=(id,page)=>serial(async()=>publish(await store.get(id),page));
   async function synchronize() {
-    // Resolve both before reading/posting customer content.
     await resolveChannel('inbox');await resolveChannel('reply');
     const mailbox=await mailStore.meta('mailbox');if(!mailbox)return;
     const initialSnapshot=await mailStore.meta('sync');
-    const active=new Set();let reads=0;const deferred=[];
+    const active=new Set();
     for(const state of ['new','working','waiting']) {
       for(let offset=0;;offset+=50) {
-        const entries=await mailStore.list(state,{offset,limit:50});
+        const entries=await (mailStore.listUnread??mailStore.list).call(mailStore,state,{offset,limit:50});
         for(const entry of entries) {
           active.add(entry.id);
-          let record=await store.upsertInbox({...entry,mailbox},{snapshotStartedAt:(initialSnapshot?.until??0)*1000});
-          if(record.state==='inbox' && !record.source?.revision)deferred.push(record);
-          else await refresh(record.id);
+          await store.upsertInbox({...entry,mailbox},{snapshotStartedAt:(initialSnapshot?.until??0)*1000});
         }
         if(entries.length<50)break;
       }
     }
-    deferred.sort((a,b)=>(a.sourceReadAttemptAt??0)-(b.sourceReadAttemptAt??0));
-    for(let record of deferred) {
-      if(reads++>=10)break;
-      try {
-        const full=await readMessage(record.sourceMessageId);
-        record=await store.update(record.id,current=>current.state==='inbox'&&current.revision===record.revision?({...current,source:full,sourceReadAttemptAt:now(),reason:null,revision:current.revision+1}):current);
-      } catch {
-        record=await store.update(record.id,current=>current.state==='inbox'&&current.revision===record.revision?({...current,sourceReadAttemptAt:now(),source:{...current.source,text:'',noText:true,replyAllowed:false},reason:'Full source unavailable — refresh after checking the work-PC client.',revision:current.revision+1}):current);
-      }
-      await refresh(record.id);
-    }
     const snapshot=await mailStore.meta('sync'),health=await mailStore.meta('health');
     if(snapshot?.completedAt && snapshot.runId===initialSnapshot?.runId && !snapshot.nextPageToken && !health?.error) {
-      for(const entry of await store.list())if(['inbox','dismissed'].includes(entry.state) && entry.mailbox===mailbox && !active.has(entry.sourceMessageId)) {
-        const reserved=await store.update(entry.id,current=>current.state==='inbox'&&current.revision===entry.revision?({...current,state:'dismissed',revision:current.revision+1}):current);
-        if(reserved.state!=='dismissed')continue;
-        await serial(()=>removeInbox(reserved));
+      for(const entry of await store.list())if(entry.state==='inbox' && entry.mailbox===mailbox && !active.has(entry.sourceMessageId)) {
+        await store.update(entry.id,current=>current.state==='inbox'&&current.revision===entry.revision?({...current,state:'dismissed',revision:current.revision+1}):current);
       }
     }
-    // Keep review/sent/uncertain cards usable after restart even if source is now read.
-    for(const record of await store.list())if(!['inbox','dismissed'].includes(record.state))await refresh(record.id);
+    // No source hydration or generation during polling. Active drafts survive
+    // Gmail read state; sent records stay in history without persistent cards.
+    let failed=false;
+    for(const record of await store.list())try{
+      if(['review','needs_input'].includes(record.state)){
+        const localCase=await mailStore.get(record.source.threadId);
+        if(localCase?.id===record.sourceMessageId && localCase.threadId===record.source.threadId && localCase.status==='closed')await store.update(record.id,current=>
+          current.revision===record.revision && ['review','needs_input'].includes(current.state)
+            ?{...current,state:'dismissed',reason:'case_completed',revision:current.revision+1}:current);
+      }
+      await refresh(record.id);
+    }catch{failed=true;}
+    if(failed)throw new Error('Email card refresh unavailable');
   }
   function sync(){syncing ??= synchronize().finally(()=>{syncing=null;});return syncing;}
   /** Bridge owner-bound queue selections into the existing draft workflow. */
@@ -142,6 +156,12 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,markR
       const snapshot=await mailStore.meta('sync');
       let record=await store.upsertInbox({...current,mailbox},{snapshotStartedAt:(snapshot?.until??0)*1000});
       if(record.ownerId && record.ownerId!==ownerId)throw new Error('Email action unavailable');
+      // Explicit owner work on a retained read case may resume it; background
+      // synchronization must still respect the marked-read snapshot guard.
+      if(record.state==='dismissed')record=await store.update(record.id,current=>{
+        if(current.state!=='dismissed'||current.revision!==record.revision)throw new Error('Email card changed');
+        return {...current,state:'inbox',reason:null,revision:current.revision+1};
+      });
       // A repeated queue click opens reviewed/in-flight/uncertain work as-is.
       // Only a new Inbox case may start preparation; this bridge never sends.
       if(record.state==='inbox')await workflow.prepare(record.id,ownerId);
@@ -154,6 +174,27 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,markR
     })();
     opening.set(key,work);
     try{return await work;}finally{if(opening.get(key)===work)opening.delete(key);}
+  }
+  async function markReadFromCase(interaction,entry){
+    const {channel,ownerId}=await resolveChannel('inbox');
+    if(interaction.guildId!==guildId || interaction.channelId!==channel.id || interaction.user.id!==ownerId)throw new Error('Email action unavailable');
+    const mailbox=await mailStore.meta('mailbox');
+    const current=entry?.threadId?await (mailStore.getUnread??mailStore.get).call(mailStore,entry.threadId):null;
+    if(!mailbox||!current||current.id!==entry.id||current.threadId!==entry.threadId)throw new Error('Email conversation changed');
+    const key=JSON.stringify([mailbox,current.id]);if(reading.has(key))return reading.get(key);
+    const work=(async()=>{
+      const snapshot=await mailStore.meta('sync');
+      const record=await store.upsertInbox({...current,mailbox},{snapshotStartedAt:(snapshot?.until??0)*1000});
+      if(record.ownerId && record.ownerId!==ownerId)throw new Error('Email action unavailable');
+      if(record.state==='inbox')return closeAsRead(record,ownerId);
+      if(['preparing','checking','sending','marking_read'].includes(record.state))throw new Error('Email action is running');
+      let result;
+      try{result=await markRead({version:1,messageId:record.sourceMessageId,threadId:record.source.threadId,mailbox:record.mailbox,confirmed:true});}catch{return false;}
+      if(result?.version!==1||result.status!=='read'||result.messageId!==record.sourceMessageId||result.threadId!==record.source.threadId||result.mailbox!==record.mailbox)return false;
+      await mailStore.recordRead({messageId:record.sourceMessageId,mailbox:record.mailbox});
+      await onRead().catch(()=>{});return true;
+    })();
+    reading.set(key,work);try{return await work;}finally{if(reading.get(key)===work)reading.delete(key);}
   }
   function issue(record,interaction,kind) {
     for(const [key,item]of issued)if(item.expiresAt<=now())issued.delete(key);
@@ -174,10 +215,15 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,markR
     if(interaction.guildId!==guildId || interaction.user.id!==ownerId || interaction.channelId!==channel.id || !record || record.revision!==revision)throw new Error('Email action unavailable or changed');
     const binding=record.bindings?.[kind];
     if(!binding?.messageId)throw new Error('Email card unavailable');
-    if(['edit_save','parcel_save','confirm','preview'].includes(action)) {
-      const approval=ticket(action==='preview'?extra:value,record,interaction,action==='edit_save'?'edit':action==='parcel_save'?'parcel':'send',action!=='preview');
+    if(['edit_save','parcel_save','confirm','preview','original_page'].includes(action)) {
+      const approval=ticket(['preview','original_page'].includes(action)?extra:value,record,interaction,action==='edit_save'?'edit':action==='parcel_save'?'parcel':action==='original_page'?'original':'send',!['preview','original_page'].includes(action));
       if(approval.message!==binding.messageId)throw new Error('Email card changed');
     } else if(interaction.message?.id!==binding.messageId || interaction.message?.author?.id!==channel.client.user.id)throw new Error('Email card mismatch');
+    if(action==='original'){
+      const nonce=issue(record,interaction,'original');
+      await interaction.reply({...replyCardPayload(record,{original:true,nonce}),flags:MessageFlags.Ephemeral});return;
+    }
+    if(action==='original_page'){await interaction.update(replyCardPayload(record,{original:true,nonce:extra,page:Number(value)}));return;}
     if(action==='parcel') {
       if(!['review','needs_input'].includes(record.state)||!record.source.replyAllowed)throw new Error('Parcel cannot be selected');
       const nonce=issue(record,interaction,'parcel');
@@ -217,5 +263,5 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,markR
     record=await store.get(id);
     await interaction.editReply({content:action==='confirm'?(record.state==='sent'?'✅ Email sent.':'⚠️ Email was not confirmed sent. Check the card and Gmail; do not retry an uncertain send.'):'✅ Email card updated.',embeds:[],components:[],allowedMentions:{parse:[]}});
   }
-  return {sync,handle,refresh,openReply};
+  return {sync,handle,refresh,openReply,markReadFromCase};
 }

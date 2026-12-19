@@ -1,17 +1,35 @@
 /** Read-only page orchestration; persistence precedes ACK and publication. */
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
-import { randomUUID } from 'node:crypto';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder, escapeMarkdown } from 'discord.js';
+import { randomUUID, createHash } from 'node:crypto';
 import { COMMANDS } from './contract.js';
+import { consignmentsIn, senderName } from './mailViews.js';
 import { MAIL_SYNC_VERSION, validateMailPage } from '../../shared/mailSync.js';
 export const MAIL_ACTOR='mail-watch';
-export function renderMailPanel(counts,health,sync,marker){
-  const content=[`📥 Unprocessed: **${counts.new}** · 🔵 In progress: **${counts.working}**`,
-    `🕓 Waiting: **${counts.waiting}** · ✅ Closed: **${counts.closed}**`,
-    '',health?.reason==='client_update'?'❌ Update the work-PC extension to 6.3.0.137.':health?.error?'❌ Mail sync failed. Check mailbox sign-in and work-PC client 6.3.0.137 or newer.':sync?.nextPageToken?'⏳ Import in progress; some emails are already available.':sync?.completedAt?`✅ Checked through <t:${sync.completedAt}:f>`:'⏳ Not synced yet.',
-    'Unread Inbox only · all ages · local case statuses do not change Gmail.'];
-  return {content:'',embeds:[new EmbedBuilder().setColor(health?.error?0xed4245:0x5865f2).setTitle('📬 Unread Inbox').setDescription(content.join('\n')).setFooter({text:`Mail queue · ${marker}`})],
-    components:[new ActionRowBuilder().addComponents(
-      ...[['new','📥 Unprocessed'],['working','🔵 In progress'],['waiting','🕓 Waiting'],['closed','✅ Closed'],['refresh','🔄 Refresh']].map(([action,label])=>new ButtonBuilder().setCustomId(`mailq:panel:${action}`).setLabel(label).setStyle(ButtonStyle.Secondary)))],allowedMentions:{parse:[]}};
+const line=value=>String(value??'').replace(/\s+/g,' ').replace(/@/g,'＠').trim();
+const text=(value,max)=>escapeMarkdown(line(value).slice(0,max));
+/** Selection pins message and thread, never the current row position. */
+export const mailPanelChoice=entry=>createHash('sha256').update(JSON.stringify([entry.threadId,entry.id])).digest('hex');
+export function renderMailPanel(counts,health,sync,marker,entries=[]){
+  const visible=entries.slice(0,5);
+  const content=[`📥 New: **${counts.new}** · 🔧 In progress: **${counts.working}**`,
+    `⏳ Waiting: **${counts.waiting}** · ✅ Completed: **${counts.closed}**${counts.overdueWaiting>0?` · ⏰ Due: **${counts.overdueWaiting}**`:''}`];
+  for(const [index,entry]of visible.entries()){
+    const display=senderName(entry.from);
+    const sender=display.includes('@')?'Sender':display;
+    const parcels=consignmentsIn(entry).slice(0,2);
+    content.push('',`**${index+1}. ${text(entry.subject,120)||'No subject'}**`,
+      `${text(sender,60)} · <t:${Math.floor(entry.date/1000)}:t>${parcels.length?` · 📦 ${parcels.join(', ')}`:''}`);
+  }
+  if(!visible.length)content.push('','No new unread emails.');
+  else if(counts.new>visible.length)content.push('',`Showing ${visible.length} of ${counts.new} · open New for the full list.`);
+  content.push('',health?.reason==='client_update'?'❌ Update the work-PC extension.':health?.error?'❌ Sync unavailable · showing the last snapshot.':sync?.nextPageToken?'⏳ Sync in progress · partial list.':sync?.completedAt?`↻ Updated <t:${sync.completedAt}:R>`:'⏳ Not synced yet.');
+  const components=[];
+  if(visible.length)components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+    .setCustomId('mailq:panel:select').setPlaceholder('Select an email')
+    .addOptions(visible.map(entry=>({label:line(entry.subject).slice(0,95)||'No subject',value:mailPanelChoice(entry)})))));
+  components.push(new ActionRowBuilder().addComponents(
+    ...[['new','📥 New'],['working','🔧 In progress'],['waiting','⏳ Waiting'],['closed','✅ Completed'],['refresh','↻ Refresh']].map(([action,label])=>new ButtonBuilder().setCustomId(`mailq:panel:${action}`).setLabel(label).setStyle(ButtonStyle.Secondary))));
+  return {content:'',embeds:[new EmbedBuilder().setColor(health?.error?0xed4245:0x5865f2).setTitle('📬 Mail desk').setDescription(content.join('\n')).setFooter({text:`Mail queue · ${marker}`})],components,allowedMentions:{parse:[]}};
 }
 export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,getChannel,now=Date.now}){
   let running;let publication=Promise.resolve();
@@ -22,7 +40,7 @@ export function createMailQueue({store,enqueueAndWait,acknowledgeResult,guildId,
     let binding=await store.meta('panel');
     if(!binding){binding={channelId:channel.id,marker:randomUUID(),pending:true};await store.setMeta('panel',binding);}
     if(binding.channelId!==channel.id)throw new Error('Mail channel changed');
-    const render=async()=>renderMailPanel(await store.summary(),await store.meta('health'),await store.meta('sync'),binding.marker);
+    const render=async()=>renderMailPanel(await store.summary(),await store.meta('health'),await store.meta('sync'),binding.marker,store.list?await store.list('new',{limit:5}):[]);
     let payload=await render();
     if(binding.messageId){
       try {

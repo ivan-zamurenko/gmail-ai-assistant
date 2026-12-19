@@ -22,7 +22,7 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
     return `INSERT INTO cases(thread_id,message_id,message_date,snapshot,status,updated_at) SELECT ${sqlText(threadId)},${sqlText(message.id)},${message.date},${sqlText(snapshot)},'new',${now()}
       WHERE NOT EXISTS(SELECT 1 FROM seen WHERE message_id=${sqlText(message.id)})
       ON CONFLICT(thread_id) DO UPDATE SET message_id=excluded.message_id,message_date=excluded.message_date,snapshot=excluded.snapshot,
-      status='new',updated_at=excluded.updated_at WHERE excluded.message_date >= cases.message_date;
+      status='new',wait_reason=NULL,follow_up_at=NULL,retained=0,updated_at=excluded.updated_at WHERE excluded.message_date >= cases.message_date;
       INSERT OR IGNORE INTO seen VALUES(${sqlText(message.id)});`;
   }).join('\n');
   async function initialize(){
@@ -40,6 +40,21 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
         WHERE inbox.run_id=(SELECT json_extract(value,'$.runId') FROM metadata WHERE key='sync')
           AND NOT EXISTS(SELECT 1 FROM unread_inbox newer WHERE newer.run_id=inbox.run_id AND newer.thread_id=inbox.thread_id
             AND (newer.message_date>inbox.message_date OR (newer.message_date=inbox.message_date AND newer.message_id>inbox.message_id)));`);
+    const columns=new Set((await query('PRAGMA table_info(cases);')).map(column=>column.name));
+    const alterations=[];
+    if(!columns.has('wait_reason'))alterations.push('ALTER TABLE cases ADD COLUMN wait_reason TEXT;');
+    if(!columns.has('follow_up_at'))alterations.push('ALTER TABLE cases ADD COLUMN follow_up_at INTEGER;');
+    if(!columns.has('retained'))alterations.push("ALTER TABLE cases ADD COLUMN retained INTEGER NOT NULL DEFAULT 0;UPDATE cases SET retained=1 WHERE status<>'new';");
+    if(alterations.length)await query(`BEGIN IMMEDIATE;${alterations.join('')}COMMIT;`);
+    await query(`CREATE VIEW IF NOT EXISTS mail_work_cases AS
+      SELECT active.thread_id,active.message_id,active.message_date,active.snapshot,active.status,active.updated_at,
+        cases.wait_reason,cases.follow_up_at,1 AS unread
+      FROM unread_inbox_cases active JOIN cases ON cases.thread_id=active.thread_id
+      UNION ALL
+      SELECT cases.thread_id,cases.message_id,cases.message_date,cases.snapshot,cases.status,cases.updated_at,
+        cases.wait_reason,cases.follow_up_at,0 AS unread
+      FROM cases WHERE cases.retained=1 AND cases.status IN ('working','waiting','closed')
+        AND NOT EXISTS(SELECT 1 FROM unread_inbox_cases active WHERE active.thread_id=cases.thread_id);`);
     if(legacyPath && !await metaRead('legacyImported')){
       let legacy={};
       try{legacy=JSON.parse(await readFile(legacyPath,'utf8'));}catch(error){if(error.code!=='ENOENT')throw new Error('Legacy mail cache invalid; migration stopped');}
@@ -51,7 +66,12 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
     }
   }
   const serial=operation=>{const job=pending.then(async()=>{initialization ??= initialize().catch(error=>{initialization=null;throw error;});await initialization;return operation();});pending=job.catch(()=>{});return job;};
-  const project=row=>row?{...JSON.parse(row.snapshot),threadId:row.thread_id,id:row.message_id,date:row.message_date,status:row.status,updatedAt:row.updated_at}:null;
+  const project=row=>row?{...JSON.parse(row.snapshot),threadId:row.thread_id,id:row.message_id,date:row.message_date,status:row.status,updatedAt:row.updated_at,unread:row.unread===1,waitReason:row.wait_reason??null,followUpAt:row.follow_up_at??null}:null;
+  const pagination=(status,offset,limit)=>{
+    if(!STATES.has(status)||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>50)throw new Error('Invalid mail status');
+  };
+  const visibleGuard=(threadId,expectedMessageId,requireUnread=false,excludeClosed=false)=>`CREATE TEMP TABLE guard(ok INTEGER CHECK(ok=1));INSERT INTO guard VALUES(CASE WHEN EXISTS(SELECT 1 FROM mail_work_cases WHERE thread_id=${sqlText(threadId)} AND message_id=${sqlText(expectedMessageId)}${requireUnread?' AND unread=1':''}${excludeClosed?" AND status<>'closed'":''}) THEN 1 ELSE 0 END);`;
+  const pinVisible=threadId=>`message_id=(SELECT message_id FROM mail_work_cases WHERE thread_id=${sqlText(threadId)}),message_date=(SELECT message_date FROM mail_work_cases WHERE thread_id=${sqlText(threadId)}),snapshot=(SELECT snapshot FROM mail_work_cases WHERE thread_id=${sqlText(threadId)})`;
   return {
     meta(key){return serial(()=>metaRead(key));},
     setMeta(key,value){return serial(()=>query(metadataSql(key,value)));},
@@ -86,19 +106,45 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
         INSERT INTO read_receipts VALUES(${sqlText(messageId)},${markedAt}) ON CONFLICT(message_id) DO UPDATE SET marked_at=MAX(read_receipts.marked_at,excluded.marked_at);
         DELETE FROM unread_inbox WHERE message_id=${sqlText(messageId)};COMMIT;`);
     });},
-    get(threadId){return serial(async()=>project((await query(`SELECT * FROM unread_inbox_cases WHERE thread_id=${sqlText(threadId)};`))[0]));},
+    get(threadId){return serial(async()=>project((await query(`SELECT * FROM mail_work_cases WHERE thread_id=${sqlText(threadId)};`))[0]));},
+    getUnread(threadId){return serial(async()=>project((await query(`SELECT * FROM mail_work_cases WHERE unread=1 AND thread_id=${sqlText(threadId)};`))[0]));},
     list(status='new',{offset=0,limit=50}={}){return serial(async()=>{
-      if(!STATES.has(status)||!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>50)throw new Error('Invalid mail status');
-      return (await query(`SELECT * FROM unread_inbox_cases WHERE status=${sqlText(status)} ORDER BY message_date DESC,thread_id LIMIT ${limit} OFFSET ${offset};`)).map(project);
+      pagination(status,offset,limit);
+      const order=status==='waiting'?'follow_up_at IS NULL,follow_up_at,message_date DESC,thread_id':'message_date DESC,thread_id';
+      return (await query(`SELECT * FROM mail_work_cases WHERE status=${sqlText(status)} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset};`)).map(project);
+    });},
+    listUnread(status='new',{offset=0,limit=50}={}){return serial(async()=>{
+      pagination(status,offset,limit);
+      return (await query(`SELECT * FROM mail_work_cases WHERE unread=1 AND status=${sqlText(status)} ORDER BY message_date DESC,thread_id LIMIT ${limit} OFFSET ${offset};`)).map(project);
     });},
     summary(){return serial(async()=>{
-      const rows=await query('SELECT status,COUNT(*) AS count FROM unread_inbox_cases GROUP BY status;');
-      return Object.fromEntries([...STATES].map(status=>[status,rows.find(row=>row.status===status)?.count ?? 0]));
+      const rows=await query('SELECT status,COUNT(*) AS count FROM mail_work_cases GROUP BY status;');
+      const due=await query(`SELECT COUNT(*) AS count FROM mail_work_cases WHERE status='waiting' AND follow_up_at<=${now()};`);
+      return {...Object.fromEntries([...STATES].map(status=>[status,rows.find(row=>row.status===status)?.count ?? 0])),overdueWaiting:due[0]?.count??0};
     });},
     transition(threadId,status,expectedMessageId){return serial(async()=>{
       if(!STATES.has(status)||!mailIdentifier(threadId)||!mailIdentifier(expectedMessageId))throw new Error('Invalid mail transition');
-      await query(`BEGIN IMMEDIATE;CREATE TEMP TABLE guard(ok INTEGER CHECK(ok=1));INSERT INTO guard VALUES(CASE WHEN EXISTS(SELECT 1 FROM unread_inbox_cases WHERE thread_id=${sqlText(threadId)} AND message_id=${sqlText(expectedMessageId)}) THEN 1 ELSE 0 END);
-        UPDATE cases SET status=${sqlText(status)},updated_at=${now()} WHERE thread_id=${sqlText(threadId)};COMMIT;`);
+      await query(`BEGIN IMMEDIATE;${visibleGuard(threadId,expectedMessageId,status==='new')}
+        UPDATE cases SET ${pinVisible(threadId)},status=${sqlText(status)},retained=${status==='new'?0:1},
+          ${status==='waiting'?'':'wait_reason=NULL,follow_up_at=NULL,'}updated_at=${now()} WHERE thread_id=${sqlText(threadId)};COMMIT;`);
+    });},
+    // A confirmed send may finish after the source left unread membership. Use
+    // exact persisted identity and never complete a newer visible inbound email.
+    completeMessage(threadId,expectedMessageId){return serial(async()=>{
+      if(!mailIdentifier(threadId)||!mailIdentifier(expectedMessageId))throw new Error('Invalid mail completion');
+      const rows=await query(`BEGIN IMMEDIATE;
+        UPDATE cases SET status='closed',retained=1,wait_reason=NULL,follow_up_at=NULL,updated_at=${now()}
+          WHERE thread_id=${sqlText(threadId)} AND message_id=${sqlText(expectedMessageId)}
+            AND NOT EXISTS(SELECT 1 FROM unread_inbox_cases active WHERE active.thread_id=${sqlText(threadId)} AND active.message_id<>${sqlText(expectedMessageId)});
+        SELECT changes() AS changed;COMMIT;`);
+      return rows[0]?.changed===1;
+    });},
+    setWaiting(threadId,expectedMessageId,{reason,followUpAt}={}){return serial(async()=>{
+      if(!mailIdentifier(threadId)||!mailIdentifier(expectedMessageId)||typeof reason!=='string'||!reason.trim()||reason.trim().length>300
+        || !Number.isSafeInteger(followUpAt)||followUpAt<=now())throw new Error('Invalid waiting details');
+      await query(`BEGIN IMMEDIATE;${visibleGuard(threadId,expectedMessageId,false,true)}
+        UPDATE cases SET ${pinVisible(threadId)},status='waiting',retained=1,wait_reason=${sqlText(reason.trim())},follow_up_at=${followUpAt},updated_at=${now()}
+          WHERE thread_id=${sqlText(threadId)};COMMIT;`);
     });},
   };
 }

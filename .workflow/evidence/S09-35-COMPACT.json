@@ -1,0 +1,37 @@
+{
+  "task": "S09-35",
+  "date": "2026-12-19",
+  "scope": "Owner-approved compact mail workspace",
+  "versions": {
+    "root": "1.1.147",
+    "bot": "0.3.49",
+    "extension": "unchanged6.3.0.153"
+  },
+  "checks": {
+    "panel": "RED0/2\u21922/2",
+    "storage": "5/5 including migration/stale guards",
+    "rootIntegration": "21/21",
+    "boardAndCards": "33/33 including deleted-card recovery",
+    "full": "520/520",
+    "lint": "PASS",
+    "build": "PASS",
+    "roadmap": "PASS77",
+    "docs": "PASS147",
+    "review": "ACCEPT after null-deadline/stale modal fixes"
+  },
+  "activation": "Idle0; private local state backup; exact existing service restarted. Added definite10008 recovery after live stored active card was missing, then retested/restarted.",
+  "liveVerification": {
+    "botAuthored": true,
+    "compactPanel": true,
+    "panelOptionsAtCheck": 2,
+    "filterButtons": 5,
+    "inboxBindings": 0,
+    "sentBindings": 0,
+    "activeReplyBindings": 1,
+    "compactReply": true,
+    "privateOriginalButton": true
+  },
+  "privacy": "Only metadata emitted; exact persisted bot messages retired, no broad purge/ACL change or explicit Gmail mutation/send/generation.",
+  "untested": "New interactive wait/read/complete flows validated with synthetic data; no customer-mail click smoke performed. Native visual layout not manually inspected.",
+  "next": "Owner opens existing mail panel or /mail; extension153 remains sufficient."
+}

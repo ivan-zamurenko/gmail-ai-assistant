@@ -5,7 +5,7 @@ import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createMailCases } from '../../bot/src/mailCases.js';
-import { createMailQueue } from '../../bot/src/mailQueue.js';
+import { createMailQueue, mailPanelChoice } from '../../bot/src/mailQueue.js';
 import { createMailCaseViews } from '../../bot/src/mailCaseViews.js';
 const message = (id, date) => ({ id, threadId:'thread1', date, from:'Demo', subject:'Parcel 123456789', text:'Please check.', noText:false });
 const page = (mail, nextPageToken = null) => ({version:2,mail,nextPageToken});
@@ -100,7 +100,7 @@ test('private mail pagination edits one reply; foreign sessions rejected; parcel
 });
 
 
-test('uncertain panel send is recovered without a second publication or public mail content', async context => {
+test('uncertain private panel send is recovered once with concise subjects but no message bodies', async context => {
   const store=createMailCases({path:await database(context)});
   await store.ingest(page([message('m1',1000)]),{runId:'snapshot',since:0,until:10});
   let sends=0;let sentPayload;const posted={id:'panel1',author:{id:'bot'},embeds:[],edit:async()=>{}};
@@ -112,7 +112,7 @@ test('uncertain panel send is recovered without a second publication or public m
   await assert.rejects(createMailQueue(options).refresh());
   await createMailQueue(options).refresh();
   assert.equal(sends,1);assert.equal((await store.meta('panel')).messageId,'panel1');
-  assert.doesNotMatch(JSON.stringify(sentPayload),/123456789|Please check|Demo/);
+  assert.match(JSON.stringify(sentPayload),/Parcel 123456789/);assert.doesNotMatch(JSON.stringify(sentPayload),/Please check/);
 });
 
 test('unread membership excludes cached newer read mail and removes archived threads without deleting case state',async context=>{
@@ -125,8 +125,9 @@ test('unread membership excludes cached newer read mail and removes archived thr
  await assert.rejects(store.transition('thread1','closed','newer'),/changed/);
  await store.transition('thread1','closed','olderUnread');
  await store.ingest(page([]),{runId:'empty',since:0,until:30});
- assert.equal(await store.get('thread1'),null);
- assert.equal((await store.summary()).closed,0);
+ assert.equal(await store.getUnread('thread1'),null);
+ assert.equal((await store.get('thread1')).status,'closed');assert.equal((await store.get('thread1')).unread,false);
+ assert.equal((await store.summary()).closed,1);
  await assert.rejects(store.transition('thread1','new','olderUnread'),/changed/);
  await store.ingest(page([message('olderUnread',1000)]),{runId:'returns',since:0,until:40});
  assert.equal((await store.get('thread1')).status,'closed','membership never resets local case status');
@@ -214,20 +215,20 @@ test('case reads full Gmail text with pagination and hands the exact message to 
  await views.handle({...base,customId:select.custom_id,values:['0']});
  const ai=components().find(item=>item.label==='🤖 AI reply');assert.ok(ai,'case exposes AI handoff');
  const read=components().find(item=>item.label==='📖 Read email');
- await views.handle({...base,customId:read.custom_id,user:{id:'other'}});assert.equal(reads,0);
- await views.handle({...base,customId:read.custom_id});assert.equal(reads,1);
+ await views.handle({...base,customId:read.custom_id,user:{id:'other'}});assert.equal(reads,1);
+ await views.handle({...base,customId:read.custom_id});assert.equal(reads,2);
  let combined=rendered.embeds[0].toJSON().description;
  while(true){
   const next=components().find(item=>item.label==='Next text →');if(!next||next.disabled)break;
   await views.handle({...base,customId:next.custom_id});combined+=rendered.embeds[0].toJSON().description;
  }
- assert.equal(combined,fullText);assert.equal(reads,1,'paging never rereads Gmail');
+ assert.equal(combined,fullText);assert.equal(reads,2,'paging never rereads Gmail');
  assert.ok(rendered.embeds[0].toJSON().footer.text.includes('Email text'));
  await views.handle({...base,customId:ai.custom_id});assert.equal(opens,1);assert.match(rendered.content,/https:\/\/discord.com\/channels\/111\/222\/333/);
  privacyBlocked=true;await views.handle({...base,customId:ai.custom_id});assert.match(rendered.content,/deny View Channel/);assert.deepEqual(rendered.allowedMentions,{parse:[]});privacyBlocked=false;
  await store.ingest(page([message('m2',2000)]),{runId:'newer',since:0,until:10});
  await views.handle({...base,customId:ai.custom_id});assert.equal(opens,1,'stale selection never hands off a new message');
- await views.handle({...base,customId:read.custom_id});assert.equal(reads,1,'stale read never reads a different message');
+ await views.handle({...base,customId:read.custom_id});assert.equal(reads,2,'stale read never reads a different message');
 });
 
 test('case full text rejects mismatched identity, mailbox changes and read failures without showing provider data',async context=>{
@@ -246,8 +247,55 @@ test('case full text rejects mismatched identity, mailbox changes and read failu
   const select=rendered.components.flatMap(row=>row.toJSON().components).find(item=>item.type===3);
   await views.handle({...base,customId:select.custom_id,values:['0']});
   const read=rendered.components.flatMap(row=>row.toJSON().components).find(item=>item.label==='📖 Read email');
-  await views.handle({...base,customId:read.custom_id});
+  if(read)await views.handle({...base,customId:read.custom_id});
   assert.doesNotMatch(JSON.stringify(rendered),/PRIVATE_BODY|PRIVATE_PROVIDER_DETAIL/);
   assert.match(rendered.content,/unavailable|changed/i);
  }
+});
+
+
+test('compact private email view separates waiting, Gmail read and completion',async context=>{
+ const store=createMailCases({path:await database(context)});
+ await store.ingest({...page([message('m1',1000)]),mailbox:'operator@example.test'},{runId:'snapshot',since:0,until:10});
+ await store.transition('thread1','waiting','m1');
+ let rendered,modal,reads=0,marks=0;
+ const base={user:{id:'owner'},guildId:'g',channelId:'c',memberPermissions:{has:()=>true},deferReply:async()=>{},deferUpdate:async()=>{},reply:async value=>{rendered=value;},editReply:async value=>{rendered=value;},showModal:async value=>{modal=value.toJSON();}};
+ const views=createMailCaseViews({store,guildId:'g',channelId:'c',matches:async()=>true,
+  readMessage:async id=>{reads++;return {id,threadId:'thread1',mailbox:'operator@example.test',text:'The complete email body.',noText:false};},
+  markRead:async(_,entry)=>{marks++;await store.recordRead({messageId:entry.id,mailbox:'operator@example.test'});return true;}});
+ const controls=()=>rendered.components.flatMap(row=>row.toJSON().components);
+ await views.handle({...base,customId:'mailq:panel:waiting'});
+ const select=controls().find(item=>item.type===3);
+ await views.handle({...base,customId:select.custom_id,values:['0']});
+ assert.doesNotMatch(JSON.stringify(rendered),/Follow-up due/,'no deadline means no overdue warning');
+ assert.equal(reads,1,'selection loads full source automatically');
+ assert.match(rendered.embeds[0].toJSON().description,/complete email body/);
+ assert.equal(rendered.components[0].components.length,4,'four primary actions');
+ const waiting=controls().find(item=>item.label==='⏳ Wait').custom_id;
+ await views.handle({...base,customId:waiting});assert.ok(modal);
+ await views.handle({...base,customId:modal.custom_id,fields:{getTextInputValue:key=>key==='reason'?'Waiting for driver':'2'}});
+ const entry=await store.get('thread1');assert.equal(entry.status,'waiting');assert.equal(entry.waitReason,'Waiting for driver');assert.ok(entry.followUpAt>Date.now());assert.equal(marks,0);
+ const read=controls().find(item=>item.label==='✅ Mark read').custom_id;
+ await views.handle({...base,customId:read});assert.equal(marks,1);
+ assert.equal((await store.get('thread1')).status,'waiting');assert.equal((await store.get('thread1')).unread,false);
+ const complete=controls().find(item=>item.label==='🏁 Complete').custom_id;
+ await views.handle({...base,customId:complete});assert.equal(marks,1);assert.equal((await store.get('thread1')).status,'closed');
+ assert.equal((await store.list('closed')).length,1);
+});
+
+
+test('persistent panel selection pins exact message and waiting modal rejects a changed conversation',async context=>{
+ const store=createMailCases({path:await database(context)});
+ await store.ingest({...page([message('m1',1000)]),mailbox:'operator@example.test'},{runId:'snapshot',since:0,until:10});
+ let rendered,modal,reads=0;
+ const base={user:{id:'owner'},guildId:'g',channelId:'c',memberPermissions:{has:()=>true},deferReply:async()=>{},deferUpdate:async()=>{},reply:async value=>{rendered=value;},editReply:async value=>{rendered=value;},showModal:async value=>{modal=value.toJSON();}};
+ const views=createMailCaseViews({store,guildId:'g',channelId:'c',matches:async()=>true,readMessage:async id=>{reads++;return {id,threadId:'thread1',mailbox:'operator@example.test',text:'Exact full source',noText:false};}});
+ const choice=mailPanelChoice(message('m1',1000));
+ await views.handle({...base,customId:'mailq:panel:select',values:[choice]});assert.equal(reads,1);
+ const waiting=rendered.components.flatMap(row=>row.toJSON().components).find(item=>item.label==='⏳ Wait').custom_id;
+ await views.handle({...base,customId:waiting});assert.ok(modal);
+ await store.ingest({...page([message('m2',2000)]),mailbox:'operator@example.test'},{runId:'newer',since:0,until:10});
+ await views.handle({...base,customId:modal.custom_id,fields:{getTextInputValue:key=>key==='reason'?'Driver':'2'}});
+ assert.equal((await store.get('thread1')).status,'new');assert.equal((await store.get('thread1')).waitReason,null);
+ await views.handle({...base,customId:'mailq:panel:select',values:[choice]});assert.equal(reads,1);assert.match(rendered.content,/changed/);
 });

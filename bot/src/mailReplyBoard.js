@@ -3,7 +3,7 @@ import { ActionRowBuilder,ModalBuilder,TextInputBuilder,TextInputStyle,MessageFl
 import { replyCardPayload } from './mailReplyCards.js';
 /** Persistent cards are sent through raw channels, never the temporary-response lifecycle. */
 export function createMailReplyBoard({store,workflow,mailStore,readMessage,resolveChannel,guildId,now=Date.now}) {
-  const issued=new Map();let publishing=Promise.resolve();let syncing;
+  const issued=new Map(),opening=new Map();let publishing=Promise.resolve();let syncing;
   const serial=operation=>{const job=publishing.then(operation);publishing=job.catch(()=>{});return job;};
   async function publish(record,page) {
     if(!record || record.state==='dismissed')return;
@@ -91,6 +91,35 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,resol
     for(const record of await store.list())if(!['inbox','dismissed'].includes(record.state))await refresh(record.id);
   }
   function sync(){syncing ??= synchronize().finally(()=>{syncing=null;});return syncing;}
+  /** Bridge owner-bound queue selections into the existing draft workflow. */
+  async function openReply(interaction,entry) {
+    // Resolve both private destinations before touching message content.
+    const inbox=await resolveChannel('inbox'),reply=await resolveChannel('reply');
+    const ownerId=inbox.ownerId;
+    if(interaction.guildId!==guildId || interaction.channelId!==inbox.channel.id
+      || !ownerId || interaction.user.id!==ownerId || reply.ownerId!==ownerId)throw new Error('Email action unavailable');
+    const mailbox=await mailStore.meta('mailbox');
+    const current=entry?.threadId?await mailStore.get(entry.threadId):null;
+    if(!mailbox || !current || current.id!==entry.id || current.threadId!==entry.threadId
+      || !['new','working','waiting'].includes(current.status))throw new Error('Email conversation changed');
+    const key=JSON.stringify([mailbox,current.id]);
+    if(opening.has(key))return opening.get(key);
+    const work=(async()=>{
+      let record=await store.upsertInbox({...current,mailbox});
+      if(record.ownerId && record.ownerId!==ownerId)throw new Error('Email action unavailable');
+      // A repeated queue click opens reviewed/in-flight/uncertain work as-is.
+      // Only a new Inbox case may start preparation; this bridge never sends.
+      if(record.state==='inbox')await workflow.prepare(record.id,ownerId);
+      await refresh(record.id);
+      record=await store.get(record.id);
+      const binding=record.bindings?.reply;
+      if(!binding?.messageId || binding.channelId!==reply.channel.id
+        || record.state==='inbox' || record.state==='dismissed')throw new Error('Email card unavailable');
+      return `https://discord.com/channels/${encodeURIComponent(guildId)}/${encodeURIComponent(reply.channel.id)}/${encodeURIComponent(binding.messageId)}`;
+    })();
+    opening.set(key,work);
+    try{return await work;}finally{if(opening.get(key)===work)opening.delete(key);}
+  }
   function issue(record,interaction,kind) {
     for(const [key,item]of issued)if(item.expiresAt<=now())issued.delete(key);
     const nonce=randomBytes(12).toString('hex');
@@ -149,5 +178,5 @@ export function createMailReplyBoard({store,workflow,mailStore,readMessage,resol
     record=await store.get(id);
     await interaction.editReply({content:action==='confirm'?(record.state==='sent'?'✅ Email sent.':'⚠️ Email was not confirmed sent. Check the card and Gmail; do not retry an uncertain send.'):'✅ Email card updated.',embeds:[],components:[],allowedMentions:{parse:[]}});
   }
-  return {sync,handle,refresh};
+  return {sync,handle,refresh,openReply};
 }

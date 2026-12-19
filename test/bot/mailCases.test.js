@@ -196,3 +196,58 @@ test('replacement panel with lost send acknowledgement recovers by its new marke
  await createMailQueue(options).refresh();
  assert.equal(sends,1);assert.equal((await store.meta('panel')).messageId,'new');
 });
+
+
+test('case reads full Gmail text with pagination and hands the exact message to AI reply',async context=>{
+ const store=createMailCases({path:await database(context)});
+ await store.ingest(page([{...message('m1',1000),text:'',noText:true}]),{runId:'snapshot',since:0,until:10});
+ await store.setMeta('mailbox','operator@example.test');
+ let rendered,reads=0,opens=0,privacyBlocked=false;
+ const fullText='Full email 123456789. '+ 'Long text. '.repeat(700)+'END OF MESSAGE';
+ const base={user:{id:'owner'},guildId:'g',channelId:'c',memberPermissions:{has:()=>true},deferReply:async()=>{},deferUpdate:async()=>{},reply:async value=>{rendered=value;},editReply:async value=>{rendered=value;}};
+ const views=createMailCaseViews({store,guildId:'g',channelId:'c',matches:async()=>true,
+  readMessage:async id=>{assert.equal(id,'m1');reads++;return {id,threadId:'thread1',mailbox:'operator@example.test',text:fullText,noText:false};},
+  openReply:async(interaction,entry)=>{if(privacyBlocked)throw new Error('Email channel must deny everyone access');assert.equal(interaction.user.id,'owner');assert.equal(entry.id,'m1');opens++;return 'https://discord.com/channels/111/222/333';}});
+ const components=()=>rendered.components.flatMap(row=>row.toJSON().components);
+ await views.handle({...base,customId:'mailq:panel:new'});
+ const select=components().find(item=>item.type===3);
+ await views.handle({...base,customId:select.custom_id,values:['0']});
+ const ai=components().find(item=>item.label==='🤖 AI reply');assert.ok(ai,'case exposes AI handoff');
+ const read=components().find(item=>item.label==='📖 Read email');
+ await views.handle({...base,customId:read.custom_id,user:{id:'other'}});assert.equal(reads,0);
+ await views.handle({...base,customId:read.custom_id});assert.equal(reads,1);
+ let combined=rendered.embeds[0].toJSON().description;
+ while(true){
+  const next=components().find(item=>item.label==='Next text →');if(!next||next.disabled)break;
+  await views.handle({...base,customId:next.custom_id});combined+=rendered.embeds[0].toJSON().description;
+ }
+ assert.equal(combined,fullText);assert.equal(reads,1,'paging never rereads Gmail');
+ assert.ok(rendered.embeds[0].toJSON().footer.text.includes('Email text'));
+ await views.handle({...base,customId:ai.custom_id});assert.equal(opens,1);assert.match(rendered.content,/https:\/\/discord.com\/channels\/111\/222\/333/);
+ privacyBlocked=true;await views.handle({...base,customId:ai.custom_id});assert.match(rendered.content,/deny View Channel/);assert.deepEqual(rendered.allowedMentions,{parse:[]});privacyBlocked=false;
+ await store.ingest(page([message('m2',2000)]),{runId:'newer',since:0,until:10});
+ await views.handle({...base,customId:ai.custom_id});assert.equal(opens,1,'stale selection never hands off a new message');
+ await views.handle({...base,customId:read.custom_id});assert.equal(reads,1,'stale read never reads a different message');
+});
+
+test('case full text rejects mismatched identity, mailbox changes and read failures without showing provider data',async context=>{
+ const store=createMailCases({path:await database(context)});
+ await store.ingest(page([message('m1',1000)]),{runId:'snapshot',since:0,until:10});
+ await store.setMeta('mailbox','operator@example.test');
+ let rendered,mode='mailbox';
+ const base={user:{id:'owner'},guildId:'g',channelId:'c',memberPermissions:{has:()=>true},deferReply:async()=>{},deferUpdate:async()=>{},reply:async value=>{rendered=value;},editReply:async value=>{rendered=value;}};
+ const views=createMailCaseViews({store,guildId:'g',channelId:'c',matches:async()=>true,readMessage:async()=>{
+  if(mode==='throw')throw new Error('PRIVATE_PROVIDER_DETAIL');
+  if(mode==='changed')await store.ingest(page([message('m2',2000)]),{runId:'newer',since:0,until:10});
+  return {id:mode==='id'?'wrong':'m1',threadId:mode==='thread'?'wrong':'thread1',mailbox:mode==='mailbox'?'wrong@example.test':'operator@example.test',text:'PRIVATE_BODY',noText:false};
+ }});
+ for(mode of ['mailbox','id','thread','throw','changed']){
+  await views.handle({...base,customId:'mailq:panel:new'});
+  const select=rendered.components.flatMap(row=>row.toJSON().components).find(item=>item.type===3);
+  await views.handle({...base,customId:select.custom_id,values:['0']});
+  const read=rendered.components.flatMap(row=>row.toJSON().components).find(item=>item.label==='📖 Read email');
+  await views.handle({...base,customId:read.custom_id});
+  assert.doesNotMatch(JSON.stringify(rendered),/PRIVATE_BODY|PRIVATE_PROVIDER_DETAIL/);
+  assert.match(rendered.content,/unavailable|changed/i);
+ }
+});

@@ -1072,3 +1072,13 @@ account filter/Customer mode, known empty table, one My Depot parent with Total 
 Pending both 0/0 including alerts, and validated links. Same adapter returns empty
 sender scan results. Missing/unreadable proof still blocks apply; no automatic replay.
 Live empty-page shape unverified. Extension152/root144; bot unchanged.
+
+### 2026-12-19 — Connect mail case controls to full reader and AI workflow
+Owner requests completing the existing /mail case integration. Read email now uses
+the established full mail_read port (HTML/inline text normalization), with ephemeral
+text pages rather than the short sync snapshot. Add AI reply from the selected exact
+case into existing private reply-board preparation and return its bound card link.
+Repeat clicks reuse reviewed/in-flight/uncertain cases; no automatic sending.
+Root145/bot47, client152 unchanged. Live metadata shows inbox ready but reply channel
+lacks explicit everyone ViewChannel deny. ACL changes remain owner action pending
+explicit approval; do not disable the existing publication privacy guard.

@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Confirmed empty protected sender — 2026-12-18<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Mail case full text and AI handoff — 2026-12-19<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,21 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Confirmed empty protected sender — 2026-12-18</h1><pre class="markdown"># Confirmed empty protected sender — 2026-12-18
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Mail case full text and AI handoff — 2026-12-19</h1><pre class="markdown"># Mail case full text and AI handoff — 2026-12-19
+Root implementation delivered; no active writer. Root145/bot47, client152 unchanged.
+Read email uses full mail_read with private text pages and exact identity/mailbox
+checks. AI button connects case to existing workflow; reviewed edits/uncertain sends
+reopen unchanged. UI RED8/10→10/10; board RED13/15→15/15 plus integration16/16;
+full493/lint/build PASS, independent UI review ACCEPT, roadmap77/docs147 PASS.
+Idle0 then verified existing service restarted; fresh ready/no syntax/reference errors.
+Live inbox resolver ready; reply blocked: missing everyone ViewChannel deny. Bot lacks
+ManageRoles, so owner must configure private reply channel manually. No ACL changes
+or explicit live email send/prepare performed. Live user click path remains untested.
+Evidence S09-35-CASE-BRIDGE.json. Next owner set AI channel private and reopen /mail.
+
+---
+
+# Confirmed empty protected sender — 2026-12-18
 Root implementation complete; no active writer. Confirmed-zero sender handling delivered.
 Only explicit account-bound zero Total/Pending including alerts may produce an empty
 protected list; unreadable/ambiguous responses still block apply. Read-only review delegated.
@@ -4800,6 +4814,10 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Confirmed-empty sender regression RED9/10→focused16/16; explicit response account/zero counters required, missing/ambiguous proof rejected. Read-only reviewer accepted narrow conditions and noted live empty HTML unverified. Ext152/root144; next full gates and commit/push, owner reload.
 
 - 2026-12-18 root — Confirmed-zero support complete:488full/lint/build,77roadmap/147docs PASS; independent ACCEPT/source11/11. Ext152/root144 built, bot unchanged. No live execution. Next owner reload152 and verify empty-page format; evidence S09-32-ZERO-SENDER.json.
+
+- 2026-12-19 root — Mail case bridge: UI RED8/10→10/10; delegated board RED13/15→15/15, focused41/41 PASS. Full on-demand text with paging/identity guards and AI handoff preserving reviewed drafts. Live channel metadata: inbox ready, reply blocked by everyone_access. No ACL change, live email read/send or new depot operation. Next integration/full gates and idle bot activation; owner privacy decision pending.
+
+- 2026-12-19 root — Mail controls delivered root145/bot47:493full/lint/build PASS, board16/16 includes real UI→workflow synthetic integration, independent review ACCEPT,77roadmap/147docs PASS. Idle0/exact service restart/fresh ready confirmed. Reply ACL still owner action: everyone deny missing and bot lacks ManageRoles; no permission mutation/send. Next owner private channel setup and reopen /mail; live click not tested.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -6983,6 +7001,16 @@ account filter/Customer mode, known empty table, one My Depot parent with Total 
 Pending both 0/0 including alerts, and validated links. Same adapter returns empty
 sender scan results. Missing/unreadable proof still blocks apply; no automatic replay.
 Live empty-page shape unverified. Extension152/root144; bot unchanged.
+
+### 2026-12-19 — Connect mail case controls to full reader and AI workflow
+Owner requests completing the existing /mail case integration. Read email now uses
+the established full mail_read port (HTML/inline text normalization), with ephemeral
+text pages rather than the short sync snapshot. Add AI reply from the selected exact
+case into existing private reply-board preparation and return its bound card link.
+Repeat clicks reuse reviewed/in-flight/uncertain cases; no automatic sending.
+Root145/bot47, client152 unchanged. Live metadata shows inbox ready but reply channel
+lacks explicit everyone ViewChannel deny. ACL changes remain owner action pending
+explicit approval; do not disable the existing publication privacy guard.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9722,6 +9750,14 @@ mode, empty known My Depot table and explicit zero Total/Pending including alert
 Missing/conflicting evidence stays unavailable. Adapter-to-plan regression proves
 ordinary Pending remains eligible with a confirmed-empty protected list. Live empty
 Dashboard markup has not yet been captured/verified; no inferred empty fallback.
+
+### Mail case full-text / AI bridge (2026-12-19)
+Private case UI reads the full mail_read source on demand, validates mailbox/message/
+thread before rendering, and paginates without truncating or refetching. Synthetic
+regressions reject stale/foreign selections and changed provider identities without
+exposing body/error data. AI queue bridge checks private-channel owner and current
+case, deduplicates clicks, preserves reviewed edits and uncertain sends. No live mail
+is required by these tests; sending retains the separate confirmation workflow.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

@@ -708,3 +708,7 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-18 root — Confirmed-empty sender regression RED9/10→focused16/16; explicit response account/zero counters required, missing/ambiguous proof rejected. Read-only reviewer accepted narrow conditions and noted live empty HTML unverified. Ext152/root144; next full gates and commit/push, owner reload.
 
 - 2026-12-18 root — Confirmed-zero support complete:488full/lint/build,77roadmap/147docs PASS; independent ACCEPT/source11/11. Ext152/root144 built, bot unchanged. No live execution. Next owner reload152 and verify empty-page format; evidence S09-32-ZERO-SENDER.json.
+
+- 2026-12-19 root — Mail case bridge: UI RED8/10→10/10; delegated board RED13/15→15/15, focused41/41 PASS. Full on-demand text with paging/identity guards and AI handoff preserving reviewed drafts. Live channel metadata: inbox ready, reply blocked by everyone_access. No ACL change, live email read/send or new depot operation. Next integration/full gates and idle bot activation; owner privacy decision pending.
+
+- 2026-12-19 root — Mail controls delivered root145/bot47:493full/lint/build PASS, board16/16 includes real UI→workflow synthetic integration, independent review ACCEPT,77roadmap/147docs PASS. Idle0/exact service restart/fresh ready confirmed. Reply ACL still owner action: everyone deny missing and bot lacks ManageRoles; no permission mutation/send. Next owner private channel setup and reopen /mail; live click not tested.

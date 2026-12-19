@@ -857,3 +857,7 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-18 root — Owner reschedule incident: read latest executor-scoped retained preparation result in memory; emitted only status/age/counts, no account or parcel identifiers. No queue task created, reschedule replay, depot mutation or permission changes.
 
 - 2026-12-18 root — Owner-authorized confirmed-zero protected sender support: fail-closed account-bound proof, zero alert counts and existing link validation; synthetic tests only, no live depot request, reschedule replay or expanded diagnostics.
+
+- 2026-12-19 root — Owner-authorized full-text/AI case bridge reuses existing mail_read and draft workflow. Read identity/mailbox checked before private rendering; bridge requires resolved channel owner and exact current case, never invokes send. Live channel readiness output only booleans/static reason; reply everyone_access blocks publication. No ACL mutations/customer data output or live email send.
+
+- 2026-12-19 root — Mail bridge activated only after idle0 and exact existing service verification; inspected fresh logs as booleans. Read-only permissions probe confirms bot cannot edit reply-channel overwrites. Owner must configure access; existing privacy guard retained, no ACL mutation or explicit prepare/send performed.

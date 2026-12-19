@@ -1683,3 +1683,11 @@ mode, empty known My Depot table and explicit zero Total/Pending including alert
 Missing/conflicting evidence stays unavailable. Adapter-to-plan regression proves
 ordinary Pending remains eligible with a confirmed-empty protected list. Live empty
 Dashboard markup has not yet been captured/verified; no inferred empty fallback.
+
+### Mail case full-text / AI bridge (2026-12-19)
+Private case UI reads the full mail_read source on demand, validates mailbox/message/
+thread before rendering, and paginates without truncating or refetching. Synthetic
+regressions reject stale/foreign selections and changed provider identities without
+exposing body/error data. AI queue bridge checks private-channel owner and current
+case, deduplicates clicks, preserves reviewed edits and uncertain sends. No live mail
+is required by these tests; sending retains the separate confirmation workflow.

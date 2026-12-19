@@ -1,3 +1,17 @@
+# Mail case full text and AI handoff — 2026-12-19
+Root implementation delivered; no active writer. Root145/bot47, client152 unchanged.
+Read email uses full mail_read with private text pages and exact identity/mailbox
+checks. AI button connects case to existing workflow; reviewed edits/uncertain sends
+reopen unchanged. UI RED8/10→10/10; board RED13/15→15/15 plus integration16/16;
+full493/lint/build PASS, independent UI review ACCEPT, roadmap77/docs147 PASS.
+Idle0 then verified existing service restarted; fresh ready/no syntax/reference errors.
+Live inbox resolver ready; reply blocked: missing everyone ViewChannel deny. Bot lacks
+ManageRoles, so owner must configure private reply channel manually. No ACL changes
+or explicit live email send/prepare performed. Live user click path remains untested.
+Evidence S09-35-CASE-BRIDGE.json. Next owner set AI channel private and reopen /mail.
+
+---
+
 # Confirmed empty protected sender — 2026-12-18
 Root implementation complete; no active writer. Confirmed-zero sender handling delivered.
 Only explicit account-bound zero Total/Pending including alerts may produce an empty

@@ -152,7 +152,7 @@ const handleInteraction = createInteractionHandler({
   driverStore, deliveryBoard, deliveryReports, overview, senderLists, pendingBoard, rescheduleReports, senderRegistry, senderRegistryStore, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
-  mail: mailWatch ? { store: mailStore, poll: pollMail, refresh:mailWatch.refresh, matches:mailWatch.matches, channelId: mailChannelId } : null,
+  mail: mailWatch ? { store: mailStore, poll: pollMail, refresh:mailWatch.refresh, matches:mailWatch.matches, readMessage:readMailMessage, openReply:mailReplyBoard.openReply, channelId: mailChannelId } : null,
 });
 client.on(Events.InteractionCreate, interaction => {
   if(interaction.customId?.startsWith('mailai:')) {

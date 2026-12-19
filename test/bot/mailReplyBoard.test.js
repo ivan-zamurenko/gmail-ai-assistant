@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createMailReplyStore } from '../../bot/src/mailReplyStore.js';
 import { createMailReplyWorkflow } from '../../bot/src/mailReplyWorkflow.js';
 import { createMailReplyBoard } from '../../bot/src/mailReplyBoard.js';
+import { createMailCaseViews } from '../../bot/src/mailCaseViews.js';
 
 const mail=(id='source1')=>({version:1,id,threadId:`thread_${id}`,mailbox:'depot@example.test',from:'Sender <sender@example.test>',subject:'Parcel 123456789',text:'Please check parcel 123456789.',to:'sender@example.test',revision:'a'.repeat(64),consignments:['123456789'],replyAllowed:true,context:{messages:[],truncated:false,unavailable:false},date:1000});
 const json=value=>value?.toJSON?.()??value;
@@ -50,7 +51,7 @@ async function setup(context,options={}){
   const workflow=createMailReplyWorkflow({store,readMessage,lookup:async query=>({consNumber:query,scans:[{parcel:'1',type:'At depot',date:'15/12/2026',time:'09:00'}]}),
     propose:options.propose??(async()=>({status:'ok',replyText:'Your parcel is at the depot.',needsHuman:false})),
     send:async args=>{calls.send.push(args);return {status:'sent',messageId:'sent1'};},onChange:record=>board.refresh(record.id)});
-  const mailStore={meta:async key=>key==='mailbox'?'depot@example.test':key==='health'?{error:false}:key==='sync'?{completedAt:1,runId:'snapshot1'}:null,
+  const mailStore={get:async threadId=>{const entry=summaries.find(item=>item.threadId===threadId);return entry?{...entry,status:'new'}:null;},meta:async key=>key==='mailbox'?'depot@example.test':key==='health'?{error:false}:key==='sync'?{completedAt:1,runId:'snapshot1'}:null,
     list:async (state,{offset=0,limit=50}={})=>state==='new'?summaries.slice(offset,offset+limit):[]};
   const makeBoard=targetStore=>createMailReplyBoard({store:targetStore,workflow,readMessage,guildId:'guild',now:()=>clock,mailStore,
     resolveChannel:async kind=>({channel:channels[kind],ownerId:'owner'})});
@@ -259,4 +260,57 @@ test('Prepare again retries an unresolved case without treating null as an expli
  const card=channels.reply.all()[0];
  await board.handle(interaction(action(card.payload,'🔄 Prepare again'),card));
  assert.equal((await store.list())[0].state,'review');
+});
+
+
+test('mail queue bridge prepares once and opens the existing reviewed card without overwriting edits',async context=>{
+ let proposals=0;
+ const {board,channels,store,workflow,calls,summaries}=await setup(context,{propose:async()=>{
+  proposals++;return {status:'ok',replyText:'Initial answer.',needsHuman:false};
+ }});
+ const source=summaries[0],click={guildId:'guild',channelId:'inbox',user:{id:'owner'}};
+ const links=await Promise.all([board.openReply(click,source),board.openReply(click,source)]);
+ assert.equal(links[0],links[1]);assert.equal(proposals,1);assert.equal(calls.read.length,1);
+ assert.equal(channels.reply.sendCalls,1);assert.equal(channels.inbox.sendCalls,0);
+ const record=(await store.list())[0];
+ assert.equal(links[0],`https://discord.com/channels/guild/reply/${record.bindings.reply.messageId}`);
+ await workflow.edit(record.id,{ownerId:'owner',revision:record.revision,body:'My checked answer.'});
+ assert.equal(await board.openReply(click,source),links[0]);
+ assert.equal((await store.get(record.id)).body,'My checked answer.');assert.equal(proposals,1);
+ await store.update(record.id,item=>({...item,state:'uncertain',revision:item.revision+1}));
+ assert.equal(await board.openReply(click,source),links[0]);assert.equal(proposals,1);assert.equal(calls.send.length,0);
+});
+
+test('mail queue bridge rejects unauthorized or stale selections before reading or publishing',async context=>{
+ const {board,channels,store,calls,summaries,mailStore}=await setup(context);
+ const source=summaries[0],click={guildId:'guild',channelId:'inbox',user:{id:'owner'}};
+ for(const denied of [{...click,user:{id:'other'}},{...click,guildId:'other'},{...click,channelId:'reply'}]) {
+  await assert.rejects(board.openReply(denied,source),/unavailable/);
+ }
+ await assert.rejects(board.openReply(click,{...source,id:'old-message'}),/changed/);
+ const get=mailStore.get;
+ mailStore.get=async id=>({...await get(id),status:'closed'});
+ await assert.rejects(board.openReply(click,source),/changed/);
+ assert.equal(calls.read.length,0);assert.equal(channels.reply.sendCalls,0);assert.equal((await store.list()).length,0);
+});
+
+
+test('queue selection AI button reaches the private draft channel through the real board and workflow',async context=>{
+ const {board,channels,store,calls,mailStore,summaries}=await setup(context);
+ mailStore.summary=async()=>({new:summaries.length,working:0,waiting:0,closed:0});
+ const views=createMailCaseViews({store:mailStore,guildId:'guild',channelId:'inbox',matches:async()=>true,openReply:board.openReply});
+ let rendered;
+ const base={guildId:'guild',channelId:'inbox',user:{id:'owner'},memberPermissions:{has:()=>true},
+  deferReply:async()=>{},deferUpdate:async()=>{},reply:async payload=>{rendered=payload;},editReply:async payload=>{rendered=payload;}};
+ await views.handle({...base,customId:'mailq:panel:new'});
+ const select=controls(rendered).find(control=>control.type===3);
+ await views.handle({...base,customId:select.custom_id,values:['0']});
+ const prepareId=action(rendered,'🤖 AI reply');assert.ok(prepareId);
+ await views.handle({...base,customId:prepareId});
+ const record=(await store.list())[0];
+ assert.equal(record.sourceMessageId,'source1');assert.equal(record.state,'review');
+ assert.deepEqual(calls.read,['source1']);assert.equal(calls.send.length,0);
+ assert.equal(channels.reply.sendCalls,1);assert.equal(channels.inbox.sendCalls,0);
+ assert.match(channels.reply.all()[0].embeds[0].description,/Your parcel is at the depot/);
+ assert.equal(rendered.content,`🤖 [Open AI reply](https://discord.com/channels/guild/reply/${record.bindings.reply.messageId})`);
 });

@@ -1,0 +1,36 @@
+{
+  "task": "S09-35",
+  "date": "2026-12-19",
+  "scope": "Owner-requested persistent Inbox close as Gmail read",
+  "versions": {
+    "root": "1.1.146",
+    "bot": "0.3.48",
+    "extension": "6.3.0.153"
+  },
+  "checks": {
+    "boardRed": "16/18",
+    "rendererRed": "19/20",
+    "receiptRed": "0/2",
+    "focused": "30/30",
+    "reviewRaceRed": "20/21",
+    "reviewRaceGreen": "23/23 including receipts",
+    "full": "503/503",
+    "lint": "PASS",
+    "build": "PASS",
+    "roadmap": "PASS77",
+    "docs": "PASS147",
+    "review": "ACCEPT after cleanup race fix"
+  },
+  "contract": "Additive mail_mark_read v1; both mirrors; capability-gated; existing task envelope/rules unchanged",
+  "activation": "Idle0; exact existing service restarted; fresh ready/no syntax/reference failures",
+  "liveVerification": {
+    "inboxReady": true,
+    "replyReady": true,
+    "botAuthored": true,
+    "closeButton": true,
+    "prepareButton": true
+  },
+  "untested": "Live mark-read mutation not run. Owner must install/reload extension153 and click explicitly.",
+  "privacy": "No live button click, explicit Gmail mutation or ACL change; only bounded metadata outputs",
+  "apiReference": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/modify"
+}

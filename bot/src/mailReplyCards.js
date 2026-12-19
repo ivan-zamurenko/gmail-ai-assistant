@@ -1,6 +1,11 @@
+export const MAIL_REPLY_CARD_VERSION = 2;
 import { ActionRowBuilder,ButtonBuilder,ButtonStyle,EmbedBuilder } from 'discord.js';
-const labels={inbox:'📩 EMAIL',preparing:'⏳ Preparing AI reply',review:'🤖 AI REPLY · 🟡 Awaiting review',needs_input:'⚠️ Needs your input',checking:'🔎 Checking latest Gmail and depot data',sending:'📤 Sending — do not retry',sent:'✅ Sent',uncertain:'⚠️ Send result unknown — check Gmail',dismissed:'📩 No longer in unread Inbox'};
+const labels={inbox:'📩 EMAIL',marking_read:'⏳ Marking email as read',preparing:'⏳ Preparing AI reply',review:'🤖 AI REPLY · 🟡 Awaiting review',needs_input:'⚠️ Needs your input',checking:'🔎 Checking latest Gmail and depot data',sending:'📤 Sending — do not retry',sent:'✅ Sent',uncertain:'⚠️ Send result unknown — check Gmail',dismissed:'📩 No longer in unread Inbox'};
 const reasons={
+ mark_read_client_update:'Update the work-PC extension to 6.3.0.153 or newer to mark email read.',
+ mark_read_interrupted:'Marking as read was interrupted. Check Gmail before trying again.',
+ mark_read_uncertain:'Read status was not confirmed. Check Gmail before trying again.',
+ mark_read_refused:'The email was not marked read. Check the work-PC client and mailbox.',
  depot_changed:'Depot facts changed. Prepare a new reply before sending.',
  evidence_missing:'This draft has no saved depot evidence. Prepare it again.',
  preflight_unavailable:'Latest Gmail or depot data could not be checked. Nothing was sent.',
@@ -52,7 +57,7 @@ export function renderReplyCard(record,{page=0,confirmation=false,nonce}={}) {
   const button=(action,label,style=ButtonStyle.Secondary)=>new ButtonBuilder().setCustomId(`${key}:${action}`).setLabel(label).setStyle(style);
   const actions=[];
   if(confirmation)actions.push(button(`confirm:${nonce}`,'✅ Confirm send',ButtonStyle.Danger));
-  else if(record.state==='inbox')actions.push(button('prepare','🤖 Prepare AI reply',ButtonStyle.Primary));
+  else if(record.state==='inbox')actions.push(button('prepare','🤖 Prepare AI reply',ButtonStyle.Primary),button('mark_read','✅ Close · mark read',ButtonStyle.Success));
   else if(['review','needs_input'].includes(record.state)) {
     actions.push(button('prepare','🔄 Prepare again'));
     if(source.replyAllowed)actions.push(button('parcel','🔎 Choose parcel'));

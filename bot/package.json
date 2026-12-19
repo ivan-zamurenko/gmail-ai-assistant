@@ -1,6 +1,6 @@
 {
   "name": "dpd-assistant-bot",
-  "version": "0.3.47",
+  "version": "0.3.48",
   "private": true,
   "type": "module",
   "description": "Discord bot — operator commands for the DPD depot AI assistant",

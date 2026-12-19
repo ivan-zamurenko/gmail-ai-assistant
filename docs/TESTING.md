@@ -1691,3 +1691,13 @@ regressions reject stale/foreign selections and changed provider identities with
 exposing body/error data. AI queue bridge checks private-channel owner and current
 case, deduplicates clicks, preserves reviewed edits and uncertain sends. No live mail
 is required by these tests; sending retains the separate confirmation workflow.
+
+### Exact-message read action (2026-12-19)
+Synthetic Gmail transport tests verify exact mailbox/message/thread, one UNREAD-only
+POST, no thread/send/archive request, read no-op and no retry after uncertain results.
+Queue mirrors agree and reject malformed input before authentication. Board tests
+cover owner-bound close, confirmed-only dismissal, refused/uncertain retention,
+marking_read restart, stale snapshot reopening guard and renderer-version migration.
+Real SQLite receipts protect newer same-thread work and prevent in-flight scans from
+restoring read mail; a fresh complete scan can release the receipt. No live email
+mutation in automation. Existing case-status Close remains a separate local action.

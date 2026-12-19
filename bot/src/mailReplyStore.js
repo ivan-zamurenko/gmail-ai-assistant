@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 
 const clone=value=>globalThis.structuredClone(value);
 const identifier=value=>typeof value==='string' && /^[A-Za-z0-9_-]{1,256}$/.test(value);
-const states=new Set(['inbox','preparing','review','needs_input','checking','sending','sent','uncertain','dismissed']);
+const states=new Set(['inbox','marking_read','preparing','review','needs_input','checking','sending','sent','uncertain','dismissed']);
 const mailbox=value=>typeof value==='string' && /^[^\s@]{1,128}@[^\s@]{1,125}$/.test(value);
 function validSource(source){
   return source && identifier(source.id) && identifier(source.threadId) && mailbox(source.mailbox)
@@ -44,6 +44,7 @@ export function createMailReplyStore({path,now=Date.now}){
     state=existing;
     let changed=false;
     for(const entry of Object.values(existing.entries)){
+      if(entry.state==='marking_read'){entry.state='inbox';entry.reason='mark_read_interrupted';entry.revision++;entry.updatedAt=now();changed=true;}
       if(entry.state==='sending' || entry.state==='preparing' || entry.state==='checking'){
         entry.reason=entry.state==='sending'?'send_interrupted':entry.state==='checking'?'preflight_interrupted':'preparation_interrupted';
         entry.state=entry.state==='sending'?'uncertain':'needs_input';
@@ -59,12 +60,13 @@ export function createMailReplyStore({path,now=Date.now}){
   return {
     get(id){return serial(()=>clone(state.entries[id]??null));},
     list(){return serial(()=>Object.values(state.entries).map(clone));},
-    upsertInbox(summary){return serial(async()=>{
+    upsertInbox(summary,{snapshotStartedAt=0}={}){return serial(async()=>{
       if(!validSource(summary))throw new Error('Mail source invalid');
       const found=Object.values(state.entries).find(entry=>entry.sourceMessageId===summary.id && entry.mailbox===summary.mailbox);
       if(found){
         // A later short sync snapshot must never replace the full message or reviewed draft.
         if(found.state!=='dismissed')return clone(found);
+        if(found.reason==='marked_read' && snapshotStartedAt<=(found.markedReadAt??Infinity))return clone(found);
         const reopened={...found,state:'inbox',revision:found.revision+1,reason:null,updatedAt:now()};
         await save({...state,entries:{...state.entries,[found.id]:reopened}});return clone(reopened);
       }

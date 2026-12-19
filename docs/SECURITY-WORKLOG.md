@@ -861,3 +861,7 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-19 root — Owner-authorized full-text/AI case bridge reuses existing mail_read and draft workflow. Read identity/mailbox checked before private rendering; bridge requires resolved channel owner and exact current case, never invokes send. Live channel readiness output only booleans/static reason; reply everyone_access blocks publication. No ACL mutations/customer data output or live email send.
 
 - 2026-12-19 root — Mail bridge activated only after idle0 and exact existing service verification; inspected fresh logs as booleans. Read-only permissions probe confirms bot cannot edit reply-channel overwrites. Owner must configure access; existing privacy guard retained, no ACL mutation or explicit prepare/send performed.
+
+- 2026-12-19 root — Owner explicitly authorizes Close to mark selected Inbox email read. Added exact-message remove-UNREAD command with existing work gmail.modify scope, configured mailbox/profile/message/thread checks and owner-bound button. No send/archive/thread-wide writes; no automatic replay of uncertainty. Synthetic tests only; no customer message mutation or identifiers logged.
+
+- 2026-12-19 root — Activated mark-read UI after idle0 and exact existing service verification. Live card fetch emitted only bot-author/button booleans; did not click or explicitly mutate Gmail. Both existing mail channels pass privacy validation; no ACL changes. Work-PC capability check blocks mark-read until extension153.

@@ -1082,3 +1082,16 @@ Repeat clicks reuse reviewed/in-flight/uncertain cases; no automatic sending.
 Root145/bot47, client152 unchanged. Live metadata shows inbox ready but reply channel
 lacks explicit everyone ViewChannel deny. ACL changes remain owner action pending
 explicit approval; do not disable the existing publication privacy guard.
+
+### 2026-12-19 — Close persistent Inbox email as read
+Owner requests a quick Close button that marks the actual Gmail email read. Applies
+to persistent Inbox email cards only; the existing case-status Close remains local.
+Label: Close · mark read. Owner-bound click is confirmation. New additive mail_mark_read
+v1 command validates configured mailbox/profile/exact message+thread, removes only
+UNREAD from that message; never thread-wide, send, archive or trash. No new scope.
+Newer messages remain unread. Confirmed result records an exact-message local receipt
+and dismisses the card; stale in-flight snapshots cannot reopen it. A fresh Gmail
+unread scan may reopen it if explicitly unread again. Uncertain results retain Inbox
+and are not automatically replayed; restart requires a new owner click.
+Bot48/root146/client153; bot capability check requires mail_mark_read before enqueue.
+Renderer version refreshes existing cards in place. No live Gmail mutation used in tests.

@@ -44,16 +44,16 @@ async function setup(context,options={}){
   const path=join(directory,'data','mail.json');
   const store=createMailReplyStore({path});
   const channels={inbox:discordChannel('inbox'),reply:discordChannel('reply')};
-  const calls={send:[],read:[]};let clock=100000;
+  const calls={send:[],read:[],markRead:[]};let clock=100000;
   const summaries=(options.summaries??[mail()]).map(({id,threadId,mailbox,from,subject,text,date})=>({id,threadId,mailbox,from,subject,text,date}));
   const readMessage=async id=>{calls.read.push(id);return options.read?options.read(id):mail(id);};
   let board;
   const workflow=createMailReplyWorkflow({store,readMessage,lookup:async query=>({consNumber:query,scans:[{parcel:'1',type:'At depot',date:'15/12/2026',time:'09:00'}]}),
     propose:options.propose??(async()=>({status:'ok',replyText:'Your parcel is at the depot.',needsHuman:false})),
     send:async args=>{calls.send.push(args);return {status:'sent',messageId:'sent1'};},onChange:record=>board.refresh(record.id)});
-  const mailStore={get:async threadId=>{const entry=summaries.find(item=>item.threadId===threadId);return entry?{...entry,status:'new'}:null;},meta:async key=>key==='mailbox'?'depot@example.test':key==='health'?{error:false}:key==='sync'?{completedAt:1,runId:'snapshot1'}:null,
+  const mailStore={recordRead:async({messageId})=>{const index=summaries.findIndex(item=>item.id===messageId);if(index>=0)summaries.splice(index,1);},get:async threadId=>{const entry=summaries.find(item=>item.threadId===threadId);return entry?{...entry,status:'new'}:null;},meta:async key=>key==='mailbox'?'depot@example.test':key==='health'?{error:false}:key==='sync'?{completedAt:1,runId:'snapshot1'}:null,
     list:async (state,{offset=0,limit=50}={})=>state==='new'?summaries.slice(offset,offset+limit):[]};
-  const makeBoard=targetStore=>createMailReplyBoard({store:targetStore,workflow,readMessage,guildId:'guild',now:()=>clock,mailStore,
+  const makeBoard=targetStore=>createMailReplyBoard({store:targetStore,workflow,readMessage,markRead:async args=>{calls.markRead.push(args);return options.markRead?options.markRead(args):{version:1,status:'read',messageId:args.messageId,threadId:args.threadId,mailbox:args.mailbox};},guildId:'guild',now:()=>clock,mailStore,
     resolveChannel:async kind=>({channel:channels[kind],ownerId:'owner'})});
   board=makeBoard(store);
   return {board,store,path,workflow,channels,calls,makeBoard,mailStore,summaries,advance:ms=>{clock+=ms;}};
@@ -313,4 +313,70 @@ test('queue selection AI button reaches the private draft channel through the re
  assert.equal(channels.reply.sendCalls,1);assert.equal(channels.inbox.sendCalls,0);
  assert.match(channels.reply.all()[0].embeds[0].description,/Your parcel is at the depot/);
  assert.equal(rendered.content,`🤖 [Open AI reply](https://discord.com/channels/guild/reply/${record.bindings.reply.messageId})`);
+});
+
+
+test('Inbox close marks only the selected message read and removes its card without sending',async context=>{
+ const {board,channels,store,calls,summaries}=await setup(context);
+ await board.sync();const original=channels.inbox.all()[0];
+ const close=action(original.payload,'✅ Close · mark read');assert.ok(close);
+ await assert.rejects(board.handle(interaction(close,original,{user:{id:'other'}})),/unavailable/);
+ assert.equal(calls.markRead.length,0);
+ const click=interaction(close,original);await board.handle(click);
+ assert.deepEqual(calls.markRead,[{version:1,messageId:'source1',threadId:'thread_source1',mailbox:'depot@example.test',confirmed:true}]);
+ assert.equal(calls.send.length,0);assert.equal(summaries.length,0);
+ assert.equal(channels.inbox.all().length,0);assert.equal((await store.list())[0].state,'dismissed');
+ assert.match(click.responses.edit.content,/read/i);
+ await assert.rejects(board.handle(interaction(close,original)));assert.equal(calls.markRead.length,1);
+});
+
+test('mark-read failures retain Inbox; in-flight close cannot prepare or replay and restart requires a new click',async context=>{
+ for(const outcome of ['uncertain','refused','mismatch']){
+  const {board,channels,store,calls}=await setup(context,{markRead:async args=>({version:1,status:outcome==='mismatch'?'read':outcome,messageId:outcome==='mismatch'?'other':args.messageId,threadId:args.threadId,mailbox:args.mailbox})});
+  await board.sync();const original=channels.inbox.all()[0];const click=interaction(action(original.payload,'✅ Close · mark read'),original);
+  await board.handle(click);
+  assert.equal((await store.list())[0].state,'inbox');assert.equal(channels.inbox.all().length,1);assert.equal(calls.send.length,0);
+  assert.match(click.responses.edit.content,/not confirmed|not marked/i);
+ }
+ const {board,channels,store,path,workflow}=await setup(context);
+ await board.sync();const record=(await store.list())[0];
+ await store.update(record.id,item=>({...item,state:'marking_read',revision:item.revision+1}));
+ await assert.rejects(workflow.prepare(record.id,'owner'),/preparation/);
+ const recovered=createMailReplyStore({path});assert.equal((await recovered.get(record.id)).state,'inbox');
+ assert.equal((await recovered.get(record.id)).reason,'mark_read_interrupted');
+ assert.equal(channels.inbox.all().length,1);
+});
+
+
+test('existing Inbox cards receive the Close control after renderer upgrade without a duplicate post',async context=>{
+ const {board,channels,store}=await setup(context);await board.sync();
+ const record=(await store.list())[0],card=channels.inbox.all()[0];
+ await card.edit({...card.payload,components:[]});
+ await store.update(record.id,current=>({...current,bindings:{...current.bindings,inbox:{...current.bindings.inbox,renderedCardVersion:0}}}));
+ await board.sync();
+ assert.ok(action(card.payload,'✅ Close · mark read'));assert.equal(channels.inbox.sendCalls,1);
+});
+
+test('a stale held Inbox snapshot cannot reopen a confirmed-read card; a fresh unread snapshot can',async context=>{
+ const {board,store,summaries}=await setup(context);await board.sync();
+ const entry=(await store.list())[0];
+ await store.update(entry.id,current=>({...current,state:'dismissed',reason:'marked_read',markedReadAt:100000,revision:current.revision+1}));
+ assert.equal((await store.upsertInbox({...summaries[0],mailbox:'depot@example.test'},{snapshotStartedAt:100000})).state,'dismissed');
+ assert.equal((await store.upsertInbox({...summaries[0],mailbox:'depot@example.test'},{snapshotStartedAt:101000})).state,'inbox');
+});
+
+test('reopened unread case must survive delayed mark-read cleanup',async context=>{
+ const {board,channels,store,summaries}=await setup(context);await board.sync();
+ const entry=(await store.list())[0],summary={...summaries[0],mailbox:'depot@example.test'};
+ const card=channels.inbox.all()[0],update=store.update;let raced=false;
+ store.update=async(id,fn)=>{
+  const result=await update(id,fn);
+  if(!raced && result.state==='dismissed' && result.reason==='marked_read'){
+   raced=true;await store.upsertInbox(summary,{snapshotStartedAt:101000});
+  }
+  return result;
+ };
+ await board.handle(interaction(action(card.payload,'✅ Close · mark read'),card));
+ assert.equal((await store.get(entry.id)).state,'inbox');
+ assert.equal(channels.inbox.all().length,1,'fresh confirmed unread case should retain its card');
 });

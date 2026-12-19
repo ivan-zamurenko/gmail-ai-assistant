@@ -1,3 +1,17 @@
+# Close exact email as read — 2026-12-19
+Root delivered; no active writer. Root146/bot48/client153. Persistent Inbox cards
+have Close · mark read; only exact Gmail message loses UNREAD after owner click.
+Confirmed receipt suppresses stale scans; fresh unread can reopen. No auto-replay,
+thread close, archive or send. Existing local case Close retains old semantics.
+Focused30/30, full503/lint/build PASS; independent review found cleanup race,
+RED20/21→23/23 targeted then final ACCEPT. Docs147/roadmap77 PASS.
+Idle0/exact service restart/fresh ready verified. Live bound card has Close + Prepare
+buttons, bot-authored; no click or explicit Gmail mutation performed. Both email
+channels now pass readiness checks. Owner must install/reload extension153 before use.
+Evidence S09-35-MARK-READ.json. Next owner extension update and explicit click smoke.
+
+---
+
 # Mail case full text and AI handoff — 2026-12-19
 Root implementation delivered; no active writer. Root145/bot47, client152 unchanged.
 Read email uses full mail_read with private text pages and exact identity/mailbox

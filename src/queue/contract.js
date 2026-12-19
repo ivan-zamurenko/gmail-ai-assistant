@@ -21,6 +21,7 @@ export const COMMANDS = Object.freeze({
   MAIL_CHECK: 'mail_check',
   MAIL_MARK:  'mail_mark',
   MAIL_READ:  'mail_read', // v1 full source for explicit owner review
+  MAIL_MARK_READ: 'mail_mark_read', // v1 confirmed exact-message UNREAD removal
   MAIL_SEND:  'mail_send', // v1 confirmed exact reply; durable no-replay ledger
 });
 

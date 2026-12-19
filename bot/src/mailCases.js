@@ -32,6 +32,7 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
     await query(`CREATE TABLE IF NOT EXISTS cases(thread_id TEXT PRIMARY KEY,message_id TEXT NOT NULL,message_date INTEGER NOT NULL,snapshot TEXT NOT NULL,status TEXT NOT NULL,updated_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS seen(message_id TEXT PRIMARY KEY);CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS unread_inbox(run_id TEXT NOT NULL,message_id TEXT NOT NULL,thread_id TEXT NOT NULL,message_date INTEGER NOT NULL,snapshot TEXT NOT NULL,PRIMARY KEY(run_id,message_id));
+      CREATE TABLE IF NOT EXISTS read_receipts(message_id TEXT PRIMARY KEY,marked_at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS unread_inbox_thread ON unread_inbox(run_id,thread_id,message_date);
       CREATE VIEW IF NOT EXISTS unread_inbox_cases AS
         SELECT cases.thread_id,inbox.message_id,inbox.message_date,inbox.snapshot,cases.status,cases.updated_at
@@ -57,6 +58,7 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
     ingest(page,window){return serial(async()=>{
       validateMailPage(page);
       if(!mailIdentifier(window.runId))throw new Error('Mail snapshot identity missing');
+      if(!Number.isSafeInteger(window.until) || window.until<=0 || !Number.isSafeInteger(window.until*1000))throw new Error('Mail snapshot time invalid');
       const current=await metaRead('sync');
       const mailbox=await metaRead('mailbox');
       if(mailbox && page.mailbox && mailbox!==page.mailbox)throw new Error('Mail account changed; separate queue required');
@@ -66,9 +68,23 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
         sync.seenTokens=[...sync.seenTokens,page.nextPageToken];
       }else{sync.completedAt=window.until;sync.seenTokens=[];}
       if(current?.completedAt && !sync.completedAt)sync.previousCompletedAt=current.completedAt;
-      const membershipSql=page.mail.map(message=>`INSERT OR REPLACE INTO unread_inbox VALUES(${sqlText(window.runId)},${sqlText(message.id)},${sqlText(message.threadId)},${message.date},${sqlText(JSON.stringify(message))});`).join('');
-      const cleanup=page.nextPageToken?'':`DELETE FROM unread_inbox WHERE run_id<>${sqlText(window.runId)};`;
+      // A page may have started before an explicit mark-as-read completed. Keep
+      // its stale membership out until a fresh scan can confirm Gmail's state.
+      const membershipSql=page.mail.map(message=>`INSERT OR REPLACE INTO unread_inbox SELECT ${sqlText(window.runId)},${sqlText(message.id)},${sqlText(message.threadId)},${message.date},${sqlText(JSON.stringify(message))}
+        WHERE NOT EXISTS(SELECT 1 FROM read_receipts WHERE message_id=${sqlText(message.id)} AND marked_at>=${window.until*1000});`).join('');
+      const cleanup=page.nextPageToken?'':`DELETE FROM unread_inbox WHERE run_id<>${sqlText(window.runId)};DELETE FROM read_receipts WHERE marked_at<${window.until*1000};`;
       await query(`BEGIN IMMEDIATE;${ingestSql(page.mail)}${membershipSql}${cleanup}${metadataSql('sync',sync)}${page.mailbox?metadataSql('mailbox',page.mailbox):''}COMMIT;`);
+    });},
+    // Call only after Gmail confirms the exact message is read. Never close an
+    // entire conversation: a newer message in it may still be unread.
+    recordRead({messageId,mailbox}){return serial(async()=>{
+      if(!mailIdentifier(messageId))throw new Error('Mail read receipt invalid');
+      if(typeof mailbox!=='string' || !mailbox || await metaRead('mailbox')!==mailbox)throw new Error('Mail account changed');
+      const markedAt=now();
+      if(!Number.isSafeInteger(markedAt) || markedAt<0)throw new Error('Mail read receipt time invalid');
+      await query(`BEGIN IMMEDIATE;
+        INSERT INTO read_receipts VALUES(${sqlText(messageId)},${markedAt}) ON CONFLICT(message_id) DO UPDATE SET marked_at=MAX(read_receipts.marked_at,excluded.marked_at);
+        DELETE FROM unread_inbox WHERE message_id=${sqlText(messageId)};COMMIT;`);
     });},
     get(threadId){return serial(async()=>project((await query(`SELECT * FROM unread_inbox_cases WHERE thread_id=${sqlText(threadId)};`))[0]));},
     list(status='new',{offset=0,limit=50}={}){return serial(async()=>{

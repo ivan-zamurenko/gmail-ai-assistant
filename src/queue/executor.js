@@ -1,3 +1,5 @@
+import { markMailRead } from '../gmail/readState.js';
+import { validateMailMarkRead } from '../../shared/mailReadState.js';
 import { readMailReply, sendMailReply } from '../gmail/replySend.js';
 import { validateMailRead, validateMailSend } from '../../shared/mailReply.js';
 import { rescheduleReadMessage } from '../../shared/rescheduleReadDiagnostics.js';
@@ -495,6 +497,19 @@ export async function executeTask(task, {onProgress} = {}) {
       return error('Invalid consignment number');
     }
     return task.command === COMMANDS.REPORT ? runReport(task.args) : runFind(task.args);
+  }
+
+  if (task.command === COMMANDS.MAIL_MARK_READ) {
+    try { validateMailMarkRead(task.args); }
+    catch { return error('Invalid mail read-state request'); }
+    return runMail(async token => {
+      const mailbox = String(config.gmailAccount ?? '').trim().toLowerCase();
+      const mailReadState = await markMailRead({ token, mailbox, args:task.args });
+      return { status:mailReadState.status === 'read' ? STATUS.DONE : STATUS.ERROR,
+        summary:mailReadState.status === 'read' ? 'Email marked as read' : mailReadState.status === 'uncertain'
+          ? 'Email read status unconfirmed. Check Gmail; do not retry automatically.' : 'Email read-state update refused.',
+        parcel:{mailReadState} };
+    });
   }
 
   if (task.command === COMMANDS.MAIL_READ || task.command === COMMANDS.MAIL_SEND) {

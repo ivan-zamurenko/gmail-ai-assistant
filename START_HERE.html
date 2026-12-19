@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Mail case full text and AI handoff — 2026-12-19<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Close exact email as read — 2026-12-19<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,21 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Mail case full text and AI handoff — 2026-12-19</h1><pre class="markdown"># Mail case full text and AI handoff — 2026-12-19
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Close exact email as read — 2026-12-19</h1><pre class="markdown"># Close exact email as read — 2026-12-19
+Root delivered; no active writer. Root146/bot48/client153. Persistent Inbox cards
+have Close · mark read; only exact Gmail message loses UNREAD after owner click.
+Confirmed receipt suppresses stale scans; fresh unread can reopen. No auto-replay,
+thread close, archive or send. Existing local case Close retains old semantics.
+Focused30/30, full503/lint/build PASS; independent review found cleanup race,
+RED20/21→23/23 targeted then final ACCEPT. Docs147/roadmap77 PASS.
+Idle0/exact service restart/fresh ready verified. Live bound card has Close + Prepare
+buttons, bot-authored; no click or explicit Gmail mutation performed. Both email
+channels now pass readiness checks. Owner must install/reload extension153 before use.
+Evidence S09-35-MARK-READ.json. Next owner extension update and explicit click smoke.
+
+---
+
+# Mail case full text and AI handoff — 2026-12-19
 Root implementation delivered; no active writer. Root145/bot47, client152 unchanged.
 Read email uses full mail_read with private text pages and exact identity/mailbox
 checks. AI button connects case to existing workflow; reviewed edits/uncertain sends
@@ -4818,6 +4832,10 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-19 root — Mail case bridge: UI RED8/10→10/10; delegated board RED13/15→15/15, focused41/41 PASS. Full on-demand text with paging/identity guards and AI handoff preserving reviewed drafts. Live channel metadata: inbox ready, reply blocked by everyone_access. No ACL change, live email read/send or new depot operation. Next integration/full gates and idle bot activation; owner privacy decision pending.
 
 - 2026-12-19 root — Mail controls delivered root145/bot47:493full/lint/build PASS, board16/16 includes real UI→workflow synthetic integration, independent review ACCEPT,77roadmap/147docs PASS. Idle0/exact service restart/fresh ready confirmed. Reply ACL still owner action: everyone deny missing and bot lacks ManageRoles; no permission mutation/send. Next owner private channel setup and reopen /mail; live click not tested.
+
+- 2026-12-19 root — Exact email Close implementation: board RED16/18→18/18; renderer RED19/20→20/20; transport4/4; receipt RED0/2→2/2; focused30/30 PASS. Root146/bot48/client153. Confirmed-only exact read/dismissal, no thread close or send, stale snapshot receipts and restart handling. Next independent review/full gates and idle bot activation; owner extension reload required.
+
+- 2026-12-19 root — Close mark-read delivered:503full/lint/build and77roadmap/147docs PASS. Independent review race RED20/21→targeted23/23 fixed with serialized state/revision-bound deletion; final ACCEPT. Idle0/exact service restart/fresh ready; live card metadata confirms Close+Prepare controls. Both email channels ready. No click/Gmail mutation; owner install/reload153 required. Evidence S09-35-MARK-READ.json.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7011,6 +7029,19 @@ Repeat clicks reuse reviewed/in-flight/uncertain cases; no automatic sending.
 Root145/bot47, client152 unchanged. Live metadata shows inbox ready but reply channel
 lacks explicit everyone ViewChannel deny. ACL changes remain owner action pending
 explicit approval; do not disable the existing publication privacy guard.
+
+### 2026-12-19 — Close persistent Inbox email as read
+Owner requests a quick Close button that marks the actual Gmail email read. Applies
+to persistent Inbox email cards only; the existing case-status Close remains local.
+Label: Close · mark read. Owner-bound click is confirmation. New additive mail_mark_read
+v1 command validates configured mailbox/profile/exact message+thread, removes only
+UNREAD from that message; never thread-wide, send, archive or trash. No new scope.
+Newer messages remain unread. Confirmed result records an exact-message local receipt
+and dismisses the card; stale in-flight snapshots cannot reopen it. A fresh Gmail
+unread scan may reopen it if explicitly unread again. Uncertain results retain Inbox
+and are not automatically replayed; restart requires a new owner click.
+Bot48/root146/client153; bot capability check requires mail_mark_read before enqueue.
+Renderer version refreshes existing cards in place. No live Gmail mutation used in tests.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9758,6 +9789,16 @@ regressions reject stale/foreign selections and changed provider identities with
 exposing body/error data. AI queue bridge checks private-channel owner and current
 case, deduplicates clicks, preserves reviewed edits and uncertain sends. No live mail
 is required by these tests; sending retains the separate confirmation workflow.
+
+### Exact-message read action (2026-12-19)
+Synthetic Gmail transport tests verify exact mailbox/message/thread, one UNREAD-only
+POST, no thread/send/archive request, read no-op and no retry after uncertain results.
+Queue mirrors agree and reject malformed input before authentication. Board tests
+cover owner-bound close, confirmed-only dismissal, refused/uncertain retention,
+marking_read restart, stale snapshot reopening guard and renderer-version migration.
+Real SQLite receipts protect newer same-thread work and prevent in-flight scans from
+restoring read mail; a fresh complete scan can release the receipt. No live email
+mutation in automation. Existing case-status Close remains a separate local action.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

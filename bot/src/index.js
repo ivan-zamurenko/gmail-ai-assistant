@@ -50,7 +50,7 @@ const mailReplyStore=mailStore?createMailReplyStore({path:fileURLToPath(new glob
 const mailActor={requestedBy:'mail-reply',guildId:config.guildId};
 async function mailRequest(command,args,field) {
   const result=await enqueueAndWait({command,args,...mailActor},{timeoutMs:120000});
-  const value=(result.status==='done'||field==='mailSend')?result.parcel?.[field]:null;
+  const value=(result.status==='done'||field==='mailSend'||field==='mailReadState')?result.parcel?.[field]:null;
   if(result.id)await acknowledgeResult(result.id,mailActor);
   if(!value)throw new Error('Work-PC email action unavailable; check client update and mailbox');
   return value;
@@ -70,6 +70,11 @@ const mailReplyWorkflow=mailStore?createMailReplyWorkflow({
 }):null;
 const mailReplyBoard=mailStore?createMailReplyBoard({
   store:mailReplyStore,workflow:mailReplyWorkflow,mailStore,readMessage:readMailMessage,
+  markRead:async args=>{
+    const health=await clientHealth.poll();
+    if(!health.commands?.includes('mail_mark_read'))throw new Error('Update the work-PC extension to mark email read');
+    return mailRequest('mail_mark_read',args,'mailReadState');
+  },onRead:()=>mailWatch.refresh(),
   resolveChannel:createMailChannelResolver(client,config.guildId),guildId:config.guildId,
 }):null;
 async function pollMail(){

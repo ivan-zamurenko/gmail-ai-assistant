@@ -11,8 +11,8 @@ const text=(value,max)=>escapeMarkdown(line(value).slice(0,max));
 export const mailPanelChoice=entry=>createHash('sha256').update(JSON.stringify([entry.threadId,entry.id])).digest('hex');
 export function renderMailPanel(counts,health,sync,marker,entries=[]){
   const visible=entries.slice(0,5);
-  const content=[`📥 New: **${counts.new}** · 🔧 In progress: **${counts.working}**`,
-    `⏳ Waiting: **${counts.waiting}** · ✅ Completed: **${counts.closed}**${counts.overdueWaiting>0?` · ⏰ Due: **${counts.overdueWaiting}**`:''}`];
+  const content=[`📥 New: **${counts.new}**\u2002·\u2002🔧 In progress: **${counts.working}**`,'',
+    `⏳ Waiting: **${counts.waiting}**\u2002·\u2002✅ Completed: **${counts.closed}**${counts.overdueWaiting>0?`\n\n⏰ Due: **${counts.overdueWaiting}**`:''}`];
   for(const [index,entry]of visible.entries()){
     const display=senderName(entry.from);
     const sender=display.includes('@')?'Sender':display;

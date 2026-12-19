@@ -1,3 +1,13 @@
+# Mail panel spacing — 2026-12-19
+Root done; no active writer. Owner requested more space around status rows/emojis.
+Presentation only: blank line between status rows, en-space around group separators,
+optional overdue count on its own spaced line. Root148/bot50/client153 unchanged.
+520/520 tests, lint/build, roadmap77/docs147 PASS. Idle0 and exact existing service
+restart completed; live panel metadata confirms vertical/horizontal gaps.
+Evidence S09-35-SPACING.json. Native pixel layout not manually inspected.
+
+---
+
 # Compact mail workspace delivered — 2026-12-19
 Root done; no active writer. Root147/bot49, extension153 unchanged. One private
 panel with first5 concise new-email rows, stable exact selection and filters;

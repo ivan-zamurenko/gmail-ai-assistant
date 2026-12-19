@@ -722,3 +722,7 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-19 root — Compact initial activation:519full/lint/build and77roadmap/147docs PASS, idle0/private backup/exact service restart. Live panel compact; stored Inbox/sent bindings retired to0, active draft preserved. Exact active Discord fetch returned10008, so adding narrow deleted-card recovery before final delivery; no live email mutation/generation or ACL change.
 
 - 2026-12-19 root — Compact workspace delivered root147/bot49:final520full/lint/build,77roadmap/147docs PASS; independent ACCEPT. Missing active AI card10008 recovered via exact binding with preserved draft, regression33/33. Idle0/exact service restarted; live compact panel+private Original button verified,0 Inbox/sent bindings and active reply preserved. No explicit live Gmail mutation/send/generation; extension153 unchanged. Evidence S09-35-COMPACT.json.
+
+- 2026-12-19 root — Owner mail-panel spacing follow-up: existing layout regression RED1/2; add vertical status gap and horizontal separator spacing, separate optional overdue line. Root148/bot50, client unchanged. Next gates/idle activation.
+
+- 2026-12-19 root — Mail spacing delivered root148/bot50:520/520 tests, lint/build, roadmap77/docs147 PASS. Literal Unicode replaced by equivalent escapes for lint. Idle0/exact service restart/fresh ready; live bound panel confirms both gaps. Client153 unchanged. Evidence S09-35-SPACING.json.

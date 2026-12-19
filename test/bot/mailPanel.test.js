@@ -15,6 +15,8 @@ test('single mail panel contains at most five compact rows and exact stable choi
  assert.doesNotMatch(rendered,/PRIVATE_BODY|sender\d@example|@everyone|Question 5|Question 6|Suggested reply/);
  assert.match(payload.embeds[0].toJSON().description,/Sender/);
  assert.match(payload.embeds[0].toJSON().description,/Completed: \*\*4\*\*/);
+ assert.match(payload.embeds[0].toJSON().description,/In progress: \*\*\d+\*\*\n\n⏳/,'status rows have breathing room');
+ assert.match(payload.embeds[0].toJSON().description,/\u2002·\u2002/,'status groups have horizontal spacing');
  assert.ok(payload.embeds[0].toJSON().description.length<2000);
  const select=controls(payload).find(component=>component.type===3);
  assert.ok(select);assert.equal(select.custom_id,'mailq:panel:select');assert.equal(select.options.length,5);

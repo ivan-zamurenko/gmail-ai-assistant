@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Compact mail workspace delivered — 2026-12-19<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Mail panel spacing — 2026-12-19<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,17 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Compact mail workspace delivered — 2026-12-19</h1><pre class="markdown"># Compact mail workspace delivered — 2026-12-19
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Mail panel spacing — 2026-12-19</h1><pre class="markdown"># Mail panel spacing — 2026-12-19
+Root done; no active writer. Owner requested more space around status rows/emojis.
+Presentation only: blank line between status rows, en-space around group separators,
+optional overdue count on its own spaced line. Root148/bot50/client153 unchanged.
+520/520 tests, lint/build, roadmap77/docs147 PASS. Idle0 and exact existing service
+restart completed; live panel metadata confirms vertical/horizontal gaps.
+Evidence S09-35-SPACING.json. Native pixel layout not manually inspected.
+
+---
+
+# Compact mail workspace delivered — 2026-12-19
 Root done; no active writer. Root147/bot49, extension153 unchanged. One private
 panel with first5 concise new-email rows, stable exact selection and filters;
 full source opens privately, no automatic Inbox cards/full-source hydration.
@@ -4860,6 +4870,10 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-19 root — Compact initial activation:519full/lint/build and77roadmap/147docs PASS, idle0/private backup/exact service restart. Live panel compact; stored Inbox/sent bindings retired to0, active draft preserved. Exact active Discord fetch returned10008, so adding narrow deleted-card recovery before final delivery; no live email mutation/generation or ACL change.
 
 - 2026-12-19 root — Compact workspace delivered root147/bot49:final520full/lint/build,77roadmap/147docs PASS; independent ACCEPT. Missing active AI card10008 recovered via exact binding with preserved draft, regression33/33. Idle0/exact service restarted; live compact panel+private Original button verified,0 Inbox/sent bindings and active reply preserved. No explicit live Gmail mutation/send/generation; extension153 unchanged. Evidence S09-35-COMPACT.json.
+
+- 2026-12-19 root — Owner mail-panel spacing follow-up: existing layout regression RED1/2; add vertical status gap and horizontal separator spacing, separate optional overdue line. Root148/bot50, client unchanged. Next gates/idle activation.
+
+- 2026-12-19 root — Mail spacing delivered root148/bot50:520/520 tests, lint/build, roadmap77/docs147 PASS. Literal Unicode replaced by equivalent escapes for lint. Idle0/exact service restart/fresh ready; live bound panel confirms both gaps. Client153 unchanged. Evidence S09-35-SPACING.json.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7090,6 +7104,11 @@ Compact rollout also found a retained AI draft whose exact Discord message retur
 Unknown Message10008. Recover that binding only after this definitive fetch/edit
 response; persist new publication intent first. Permission/network/wrong-author or
 uncertain send failures do not permit duplicate replacement or new AI generation.
+
+### 2026-12-19 — Mail panel status spacing
+Owner requests more room around emoji/status rows. Add a blank line between the two
+status rows, en-spaces around their group separators and a separate optional overdue
+line. No queue, message content, action, access or durable marker changes.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 

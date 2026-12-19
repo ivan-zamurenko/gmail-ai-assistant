@@ -1119,3 +1119,8 @@ Compact rollout also found a retained AI draft whose exact Discord message retur
 Unknown Message10008. Recover that binding only after this definitive fetch/edit
 response; persist new publication intent first. Permission/network/wrong-author or
 uncertain send failures do not permit duplicate replacement or new AI generation.
+
+### 2026-12-19 — Mail panel status spacing
+Owner requests more room around emoji/status rows. Add a blank line between the two
+status rows, en-spaces around their group separators and a separate optional overdue
+line. No queue, message content, action, access or durable marker changes.

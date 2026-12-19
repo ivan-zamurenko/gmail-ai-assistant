@@ -1,0 +1,26 @@
+{
+  "task": "S09-35",
+  "date": "2026-12-19",
+  "scope": "Mail panel status spacing",
+  "versions": {
+    "root": "1.1.148",
+    "bot": "0.3.50",
+    "extension": "unchanged6.3.0.153"
+  },
+  "checks": {
+    "panel": "RED1/2 then PASS in full suite",
+    "full": "520/520",
+    "lint": "PASS",
+    "build": "PASS",
+    "roadmap": "PASS77",
+    "docs": "PASS147"
+  },
+  "activation": "Idle0; exact existing service restart; fresh ready without syntax/reference/card sync errors",
+  "liveVerification": {
+    "botAuthored": true,
+    "statusGap": true,
+    "horizontalSpacing": true
+  },
+  "untested": "Native pixel layout not manually inspected; no customer email actions",
+  "status": "done"
+}

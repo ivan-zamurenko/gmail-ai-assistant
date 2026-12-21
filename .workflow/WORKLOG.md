@@ -734,3 +734,7 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-21 root — Confirmed-zero links delivered offline:521/521 tests, lint/build, roadmap77/docs147 and independent review ACCEPT. Evidence S09-32-ZERO-LINKS.json. No live reschedule or bot restart; owner update/reload154 and verify actual dashboard next.
 
 - 2026-12-21 root — Repeated-error rollout check: read-only client_status reports connected152/Dashboard ready, not fixed154. Latest retained read still fails third protected account. No new code or depot action; owner install154/reload next.
+
+- 2026-12-21 root — Empty sender report test-first RED8/9 then GREEN9/9. Omit only validated all-zero/no-row reports; historical snapshots keep12h TTL, errors/nonzero incomplete results remain visible. Root150/bot51, client154 unchanged. Next full gates and idle activation.
+
+- 2026-12-21 root — Empty report suppression delivered root150/bot51:522/522, lint/build, roadmap77/docs147 PASS. Idle0/exact service restart/fresh ready confirmed; no live sender scan or reschedule test. Existing snapshots retain original TTL. Evidence S09-26-EMPTY-REPORTS.json.

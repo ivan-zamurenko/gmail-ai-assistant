@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Rollout verification — 2026-12-21<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Suppress empty sender reports — 2026-12-21<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,20 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Rollout verification — 2026-12-21</h1><pre class="markdown"># Rollout verification — 2026-12-21
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Suppress empty sender reports — 2026-12-21</h1><pre class="markdown"># Suppress empty sender reports — 2026-12-21
+Root delivered; no active writer. Confirmed all-zero/no-row sender results no
+longer create/edit channel reports. Failed/unchecked/excluded-only nonzero results
+remain visible. Existing historical snapshots keep their original12h expiry.
+Root150/bot51, extension154 unchanged. Test-first RED8/9 then GREEN9/9;
+full522/522, lint/build, roadmap77/docs147 PASS. Idle0 verified, exact existing
+service restarted, fresh ready with no syntax/reference errors. No live sender
+scan/reschedule run for testing. Evidence S09-26-EMPTY-REPORTS.json.
+Next owner normal sender scan; previous extension154 reschedule fix still requires
+work-PC rollout separately (last verified client152).
+
+---
+
+# Rollout verification — 2026-12-21
 Read-only client_status confirms connected work-PC extension6.3.0.152, Dashboard
 ready. The confirmed-zero-link fix is in6.3.0.154 and is not active on this client.
 Latest retained read still fails third protected account. No additional product
@@ -4913,6 +4926,10 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-21 root — Confirmed-zero links delivered offline:521/521 tests, lint/build, roadmap77/docs147 and independent review ACCEPT. Evidence S09-32-ZERO-LINKS.json. No live reschedule or bot restart; owner update/reload154 and verify actual dashboard next.
 
 - 2026-12-21 root — Repeated-error rollout check: read-only client_status reports connected152/Dashboard ready, not fixed154. Latest retained read still fails third protected account. No new code or depot action; owner install154/reload next.
+
+- 2026-12-21 root — Empty sender report test-first RED8/9 then GREEN9/9. Omit only validated all-zero/no-row reports; historical snapshots keep12h TTL, errors/nonzero incomplete results remain visible. Root150/bot51, client154 unchanged. Next full gates and idle activation.
+
+- 2026-12-21 root — Empty report suppression delivered root150/bot51:522/522, lint/build, roadmap77/docs147 PASS. Idle0/exact service restart/fresh ready confirmed; no live sender scan or reschedule test. Existing snapshots retain original TTL. Evidence S09-26-EMPTY-REPORTS.json.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7157,6 +7174,14 @@ membership and explicit empty-parent proof remain required. Nonzero/unknown/fail
 sources stay protected; no automatic live retry. No change to tomorrow date policy.
 The current incident reports LIST_FORMAT/account-dashboard for the third account;
 zero-link rejection is reproduced synthetically, actual private markup unverified.
+
+### 2026-12-21 — No separate empty sender report
+Owner requests omitting per-sender reports when no parcels exist. Publication skips
+only successfully validated all-zero counts and no rows. Errors remain unavailable;
+failed, unchecked or excluded-only nonzero results remain reportable. Existing dated
+snapshots retain their original12h expiry; no broad deletion or TTL extension.
+Applies to sender scan/recovery publication, without changing protected-sender rules,
+reschedule plans or the aggregate reschedule report. Root150/bot51/client154 unchanged.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9941,6 +9966,11 @@ Positive malformed links still fail; existing wrong-account, missing-zero-proof,
 alerts and count-mismatch regressions remain. Adapter-to-plan test verifies ordinary
 Pending targets survive confirmed-empty protected accounts. Fixtures are synthetic;
 real failing dashboard markup and live reschedule remain untested.
+
+### Empty sender report suppression (2026-12-21)
+Sender publication regression verifies all-zero/no-row snapshots cause no send/edit,
+source failures remain unavailable, nonzero failed/unchecked/excluded-only snapshots
+remain visible and an older dated report retains its original state/expiry.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

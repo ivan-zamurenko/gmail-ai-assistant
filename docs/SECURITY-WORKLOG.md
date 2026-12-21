@@ -877,3 +877,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-21 root — Confirmed-zero link handling skips only unused links after exact0/0 counters and existing membership checks. Unknown/nonzero failures still block; synthetic tests only, no depot mutation or change to live confirmation.
 
 - 2026-12-21 root — Read-only client_status probe with normal result acknowledgement; output only readiness/version. Executor/guild-scoped retained reschedule metadata rechecked; no parcel data emitted and no depot request or mutation initiated.
+
+- 2026-12-21 root — Empty sender reports suppressed only for validated zero counts/no rows; source errors remain visible. Idle metadata checked and exact existing bot restarted; fresh logs inspected via booleans only. No live depot scan/mutation or channel purge performed.

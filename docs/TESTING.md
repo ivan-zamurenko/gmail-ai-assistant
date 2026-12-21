@@ -1728,3 +1728,8 @@ Positive malformed links still fail; existing wrong-account, missing-zero-proof,
 alerts and count-mismatch regressions remain. Adapter-to-plan test verifies ordinary
 Pending targets survive confirmed-empty protected accounts. Fixtures are synthetic;
 real failing dashboard markup and live reschedule remain untested.
+
+### Empty sender report suppression (2026-12-21)
+Sender publication regression verifies all-zero/no-row snapshots cause no send/edit,
+source failures remain unavailable, nonzero failed/unchecked/excluded-only snapshots
+remain visible and an older dated report retains its original state/expiry.

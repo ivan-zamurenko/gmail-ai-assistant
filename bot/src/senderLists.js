@@ -113,6 +113,9 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
         const sender=getSenders().find(value=>value.account===group.account&&value.enabled);
         if(!sender)throw new Error('Sender disabled or unknown');
         if(group.error){unavailable++;continue;}
+        // A proven empty result needs no channel card. Keep dated historical
+        // snapshots on their original TTL; errors and uninspected work stay visible.
+        if(['total','processed','failed','excluded','unchecked'].every(key=>group[key]===0) && !group.rows.length)continue;
         let entry=state.entries.find(value=>value.account===group.account);
         if(entry && Date.parse(entry.checkedAt)>Date.parse(validated.checkedAt))throw new Error('A newer sender result is already displayed');
         if(entry && entry.status!=='expired' && Date.parse(entry.expiresAt)<=now().getTime()){unavailable++;continue;}

@@ -1133,3 +1133,11 @@ membership and explicit empty-parent proof remain required. Nonzero/unknown/fail
 sources stay protected; no automatic live retry. No change to tomorrow date policy.
 The current incident reports LIST_FORMAT/account-dashboard for the third account;
 zero-link rejection is reproduced synthetically, actual private markup unverified.
+
+### 2026-12-21 — No separate empty sender report
+Owner requests omitting per-sender reports when no parcels exist. Publication skips
+only successfully validated all-zero counts and no rows. Errors remain unavailable;
+failed, unchecked or excluded-only nonzero results remain reportable. Existing dated
+snapshots retain their original12h expiry; no broad deletion or TTL extension.
+Applies to sender scan/recovery publication, without changing protected-sender rules,
+reschedule plans or the aggregate reschedule report. Root150/bot51/client154 unchanged.

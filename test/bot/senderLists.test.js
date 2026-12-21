@@ -160,3 +160,30 @@ test('sender PDF exports retained same-channel snapshots privately with provenan
   clock=new Date(entry.expiresAt);await lists.handle(interaction);assert.equal(renders,1);
  } finally {await rm(directory,{recursive:true,force:true});}
 });
+
+
+test('confirmed empty senders publish no card; unread and excluded-only results remain visible',async context=>{
+ const directory=await mkdtemp(join(tmpdir(),'sender-empty-'));
+ context.after(()=>rm(directory,{recursive:true,force:true}));
+ let sends=0,edits=0,storedMessage;
+ const channel={id:'333333333333333333',guildId:actor.guildId,
+  messages:{fetch:async()=>storedMessage},send:async payload=>{
+   sends++;storedMessage={id:'444444444444444444',author:{id:'555555555555555555'},embeds:payload.embeds,
+    edit:async next=>{edits++;storedMessage.embeds=next.embeds;}};return storedMessage;
+  }};
+ const path=join(directory,'state.json');
+ const lists=createSenderLists({path,guildId:actor.guildId,registry:[sender],now:()=>new Date(snapshot.checkedAt),
+  botId:()=> '555555555555555555',resolveChannel:async()=>channel});
+ const empty={...group,total:0,processed:0,rows:[]};
+ assert.deepEqual(await lists.publish({...snapshot,accounts:[empty]},'zero',actor),{published:0,unavailable:0});
+ assert.equal(sends,0);
+ assert.deepEqual(await lists.publish({...snapshot,accounts:[{account:sender.account,error:true}]},'failed',actor),{published:0,unavailable:1});
+ for(const source of [{...group,failed:1,rows:[]},{...group,processed:0,unchecked:1,rows:[]},{...group,excluded:1,rows:[]}]) {
+  assert.deepEqual(await lists.publish({...snapshot,accounts:[source]},'nonempty',actor),{published:1,unavailable:0});
+ }
+ assert.equal(sends,1);assert.equal(edits,2);
+ const retained=await readFile(path,'utf8');
+ await lists.publish({...snapshot,accounts:[empty]},'zero-again',actor);
+ assert.equal(sends,1);assert.equal(edits,2);
+ assert.equal(await readFile(path,'utf8'),retained,'dated historical snapshot retains its original expiry');
+});

@@ -1,3 +1,16 @@
+# Suppress empty sender reports — 2026-12-21
+Root delivered; no active writer. Confirmed all-zero/no-row sender results no
+longer create/edit channel reports. Failed/unchecked/excluded-only nonzero results
+remain visible. Existing historical snapshots keep their original12h expiry.
+Root150/bot51, extension154 unchanged. Test-first RED8/9 then GREEN9/9;
+full522/522, lint/build, roadmap77/docs147 PASS. Idle0 verified, exact existing
+service restarted, fresh ready with no syntax/reference errors. No live sender
+scan/reschedule run for testing. Evidence S09-26-EMPTY-REPORTS.json.
+Next owner normal sender scan; previous extension154 reschedule fix still requires
+work-PC rollout separately (last verified client152).
+
+---
+
 # Rollout verification — 2026-12-21
 Read-only client_status confirms connected work-PC extension6.3.0.152, Dashboard
 ready. The confirmed-zero-link fix is in6.3.0.154 and is not active on this client.

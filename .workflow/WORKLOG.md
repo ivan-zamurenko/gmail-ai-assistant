@@ -732,3 +732,5 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-21 root — Owner approved confirmed-zero skip. Synthetic zero-link regression RED11/12; skip unused links only for exact0/0, focused adapter+planner17/17 PASS. Existing membership/nonzero guards preserved. Root149/client154, bot50 unchanged. Next independent read-only review/full gates; actual incident markup unverified.
 
 - 2026-12-21 root — Confirmed-zero links delivered offline:521/521 tests, lint/build, roadmap77/docs147 and independent review ACCEPT. Evidence S09-32-ZERO-LINKS.json. No live reschedule or bot restart; owner update/reload154 and verify actual dashboard next.
+
+- 2026-12-21 root — Repeated-error rollout check: read-only client_status reports connected152/Dashboard ready, not fixed154. Latest retained read still fails third protected account. No new code or depot action; owner install154/reload next.

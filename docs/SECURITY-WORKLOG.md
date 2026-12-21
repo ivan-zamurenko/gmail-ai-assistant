@@ -875,3 +875,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-21 root — Read-only executor-scoped projected Firestore query, filtered to configured guild reschedule_read results. Only counts, status, age and failed account position emitted. No identifiers, customer content, credentials, queue mutations or depot action.
 
 - 2026-12-21 root — Confirmed-zero link handling skips only unused links after exact0/0 counters and existing membership checks. Unknown/nonzero failures still block; synthetic tests only, no depot mutation or change to live confirmation.
+
+- 2026-12-21 root — Read-only client_status probe with normal result acknowledgement; output only readiness/version. Executor/guild-scoped retained reschedule metadata rechecked; no parcel data emitted and no depot request or mutation initiated.

@@ -1,3 +1,11 @@
+# Rollout verification — 2026-12-21
+Read-only client_status confirms connected work-PC extension6.3.0.152, Dashboard
+ready. The confirmed-zero-link fix is in6.3.0.154 and is not active on this client.
+Latest retained read still fails third protected account. No additional product
+change or depot action. Next owner install154/reload extension and Dashboard.
+
+---
+
 # Confirmed-zero sender counters — 2026-12-21
 Root delivered offline; no active writer. Owner requests skipping confirmed-empty
 protected senders and continuing ordinary tomorrow reschedule. Exact0/0 counters

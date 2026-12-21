@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Confirmed-zero sender counters — 2026-12-21<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Rollout verification — 2026-12-21<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,15 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Confirmed-zero sender counters — 2026-12-21</h1><pre class="markdown"># Confirmed-zero sender counters — 2026-12-21
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Rollout verification — 2026-12-21</h1><pre class="markdown"># Rollout verification — 2026-12-21
+Read-only client_status confirms connected work-PC extension6.3.0.152, Dashboard
+ready. The confirmed-zero-link fix is in6.3.0.154 and is not active on this client.
+Latest retained read still fails third protected account. No additional product
+change or depot action. Next owner install154/reload extension and Dashboard.
+
+---
+
+# Confirmed-zero sender counters — 2026-12-21
 Root delivered offline; no active writer. Owner requests skipping confirmed-empty
 protected senders and continuing ordinary tomorrow reschedule. Exact0/0 counters
 now skip unused placeholder/nonzero RowNo links without fetching empty lists;
@@ -4903,6 +4911,8 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-21 root — Owner approved confirmed-zero skip. Synthetic zero-link regression RED11/12; skip unused links only for exact0/0, focused adapter+planner17/17 PASS. Existing membership/nonzero guards preserved. Root149/client154, bot50 unchanged. Next independent read-only review/full gates; actual incident markup unverified.
 
 - 2026-12-21 root — Confirmed-zero links delivered offline:521/521 tests, lint/build, roadmap77/docs147 and independent review ACCEPT. Evidence S09-32-ZERO-LINKS.json. No live reschedule or bot restart; owner update/reload154 and verify actual dashboard next.
+
+- 2026-12-21 root — Repeated-error rollout check: read-only client_status reports connected152/Dashboard ready, not fixed154. Latest retained read still fails third protected account. No new code or depot action; owner install154/reload next.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 

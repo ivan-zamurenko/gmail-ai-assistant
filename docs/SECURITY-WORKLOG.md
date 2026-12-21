@@ -871,3 +871,7 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-19 root — Compact rollout after idle0 and exact existing service verification; private local SQLite/reply-store backup before migration (0700 directory/0600 files). Metadata-only live verification confirms exact stored Inbox bindings retired, active draft preserved/recovered after definitive10008, private original control present. No broad message purge, raw content/IDs output, ACL changes or explicit Gmail mutation/send/generation.
 
 - 2026-12-19 root — Mail spacing activation after idle0 and exact service target verification. Existing bound Discord panel inspected in memory; emitted only author/layout booleans. No email action, ACL or scope changes.
+
+- 2026-12-21 root — Read-only executor-scoped projected Firestore query, filtered to configured guild reschedule_read results. Only counts, status, age and failed account position emitted. No identifiers, customer content, credentials, queue mutations or depot action.
+
+- 2026-12-21 root — Confirmed-zero link handling skips only unused links after exact0/0 counters and existing membership checks. Unknown/nonzero failures still block; synthetic tests only, no depot mutation or change to live confirmation.

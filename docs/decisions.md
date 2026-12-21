@@ -1124,3 +1124,12 @@ uncertain send failures do not permit duplicate replacement or new AI generation
 Owner requests more room around emoji/status rows. Add a blank line between the two
 status rows, en-spaces around their group separators and a separate optional overdue
 line. No queue, message content, action, access or durable marker changes.
+
+### 2026-12-21 — Skip confirmed zero sender counters
+Owner confirms that protected senders with no parcels must not block ordinary
+Pending reschedule. Exact 0/0 Total/Pending cells need no list-link validation or
+request, including placeholder links and nonzero row tokens. Existing account
+membership and explicit empty-parent proof remain required. Nonzero/unknown/failed
+sources stay protected; no automatic live retry. No change to tomorrow date policy.
+The current incident reports LIST_FORMAT/account-dashboard for the third account;
+zero-link rejection is reproduced synthetically, actual private markup unverified.

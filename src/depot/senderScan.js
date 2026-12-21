@@ -91,6 +91,9 @@ export async function depotSenderScan(accounts,progressNonce='',identitiesOnly=f
         const cell = sourceRow.cells[column];
         const counts = /^(\d{1,4})\s*\/\s*(\d{1,4})$/.exec(cleanText(cell));
         if (!counts) unavailable();
+        // Exact account/parent membership is checked by the caller. A confirmed
+        // 0/0 has no list to fetch; unused placeholder links need no RowNo.
+        if (Number(counts[1]) === 0 && Number(counts[2]) === 0) continue;
         const links = [...cell.querySelectorAll('a')];
         const parsedLinks = links.map(link => ({link,match:/CL\(\s*['"](\d{1,32})['"]\s*,\s*['"]([A-Z]+)['"]\s*\)/.exec(link.getAttribute('href') ?? '')}));
         if (parsedLinks.some(value=>!types.includes(value.match?.[2]))) unavailable();

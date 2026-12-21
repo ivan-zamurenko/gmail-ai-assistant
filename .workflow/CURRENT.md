@@ -1,3 +1,26 @@
+# Confirmed-zero sender counters — 2026-12-21
+Root delivered offline; no active writer. Owner requests skipping confirmed-empty
+protected senders and continuing ordinary tomorrow reschedule. Exact0/0 counters
+now skip unused placeholder/nonzero RowNo links without fetching empty lists;
+account membership and nonzero/alert/missing-proof guards unchanged.
+Root149/client154, bot50 unchanged. RED11/12 then focused17/17; full521/521,
+lint/build, roadmap77/docs147 and independent read-only review ACCEPT.
+Evidence S09-32-ZERO-LINKS.json. Actual failing private markup and live reschedule
+not tested; no depot mutation/retry/service restart. Owner install/reload154 next.
+
+---
+
+# Reschedule preparation diagnosis — 2026-12-21
+Root read-only diagnosis complete; no product edits or active writer.
+Owner screenshot: generic planner rejection. Two retained executor/guild-bound
+read results are fresh and terminal done, with591 Pending identities and3/3
+account responses; third account has error:true. Source-to-completion4/6seconds.
+No evidence of stale lists; account failure reason is local browser console only.
+Next: obtain current [DPD sender scan] reason/stage for accountIndex3; no apply,
+retry, registry change or protection bypass performed. Product versions unchanged.
+
+---
+
 # Mail panel spacing — 2026-12-19
 Root done; no active writer. Owner requested more space around status rows/emojis.
 Presentation only: blank line between status rows, en-space around group separators,

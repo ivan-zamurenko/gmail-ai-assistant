@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { projectSenderScan } from '../../shared/senderScan.js';
 import { depotSenderScan } from '../../src/depot/senderScan.js';
 const node = (textContent='',extra={}) => ({textContent,getAttribute:()=>null,querySelector:()=>null,querySelectorAll:()=>[],...extra});
-function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789',parentAlerts=false,blueZero=false,accountAlerts=false,emptyAccount=false,zeroProof='valid'}={}) {
+function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitiesOnly=false,includePending=false,wrongCount=false,listBytes=0,listNumber='123456789',parentAlerts=false,blueZero=false,accountAlerts=false,emptyAccount=false,zeroProof='valid',zeroLinks='',zeroChild=false,brokenPositiveLink=false}={}) {
  const calls=[],logs=[];
  const link=(count,token,type)=>node(String(count),{getAttribute:()=>`javascript:CL('${token}','${type}')`});
  const accountRow=node('',{cells:[node('DEMO01 - Demo'),node('0/0',{querySelectorAll:()=>[]}),...Array.from({length:4},()=>node()),node('1/0',{querySelectorAll:()=>[link(1,'900','T')]}),node(),node(),node()]});
@@ -13,6 +13,8 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitie
   accountRow.cells[1]=node('1/1',{querySelectorAll:()=>[link(1,'901','P'),link(1,'907','PA')]});
   accountRow.cells[6]=node('1/1',{querySelectorAll:()=>[link(1,'900','T'),link(1,'908','TA')]});
  }
+ if(zeroChild)for(const column of [1,6])accountRow.cells[column]=node('0/0');
+ if(brokenPositiveLink)accountRow.cells[6]=node('1/0',{querySelectorAll:()=>[node('1',{getAttribute:()=> '#'} )]});
  if(wrongAccount)accountRow.cells[0].textContent='OTHER01 - Other';
  const group=node('',{querySelectorAll:selector=>selector.includes('tbody > tr')?(emptyAccount?[]:[accountRow]):selector.endsWith('tbody')&&zeroProof!=='missing-table'?[node()]:[]});
  const pendingRow=node('',{cells:[node('My Depot'),node(wrongCount?'2/0':'1/0',{querySelectorAll:()=>[link(wrongCount?2:1,'902','P')]}),...Array.from({length:8},()=>node())]});
@@ -23,6 +25,10 @@ function fixture({wrongAccount=false,wrongIdentity=false,pending=false,identitie
  if(emptyAccount) {
   pendingRow.cells[1]=node(zeroProof==='pending'?'1/0':'0/0');
   pendingRow.cells[6]=node(zeroProof==='total'?'1/0':zeroProof==='alerts'?'0/1':zeroProof==='malformed'?'No data':'0/0');
+ }
+ if(zeroLinks)for(const row of [accountRow,pendingRow])for(const column of [1,6]) {
+  const cell=row.cells[column];
+  if(cell?.textContent==='0/0')cell.querySelectorAll=()=>zeroLinks==='placeholder'?[node('0',{getAttribute:()=> '#'}),node('0',{getAttribute:()=> 'javascript:void(0)'})]:[link(0,'900',column===6?'T':'P'),link(0,'901',column===6?'TA':'PA')];
  }
  const dashboard={querySelectorAll:selector=>selector==='#MyDepot'?[group,...(zeroProof==='duplicate-group'?[group]:[])]:selector==='#fillByCS'||selector==='#viewNameCS'?(dashboard.querySelector(selector)?[dashboard.querySelector(selector),...(zeroProof==='duplicate-filter'?[dashboard.querySelector(selector)]:[])]:[]):selector==='tr'?[alertsRow,otherRow,...(zeroProof==='missing-parent'?[]:[pendingRow]),...(zeroProof==='duplicate-parent'?[pendingRow]:[])]:[],
   querySelector:selector=>!emptyAccount?null:selector==='#fillByCS'?(zeroProof==='missing-filter'?null:{value:zeroProof==='wrong-filter'?'OTHER01':'DEMO01'}):selector==='#viewNameCS'?{value:zeroProof==='wrong-mode'?'Depot':'Customer'}:null};
@@ -182,4 +188,23 @@ test('bulk plan continues with ordinary Pending when protected sender is confirm
  assert.deepEqual(plan.targets,[{consId:'123',consNumber:'123456789',type:'PopUp'}]);
  assert.deepEqual(plan.protectedSkipped,{food:0,pharma:0});
  assert.equal(data.calls.length,3);assert.deepEqual(data.logs,[]);
+});
+
+
+test('confirmed zero counters skip unused link formats; positive counts still require valid links',async()=>{
+ for(const emptyAccount of [false,true])for(const zeroLinks of ['placeholder','row-token'])for(const identitiesOnly of [false,true]) {
+  const data=fixture({emptyAccount,zeroChild:!emptyAccount,zeroLinks,identitiesOnly});
+  const result=await data.run();
+  assert.deepEqual(JSON.parse(JSON.stringify(result.source.accounts[0])),identitiesOnly?{account:'DEMO01',items:[]}:{account:'DEMO01',total:0,items:[]});
+  assert.equal(data.calls.length,1,'no empty list request');assert.deepEqual(data.logs,[]);
+ }
+ const broken=fixture({brokenPositiveLink:true,identitiesOnly:true});
+ assert.equal((await broken.run()).source.accounts[0].error,true);
+ assert.equal(broken.calls.length,1);
+ const {planReschedule}=await import('../../bot/src/reschedulePlan.js');
+ const data=fixture({emptyAccount:true,zeroLinks:'placeholder',includePending:true,identitiesOnly:true});
+ const result=await data.run(),now=Date.now();
+ const plan=planReschedule(result.source,{version:2,revision:1,issuedAt:now,expiresAt:now+60000,senders:[{account:'DEMO01',category:'food'}]},now);
+ assert.deepEqual(plan.targets,[{consId:'123',consNumber:'123456789',type:'PopUp'}]);
+ assert.equal(data.calls.length,3,'only unfiltered Pending is loaded');
 });

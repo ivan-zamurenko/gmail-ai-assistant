@@ -1,0 +1,27 @@
+{
+  "task": "S09-32",
+  "date": "2026-12-21",
+  "scope": "Skip unused list links for confirmed-zero sender counters",
+  "versions": {
+    "root": "1.1.149",
+    "extension": "6.3.0.154",
+    "bot": "unchanged0.3.50"
+  },
+  "checks": {
+    "red": "11/12 senderSource",
+    "focused": "17/17 senderSource + reschedulePlan",
+    "full": "521/521",
+    "lint": "PASS",
+    "build": "PASS",
+    "roadmap": "PASS77",
+    "docs": "PASS147",
+    "review": "ACCEPT read-only independent review"
+  },
+  "status": "implemented offline",
+  "untested": [
+    "Actual failing dashboard markup unavailable; zero-link root cause not proven for reported incident",
+    "Owner must reload extension154",
+    "No live reschedule execution or automatic retry"
+  ],
+  "safety": "Only exact0/0 skips links; existing account membership, missing-proof, positive/alert and identity guards preserved"
+}

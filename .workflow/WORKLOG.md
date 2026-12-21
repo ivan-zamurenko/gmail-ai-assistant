@@ -726,3 +726,9 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-19 root — Owner mail-panel spacing follow-up: existing layout regression RED1/2; add vertical status gap and horizontal separator spacing, separate optional overdue line. Root148/bot50, client unchanged. Next gates/idle activation.
 
 - 2026-12-19 root — Mail spacing delivered root148/bot50:520/520 tests, lint/build, roadmap77/docs147 PASS. Literal Unicode replaced by equivalent escapes for lint. Idle0/exact service restart/fresh ready; live bound panel confirms both gaps. Client153 unchanged. Evidence S09-35-SPACING.json.
+
+- 2026-12-21 root — Read-only reschedule diagnosis: two fresh bound retained reads contain591 Pending/3 account responses; account index3 failed. No source expiry evidence, no apply/retry or product edits. Exact parser reason unavailable remotely; next current browser diagnostic reason/stage.
+
+- 2026-12-21 root — Owner approved confirmed-zero skip. Synthetic zero-link regression RED11/12; skip unused links only for exact0/0, focused adapter+planner17/17 PASS. Existing membership/nonzero guards preserved. Root149/client154, bot50 unchanged. Next independent read-only review/full gates; actual incident markup unverified.
+
+- 2026-12-21 root — Confirmed-zero links delivered offline:521/521 tests, lint/build, roadmap77/docs147 and independent review ACCEPT. Evidence S09-32-ZERO-LINKS.json. No live reschedule or bot restart; owner update/reload154 and verify actual dashboard next.

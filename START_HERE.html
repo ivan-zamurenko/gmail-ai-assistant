@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Mail panel spacing — 2026-12-19<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Confirmed-zero sender counters — 2026-12-21<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,30 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Mail panel spacing — 2026-12-19</h1><pre class="markdown"># Mail panel spacing — 2026-12-19
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Confirmed-zero sender counters — 2026-12-21</h1><pre class="markdown"># Confirmed-zero sender counters — 2026-12-21
+Root delivered offline; no active writer. Owner requests skipping confirmed-empty
+protected senders and continuing ordinary tomorrow reschedule. Exact0/0 counters
+now skip unused placeholder/nonzero RowNo links without fetching empty lists;
+account membership and nonzero/alert/missing-proof guards unchanged.
+Root149/client154, bot50 unchanged. RED11/12 then focused17/17; full521/521,
+lint/build, roadmap77/docs147 and independent read-only review ACCEPT.
+Evidence S09-32-ZERO-LINKS.json. Actual failing private markup and live reschedule
+not tested; no depot mutation/retry/service restart. Owner install/reload154 next.
+
+---
+
+# Reschedule preparation diagnosis — 2026-12-21
+Root read-only diagnosis complete; no product edits or active writer.
+Owner screenshot: generic planner rejection. Two retained executor/guild-bound
+read results are fresh and terminal done, with591 Pending identities and3/3
+account responses; third account has error:true. Source-to-completion4/6seconds.
+No evidence of stale lists; account failure reason is local browser console only.
+Next: obtain current [DPD sender scan] reason/stage for accountIndex3; no apply,
+retry, registry change or protection bypass performed. Product versions unchanged.
+
+---
+
+# Mail panel spacing — 2026-12-19
 Root done; no active writer. Owner requested more space around status rows/emojis.
 Presentation only: blank line between status rows, en-space around group separators,
 optional overdue count on its own spaced line. Root148/bot50/client153 unchanged.
@@ -4874,6 +4897,12 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-19 root — Owner mail-panel spacing follow-up: existing layout regression RED1/2; add vertical status gap and horizontal separator spacing, separate optional overdue line. Root148/bot50, client unchanged. Next gates/idle activation.
 
 - 2026-12-19 root — Mail spacing delivered root148/bot50:520/520 tests, lint/build, roadmap77/docs147 PASS. Literal Unicode replaced by equivalent escapes for lint. Idle0/exact service restart/fresh ready; live bound panel confirms both gaps. Client153 unchanged. Evidence S09-35-SPACING.json.
+
+- 2026-12-21 root — Read-only reschedule diagnosis: two fresh bound retained reads contain591 Pending/3 account responses; account index3 failed. No source expiry evidence, no apply/retry or product edits. Exact parser reason unavailable remotely; next current browser diagnostic reason/stage.
+
+- 2026-12-21 root — Owner approved confirmed-zero skip. Synthetic zero-link regression RED11/12; skip unused links only for exact0/0, focused adapter+planner17/17 PASS. Existing membership/nonzero guards preserved. Root149/client154, bot50 unchanged. Next independent read-only review/full gates; actual incident markup unverified.
+
+- 2026-12-21 root — Confirmed-zero links delivered offline:521/521 tests, lint/build, roadmap77/docs147 and independent review ACCEPT. Evidence S09-32-ZERO-LINKS.json. No live reschedule or bot restart; owner update/reload154 and verify actual dashboard next.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7109,6 +7138,15 @@ uncertain send failures do not permit duplicate replacement or new AI generation
 Owner requests more room around emoji/status rows. Add a blank line between the two
 status rows, en-spaces around their group separators and a separate optional overdue
 line. No queue, message content, action, access or durable marker changes.
+
+### 2026-12-21 — Skip confirmed zero sender counters
+Owner confirms that protected senders with no parcels must not block ordinary
+Pending reschedule. Exact 0/0 Total/Pending cells need no list-link validation or
+request, including placeholder links and nonzero row tokens. Existing account
+membership and explicit empty-parent proof remain required. Nonzero/unknown/failed
+sources stay protected; no automatic live retry. No change to tomorrow date policy.
+The current incident reports LIST_FORMAT/account-dashboard for the third account;
+zero-link rejection is reproduced synthetically, actual private markup unverified.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9885,6 +9923,14 @@ identity, publication uncertainty and send no-replay protections.
 Active AI-card deletion recovery additionally checks definitive Discord10008 on
 fetch/edit, one replacement, and no replacement after network/permission/author
 failures. Draft contents and send state are reused, never regenerated by recovery.
+
+### Confirmed zero counter links (2026-12-21)
+Serialized sender adapter covers exact account-child and proven empty-parent 0/0
+cells with placeholder/nonzero RowNo links in both read modes, with no list fetch.
+Positive malformed links still fail; existing wrong-account, missing-zero-proof,
+alerts and count-mismatch regressions remain. Adapter-to-plan test verifies ordinary
+Pending targets survive confirmed-empty protected accounts. Fixtures are synthetic;
+real failing dashboard markup and live reschedule remain untested.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 

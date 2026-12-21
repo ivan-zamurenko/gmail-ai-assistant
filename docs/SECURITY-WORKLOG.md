@@ -879,3 +879,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-21 root — Read-only client_status probe with normal result acknowledgement; output only readiness/version. Executor/guild-scoped retained reschedule metadata rechecked; no parcel data emitted and no depot request or mutation initiated.
 
 - 2026-12-21 root — Empty sender reports suppressed only for validated zero counts/no rows; source errors remain visible. Idle metadata checked and exact existing bot restarted; fresh logs inspected via booleans only. No live depot scan/mutation or channel purge performed.
+
+- 2026-12-21 root — Канал для макета перевірено за збереженою прив’язкою й авторством робочої панелі. Опубліковано один приклад з умовними числами, без згадок і активних дій. Читання опублікованого повідомлення підтвердило вимкнені кнопки. Доступи не змінювалися, запити до депо та Gmail не виконувалися.

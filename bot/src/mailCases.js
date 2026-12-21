@@ -117,6 +117,18 @@ export function createMailCases({path,legacyPath,now=Date.now,binary='/usr/bin/s
       pagination(status,offset,limit);
       return (await query(`SELECT * FROM mail_work_cases WHERE unread=1 AND status=${sqlText(status)} ORDER BY message_date DESC,thread_id LIMIT ${limit} OFFSET ${offset};`)).map(project);
     });},
+    workday(){return serial(async()=>{
+      const sync=await metaRead('sync');
+      if(sync?.version!==MAIL_SYNC_VERSION || !mailIdentifier(sync.runId) || (await metaRead('health'))?.error)return null;
+      const partial=sync.inProgress || sync.nextPageToken;
+      const seconds=partial?sync.until:sync.completedAt;
+      if(!Number.isSafeInteger(seconds) || seconds<1)return null;
+      // Gmail unread is per message, whereas follow-up deadlines are per retained conversation.
+      const [counts]=await query(`SELECT
+        (SELECT COUNT(*) FROM unread_inbox WHERE run_id=${sqlText(sync.runId)}) AS unread,
+        (SELECT COUNT(*) FROM mail_work_cases WHERE status='waiting' AND follow_up_at<=${now()}) AS due;`);
+      return {...counts,status:partial?'partial':'ok',at:new Date(seconds*1000).toISOString()};
+    });},
     summary(){return serial(async()=>{
       const rows=await query('SELECT status,COUNT(*) AS count FROM mail_work_cases GROUP BY status;');
       const due=await query(`SELECT COUNT(*) AS count FROM mail_work_cases WHERE status='waiting' AND follow_up_at<=${now()};`);

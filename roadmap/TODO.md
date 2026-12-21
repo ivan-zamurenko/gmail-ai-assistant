@@ -222,7 +222,7 @@
   [Картка](tasks/S09-24.md) · [Перевірки](../.workflow/evidence/S09-24.json)
 
 - DONE S09-25 — Single-message depot overview
-  [Картка](tasks/S09-25.md) · [Перевірки](../.workflow/evidence/S09-25.json)
+  [Картка](tasks/S09-25.md) · [Перевірки](../.workflow/evidence/S09-25-WORKDAY.json)
 
 - DONE S09-26 — Food and pharma sender lists
   [Картка](tasks/S09-26.md) · [Перевірки](../.workflow/evidence/S09-26.json)

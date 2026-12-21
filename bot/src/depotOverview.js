@@ -1,3 +1,4 @@
+import { workdayPayload } from './workdayPanel.js';
 import { clientHealthText } from './clientHealth.js';
 /** One persistent aggregate message. Publication intent is saved before Discord send. */
 import { readFile, mkdir, writeFile, rename, chmod } from 'node:fs/promises';
@@ -40,7 +41,7 @@ export function overviewPayload({counts,state,day,boardUrl,now,clientStatus,send
     {type:2,style:2,label:'🔄 Refresh overview',custom_id:'overview:refresh'},
   ]}]};
 }
-export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBoardChannel,taskStore,clientStatus,senderSummary=async()=>[],now=()=>new Date()}) {
+export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBoardChannel,taskStore,clientStatus,readSources,senderSummary=async()=>[],now=()=>new Date()}) {
   let queue=Promise.resolve();
   const serial = operation => {const result=queue.then(operation);queue=result.catch(()=>{});return result;};
   async function load() {
@@ -62,13 +63,54 @@ export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBo
   }
   const owned = (message,token) => message.author?.id===botId()
     && message.embeds?.some(embed=>embed.footer?.text?.startsWith(`${marker} · ${token}`));
+  const boardUrl=async()=>`https://discord.com/channels/${guildId}/${(await resolveBoardChannel()).id}`;
+  async function snapshot(state) {
+    const current=now(),day=irishDay(current);
+    const [counts,extra,sources]=await Promise.all([
+      taskStore.summary(guildId,day),taskStore.workday?.(guildId,day),readSources?.({day,now:current}),
+    ]);
+    const result={...sources,day,now:current,counts:{...counts,...extra}};
+    // A previous successful snapshot must not hide a later failed attempt.
+    if(state.failed?.pending && Date.parse(result.pending?.at)<=Date.parse(state.failed.pending))
+      result.pending={status:'unknown',at:null,count:null};
+    if(state.failed?.senders) {
+      const failedAt=Date.parse(state.failed.senders);
+      result.senders=result.senders?.length?result.senders.map(sender=>Date.parse(sender.at)>failedAt?sender:{
+        name:sender.name,category:sender.category,status:'unknown',at:null,total:null,ofd:null,depot:null,delivered:null,
+      }):null;
+    }
+    return result;
+  }
+  async function details(state,model) {
+    const url=await boardUrl();
+    const payload=overviewPayload({...model,state,clientStatus:clientStatus?.(),senderSummary:await senderSummary(),boardUrl:url});
+    return {boardUrl:url,details:payload.embeds[0],day:model.day,store:taskStore};
+  }
   return {
+    snapshot:()=>serial(async()=>snapshot(await load())),
+    taskView:()=>serial(async()=>{const state=await load();return details(state,await snapshot(state));}),
+    failed(key) {return serial(async()=>{
+      if(!['pending','senders'].includes(key))throw new Error('Invalid check');
+      const state=await load();
+      state.failed={...state.failed,[key]:now().toISOString()};
+      await save(state);
+    });},
+    sendersChecked(at) {return serial(async()=>{
+      const state=await load();
+      if(state.failed?.senders && Date.parse(at)>Date.parse(state.failed.senders)){
+        delete state.failed.senders;await save(state);
+      }
+    });},
     record(type,value) {return serial(async()=>{
       if(!['drivers','pending'].includes(type)||!timestamp(value.at))throw new Error('Overview result invalid');
       const state=await load();
       if(state[type] && Date.parse(state[type].at)>=Date.parse(value.at))return;
       state[type]={at:value.at,...(type==='pending'?{complete:value.complete===true}:(/^\d{4}-\d{2}-\d{2}$/.test(value.date ?? '')?{date:value.date}:{}))};
       await save(state);
+    });},
+    isCurrent(channel,messageId) {return serial(async()=>{
+      const {publication}=await load();
+      return publication?.status==='posted' && publication.channel===channel && publication.messageId===messageId;
     });},
     matches(interaction) {return serial(async()=>{
       const {publication}=await load();
@@ -80,9 +122,7 @@ export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBo
       const state=await load();
       const channel=await resolveChannel(state.publication?.channel);
       if(channel.guildId!==guildId)throw new Error('Overview guild mismatch');
-      const board=await resolveBoardChannel();
-      const currentTime=now(),day=irishDay(currentTime);
-      const counts=await taskStore.summary(guildId,day);
+      const model=await snapshot(state);
       let message;
       if(state.publication?.status==='posted') {
         try {message=await channel.messages.fetch(state.publication.messageId);}
@@ -104,7 +144,9 @@ export function createDepotOverview({path,guildId,botId,resolveChannel,resolveBo
       if(!message) {
         state.publication={status:'pending',channel:channel.id,token:randomUUID()};await save(state);
       }
-      const payload=overviewPayload({counts,state,day,now:currentTime,clientStatus:clientStatus?.(),senderSummary:await senderSummary(),boardUrl:`https://discord.com/channels/${guildId}/${board.id}`});
+      const payload=readSources
+        ? workdayPayload(model,clientStatus?.(),marker+' · '+state.publication.token)
+        : overviewPayload({...model,state,clientStatus:clientStatus?.(),senderSummary:await senderSummary(),boardUrl:await boardUrl()});
       if(message)await message.edit(payload);
       else {
         message=await channel.send(payload);

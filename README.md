@@ -34,7 +34,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 
 - **Email queue:** bring unread Inbox conversations into one work list, track their progress and open parcel details from Discord. Replies stay in Gmail.
 - **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Clear status counts open compact private lists for OFD, delivered, failed and other parcels. Snapshots refresh in place and clear after 12 hours.
-- **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
+- **Depot overview:** one automatically updated workday panel. Start the day to check unread mail, Pending over 48 hours and monitored senders. Open your tasks for driver sync and review, or download a private DPD summary PDF.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
 - **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day. The bot filters out protected food and pharma consignments before sending an exact execution list to the work PC. Add companies with `/senders add`, view them with `/senders list`, or pause monitoring with `/senders disable` (protection stays on). No extension rebuild is needed for registry changes.

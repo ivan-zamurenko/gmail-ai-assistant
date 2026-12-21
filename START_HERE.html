@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Suppress empty sender reports — 2026-12-21<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-25 workday · 2026-12-21<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -223,7 +223,7 @@ A report brings together delivery details, the available proof-of-delivery photo
 
 - **Email queue:** bring unread Inbox conversations into one work list, track their progress and open parcel details from Discord. Replies stay in Gmail.
 - **Food and pharma lists:** scan selected senders from My Depot, show parcels with confirmed local CAD in dedicated channels, and open private details. Clear status counts open compact private lists for OFD, delivered, failed and other parcels. Snapshots refresh in place and clear after 12 hours.
-- **Depot overview:** one automatically updated Discord summary of active, overdue and unassigned tasks, with client readiness, private review and driver-sync controls.
+- **Depot overview:** one automatically updated workday panel. Start the day to check unread mail, Pending over 48 hours and monitored senders. Open your tasks for driver sync and review, or download a private DPD summary PDF.
 - **Parcel lookup:** check scan history and distinguish individual parcels within one consignment.
 - **Pending review:** review My Depot’s Pending lists to spot parcels that have spent multiple days in the depot without being delivered.
 - **Batch rescheduling:** preview eligible changes, then move parcels to an appropriate working day. The bot filters out protected food and pharma consignments before sending an exact execution list to the work PC. Add companies with `/senders add`, view them with `/senders list`, or pause monitoring with `/senders disable` (protection stays on). No extension rebuild is needed for registry changes.
@@ -2217,7 +2217,19 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Suppress empty sender reports — 2026-12-21</h1><pre class="markdown"># Suppress empty sender reports — 2026-12-21
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-25 workday · 2026-12-21</h1><pre class="markdown"># S09-25 workday · 2026-12-21
+Done. No active writer. Root 1.1.151, bot 0.3.52, extension unchanged at 6.3.0.154.
+The approved six-button workday panel replaced the old layout on the same saved
+overview message. Demo retired. Existing checks run only on request, with the
+previous task overview and driver sync accessible through My tasks.
+534 tests, lint, build and targeted review passed. Idle service restarted,
+fresh ready and live control metadata verified. No live Start day button click
+or depot operation for testing. Next owner use the panel on shift.
+See .workflow/evidence/S09-25-WORKDAY.json.
+
+---
+
+# Suppress empty sender reports — 2026-12-21
 Root delivered; no active writer. Confirmed all-zero/no-row sender results no
 longer create/edit channel reports. Failed/unchecked/excluded-only nonzero results
 remain visible. Existing historical snapshots keep their original12h expiry.
@@ -4932,6 +4944,14 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-21 root — Empty report suppression delivered root150/bot51:522/522, lint/build, roadmap77/docs147 PASS. Idle0/exact service restart/fresh ready confirmed; no live sender scan or reschedule test. Existing snapshots retain original TTL. Evidence S09-26-EMPTY-REPORTS.json.
 
 - 2026-12-21 root — На запит власника показано один демомакет робочого дня в Depot overview. Повторне читання підтвердило позначку демо та шість вимкнених кнопок. Це пропозиція для перегляду. Робочу панель не змінено.
+
+- 2026-12-21 root — Власник погодив макет робочого дня. Перевірено чинні прив’язки панелі, перевірки доступу та строк приватної відповіді. Наступний крок — тести на один запуск і часткові результати.
+
+- 2026-12-21 root — Панель і послідовний запуск RED 6/8 → GREEN 8/8. Окремі перевірки джерел 20/20, задач 7/7, PDF 1/1. Підключено дані до однієї картки. Наступний крок — перевірити приватні дії та повний набір тестів.
+
+- 2026-12-21 root — Review знайшов ризик повернення старих показників після оновлення одного відправника. Відтворено й виправлено його, позначку попереднього Pending та відсутність даних при помилках історії. Цільові тести 24/24. Далі повна перевірка та активація.
+
+- 2026-12-21 root — Робоча панель S09-25 активована в наявному повідомленні. 534/534, lint і збірка пройшли. Перевірено запуск бота та шість кнопок у Discord, прибрано власний демомакет. Живі перевірки з кнопки не запускалися. Докази в S09-25-WORKDAY.json.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7184,6 +7204,28 @@ failed, unchecked or excluded-only nonzero results remain reportable. Existing d
 snapshots retain their original12h expiry; no broad deletion or TTL extension.
 Applies to sender scan/recovery publication, without changing protected-sender rules,
 reschedule plans or the aggregate reschedule report. Root150/bot51/client154 unchanged.
+
+### 2026-12-21 — Робочий день на чинній панелі депо
+
+Власник погодив український макет із шістьма кнопками в depot-overview-🔖.
+Зберігаємо одне повідомлення. «Почати день» запускає чинні перевірки пошти,
+Pending і відправників послідовно. Повторне натискання під час роботи не додає
+другу серію. «Оновити» перевіряє зв’язок і перечитує збережені результати.
+Автоматичне оновлення картки залишається щохвилинним.
+
+Непрочитані — повідомлення Inbox, включно з кількома в одній розмові. Час
+повернутися — розмови Waiting з настанням строку. Попередні задачі — активні,
+створені до початку поточного дня за часом Дубліна. У Pending діє чинний
+фільтр фізичних посилок у депо понад 48 годин. Підтверджені порожні списки
+відправників не показуємо. Рішення реалізації для свіжості даних — до 5 хвилин
+для пошти при двохвилинному опитуванні й до завершення чинного 12-годинного
+строку для списків. Після зміни дати в Дубліні потрібні сьогоднішні результати.
+
+«Мої задачі» відкриває приватну чергу оператора, загальну статистику, перехід
+на дошку, перевірку Pending і синхронізацію водіїв. «Пошта» та «Pending»
+відкривають приватне посилання. За відсутності чинного Pending кнопка запускає
+перевірку. «Підсумок дня» і його DPD PDF використовують ті самі збережені
+показники. Огляд не надсилає листів і не змінює дат доставки.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -9973,6 +10015,15 @@ real failing dashboard markup and live reschedule remain untested.
 Sender publication regression verifies all-zero/no-row snapshots cause no send/edit,
 source failures remain unavailable, nonzero failed/unchecked/excluded-only snapshots
 remain visible and an older dated report retains its original state/expiry.
+
+### S09-25 workday follow-up · 2026-12-21
+
+Synthetic tests cover editing the existing overview, duplicate Start clicks, ordered
+read commands, independent failure handling, stale results after partial recovery,
+private links, authorization and exact PDF preview ownership. SQLite fixtures cover
+unread messages vs threads, follow-up deadlines, Dublin day boundaries and closure
+totals. Sender and Pending tests cover physical rows, partial checks, errors, empty
+results and expiry. PDFKit generates real PDF bytes locally from synthetic counts.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -15896,7 +15947,7 @@ Owner approved 2026-12-12. Root integrator; bounded Gmail/domain writers and rea
   [Картка](tasks/S09-24.md) · [Перевірки](../.workflow/evidence/S09-24.json)
 
 - DONE S09-25 — Single-message depot overview
-  [Картка](tasks/S09-25.md) · [Перевірки](../.workflow/evidence/S09-25.json)
+  [Картка](tasks/S09-25.md) · [Перевірки](../.workflow/evidence/S09-25-WORKDAY.json)
 
 - DONE S09-26 — Food and pharma sender lists
   [Картка](tasks/S09-26.md) · [Перевірки](../.workflow/evidence/S09-26.json)

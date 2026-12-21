@@ -881,3 +881,7 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-21 root — Empty sender reports suppressed only for validated zero counts/no rows; source errors remain visible. Idle metadata checked and exact existing bot restarted; fresh logs inspected via booleans only. No live depot scan/mutation or channel purge performed.
 
 - 2026-12-21 root — Канал для макета перевірено за збереженою прив’язкою й авторством робочої панелі. Опубліковано один приклад з умовними числами, без згадок і активних дій. Читання опублікованого повідомлення підтвердило вимкнені кнопки. Доступи не змінювалися, запити до депо та Gmail не виконувалися.
+
+- 2026-12-21 root — Схвалена панель показує лише агреговані показники та назви контрольованих відправників. Перевірено доступ до приватних дій і прив’язку PDF до перегляду. Немає нових дозволів або команд запису в Gmail чи депо. Тести із синтетичними даними.
+
+- 2026-12-21 root — Перед активацією звірено службу й відсутність активних задач. У Discord перевірено авторство, канал і кнопки чинної панелі. Вилучено лише власний демомакет за відомою прив’язкою, заголовком і вимкненими кнопками. Клієнтські дані в журнали не виводилися.

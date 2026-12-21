@@ -1,4 +1,5 @@
 import { senderRegistryCommand } from './senderRegistryCommands.js';
+import { createWorkdayActions } from './workdayActions.js';
 import { createSenderViews } from './senderViews.js';
 import { createPendingViews } from './pendingViews.js';
 import { createDriverViews } from './driverViews.js';
@@ -37,9 +38,10 @@ export function createInteractionHandler({
 
   const mailViews = mail ? createMailCaseViews({ ...mail, guildId: config.guildId, openFind:(interaction,number)=>handleFind(interaction,number,{deferred:true}) }) : null;
   const rescheduleViews = createRescheduleViews();
-  const senderViews = senderLists ? createSenderViews({registry:senderRegistry,lists:senderLists,enqueueAndWait,acknowledge,requireReady:clientHealth?.requireReady}) : null;
+  const senderViews = senderLists ? createSenderViews({registry:senderRegistry,lists:senderLists,enqueueAndWait,acknowledge,onScanned:overview?.sendersChecked,requireReady:clientHealth?.requireReady}) : null;
   const pendingViews = createPendingViews({enqueueAndWait,acknowledge,board:pendingBoard,onReviewed:value=>overview?.record('pending',value) ?? Promise.resolve()});
   const driverViews = createDriverViews({ store:driverStore, enqueueAndWait, acknowledge, onSynced:value=>overview?.record('drivers',value) ?? Promise.resolve() });
+  const workday=createWorkdayActions({overview,mail,pendingBoard,pendingViews,senderViews,driverViews,clientHealth});
   const reportViews = createReportViews({ apiKey: config.googleMapsApiKey, lookupDriver: driverStore ? event => driverStore.lookup(event) : undefined, addTask: deliveryBoard?.addFromReport });
   const findViews = createFindViews({ buildParcelEmbed, apiKey: config.googleMapsApiKey, addProblemTask: deliveryBoard?.addFromFind });
   const recoverResult = createResultRecovery({ recoverReschedule:rescheduleReports ? deliverReschedule : undefined, recoverSenders:senderViews?.deliver, recoverPending: (result, interaction) => pendingViews.deliver(result, interaction), recoverDrivers: (result, interaction) => driverViews.deliver(result, interaction), listResults, getResult, acknowledgeResult, buildParcelEmbed, renderReport: (result, interaction) => reportViews.open(result.parcel, interaction, { resultId: result.id, eircode: result.args?.eircode }), renderFind: (parcel, interaction) => findViews.open(parcel, interaction), resultMessage, renderReschedule: (result, interaction) => rescheduleViews.open(result, interaction), cfg: config });
@@ -88,24 +90,7 @@ export function createInteractionHandler({
       else await senderViews.command(interaction);
       return;
     }
-    if (overviewButton) {
-      await interaction.deferReply({flags:MessageFlags.Ephemeral});
-      try {
-        if (!overview || !await overview.matches(interaction)) {
-          await interaction.editReply('Overview unavailable. Open the current message.');return;
-        }
-        if(interaction.customId==='overview:pending')await pendingViews.command(interaction,'review');
-        else if(interaction.customId==='overview:drivers')await driverViews.command(interaction,'sync');
-        else if(interaction.customId==='overview:refresh') {
-          await clientHealth?.poll(true);
-          await overview.refresh();await interaction.editReply('✅ Overview refreshed.');
-        } else await interaction.editReply('Unknown action.');
-      } catch {
-        if(interaction.deferred)await interaction.editReply('⚠️ Overview could not be refreshed. Try again later.');
-        else await interaction.reply({content:'⚠️ Overview unavailable.',flags:MessageFlags.Ephemeral});
-      }
-      return;
-    }
+    if (overviewButton) return workday(interaction);
     if (deliveryControl && interaction.customId.startsWith('delivery:open:')) {
       if (!deliveryReports) {await interaction.reply({content:'View unavailable.',flags:MessageFlags.Ephemeral});return;}
       await deliveryReports.handle(interaction,openTaskReport);return;

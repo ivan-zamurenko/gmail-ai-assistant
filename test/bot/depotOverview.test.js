@@ -119,3 +119,43 @@ test('overview acknowledges immediately before waiting for a refresh-bound messa
   const earlyDefers=defers;release(true);await handling;
   assert.equal(earlyDefers,1);assert.equal(defers,1,'delegated review must not defer twice');
 });
+
+test('workday edits the bound panel with six controls, truthful counts and no source details',async context=>{
+  const f=await fixture(context);
+  const model={
+    mail:{status:'ok',unread:5,due:3,at:'2026-12-03T10:59:00Z',subject:'PRIVATE'},
+    pending:{status:'partial',count:0,at:'2026-12-03T10:30:00Z'},
+    senders:[{name:'Demo',category:'food',total:7,ofd:3,depot:2,delivered:1,status:'ok',at:'2026-12-03T10:05:00Z'},
+      {name:'Unknown',category:'pharma',status:'unknown',total:0}],
+  };
+  f.options.taskStore.workday=async()=>({previous:2,completed:3});
+  const old=createDepotOverview(f.options);await old.refresh();
+  const live=createDepotOverview({...f.options,readSources:async()=>model});
+  await live.refresh();
+  const panel=[...f.messages.values()][0];
+  assert.equal(f.stats().sends,1);
+  assert.match(panel.embeds[0].title,/Мій робочий день/);
+  const controls=panel.components.map(row=>row.components.map(c=>c.custom_id));
+  assert.deepEqual(controls,[['overview:start','overview:tasks','overview:refresh'],['overview:mail','overview:pending','overview:summary']]);
+  const text=JSON.stringify(panel.embeds);
+  assert.match(text,/\*\*5\*\*.*непрочитан/);
+  assert.match(text,/частково/i);assert.match(text,/Demo.*3 на доставці/);
+  assert.match(text,/Unknown.*не перевірено/i);
+  assert.doesNotMatch(text,/PRIVATE|Unknown.{0,8}0/);
+  assert.equal(await live.matches({guildId,channelId,message:panel}),true);
+  await live.failed('pending');
+  await createDepotOverview({...f.options,readSources:async()=>model}).refresh();
+  assert.doesNotMatch(JSON.stringify(panel.embeds),/частково/i,'failed check hides obsolete partial data across restart');
+});
+
+test('after a failed full scan a single sender update cannot restore other stale counts',async context=>{
+  const f=await fixture(context);
+  const old={name:'Old',at:'2026-12-03T10:00:00Z',status:'ok',total:7};
+  const fresh={name:'New',at:'2026-12-03T11:00:05Z',status:'ok',total:2};
+  const overview=createDepotOverview({...f.options,readSources:async()=>({senders:[old,fresh]})});
+  await overview.failed('senders');
+  const {senders}=await overview.snapshot();
+  assert.equal(senders[0].status,'unknown');
+  assert.equal(senders[0].total,null);
+  assert.equal(senders[1].total,2);
+});

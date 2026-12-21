@@ -1,3 +1,15 @@
+# S09-25 workday · 2026-12-21
+Done. No active writer. Root 1.1.151, bot 0.3.52, extension unchanged at 6.3.0.154.
+The approved six-button workday panel replaced the old layout on the same saved
+overview message. Demo retired. Existing checks run only on request, with the
+previous task overview and driver sync accessible through My tasks.
+534 tests, lint, build and targeted review passed. Idle service restarted,
+fresh ready and live control metadata verified. No live Start day button click
+or depot operation for testing. Next owner use the panel on shift.
+See .workflow/evidence/S09-25-WORKDAY.json.
+
+---
+
 # Suppress empty sender reports — 2026-12-21
 Root delivered; no active writer. Confirmed all-zero/no-row sender results no
 longer create/edit channel reports. Failed/unchecked/excluded-only nonzero results

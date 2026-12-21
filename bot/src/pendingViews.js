@@ -81,6 +81,7 @@ export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async(
     }
     await interaction.editReply(payload);
     await acknowledge(interaction,result);
+    return result.status==='done';
   }
   return {
     deliver,
@@ -92,7 +93,7 @@ export function createPendingViews({enqueueAndWait,acknowledge,onReviewed=async(
           await interaction.editReply('⚠️ Pending channel unavailable. A private pending-📦 text channel with bot view/send/history/embed/attachment permissions is required. Review has not started.');return;
         }
         const result = await enqueueAndWait({command:'pending_review',args:{reviewVersion:1},requestedBy:interaction.user.id,guildId:interaction.guildId}, {timeoutMs:5*60_000});
-        await deliver(result,interaction);
+        return await deliver(result,interaction);
       } catch (error) {
         if(error?.code==='CLIENT_NOT_READY'){await interaction.editReply(error.message);return;}
         await interaction.editReply({content:'⚠️ Review result unavailable. Check /result — the command will not run again automatically.',allowedMentions:{parse:[]}});

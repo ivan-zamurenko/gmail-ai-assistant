@@ -223,3 +223,13 @@ Local reply records are0600 under0700; full bodies never enter logs, fixtures or
 Unsent reviewed cases persist when Inbox membership changes; ordinary cards disappear
 after a healthy completed scan. Sent/uncertain records remain for operator audit.
 No customer email is sent as part of automated tests or rollout verification.
+
+### Workday overview · 2026-12-21
+
+The existing overview displays aggregate task, unread/follow-up and Pending counts,
+configured sender display names with status counts, check times and client readiness.
+No message text, recipient, parcel number or driver details are included. Actions
+require a guild administrator and the saved bot panel. Private summary exports and
+task actions also check the operator, channel, private message and current parent
+binding. Private controls expire in five minutes. Start day uses existing read
+commands only. Dashboard permissions, Gmail scopes and live operations are unchanged.

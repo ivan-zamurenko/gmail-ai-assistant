@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "task_id": "S09-25",
+  "outcome": "passed",
+  "previous_evidence": ".workflow/evidence/S09-25.json",
+  "completed_on": "2026-12-21",
+  "branch": "codex",
+  "base_sha": "307db71",
+  "versions": {
+    "root": "1.1.151",
+    "bot": "0.3.52",
+    "extension": "unchanged 6.3.0.154"
+  },
+  "scope": "Approved workday overview on the existing message, sequential checks, private tasks, snapshot summary and PDF",
+  "checks": [
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/depotOverview.test.js test/bot/workday.test.js",
+      "exit_code": 1,
+      "result": "6/8 before workday UI and checks"
+    },
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js --test-name-pattern=\"failed full scan\" test/bot/depotOverview.test.js",
+      "exit_code": 1,
+      "result": "Partial refresh restored older counts after a failed scan"
+    },
+    {
+      "phase": "red",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/workday.test.js test/bot/workdaySources.test.js",
+      "exit_code": 1,
+      "result": "5/7 before previous Pending label and unreadable sender count fixes"
+    },
+    {
+      "phase": "green",
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/depotOverview.test.js test/bot/workday*.test.js test/bot/senderViews.test.js test/bot/pendingViews.test.js",
+      "exit_code": 0,
+      "result": "24/24"
+    },
+    {
+      "phase": "green",
+      "command": "npm test",
+      "exit_code": 0,
+      "result": "534/534"
+    },
+    {
+      "phase": "green",
+      "command": "npm run lint",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "npm run build",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/build-start-here.mjs",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/roadmap.mjs validate",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "phase": "green",
+      "command": "node tools/check-docs.mjs",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "detail": "No active tasks. Existing LaunchAgent verified and restarted. Fresh ready. Confirmed the bound Discord panel has the new title, check times section and six enabled controls. Exact disabled demo retired."
+    }
+  ],
+  "untested": [
+    "No live Start day, task sync, review or private download clicks. Synthetic fixtures exercise those flows. Native client pixel layout not inspected."
+  ],
+  "next": "Owner starts the checks at the beginning of a shift."
+}

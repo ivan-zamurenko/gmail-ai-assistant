@@ -185,5 +185,5 @@ test('confirmed empty senders publish no card; unread and excluded-only results 
  const retained=await readFile(path,'utf8');
  await lists.publish({...snapshot,accounts:[empty]},'zero-again',actor);
  assert.equal(sends,1);assert.equal(edits,2);
- assert.equal(await readFile(path,'utf8'),retained,'dated historical snapshot retains its original expiry');
+ assert.deepEqual(JSON.parse(await readFile(path,'utf8')).entries,JSON.parse(retained).entries,'dated historical snapshot retains its original expiry');
 });

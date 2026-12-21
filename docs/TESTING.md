@@ -1733,3 +1733,12 @@ real failing dashboard markup and live reschedule remain untested.
 Sender publication regression verifies all-zero/no-row snapshots cause no send/edit,
 source failures remain unavailable, nonzero failed/unchecked/excluded-only snapshots
 remain visible and an older dated report retains its original state/expiry.
+
+### S09-25 workday follow-up · 2026-12-21
+
+Synthetic tests cover editing the existing overview, duplicate Start clicks, ordered
+read commands, independent failure handling, stale results after partial recovery,
+private links, authorization and exact PDF preview ownership. SQLite fixtures cover
+unread messages vs threads, follow-up deadlines, Dublin day boundaries and closure
+totals. Sender and Pending tests cover physical rows, partial checks, errors, empty
+results and expiry. PDFKit generates real PDF bytes locally from synthetic counts.

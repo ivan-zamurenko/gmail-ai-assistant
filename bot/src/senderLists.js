@@ -10,6 +10,7 @@ export { senderCounts, orderSenderGroup } from '../../shared/senderStatus.js';
 export { senderListPayload } from './senderPresentation.js';
 const lifetimeMs = 12*60*60*1000;
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
+const emptyGroup=group=>['total','processed','failed','excluded','unchecked'].every(key=>group[key]===0) && !group.rows.length;
 /** Local retained view, with intent-before-send and restart-safe expiry. No depot port. */
 export function createSenderLists({path,guildId,registry,resolveChannel,botId,now=()=>new Date(),
   renderReport=data=>import('./channelReportPdf.js').then(module=>module.composeChannelReportPdf(data))}) {
@@ -56,6 +57,10 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
   }
   async function cleanupState(state) {
     let failures=0;
+    if(state.observations?.length){
+      const recent=state.observations.filter(value=>Date.parse(value.checkedAt)+lifetimeMs>now().getTime());
+      if(recent.length!==state.observations.length){state.observations=recent;await save(state);}
+    }
     for(const entry of state.entries) {
       if(entry.status==='expired' || Date.parse(entry.expiresAt)>now().getTime())continue;
       // Expiry removes local parcel facts even when Discord is temporarily unavailable.
@@ -112,12 +117,18 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
         const group=sourceGroup.error?sourceGroup:orderSenderGroup(sourceGroup);
         const sender=getSenders().find(value=>value.account===group.account&&value.enabled);
         if(!sender)throw new Error('Sender disabled or unknown');
-        if(group.error){unavailable++;continue;}
-        // A proven empty result needs no channel card. Keep dated historical
-        // snapshots on their original TTL; errors and uninspected work stay visible.
-        if(['total','processed','failed','excluded','unchecked'].every(key=>group[key]===0) && !group.rows.length)continue;
         let entry=state.entries.find(value=>value.account===group.account);
-        if(entry && Date.parse(entry.checkedAt)>Date.parse(validated.checkedAt))throw new Error('A newer sender result is already displayed');
+        const latest=state.observations?.find(value=>value.account===group.account);
+        if([entry,latest].some(value=>value && Date.parse(value.checkedAt)>Date.parse(validated.checkedAt)))throw new Error('A newer sender result is already displayed');
+        // Keep the 12-hour report intact. A newer error or confirmed zero supersedes it only on the daily panel.
+        const others=state.observations?.filter(value=>value.account!==group.account) ?? [];
+        const empty=!group.error && emptyGroup(group);
+        if(group.error || empty){
+          state.observations=[...others,{account:group.account,checkedAt:validated.checkedAt,status:empty?'empty':'unknown'}];
+          await save(state);
+          if(group.error)unavailable++;
+          continue;
+        }
         if(entry && entry.status!=='expired' && Date.parse(entry.expiresAt)<=now().getTime()){unavailable++;continue;}
         if(entry?.status==='expired' && Date.parse(validated.checkedAt)<=Date.parse(entry.expiresAt))throw new Error('Sender publication expired');
         const channel=await resolveChannel(sender.category,entry?.status!=='expired'?entry?.channelId:undefined);
@@ -135,11 +146,27 @@ export function createSenderLists({path,guildId,registry,resolveChannel,botId,no
         guardRefresh();
         const payload=senderListPayload({...entry,sender});
         if(message)await message.edit(payload);else message=await channel.send(payload);
+        if(latest)state.observations=others;
         entry.messageId=message.id;entry.status='posted';await save(state);published++;
       }
       return {published,unavailable};
     });},
     cleanup() {return serial(async()=>{if(await cleanupState(await load()))throw new Error('Some sender messages could not be removed');});},
+    workday() {return serial(async()=>{
+      const state=await load();
+      return getSenders().filter(sender=>sender.enabled).map(({account,name,category})=>{
+        const latest=state.observations?.find(value=>value.account===account);
+        const unknown={name,category,status:'unknown',total:null,ofd:null,depot:null,delivered:null,at:null};
+        if(latest)return {...unknown,status:latest.status==='empty'?'empty':'unknown',at:latest.checkedAt};
+        const entry=state.entries.find(value=>value.account===account);
+        if(entry?.status!=='posted' || Date.parse(entry.expiresAt)<=now().getTime())return unknown;
+        const {group}=entry;
+        if(!group.rows.length && !emptyGroup(group))return {...unknown,status:'partial',at:entry.checkedAt};
+        const {onDelivery,waiting,delivered}=senderCounts(group);
+        const status=emptyGroup(group)?'empty':group.failed || group.unchecked || group.excluded || !group.rows.length?'partial':'ok';
+        return {name,category,status,at:entry.checkedAt,total:group.rows.length,ofd:onDelivery,depot:waiting,delivered};
+      });
+    });},
     summary() {return serial(async()=>{
       const state=await load();
       return state.entries.filter(entry=>Date.parse(entry.expiresAt)<=now().getTime() && now().getTime()-Date.parse(entry.expiresAt)<86400000 && entry.summary)

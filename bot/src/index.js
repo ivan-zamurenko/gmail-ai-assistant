@@ -10,6 +10,7 @@ import { createClientHealth } from './clientHealth.js';
 import { readFileSync } from 'node:fs';
 import { createRescheduleReports } from './rescheduleReports.js';
 import { createSenderLists } from './senderLists.js';
+import { readWorkdaySources } from './workdaySources.js';
 import { createDepotOverview } from './depotOverview.js';
 import { createDeliveryTasks } from './deliveryTasks.js';
 import { createDeliveryBoard } from './deliveryBoard.js';
@@ -79,6 +80,12 @@ const mailReplyBoard=mailStore?createMailReplyBoard({
   resolveChannel:resolveMailChannel,guildId:config.guildId,
   onSent:async record=>{await mailStore.completeMessage(record.source.threadId,record.sourceMessageId);await mailWatch.refresh();},
 }):null;
+async function mailPanelUrl(){
+  const {channel}=await resolveMailChannel('inbox');
+  const panel=await mailStore.meta('panel');
+  if(channel.id!==mailChannelId || panel?.channelId!==channel.id || !/^\d{17,20}$/.test(panel.messageId))return null;
+  return `https://discord.com/channels/${config.guildId}/${channel.id}/${panel.messageId}`;
+}
 async function pollMail(){
   await mailWatch.poll();
   await mailReplyBoard.sync().catch(()=>console.warn('[mail] CARD_SYNC_FAILED'));
@@ -97,6 +104,7 @@ const deliveryStore = createDeliveryTasks({ path:fileURLToPath(new globalThis.UR
 const overview = createDepotOverview({
   path:fileURLToPath(new globalThis.URL(`../data/overview-${config.guildId}.json`,import.meta.url)),
   guildId:config.guildId,botId:()=>client.user.id,taskStore:deliveryStore,clientStatus:clientHealth.get,senderSummary:()=>senderLists.summary(),
+  readSources:time=>readWorkdaySources({...time,mailStore,pendingBoard,senderLists}),
   resolveChannel:channelId=>resolveOverviewChannel(client,config.guildId,channelId ?? config.overviewChannelId),
   resolveBoardChannel:()=>resolveDeliveryChannel(client,config.guildId),
 });
@@ -157,7 +165,7 @@ const handleInteraction = createInteractionHandler({
   driverStore, deliveryBoard, deliveryReports, overview, senderLists, pendingBoard, rescheduleReports, senderRegistry, senderRegistryStore, clientHealth,
   cfg: config, enqueueAndWait:enqueueReadyTask, acknowledgeResult, buildParcelEmbed, listResults, getResult,
   addTodo, listTodos, markDone, clearDone, renderList, rememberTodoList,
-  mail: mailWatch ? { store: mailStore, poll: pollMail, refresh:mailWatch.refresh, matches:mailWatch.matches, readMessage:readMailMessage, openReply:mailReplyBoard.openReply, markRead:mailReplyBoard.markReadFromCase, onComplete:()=>mailReplyBoard.sync(), readHistory:async entry=>{const mailbox=await mailStore.meta('mailbox');return (await mailReplyStore.list()).find(record=>record.mailbox===mailbox && record.sourceMessageId===entry.id && record.source.threadId===entry.threadId && record.state==='sent');}, channelId: mailChannelId } : null,
+  mail: mailWatch ? { store: mailStore, poll: pollMail, currentUrl:mailPanelUrl, refresh:mailWatch.refresh, matches:mailWatch.matches, readMessage:readMailMessage, openReply:mailReplyBoard.openReply, markRead:mailReplyBoard.markReadFromCase, onComplete:()=>mailReplyBoard.sync(), readHistory:async entry=>{const mailbox=await mailStore.meta('mailbox');return (await mailReplyStore.list()).find(record=>record.mailbox===mailbox && record.sourceMessageId===entry.id && record.source.threadId===entry.threadId && record.state==='sent');}, channelId: mailChannelId } : null,
 });
 client.on(Events.InteractionCreate, interaction => {
   if(interaction.customId?.startsWith('mailai:')) {

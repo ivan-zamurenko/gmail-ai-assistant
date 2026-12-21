@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { AttachmentBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapshot.js';
 import { composeChannelReportPdf } from './channelReportPdf.js';
+import { irishDay } from '../../shared/depotCalendar.js';
 const lifetime=12*60*60*1000, marker='DPD pending', pageSize=8;
 const snowflake=value=>/^\d{17,20}$/.test(value ?? '');
 const uuid=value=>/^[a-f0-9-]{36}$/.test(value ?? '');
@@ -62,7 +63,22 @@ export function createPendingBoard({path,guildId,resolveChannel,botId,now=Date.n
   if(matches.length!==1)throw new Error('Pending publication uncertain');return matches[0];
  }
  async function ready(channelId){const channel=await resolveChannel(channelId);if(channel?.guildId!==guildId||!snowflake(channel.id))throw new Error('Pending channel unavailable');return channel;}
+ async function current(){
+  const entry=await load(),time=now();
+  if(entry?.review?.version!==3 || !snowflake(entry.messageId) || entry.expiredCleaned || entry.legacyRetirement
+    || Date.parse(entry.expiresAt)<=time || irishDay(new Date(entry.review.checkedAt))!==irishDay(new Date(time)))return null;
+  return entry;
+ }
  return {
+  workday(){return serial(async()=>{
+   const review=(await current())?.review;
+   return review?{status:review.unchecked || review.failed || review.omitted?'partial':'ok',
+    count:rowsFor(review).length,at:review.checkedAt}:null;
+  });},
+  currentUrl(){return serial(async()=>{
+   const entry=await current();
+   return entry?`https://discord.com/channels/${guildId}/${entry.channelId}/${entry.messageId}`:null;
+  });},
   preflight:()=>ready(),
   publish(result,actor){return serial(async()=>{
    const review=validatePendingReviewSnapshot(result.parcel?.pendingReview);

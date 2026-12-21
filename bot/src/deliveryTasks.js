@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { problemReason } from './problemParcel.js';
 import { normEircode } from './geo.js';
 import { assignmentDay } from '../../shared/driverAssignments.js';
+import { irishDay } from '../../shared/depotCalendar.js';
 const literal = value => `CAST(X'${Buffer.from(String(value)).toString('hex')}' AS TEXT)`;
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
 const code = value => typeof value === 'string' && /^[A-Za-z0-9_.-]{1,64}$/.test(value);
@@ -15,6 +16,12 @@ const validEvent = (event, parcel) => event && validParcel(event.parcel) && Numb
   && ['Delivered','Carded'].includes(event.type) && /^\d{2}\/\d{2}\/\d{4}$/.test(event.date ?? '')
   && assignmentDay(event.date) && /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(event.time ?? '');
 const unavailable = () => new Error('Delivery task unavailable or changed; refresh the list');
+// Dublin midnight is 00:00 UTC or 23:00 UTC the previous evening. Check
+// each boundary separately because a clock change can shorten or extend a day.
+function dublinMidnight(utcMidnight) {
+  const date=new Date(utcMidnight),earlier=new Date(utcMidnight-3600000);
+  return (irishDay(earlier)===date.toISOString().slice(0,10)?earlier:date).toISOString();
+}
 export function createDeliveryTasks({ path, now = () => new Date() }) {
   let pending = Promise.resolve(), initialized;
   const query = sql => new Promise((resolve, reject) => {
@@ -75,6 +82,18 @@ export function createDeliveryTasks({ path, now = () => new Date() }) {
         COALESCE(SUM(json_extract(data,'$.dueDate')<${literal(day)}),0) AS overdue,
         COALESCE(SUM(json_extract(data,'$.assignee') IS NULL),0) AS unassigned
         FROM delivery_tasks WHERE guild=${literal(guild)} AND status!='done';`);
+      return counts;
+    }); },
+    workday(guild, day) { return serial(async () => {
+      if (!snowflake(guild) || !assignmentDay(day)) throw unavailable();
+      const utc=Date.parse(assignmentDay(day)+'T00:00:00Z');
+      const start=literal(dublinMidnight(utc)),end=literal(dublinMidnight(utc+86400000));
+      // Creation is the first event and operator closure is terminal.
+      const [counts]=await query(`SELECT
+        COUNT(CASE WHEN status!='done' AND json_extract(data,'$.history[0].at')<${start} THEN 1 END) AS previous,
+        COUNT(CASE WHEN status='done' AND json_extract(data,'$.history[#-1].at')>=${start}
+          AND json_extract(data,'$.history[#-1].at')<${end} THEN 1 END) AS completed
+        FROM delivery_tasks WHERE guild=${literal(guild)};`);
       return counts;
     }); },
     get(id) { return serial(() => read(id)); },

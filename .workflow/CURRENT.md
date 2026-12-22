@@ -1,3 +1,12 @@
+# Collection planning · 2026-12-22
+Root planning complete; no active writer. Owner-supplied Prelabeled form rules
+recorded in docs/decisions.md. No product implementation or live booking.
+Existing Gmail and dated route assignments reviewed; Network response contracts
+not inspected. Next: clarify future-date routes, driver substitutions and Save
+confirmation, then scope the read-only discovery. Versions unchanged.
+
+---
+
 # S09-25 workday · 2026-12-21
 Done. No active writer. Root 1.1.151, bot 0.3.52, extension unchanged at 6.3.0.154.
 The approved six-button workday panel replaced the old layout on the same saved

@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-25 workday · 2026-12-21<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Collection planning · 2026-12-22<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2217,7 +2217,16 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-25 workday · 2026-12-21</h1><pre class="markdown"># S09-25 workday · 2026-12-21
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Collection planning · 2026-12-22</h1><pre class="markdown"># Collection planning · 2026-12-22
+Root planning complete; no active writer. Owner-supplied Prelabeled form rules
+recorded in docs/decisions.md. No product implementation or live booking.
+Existing Gmail and dated route assignments reviewed; Network response contracts
+not inspected. Next: clarify future-date routes, driver substitutions and Save
+confirmation, then scope the read-only discovery. Versions unchanged.
+
+---
+
+# S09-25 workday · 2026-12-21
 Done. No active writer. Root 1.1.151, bot 0.3.52, extension unchanged at 6.3.0.154.
 The approved six-button workday panel replaced the old layout on the same saved
 overview message. Demo retired. Existing checks run only on request, with the
@@ -4952,6 +4961,8 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-21 root — Review знайшов ризик повернення старих показників після оновлення одного відправника. Відтворено й виправлено його, позначку попереднього Pending та відсутність даних при помилках історії. Цільові тести 24/24. Далі повна перевірка та активація.
 
 - 2026-12-21 root — Робоча панель S09-25 активована в наявному повідомленні. 534/534, lint і збірка пройшли. Перевірено запуск бота та шість кнопок у Discord, прибрано власний демомакет. Живі перевірки з кнопки не запускалися. Докази в S09-25-WORKDAY.json.
+
+- 2026-12-22 root — Зафіксовано правила власника для базових Prelabeled Collections і спостереження зі скріншотів. Звірено чинні модулі Gmail та архів призначень водіїв. Відокремлено пропозицію чернетки перед Save від погоджених значень форми. Реальних запитів чи бронювання немає. Далі уточнення майбутньої дати та підтвердження Save.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7226,6 +7237,42 @@ Pending і відправників послідовно. Повторне на�
 відкривають приватне посилання. За відсутності чинного Pending кнопка запускає
 перевірку. «Підсумок дня» і його DPD PDF використовують ті самі збережені
 показники. Огляд не надсилає листів і не змінює дат доставки.
+
+### 2026-12-22 — Правила базового Collection із листа
+
+Власник описав ручний процес і надав скріншоти. Це уточнення вимог і планування.
+Жодного реального бронювання чи нової реалізації цей запис не підтверджує.
+
+Погоджені правила для першого варіанта
+- Підтримуються базові запити з Label type Prelabeled.
+- Account шукаємо в назві Gmail-мітки або тексті листа й підтверджуємо точним
+  збігом у виборі клієнта Dashboard. При відсутності чи суперечності потрібен оператор.
+- Address Key Collection підтягує стандартне місце забору.
+- Вказаний клієнтом інший пункт чи кілька Eircode потребують окремої обробки.
+  Власник покаже цей процес пізніше.
+- Ready by та Closed at беремо із запиту. За відсутності використовуємо 09:00 і 17:00.
+- No of Parcels та Weight (Kg) заповнюємо значенням 1 за явною вказівкою власника.
+  Це значення для форми, вони не доводять фактичну кількість чи вагу вантажу.
+- Забір з іншого місця з доставкою до бізнесу передаємо на ручну обробку.
+- Кандидати маршруту отримуються через Eircode і Find біля Nearest Route.
+  Оператор хоче обирати водія в Discord і зберігати історію призначень.
+- Для базового номера 9 власник навів маршрути 109, 209, 309, 409, 509, 609
+  з понеділка по суботу відповідно. Скриншот містить окремі Route ID та Driver ID.
+
+Пропозиція реалізації
+Готуємо чернетку, показуємо адресу й дату, оператор обирає водія, після цього
+підтверджуємо Save. Номер дня визначаємо за датою Collection у Europe/Dublin.
+Зберігаємо окремо дату, маршрут, Driver ID, адресу, джерело запиту й підтверджений
+номер Collection. Повторний лист та повторне натискання не повинні створити дублікат.
+Прив&#39;язка account + точна адреса + базовий маршрут є підказкою для наступного
+запиту, остаточне призначення перевіряємо на дату забору.
+
+Невідоме для дослідження
+Вміст і контракт відповідей Network для пошуку account, адреси, Nearest Route,
+Save та перевірки результату. Назви на скріншотах не доводять формат усіх відповідей.
+Потрібно уточнити доступність маршрутів на майбутню дату, заміни водіїв і ознаку
+успішного Save. Правила неділі та пізніх запитів на сьогодні ще не визначено.
+Історичні цитати Gmail не повинні підміняти дату чи побажання актуального запиту.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 

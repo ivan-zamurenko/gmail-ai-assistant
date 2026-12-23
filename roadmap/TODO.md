@@ -4,12 +4,12 @@
 Статуси змінюються у state.json; цей файл не редагується вручну.
 Оновлення: `node tools/todo-tree.mjs`. Перевірка: `node tools/todo-tree.mjs --check`.
 
-Усього: 77. Завершено: 64. Заплановано: 10. У роботі: 0. Заблоковано: 3.
+Усього: 78. Завершено: 64. Заплановано: 10. У роботі: 0. Заблоковано: 4.
 
 Завершення реалізації не означає виконання live-перевірок: межі в evidence і CURRENT.
 Наступна доступна задача є рекомендацією, а не дозволом починати роботу.
 
-## BLOCKED · 2
+## BLOCKED · 3
 
 - BLOCKED S00-05 — Проверить обнаружение инструкций в выбранном агенте
   [Картка](tasks/S00-05.md) · [Перевірки](../.workflow/evidence/S00-05.json)
@@ -18,6 +18,10 @@
 - BLOCKED S04-05 — Проверить Drive на разрешённой тестовой папке
   [Картка](tasks/S04-05.md)
   Причина: Чекає ручного прогону власника в робочій папці Drive: спершу Dry run (скрін + чи Drive не змінився), потім Live з Cancel.
+
+- BLOCKED S09-36 — Prelabeled Collections from Gmail with Discord route selection
+  [Картка](tasks/S09-36.md)
+  Причина: Owner paused Collections on 2026-12-23. Resume only on explicit owner instruction; Network discovery and implementation are not active.
 
 ## ENV_BLOCKED · 1
 

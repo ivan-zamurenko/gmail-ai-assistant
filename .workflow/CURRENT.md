@@ -1,3 +1,11 @@
+# Collections deferred · 2026-12-23
+Root documentation complete; no active writer. Owner paused Collections; track S09-36 as
+blocked until explicit resumption. No discovery, implementation or live booking.
+Scope: roadmap card/index/state, decisions, WORKLOG, assignments and offline reader.
+Current separate request: synthetic DPD Ireland map/photo visual preview.
+
+---
+
 # Collection planning · 2026-12-22
 Root planning complete; no active writer. Owner-supplied Prelabeled form rules
 recorded in docs/decisions.md. No product implementation or live booking.

@@ -204,3 +204,8 @@ Current roadmap76 tasks. No automatic replay or live depot changes for validatio
 Owner approved emails→emails-ai-reply and explicitly confirmed Gmail sending from
 Discord. Root integrates; gmail_transport owns adapter/contracts, mail_workflow owns
 isolated domain/store/tests, mail_review read-only.77tasks; no actual send for testing.
+
+### S09-36 — Collections backlog, 2026-12-23
+Owner explicitly deferred Collections. discord_owner primary, integrator coordinates
+Gmail/depot work after resumption. 78 tasks. Blocked; no discovery or implementation
+authorized by this roadmap entry. See roadmap/tasks/S09-36.md.

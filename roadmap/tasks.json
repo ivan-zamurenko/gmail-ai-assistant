@@ -1505,6 +1505,23 @@
         "docs/TESTING.md"
       ],
       "acceptance_count": 6
+    },
+    {
+      "id": "S09-36",
+      "title": "Prelabeled Collections from Gmail with Discord route selection",
+      "stage": "S09",
+      "depends_on": [
+        "S09-35",
+        "S09-22"
+      ],
+      "gates": [],
+      "path": "roadmap/tasks/S09-36.md",
+      "context": [
+        "docs/decisions.md",
+        "docs/SECURITY.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance_count": 6
     }
   ]
 }

@@ -386,6 +386,11 @@
       "status": "env_blocked",
       "evidence": ".workflow/evidence/S09-35.json",
       "block_reason": "Очікується приватність emails-ai-reply, яку налаштовує власник, і live-перевірка AI email workflow. Остання перевірка ACL16.12: everyone deny відсутній. Work-PC146 підтверджено18.12; bot43 активовано. Push виконано18.12. Попередні блокери client144/bot rollout/push більше не актуальні."
+    },
+    "S09-36": {
+      "status": "blocked",
+      "evidence": null,
+      "block_reason": "Owner paused Collections on 2026-12-23. Resume only on explicit owner instruction; Network discovery and implementation are not active."
     }
   },
   "gates": {

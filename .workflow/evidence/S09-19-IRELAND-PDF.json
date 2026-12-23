@@ -1,0 +1,71 @@
+{
+  "task_id": "S09-19",
+  "outcome": "passed",
+  "scope": "Owner-approved DPD Ireland PDF style; report facts/media/links/plain text unchanged.",
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/reportPdf.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "Missing Ireland brand label"
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/reportPdf.test.js test/bot/driverReport.test.js test/bot/reportImage.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "tests": 7
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/reportPdf.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "note": "After explicit white page background"
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Synthetic actual PDF portrait/landscape and missing-media pages rendered and inspected. Independent read-only review ACCEPT."
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "tests": 535
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "node tools/roadmap.mjs validate",
+      "exit_code": 0
+    },
+    {
+      "command": "node tools/check-docs.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Synthetic long PDF has 8 pages; last page rendered using PDFKit and inspected, final address sentinel, links and footer visible."
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Existing Mac bot idle0, restart, fresh ready/running and no fatal startup errors."
+    }
+  ],
+  "untested": [
+    "No new live Discord PDF with customer media requested for testing. Existing attachments are not rewritten."
+  ]
+}

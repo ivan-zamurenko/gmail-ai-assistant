@@ -1215,3 +1215,12 @@ controls, generated map/photo evidence or demo identifiers are inserted. Missing
 media uses neutral unavailable text. Complete images, attribution and orientation
 remain preserved; source metadata is removed. PDF, copy-ready text and its real
 navigation URLs are unchanged. Extension and queue contracts are unchanged.
+
+### 2026-12-23 — Match the PDF report to DPD Ireland image styling
+
+The owner subsequently expanded the approved styling to the PDF report. This
+supersedes only the earlier instruction to leave PDF appearance unchanged.
+White pages, DPD logo with Ireland label/tricolour, red separators, green section
+accents and DPD Assistance footer now match the image. Existing facts, full media,
+text layout, navigation/telephone/credit links and long-address pagination remain.
+The plain-text report and source-data workflows are unchanged.

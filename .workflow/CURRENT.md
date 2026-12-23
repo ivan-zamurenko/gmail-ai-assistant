@@ -1,3 +1,16 @@
+# S09-19 DPD Ireland PDF · 2026-12-23
+Done; no active writer. Root1.1.153/bot0.3.54; extension6.3.0.154 unchanged.
+Owner expanded DPD Ireland styling to PDF: white pages, Ireland header/flag,
+red separators, green accents and footer. Exact facts/media/working links and
+plain-text report unchanged. Collections S09-36 stays blocked.
+RED0/1 -> GREEN1/1; focused7/7, full535/535, lint/build/docs/roadmap passed.
+Actual synthetic PDFs inspected including portrait, missing media and final page
+of an 8-page long address. Independent review accepted. Existing Mac bot restarted
+after idle0; fresh ready/running confirmed. No new live report with customer data.
+Evidence S09-19-IRELAND-PDF.json. Next owner creates a new PDF; no addon reload.
+
+---
+
 # S09-15 DPD Ireland image · 2026-12-23
 Done; no active writer. Root1.1.152/bot0.3.53; extension6.3.0.154 unchanged.
 Standalone map/POD image uses a DPD Ireland frame without simulated navigation.

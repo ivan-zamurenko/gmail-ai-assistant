@@ -8,7 +8,7 @@ const LOGO = fileURLToPath(new URL('../assets/dpd-logo.svg', import.meta.url));
 let logoPromise;
 const logoImage = () => logoPromise ??= import('sharp').then(({ default: sharp }) => sharp(LOGO).resize(1000).png().toBuffer());
 const MAX_BYTES = 8 * 1024 * 1024;
-const INK = '#17191C', MUTED = '#596579', BLUE = '#285BE8', LINE = '#DCE2EC';
+const INK = '#17191C', MUTED = '#596579', BLUE = '#285BE8', RED = '#DC0032', GREEN = '#00843D';
 
 async function safeImage(input) {
   if (!Buffer.isBuffer(input) || !input.length || input.length > MAX_BYTES) return null;
@@ -42,7 +42,12 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
   const leftWidth = 210, gutter = 24, rightX = x + leftWidth + gutter, rightWidth = width - leftWidth - gutter;
   const bottom = pdfDocument.page.height - 48;
   let y = 36, pages = 1;
-  pdfDocument.on('pageAdded', () => { if (++pages > 16) throw new Error('Report too long'); });
+  const pageBackground = () => pdfDocument.save().rect(0, 0, pdfDocument.page.width, pdfDocument.page.height).fill('#FFFFFF').restore();
+  pageBackground();
+  pdfDocument.on('pageAdded', () => {
+    if (++pages > 16) throw new Error('Report too long');
+    pageBackground();
+  });
   const newPage = () => { pdfDocument.addPage(); y = 36; };
   function text(value, { bold = false, size = 11, color = INK, after = 7, link, external = false } = {}) {
     pdfDocument.font(bold ? 'bold' : 'regular').fontSize(size).fillColor(color);
@@ -59,7 +64,7 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     y = pdfDocument.y + after;
   }
   function rule() {
-    pdfDocument.moveTo(x, y).lineTo(x + width, y).lineWidth(0.6).strokeColor(LINE).stroke();
+    pdfDocument.moveTo(x, y).lineTo(x + width, y).lineWidth(1.2).strokeColor(RED).stroke();
   }
   function mediaBlock(bytes, top, caption, missing) {
     pdfDocument.font('regular').fontSize(9).fillColor(MUTED);
@@ -81,15 +86,24 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     const top = y, startPage = pages;
     const mediaBottom = mediaBlock(bytes, top, caption, missing);
     y = top;
-    pdfDocument.save().rect(x - 10, top + 1, 3, 14).fill('#DC0032').restore();
+    pdfDocument.save().rect(x - 10, top + 1, 3, 14).fill(GREEN).restore();
     text(title, { bold: true, size: 12, after: 19 });
     renderFacts();
     y = pages === startPage ? Math.max(y, mediaBottom, top + 255) : y;
   }
   try {
-    pdfDocument.image(logo, x, y, { width: 65 });
-    pdfDocument.font('bold').fontSize(17).fillColor(INK).text('RECOVERY & REDELIVERY', x + 85, y + 5, { width: width - 85 });
-    y = 94;
+    pdfDocument.image(logo, x, y, { width: 78 });
+    pdfDocument.save().moveTo(x + 40, 74).lineTo(x + 78, 74).lineWidth(1.2).strokeColor(GREEN).stroke().restore();
+    pdfDocument.font('bold').fontSize(8).fillColor(INK).text('IRELAND', x + 40, 77, { width: 48, characterSpacing: 0.6 });
+    pdfDocument.save().moveTo(x + 94, 36).lineTo(x + 94, 89).lineWidth(1).strokeColor(RED).stroke().restore();
+    pdfDocument.font('bold').fontSize(18).fillColor(INK).text('RECOVERY & REDELIVERY', x + 112, 42, { width: width - 172 });
+    pdfDocument.font('regular').fontSize(10).fillColor(MUTED).text('DPD Assistance · Ireland', x + 112, 72, { width: width - 172 });
+    const flagX = x + width - 45;
+    pdfDocument.save().rect(flagX, 46, 15, 24).fill('#169B62')
+      .rect(flagX + 15, 46, 15, 24).fill('#FFFFFF')
+      .rect(flagX + 30, 46, 15, 24).fill('#FF883E')
+      .rect(flagX, 46, 45, 24).lineWidth(0.3).strokeColor('#DCE2EC').stroke().restore();
+    y = 110;
     pdfDocument.font('bold').fontSize(12).text(`Consignment: ${data.consNumber}  /  Parcel ${data.parcel}`, x, y, { width });
     y = pdfDocument.y + 19; rule(); y += 28;
     row(data.attempted ? 'ATTEMPTED DELIVERY' : 'RECORDED DELIVERY', pod, 'Delivery photo', 'Delivery photo unavailable', () => {
@@ -120,7 +134,8 @@ export async function composeReportPdf(report, { eircode, media = {} } = {}) {
     for (let index = range.start; index < range.start + range.count; index++) {
       pdfDocument.switchToPage(index);
       const footer = pdfDocument.page.height - 29;
-      pdfDocument.moveTo(x, footer - 9).lineTo(x + width, footer - 9).strokeColor(LINE).lineWidth(0.6).stroke();
+      pdfDocument.moveTo(x, footer - 9).lineTo(x + width, footer - 9).strokeColor(RED).lineWidth(1.2).stroke();
+      pdfDocument.font('bold').fontSize(8).fillColor(INK).text('DPD Assistance · Ireland', x, footer, {lineBreak:false});
       pdfDocument.font('regular').fontSize(8).fillColor(MUTED);
       const credit = 'Powered by Ivan Zamurenko';
       const creditWidth = pdfDocument.widthOfString(credit);

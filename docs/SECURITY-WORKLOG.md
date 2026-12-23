@@ -887,3 +887,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-21 root — Перед активацією звірено службу й відсутність активних задач. У Discord перевірено авторство, канал і кнопки чинної панелі. Вилучено лише власний демомакет за відомою прив’язкою, заголовком і вимкненими кнопками. Клієнтські дані в журнали не виводилися.
 
 - 2026-12-23 root — Image styling uses static public artwork and existing source map/POD only; no new outbound fields/providers, no source metadata retained. Tested with synthetic media. Before existing bot restart checked only executor-scoped active status count; fresh readiness inspected without emitting log contents or identifiers. No live report/depot mutation or email sent for testing.
+
+- 2026-12-23 root — PDF appearance updated with existing local media/fonts; outbound fields and exact navigation/phone URLs unchanged. Only synthetic PDF fixtures rendered. Existing bot restarted after executor-scoped idle status check; fresh readiness inspected without log contents/identifiers. No live depot mutation, customer report request or email send.

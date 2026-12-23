@@ -47,6 +47,8 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   assert.deepEqual(frames, [], 'no filled navigation buttons or media frames');
   assert.ok(labels.includes('Collect your parcel from this point'));
   assert.ok(labels.includes('Powered by Ivan Zamurenko'));
+  assert.ok(labels.includes('IRELAND'), 'header matches the approved Ireland image identity');
+  assert.ok(labels.includes('DPD Assistance · Ireland'), 'report has the same brand footer');
   assert.equal(accents.length,2);
   const credit=positions.find(fragment=>fragment.value==='Powered by Ivan Zamurenko');
   assert.ok(credit.x>200 && credit.x<300 && credit.y>800,'small centered footer below body');
@@ -67,7 +69,7 @@ test('actual PDF contains navigation and telephone links, embedded Unicode fonts
   const fragments = [];
   const originalFragment = PDF.prototype._fragment;
   testContext.mock.method(PDF.prototype, '_fragment', function(value, x, y, options) {
-    if (x === 36 && !value.startsWith('Consignment:') && !value.startsWith('Depot Assistant')) {
+    if (x === 36 && !value.startsWith('Consignment:') && !value.startsWith('Depot Assistant') && value !== 'DPD Assistance · Ireland') {
       fragments.push({ value, x, y, width: this.widthOfString(value), size: this._fontSize });
     }
     return originalFragment.call(this, value, x, y, options);

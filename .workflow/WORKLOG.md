@@ -760,3 +760,9 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-23 root — Image RED 0/2 → GREEN 2/2; focused image/driverReport/PDF 7/7. Static DPD Ireland frame consumes actual source media; PDF/text unchanged. Portrait/landscape/missing previews inspected. Root152/bot53, extension154 unchanged. Далі повні gates та read-only review.
 
 - 2026-12-23 root — S09-15 image завершено: 535/535, lint/build, roadmap/docs/diff-check; image_review ACCEPT. Чинний бот оновлено після idle0, fresh ready/running підтверджено. PDF/text незмінні; новий live-звіт не запускався. Evidence S09-15-IRELAND-IMAGE.json. Далі власник відкриває нову картинку.
+
+- 2026-12-23 root — Власник розширив оформлення DPD Ireland на PDF-звіт. S09-19: root writer, pdf_style_review read-only. Дані, media, робочі посилання й plain text зберігаємо. Далі мінімальна регресія та візуальна перевірка PDF.
+
+- 2026-12-23 root — PDF RED0/1 → GREEN1/1; focused7/7. Ireland header/flag, red separators, green accents and footer added; content and URLs unchanged. Actual PDF/missing previews inspected; independent review ACCEPT. Root153/bot54, extension154 unchanged. Далі повні gates та активація.
+
+- 2026-12-23 root — S09-19 PDF завершено: 535/535, lint/build, docs/roadmap/diff-check, review ACCEPT. Actual synthetic PDF та останню сторінку довгої адреси перевірено. Чинний бот оновлено після idle0, fresh ready/running. Evidence S09-19-IRELAND-PDF.json. Далі новий PDF через Discord; старі вкладення незмінні.

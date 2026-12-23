@@ -1753,3 +1753,11 @@ limits and missing/corrupt media remain covered. Synthetic portrait + landscape
 and missing-media previews verify spacing manually. Existing driverReport and
 reportPdf tests protect unchanged report text and real PDF links; no live data
 is required for these checks.
+
+### DPD Ireland PDF style — 2026-12-23
+
+The existing reportPdf regression now requires Ireland branding while preserving
+one-page typical output, exact functional URI annotations, full Unicode text and
+bounded long-address fragments. The new fixed footer is excluded from body-text
+bounds, not from PDF output. Actual synthetic PDFs are inspected for header/footer
+spacing, portrait media, missing media and multipage address continuation.

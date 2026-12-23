@@ -193,7 +193,7 @@
   [Картка](tasks/S09-14.md) · [Перевірки](../.workflow/evidence/S09-14.json)
 
 - DONE S09-15 — Готовий до пересилання report: карта та POD одним зображенням
-  [Картка](tasks/S09-15.md) · [Перевірки](../.workflow/evidence/S09-15.json)
+  [Картка](tasks/S09-15.md) · [Перевірки](../.workflow/evidence/S09-15-IRELAND-IMAGE.json)
 
 - DONE S09-16 — Автоочищення всіх відповідей бота
   [Картка](tasks/S09-16.md) · [Перевірки](../.workflow/evidence/S09-16.json)

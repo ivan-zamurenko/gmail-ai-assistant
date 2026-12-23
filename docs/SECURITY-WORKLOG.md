@@ -885,3 +885,5 @@ Only sanitized process notes enter Git; pre-existing unrelated journal edits pre
 - 2026-12-21 root — Схвалена панель показує лише агреговані показники та назви контрольованих відправників. Перевірено доступ до приватних дій і прив’язку PDF до перегляду. Немає нових дозволів або команд запису в Gmail чи депо. Тести із синтетичними даними.
 
 - 2026-12-21 root — Перед активацією звірено службу й відсутність активних задач. У Discord перевірено авторство, канал і кнопки чинної панелі. Вилучено лише власний демомакет за відомою прив’язкою, заголовком і вимкненими кнопками. Клієнтські дані в журнали не виводилися.
+
+- 2026-12-23 root — Image styling uses static public artwork and existing source map/POD only; no new outbound fields/providers, no source metadata retained. Tested with synthetic media. Before existing bot restart checked only executor-scoped active status count; fresh readiness inspected without emitting log contents or identifiers. No live report/depot mutation or email sent for testing.

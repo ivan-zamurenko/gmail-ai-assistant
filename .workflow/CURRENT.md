@@ -1,3 +1,17 @@
+# S09-15 DPD Ireland image · 2026-12-23
+Done; no active writer. Root1.1.152/bot0.3.53; extension6.3.0.154 unchanged.
+Standalone map/POD image uses a DPD Ireland frame without simulated navigation.
+Source pixels/attribution remain complete; missing media explicit. PDF/text and
+real URLs unchanged. Collections S09-36 stays blocked.
+Image RED0/2 -> GREEN2/2; focused7/7, full535/535, lint/build/docs/roadmap passed.
+Synthetic actual-renderer previews inspected; independent read-only review accepted.
+Existing Mac service restarted after idle0; fresh ready/running verified.
+No live report with customer media run. New images use the new frame; old Discord
+attachments are not rewritten. Evidence: S09-15-IRELAND-IMAGE.json.
+Next: owner opens a new report image in Discord; no extension reinstall needed.
+
+---
+
 # Collections deferred · 2026-12-23
 Root documentation complete; no active writer. Owner paused Collections; track S09-36 as
 blocked until explicit resumption. No discovery, implementation or live booking.

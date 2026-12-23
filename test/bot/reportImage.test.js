@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { URL } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ test('report image preserves complete map/POD, strips metadata and survives miss
   const meta = await sharp(result).metadata();
   assert.equal(meta.format, 'jpeg');
   assert.equal(meta.width, 1600);
-  assert.equal(meta.height, 864, 'two square panels beneath one legend');
+  assert.equal(meta.height, 1080, 'branded card with separate headings, media, legend and footer');
   assert.equal(meta.exif, undefined);
   const { data, info } = await sharp(result).raw().toBuffer({ resolveWithObject: true });
   let red = 0, green = 0, blue = 0;
@@ -24,10 +25,12 @@ test('report image preserves complete map/POD, strips metadata and survives miss
   for (let byteOffset = 0; byteOffset < data.length; byteOffset += info.channels) {
     const x = (byteOffset / info.channels) % info.width;
     const y = Math.floor(byteOffset / info.channels / info.width);
+    if (y < 300 || y >= 926) continue; // Only evidence pixels, not brand colours or legend.
     if (data[byteOffset] > 200 && data[byteOffset + 1] < 60 && data[byteOffset + 2] < 60) { red++; if (x < 800) leftRed++; }
     if (data[byteOffset + 1] > 200 && data[byteOffset] < 60 && data[byteOffset + 2] < 60) green++;
     if (data[byteOffset + 2] > 200 && data[byteOffset] < 60 && data[byteOffset + 1] < 60) {
       blue++; if (x >= 800) rightBlue++;
+      if (x < 882) continue;
       blueBounds.minX = Math.min(blueBounds.minX, x); blueBounds.maxX = Math.max(blueBounds.maxX, x);
       blueBounds.minY = Math.min(blueBounds.minY, y); blueBounds.maxY = Math.max(blueBounds.maxY, y);
     }
@@ -38,4 +41,13 @@ test('report image preserves complete map/POD, strips metadata and survives miss
   for (const input of [{}, { map: Buffer.from('broken'), pod: Buffer.from('broken') }, { pod: Buffer.alloc(8 * 1024 * 1024 + 1) }]) {
     assert.equal((await sharp(await composeReportImage(input)).metadata()).format, 'jpeg');
   }
+});
+
+
+test('static image frame has Ireland branding and no simulated navigation control or demo evidence labels', async () => {
+  const frame = await readFile(new URL('../../bot/assets/report-image-frame.svg', import.meta.url), 'utf8');
+  for (const label of ['IRELAND', 'DELIVERY CHECK', 'DELIVERY LOCATION', 'DELIVERY PHOTO', 'Scanned point', 'Delivery address']) {
+    assert.ok(frame.includes(label), label);
+  }
+  assert.doesNotMatch(frame, /<a[\s>]|href=|Navigate|Google Maps|DEMO|SAMPLE PHOTO|cursor:/i);
 });

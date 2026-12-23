@@ -279,7 +279,7 @@
     },
     "S09-15": {
       "status": "done",
-      "evidence": ".workflow/evidence/S09-15.json",
+      "evidence": ".workflow/evidence/S09-15-IRELAND-IMAGE.json",
       "block_reason": null
     },
     "S09-16": {

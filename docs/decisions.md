@@ -1205,3 +1205,13 @@ Save та перевірки результату. Назви на скрінш�
 За прямою вказівкою власника Collections перенесено в roadmap як S09-36
 зі статусом blocked до окремого поновлення. Правила 2026-12-22 збережено.
 Дослідження Network, автоматизація та реальні бронювання не запускаються.
+
+### 2026-12-23 — DPD Ireland map/POD image only
+
+Owner approved the image design without its navigation strip and explicitly kept
+existing reports unchanged. The local image adapter now frames the real map/POD
+with a DPD Ireland header, flag, section headings and legend on white. No link-like
+controls, generated map/photo evidence or demo identifiers are inserted. Missing
+media uses neutral unavailable text. Complete images, attribution and orientation
+remain preserved; source metadata is removed. PDF, copy-ready text and its real
+navigation URLs are unchanged. Extension and queue contracts are unchanged.

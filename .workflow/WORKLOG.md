@@ -754,3 +754,9 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-23 root — За вказівкою власника Collections відкладено як S09-36 blocked; збережено правила, невідомі контракти й критерії майбутньої реалізації. Продукт не змінено. Далі перевірка roadmap/docs та окремий синтетичний макет DPD Ireland.
 
 - 2026-12-23 root — Roadmap 78/tasks, docs 148, tooling 40/40 і diff-check пройшли; offline reader оновлено. Evidence COLLECTIONS-DEFERRED-2026-12-23.json. Collections лишається blocked, без активного виконавця.
+
+- 2026-12-23 root — S09-15: власник дозволив DPD Ireland оформлення лише картинки map/POD без посилання. PDF і текст залишаються як є. Знайдено ізольований reportImage adapter; root writer, image_review read-only. Далі мінімальна регресія й рендер.
+
+- 2026-12-23 root — Image RED 0/2 → GREEN 2/2; focused image/driverReport/PDF 7/7. Static DPD Ireland frame consumes actual source media; PDF/text unchanged. Portrait/landscape/missing previews inspected. Root152/bot53, extension154 unchanged. Далі повні gates та read-only review.
+
+- 2026-12-23 root — S09-15 image завершено: 535/535, lint/build, roadmap/docs/diff-check; image_review ACCEPT. Чинний бот оновлено після idle0, fresh ready/running підтверджено. PDF/text незмінні; новий live-звіт не запускався. Evidence S09-15-IRELAND-IMAGE.json. Далі власник відкриває нову картинку.

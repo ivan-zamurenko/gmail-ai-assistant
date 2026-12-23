@@ -1742,3 +1742,14 @@ private links, authorization and exact PDF preview ownership. SQLite fixtures co
 unread messages vs threads, follow-up deadlines, Dublin day boundaries and closure
 totals. Sender and Pending tests cover physical rows, partial checks, errors, empty
 results and expiry. PDFKit generates real PDF bytes locally from synthetic counts.
+
+### DPD Ireland image frame — 2026-12-23
+
+`test/bot/reportImage.test.js` checks the standalone static frame has no simulated
+navigation control or sample evidence label. Existing pixel checks now restrict
+counts to the media band and photo panel so logo/flag/legend colours cannot hide
+lost media. Map bottom strip, photo orientation, metadata removal, input/output
+limits and missing/corrupt media remain covered. Synthetic portrait + landscape
+and missing-media previews verify spacing manually. Existing driverReport and
+reportPdf tests protect unchanged report text and real PDF links; no live data
+is required for these checks.

@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Collections deferred · 2026-12-23<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-15 DPD Ireland image · 2026-12-23<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2218,7 +2218,21 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Collections deferred · 2026-12-23</h1><pre class="markdown"># Collections deferred · 2026-12-23
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-15 DPD Ireland image · 2026-12-23</h1><pre class="markdown"># S09-15 DPD Ireland image · 2026-12-23
+Done; no active writer. Root1.1.152/bot0.3.53; extension6.3.0.154 unchanged.
+Standalone map/POD image uses a DPD Ireland frame without simulated navigation.
+Source pixels/attribution remain complete; missing media explicit. PDF/text and
+real URLs unchanged. Collections S09-36 stays blocked.
+Image RED0/2 -&gt; GREEN2/2; focused7/7, full535/535, lint/build/docs/roadmap passed.
+Synthetic actual-renderer previews inspected; independent read-only review accepted.
+Existing Mac service restarted after idle0; fresh ready/running verified.
+No live report with customer media run. New images use the new frame; old Discord
+attachments are not rewritten. Evidence: S09-15-IRELAND-IMAGE.json.
+Next: owner opens a new report image in Discord; no extension reinstall needed.
+
+---
+
+# Collections deferred · 2026-12-23
 Root documentation complete; no active writer. Owner paused Collections; track S09-36 as
 blocked until explicit resumption. No discovery, implementation or live booking.
 Scope: roadmap card/index/state, decisions, WORKLOG, assignments and offline reader.
@@ -4976,6 +4990,12 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-23 root — За вказівкою власника Collections відкладено як S09-36 blocked; збережено правила, невідомі контракти й критерії майбутньої реалізації. Продукт не змінено. Далі перевірка roadmap/docs та окремий синтетичний макет DPD Ireland.
 
 - 2026-12-23 root — Roadmap 78/tasks, docs 148, tooling 40/40 і diff-check пройшли; offline reader оновлено. Evidence COLLECTIONS-DEFERRED-2026-12-23.json. Collections лишається blocked, без активного виконавця.
+
+- 2026-12-23 root — S09-15: власник дозволив DPD Ireland оформлення лише картинки map/POD без посилання. PDF і текст залишаються як є. Знайдено ізольований reportImage adapter; root writer, image_review read-only. Далі мінімальна регресія й рендер.
+
+- 2026-12-23 root — Image RED 0/2 → GREEN 2/2; focused image/driverReport/PDF 7/7. Static DPD Ireland frame consumes actual source media; PDF/text unchanged. Portrait/landscape/missing previews inspected. Root152/bot53, extension154 unchanged. Далі повні gates та read-only review.
+
+- 2026-12-23 root — S09-15 image завершено: 535/535, lint/build, roadmap/docs/diff-check; image_review ACCEPT. Чинний бот оновлено після idle0, fresh ready/running підтверджено. PDF/text незмінні; новий live-звіт не запускався. Evidence S09-15-IRELAND-IMAGE.json. Далі власник відкриває нову картинку.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7297,6 +7317,16 @@ Save та перевірки результату. Назви на скрінш�
 За прямою вказівкою власника Collections перенесено в roadmap як S09-36
 зі статусом blocked до окремого поновлення. Правила 2026-12-22 збережено.
 Дослідження Network, автоматизація та реальні бронювання не запускаються.
+
+### 2026-12-23 — DPD Ireland map/POD image only
+
+Owner approved the image design without its navigation strip and explicitly kept
+existing reports unchanged. The local image adapter now frames the real map/POD
+with a DPD Ireland header, flag, section headings and legend on white. No link-like
+controls, generated map/photo evidence or demo identifiers are inserted. Missing
+media uses neutral unavailable text. Complete images, attribution and orientation
+remain preserved; source metadata is removed. PDF, copy-ready text and its real
+navigation URLs are unchanged. Extension and queue contracts are unchanged.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -10095,6 +10125,17 @@ private links, authorization and exact PDF preview ownership. SQLite fixtures co
 unread messages vs threads, follow-up deadlines, Dublin day boundaries and closure
 totals. Sender and Pending tests cover physical rows, partial checks, errors, empty
 results and expiry. PDFKit generates real PDF bytes locally from synthetic counts.
+
+### DPD Ireland image frame — 2026-12-23
+
+`test/bot/reportImage.test.js` checks the standalone static frame has no simulated
+navigation control or sample evidence label. Existing pixel checks now restrict
+counts to the media band and photo panel so logo/flag/legend colours cannot hide
+lost media. Map bottom strip, photo orientation, metadata removal, input/output
+limits and missing/corrupt media remain covered. Synthetic portrait + landscape
+and missing-media previews verify spacing manually. Existing driverReport and
+reportPdf tests protect unchanged report text and real PDF links; no live data
+is required for these checks.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -15562,6 +15603,13 @@ Depends S09-14; current status in .workflow/state.json.
 3. Missing/corrupt media shows explicit placeholder without blocking text/links. Bounded bytes/pixels/output; local processing, safe diagnostics.
 4. Existing selected-event, manual Eircode, access and recovery behavior stays; preserve full long-report export, no address clipping.
 5. Minimal test-first regression, visual synthetic preview, gates/docs/version/journal/commit/push. No WhatsApp API, direct send or clipboard claim. Existing authorized Mac bot restart after checks for owner trial; command schema unchanged.
+
+## Owner follow-up — 2026-12-23
+
+Approved DPD Ireland styling for the standalone map+POD attachment only, without
+navigation strip or link-like controls. Existing PDF/text report stays unchanged.
+Real evidence stays complete; missing image labels remain explicit. No synthetic
+mockup photo/map or demo identifier in runtime. See S09-15-IRELAND-IMAGE evidence.
 </pre></article>
 <article id="doc-125" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-16.md">roadmap/tasks/S09-16.md</a></p><h1>S09-16 — Auto-delete all bot replies</h1><pre class="markdown"># S09-16 — Auto-delete all bot replies
 
@@ -16030,7 +16078,7 @@ Owner approved 2026-12-12. Root integrator; bounded Gmail/domain writers and rea
   [Картка](tasks/S09-14.md) · [Перевірки](../.workflow/evidence/S09-14.json)
 
 - DONE S09-15 — Готовий до пересилання report: карта та POD одним зображенням
-  [Картка](tasks/S09-15.md) · [Перевірки](../.workflow/evidence/S09-15.json)
+  [Картка](tasks/S09-15.md) · [Перевірки](../.workflow/evidence/S09-15-IRELAND-IMAGE.json)
 
 - DONE S09-16 — Автоочищення всіх відповідей бота
   [Картка](tasks/S09-16.md) · [Перевірки](../.workflow/evidence/S09-16.json)

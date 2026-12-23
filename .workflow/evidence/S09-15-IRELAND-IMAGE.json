@@ -1,0 +1,65 @@
+{
+  "task_id": "S09-15",
+  "outcome": "passed",
+  "scope": "Owner-approved DPD Ireland map/POD attachment styling only. PDF/text unchanged.",
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/reportImage.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "0/2, old size and missing branded frame"
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/reportImage.test.js test/bot/driverReport.test.js test/bot/reportPdf.test.js",
+      "phase": "green",
+      "exit_code": 0,
+      "tests": 7
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Actual renderer synthetic landscape map, portrait POD and absent-media previews inspected; complete media edges and map attribution visible."
+    },
+    {
+      "command": "npm run lint",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test",
+      "phase": "green",
+      "exit_code": 0,
+      "tests": 535
+    },
+    {
+      "command": "npm run build",
+      "phase": "green",
+      "exit_code": 0
+    },
+    {
+      "command": "node tools/roadmap.mjs validate",
+      "exit_code": 0
+    },
+    {
+      "command": "node tools/check-docs.mjs",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Independent read-only image_review accepted code and actual synthetic previews; no issues."
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Existing Mac bot idle activeTasks=0, restarted; fresh Bot online and running service confirmed, no fatal startup errors."
+    }
+  ],
+  "untested": [
+    "No new live Discord report with real depot media requested for testing. Existing saved attachments are not rewritten."
+  ]
+}

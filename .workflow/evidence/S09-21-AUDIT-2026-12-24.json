@@ -1,0 +1,23 @@
+{
+  "task_id": "S09-21",
+  "outcome": "analysis",
+  "scope": "Owner requests explanation of current Pending counting; no product edits or live scan.",
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/depot/pendingReview.test.js test/depot/pendingReviewResult.test.js test/bot/pendingBoard.test.js",
+      "exit_code": 0,
+      "tests": 22
+    }
+  ],
+  "findings": [
+    "Board requires depotConfirmed and age strictly >48 elapsed hours. Age is from first CAD after last OFD/failed/returned/other-depot boundary, not first CAD ever.",
+    "Return without subsequent CAD has confirmed location but unknown age and is hidden. Latest Cancelled OFD is unknown and hidden.",
+    "Scan only My Depot Pending P/PA, up to 500 consignments/10000 scan rows/4 minutes. Counts are physical parcel rows, not consignment counts.",
+    "Snapshot values are retained, not continuously recalculated. Display rounds days to two decimals, so 48h1m appears as 2.00 but qualifies.",
+    "Independent review and root reproduction: unknown intermediate scan followed by CAD retains earlier arrival; unknown latest scan excludes parcel. Potential overcount if the unknown event represents departure, not proven for owner incident."
+  ],
+  "unknown": [
+    "Actual failing parcel history and work-PC deployed source not inspected.",
+    "Owner intent for resetting age after an outbound/return cycle needs clarification."
+  ]
+}

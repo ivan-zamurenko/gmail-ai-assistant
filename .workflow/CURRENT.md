@@ -1,3 +1,14 @@
+# Pending counting audit · 2026-12-24
+Root read-only diagnosis; no active product writer. Owner reports wrong >2-day
+count and requests current logic. Source flow + 22 targeted tests checked; no
+live scan or changes. Current age resets at movement/return boundaries, counts
+only confirmed depot parcel rows >48h; partial scan caps and rounding disclosed.
+No failing private history or deployed extension inspected. Next clarify whether
+age should survive departure/return and inspect one incorrect case before a fix.
+Evidence S09-21-AUDIT-2026-12-24.json. Product versions and roadmap state unchanged.
+
+---
+
 # S09-19 DPD Ireland PDF · 2026-12-23
 Done; no active writer. Root1.1.153/bot0.3.54; extension6.3.0.154 unchanged.
 Owner expanded DPD Ireland styling to PDF: white pages, Ireland header/flag,

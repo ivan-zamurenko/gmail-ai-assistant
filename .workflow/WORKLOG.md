@@ -766,3 +766,5 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-23 root — PDF RED0/1 → GREEN1/1; focused7/7. Ireland header/flag, red separators, green accents and footer added; content and URLs unchanged. Actual PDF/missing previews inspected; independent review ACCEPT. Root153/bot54, extension154 unchanged. Далі повні gates та активація.
 
 - 2026-12-23 root — S09-19 PDF завершено: 535/535, lint/build, docs/roadmap/diff-check, review ACCEPT. Actual synthetic PDF та останню сторінку довгої адреси перевірено. Чинний бот оновлено після idle0, fresh ready/running. Evidence S09-19-IRELAND-PDF.json. Далі новий PDF через Discord; старі вкладення незмінні.
+
+- 2026-12-24 root — Pending read-only аудит: 22/22, синтетично підтверджено reset після return/OFD, приховування unknown age/Cancelled OFD та 48h1m→2.00 display. Ліміти 500 consignments/10000 scans/4min; runtime випадок не перевірено, код не змінено. Evidence S09-21-AUDIT-2026-12-24.json. Далі уточнити семантику першого CAD.

@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">S09-19 DPD Ireland PDF · 2026-12-23<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">Pending counting audit · 2026-12-24<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -2218,7 +2218,18 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-19 DPD Ireland PDF · 2026-12-23</h1><pre class="markdown"># S09-19 DPD Ireland PDF · 2026-12-23
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Pending counting audit · 2026-12-24</h1><pre class="markdown"># Pending counting audit · 2026-12-24
+Root read-only diagnosis; no active product writer. Owner reports wrong &gt;2-day
+count and requests current logic. Source flow + 22 targeted tests checked; no
+live scan or changes. Current age resets at movement/return boundaries, counts
+only confirmed depot parcel rows &gt;48h; partial scan caps and rounding disclosed.
+No failing private history or deployed extension inspected. Next clarify whether
+age should survive departure/return and inspect one incorrect case before a fix.
+Evidence S09-21-AUDIT-2026-12-24.json. Product versions and roadmap state unchanged.
+
+---
+
+# S09-19 DPD Ireland PDF · 2026-12-23
 Done; no active writer. Root1.1.153/bot0.3.54; extension6.3.0.154 unchanged.
 Owner expanded DPD Ireland styling to PDF: white pages, Ireland header/flag,
 red separators, green accents and footer. Exact facts/media/working links and
@@ -5015,6 +5026,8 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-23 root — PDF RED0/1 → GREEN1/1; focused7/7. Ireland header/flag, red separators, green accents and footer added; content and URLs unchanged. Actual PDF/missing previews inspected; independent review ACCEPT. Root153/bot54, extension154 unchanged. Далі повні gates та активація.
 
 - 2026-12-23 root — S09-19 PDF завершено: 535/535, lint/build, docs/roadmap/diff-check, review ACCEPT. Actual synthetic PDF та останню сторінку довгої адреси перевірено. Чинний бот оновлено після idle0, fresh ready/running. Evidence S09-19-IRELAND-PDF.json. Далі новий PDF через Discord; старі вкладення незмінні.
+
+- 2026-12-24 root — Pending read-only аудит: 22/22, синтетично підтверджено reset після return/OFD, приховування unknown age/Cancelled OFD та 48h1m→2.00 display. Ліміти 500 consignments/10000 scans/4min; runtime випадок не перевірено, код не змінено. Evidence S09-21-AUDIT-2026-12-24.json. Далі уточнити семантику першого CAD.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 

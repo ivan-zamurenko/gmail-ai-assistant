@@ -2,7 +2,8 @@ import { validatePendingReviewSnapshot } from '../../shared/pendingReviewSnapsho
 import { AttachmentBuilder, MessageFlags } from 'discord.js';
 
 const reasons = {
-  'within-48-hours':'At depot for 48 hours or less',
+  'missing-cad-after-return':'Missing CAD after return — locate and verify parcel',
+  'within-48-hours':'First CAD at this depot was 48 hours ago or less',
   'under-72-hours':'Less than 72 hours in the current depot stay',
   'repeated-cad-days':'CAD scans on multiple days',
   'previous-day-pending':'Still pending from a previous day',
@@ -36,7 +37,7 @@ export function pendingReviewPayload(result) {
   if (result?.status !== 'done') {
     const failures = {
       PENDING_REVIEW_DEPOT:'Unable to identify one active depot or start the review from Dashboard.',
-      PENDING_REVIEW_LINK:'Both Pending → My Depot links could not be found. Refresh Dashboard.',
+      PENDING_REVIEW_LINK:'The ordinary Pending → My Depot link could not be found. Refresh Dashboard.',
       PENDING_REVIEW_LIST:'Unable to read Pending → My Depot lists. Check your active depot session.',
       PENDING_REVIEW_HISTORY:'Unable to finish reviewing parcel history.',
     };
@@ -53,7 +54,7 @@ export function pendingReviewPayload(result) {
     const lastDate = /^\d{4}-\d{2}-\d{2}$/.test(row.latest?.date ?? '') ? row.latest.date : 'unknown';
     const lastTime = /^\d{2}:\d{2}:\d{2}$/.test(row.latest?.time ?? '') ? row.latest.time : '';
     const lastType = safeText(row.latest?.type || 'unknown');
-    return `${labels[row.category]} | ${row.consNumber} · Parcel ${row.parcel ?? '?'} | ${reasons[row.reason]}\nCAD: ${cadDates || 'unknown'} · Latest event: ${lastType} · ${lastDate} ${lastTime}`;
+    return `${row.cadAlert?'🔴 Missing CAD':labels[row.category]} | ${row.consNumber} · Parcel ${row.parcel ?? '?'} | ${reasons[row.reason]}\nCAD: ${cadDates || 'unknown'} · Latest event: ${lastType} · ${lastDate} ${lastTime}`;
   });
   const checkedAt = /^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/.test(review.checkedAt ?? '') ? review.checkedAt : 'unknown';
   const summary = `📋 Pending review\nChecked at ${checkedAt} (UTC)\nConsignments checked: ${review.processed}/${review.total}`

@@ -33,7 +33,8 @@ export function workdayPayload({day,mail,pending,senders,counts},client,marker) 
   };
   const fields=[section('🎯  Потребує уваги',[
     '📩  '+number(mail,'unread')+' непрочитаних листів',
-    '📦  '+number(pending,'count')+' у депо понад 48 годин',
+    '📦  '+number(pending,'count')+' у депо · перший CAD понад 48 год тому',
+    ...(pending.missingCad>0?['🚩  '+number(pending,'missingCad')+' без CAD після повернення']:[]),
     '⏰  '+number(mail,'due')+' листів, до яких час повернутися',
     '📋  **'+counts.previous+'** незавершених задач із минулих днів',
   ].join('\n\n'))];

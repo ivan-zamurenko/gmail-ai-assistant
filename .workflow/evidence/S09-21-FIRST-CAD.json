@@ -1,0 +1,63 @@
+{
+  "task_id": "S09-21",
+  "outcome": "passed",
+  "scope": "Owner P-only earliest local CAD policy and independent missing-CAD alerts; snapshot v4/client155.",
+  "checks": [
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/depot/pendingReview.test.js test/depot/depotScript.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "47/51; changed source/age rules fail"
+    },
+    {
+      "command": "node --test --import ./test/helpers/noNetwork.js test/bot/pendingBoard.test.js test/bot/workdayReport.test.js",
+      "phase": "red",
+      "exit_code": 1,
+      "result": "0/3; v4 and flags not yet supported"
+    },
+    {
+      "command": "targeted Pending source/domain/projection/board/workday/capability tests",
+      "phase": "green",
+      "exit_code": 0,
+      "tests": 64
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Independent read-only review accepted scoped code and tests; fallback wording corrected."
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "tests": 537,
+      "result": "All passed; first run 536/537 exposed a calendar-dependent admission fixture, corrected to use calendarPlan targetDate."
+    },
+    {
+      "command": "npm run lint",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "node tools/roadmap.mjs validate; node tools/check-docs.mjs; git diff --check",
+      "exit_code": 0
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Actual synthetic Pending list/PDF: two missing-CAD flags (young and unknown age), one aged parcel, no duplicates; flags first. PDF visually inspected."
+    },
+    {
+      "kind": "manual",
+      "result": "passed",
+      "description": "Existing bot restarted after executor-scoped activeTasks=0 and service target verification. Fresh ready/running, no fatal startup error; no customer log contents emitted."
+    }
+  ],
+  "untested": [
+    "No live depot Pending scan or browser integration verification.",
+    "Work-PC extension6.3.0.155 rollout and a fresh /pending review required.",
+    "Unseen return scan names are not inferred; malformed or ambiguous histories retain review safeguards."
+  ]
+}

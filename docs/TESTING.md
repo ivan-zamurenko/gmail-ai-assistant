@@ -1761,3 +1761,19 @@ one-page typical output, exact functional URI annotations, full Unicode text and
 bounded long-address fragments. The new fixed footer is excluded from body-text
 bounds, not from PDF output. Actual synthetic PDFs are inspected for header/footer
 spacing, portrait media, missing media and multipage address continuation.
+
+### Pending v4 owner correction — 2026-12-24
+
+Supersedes earlier current-stay reset and P/PA expectations. Existing source tests
+now verify P-only, absent/malformed PA ignored, P=0/PA>0 empty, malformed P still
+rejected, and unchanged reschedule protections. Domain tests retain earliest exact
+local CAD across departure/return; Return/Optimized without later CAD flags unknown
+or young age, another parcel cannot clear, and later OFD/delivery/other depot can.
+Projection/validation test v4 flag type/time/category/location; alerts are prioritized
+before row truncation. Board tests private list/PDF and workday counts including
+alerts, no duplicate rows, and legacy v3 retirement. Existing workday PDF test covers
+the separate red-flag count. Fixtures are synthetic; no live depot scan or mutation.
+
+The existing Discord admission happy-path fixture now uses calendarPlan().targetDate
+instead of a weekday-only loop; the 2026-12-24 full gate exposed its holiday-dependent
+failure. Calendar rules/validation and queue assertions are unchanged.

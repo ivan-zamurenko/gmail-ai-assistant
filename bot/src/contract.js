@@ -14,7 +14,7 @@ export const COMMANDS = {
   REPORT:      'report',
   CLIENT_STATUS: 'client_status', // read-only capabilities, v1
   SENDER_SCAN: 'sender_scan', // additive read-only request/result v1
-  PENDING_REVIEW: 'pending_review', // read-only request v1; result snapshot v3 (client151+)
+  PENDING_REVIEW: 'pending_review', // read-only request v1; result snapshot v4 (client155+): P-only, first local CAD, missing-CAD alerts
   DRIVERS_SYNC: 'drivers_sync', // additive read-only command; result version1
   // Mail-to-Discord (2026-11-05): read unread Inbox / add the AI-Read label.
   MAIL_CHECK:  'mail_check',

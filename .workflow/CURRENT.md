@@ -1,3 +1,22 @@
+# S09-21 Pending policy correction · 2026-12-24
+Root integrator / discord_owner / sole writer; base ed06388, branch codex.
+Owner: P-only, earliest local CAD across all cycles, visible missing-CAD return
+alerts. Scope: pending source/policy/projector/shared validator, queue contract
+comments, client capability gate, Pending UI/PDF/workday aggregates, tests,
+versions/docs/evidence/state/reader. Read-only reviewer pending_logic_review.
+Result snapshot v4 prevents old snapshots being relabelled; extension155 required.
+No live depot mutation or new live scan for testing. Collections stays blocked.
+Done: P-only source, earliest local CAD age, separate missing-CAD alerts,
+snapshot v4/client155 gate, Pending list/PDF and workday counters.
+Root1.1.154, bot0.3.55, extension6.3.0.155. Targeted64/64, full537/537,
+lint/build passed; synthetic actual PDF/list visually checked; review ACCEPT.
+Existing Mac bot restarted after idle0; fresh ready/running verified.
+No live depot scan or work-PC update: owner must install/reload dist155,
+refresh Dashboard and run /pending review. Old snapshots require a fresh scan.
+Evidence: S09-21-FIRST-CAD.json. Commit/push pending; no further product writer.
+
+---
+
 # Pending counting audit · 2026-12-24
 Root read-only diagnosis; no active product writer. Owner reports wrong >2-day
 count and requests current logic. Source flow + 22 targeted tests checked; no

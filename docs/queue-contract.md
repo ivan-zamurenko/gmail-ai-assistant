@@ -298,3 +298,15 @@ unchanged. Since must be0: every snapshot covers all ages and only uses until as
 upper bound. Bot-local runId reconciles membership; it is not a Gmail token. Legacy v1
 requests/results are rejected rather than mixed with the unread-only cache. No queue
 permissions or OAuth scopes change; absent-version legacy helper is also unread Inbox-only.
+
+## Pending result v4 — 2026-12-24
+
+`pending_review` request remains reviewVersion1; minimum executor client6.3.0.155.
+Result `pendingReview.version=4` is P-only. `date_arrive` is the earliest local CAD,
+`days_at_depot` elapsed age from it across movement cycles. Every row has
+`cadAlert:null` or `{type,at}` for a verified Return/Optimized marker without a later
+local CAD. Flagged rows have reason `missing-cad-after-return`, category `review`
+and `depotConfirmed:false`; unknown arrival stays null. Trigger type/time, row
+identity and incompatible states are validated. v1-v3 can be read for retirement
+but cannot publish or open as current board results. Workday returns separate
+`count` (confirmed aged parcels) and `missingCad` (investigation alerts).

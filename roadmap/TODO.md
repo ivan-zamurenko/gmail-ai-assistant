@@ -214,7 +214,7 @@
   [Картка](tasks/S08-05.md) · [Перевірки](../.workflow/evidence/S08-05.json)
 
 - DONE S09-21 — Parcel-level Pending review policy
-  [Картка](tasks/S09-21.md) · [Перевірки](../.workflow/evidence/S09-21.json)
+  [Картка](tasks/S09-21.md) · [Перевірки](../.workflow/evidence/S09-21-FIRST-CAD.json)
 
 - DONE S09-22 — Read-only /pending review command
   [Картка](tasks/S09-22.md) · [Перевірки](../.workflow/evidence/S09-22.json)

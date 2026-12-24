@@ -23,7 +23,7 @@ export async function showWorkdayReport(interaction,model,{pdf=false,pdfId='over
     `Очікують — ${number(counts.waiting)} · У роботі — ${number(counts.working)} · Проблемні — ${number(counts.problem)}`,
     `З минулих днів — ${number(counts.previous)} · Прострочені — ${number(counts.overdue)} · Без виконавця — ${number(counts.unassigned)}`,
     line('Пошта',mail,`Непрочитані — ${metric(mail,'unread')} · Час повернутися — ${metric(mail,'due')}`),
-    line('Pending',pending,`У депо понад 48 год — ${metric(pending,'count')}`),
+    line('Pending',pending,`У депо · перший CAD понад 48 год тому — ${metric(pending,'count')}`+(pending.missingCad>0?` · Без CAD після повернення — ${metric(pending,'missingCad')}`:'')),
   ];
   if(senders===null)summary.push('Відправники · не перевірено');
   const rows=(senders??[]).map(sender=>{

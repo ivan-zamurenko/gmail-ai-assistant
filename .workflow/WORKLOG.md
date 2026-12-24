@@ -768,3 +768,11 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-23 root — S09-19 PDF завершено: 535/535, lint/build, docs/roadmap/diff-check, review ACCEPT. Actual synthetic PDF та останню сторінку довгої адреси перевірено. Чинний бот оновлено після idle0, fresh ready/running. Evidence S09-19-IRELAND-PDF.json. Далі новий PDF через Discord; старі вкладення незмінні.
 
 - 2026-12-24 root — Pending read-only аудит: 22/22, синтетично підтверджено reset після return/OFD, приховування unknown age/Cancelled OFD та 48h1m→2.00 display. Ліміти 500 consignments/10000 scans/4min; runtime випадок не перевірено, код не змінено. Evidence S09-21-AUDIT-2026-12-24.json. Далі уточнити семантику першого CAD.
+
+- 2026-12-24 root — Власник уточнив Pending: лише P, вік від найпершого CAD нашого депо без reset, повернення/Optimized без наступного CAD — окремий видимий red flag. Root writer, pending_logic_review read-only. Результат v4, новий клієнт155; тести до коду.
+
+- 2026-12-24 root — Pending source/domain RED47/51 та board RED0/3 відтворені; після зміни targeted64/64. Вік від першого CAD, P-only, v4 cadAlert, окремі aged/alert counts і client155 gate; review ACCEPT. Далі повні gates та синтетичний PDF/board preview.
+
+- 2026-12-24 root — Перший full gate536/537: старий admission fixture обрав закритий календарем день; виправлено лише вибір валідної дати через calendarPlan. Lint виявив globalThis у новому тесті — виправлено. Actual synthetic Pending PDF/list показують2missingCAD+1aged без дублювання. Далі повтор повних gates.
+
+- 2026-12-24 root — Pending correction verified:537/537, lint/build, synthetic PDF/list and independent review PASS. Existing bot restarted after idle0, fresh ready/running confirmed. Root154/bot55/client155; no live scan or work-PC rollout. Evidence S09-21-FIRST-CAD.json. Next commit/push and owner reload155/rescan.

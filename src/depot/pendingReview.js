@@ -1,5 +1,5 @@
 /** Read-only parcel policy. No depot IO, customer notes, persistence or rescheduling. */
-export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-12-18.2';
+export const PENDING_REVIEW_POLICY = 'IE-pending-review-2026-12-24.1';
 const normalize = value => String(value ?? '').trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
 const parcelIdentity = value => typeof value === 'string' && /^[1-9]\d{0,5}$/.test(value);
 const depotIdentity = value => typeof value === 'string' && /^\d{1,4}$/.test(value);
@@ -32,6 +32,7 @@ function scanKind(scan) {
   if (type === 'out for delivery') return 'ofd';
   if (type === 'delivered') return 'delivered';
   if (['return to depot','returned to depot'].includes(type)) return 'returned';
+  if (['optimized for next day','optimised for next day'].includes(type)) return 'nextday';
   if (['carded','incorrect address','failed delivery'].includes(type)) return 'failed';
   if (type === 'pending') return 'pending';
   if (type === 'goods held') return 'held';
@@ -63,7 +64,7 @@ function parseScan(scan, checkedStamp) {
  * status is only the consignment-level hint, never a substitute for parcel scans.
  * deliveryConstraint must be verified by the caller: none, held, scheduled(date)
  * or unknown. An arbitrary arrangedDate is not evidence of customer agreement.
- * checkedAt is an explicit UTC ISO instant; aging uses elapsed time from the first CAD in the current depot stay.
+ * checkedAt is an explicit UTC ISO instant; aging uses elapsed time from the earliest CAD at this depot, across all movement cycles.
  * Returns evidence, not an instruction to mutate depot or an automatic task.
  */
 export function classifyPendingParcel(input = {}) {
@@ -72,7 +73,7 @@ export function classifyPendingParcel(input = {}) {
   const reviewDate = checkedStamp?.slice(0,10) ?? null;
   const evidence = {policyVersion:PENDING_REVIEW_POLICY,parcel:parcelIdentity(parcel) ? parcel : null,
     checkedAt:checkedStamp ? checkedAt : null,reviewDate,cadDates:[],waitingDays:null,latest:null,agreedDeliveryDate:null,
-    bay:'none',sequence_for_today:'none',date_arrive:null,days_at_depot:null,Last_status_scan:'none',depotConfirmed:false};
+    bay:'none',sequence_for_today:'none',date_arrive:null,days_at_depot:null,Last_status_scan:'none',depotConfirmed:false,cadAlert:null};
   const result = (category,reason) => ({...evidence,category,reason});
   if (!checkedStamp || !parcelIdentity(parcel) || !depotIdentity(depot)) return result('review','invalid-review-context');
   if (!Array.isArray(scans) || !scans.length || scans.length > 10000) return result('review','missing-or-invalid-history');
@@ -103,15 +104,34 @@ export function classifyPendingParcel(input = {}) {
   // occupies that position. Keep it even after a later delivery departure.
   const todayCad=parsed.findLast(scan=>scan.kind==='cad' && scan.depot===depot && scan.date===reviewDate);
   evidence.sequence_for_today=todayCad?.sequence ?? 'none';
+  // Age and current location are independent: departures never reset the
+  // first known local CAD, but must still invalidate stale presence evidence.
+  const allLocalCads=parsed.filter(scan=>scan.kind==='cad' && scan.depot===depot);
+  const firstCad=allLocalCads[0];
+  evidence.cadDates=[...new Set(allLocalCads.map(scan=>scan.date))];
+  if(firstCad) {
+    evidence.date_arrive=new Date(firstCad.instant).toISOString();
+    evidence.days_at_depot=(Date.parse(checkedAt)-firstCad.instant)/DAY_MS;
+    evidence.waitingDays=evidence.days_at_depot;
+    evidence.bay=allLocalCads.at(-1).bay;
+  }
   if (latest.kind === 'delivered') return result('delivered','confirmed-parcel-delivery');
+  const returnIndex=parsed.findLastIndex(scan=>scan.depot===depot && ['returned','nextday'].includes(scan.kind));
+  if(returnIndex>=0) {
+    const afterReturn=parsed.slice(returnIndex+1);
+    const superseded=afterReturn.some(scan=>scan.depot!==depot || ['ofd','delivered'].includes(scan.kind));
+    const subsequentCad=afterReturn.some(scan=>scan.kind==='cad' && scan.depot===depot);
+    if(!superseded && !subsequentCad && latest.depot===depot) {
+      const trigger=parsed[returnIndex];
+      evidence.cadAlert={type:trigger.type,at:new Date(trigger.instant).toISOString()};
+      return result('review','missing-cad-after-return');
+    }
+  }
+
   if (parsed.some(scan => scan.kind === 'delivered')) return result('review','movement-after-delivery');
   if (latest.kind === 'unknown') return result('review','unknown-latest-scan');
-  // CADs at another depot do not age this depot's workload. A later inter-depot
-  // event starts a new local segment; do not borrow its earlier local CADs.
-  // An explicit return establishes a new stay even if the outbound scan is
-  // missing. Keep the return as location evidence, but only a later CAD dates
-  // arrival; an older CAD must never age this newly returned parcel.
-  const lastStayBoundary = parsed.findLastIndex(scan => scan.depot !== depot || ['ofd','failed','returned'].includes(scan.kind));
+  // A location segment still starts after movement; it does not reset age.
+  const lastStayBoundary = parsed.findLastIndex(scan => scan.depot !== depot || ['ofd','failed','returned','nextday'].includes(scan.kind));
   const boundary=parsed[lastStayBoundary];
   const localScans = parsed.slice(lastStayBoundary + (boundary?.kind==='returned' && boundary.depot===depot ? 0 : 1));
   if (latest.depot !== depot) return result('review','latest-scan-other-depot');
@@ -122,15 +142,6 @@ export function classifyPendingParcel(input = {}) {
   const lastPhysicalOrMovement=localScans.findLast(scan=>!administrativeKinds.includes(scan.kind));
   evidence.depotConfirmed=physicalKinds.includes(latest.kind)
     || (administrativeKinds.includes(latest.kind) && physicalKinds.includes(lastPhysicalOrMovement?.kind));
-  evidence.cadDates = [...new Set(localScans.filter(scan => scan.kind === 'cad').map(scan => scan.date))].sort();
-  const firstCad=localScans.find(scan=>scan.kind==='cad');
-  if(firstCad) {
-    evidence.date_arrive=new Date(firstCad.instant).toISOString();
-    evidence.days_at_depot=(Date.parse(checkedAt)-firstCad.instant)/DAY_MS;
-    evidence.waitingDays=evidence.days_at_depot;
-    const latestCad=localScans.findLast(scan=>scan.kind==='cad');
-    evidence.bay=latestCad.bay;
-  }
   if (latest.kind === 'held') return result('waiting','goods-held-scan');
   const constraintKnown = deliveryConstraint && ['none','held','scheduled'].includes(deliveryConstraint.kind)
     && (deliveryConstraint.kind !== 'scheduled' || Boolean(calendarDate(deliveryConstraint.date)));

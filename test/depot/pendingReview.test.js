@@ -24,7 +24,7 @@ test('current OFD is separate; yesterday OFD and failures without a return need 
     const history=[scan('CAD','29/11/2026'),scan('Out for Delivery','29/11/2026',{time:'09:00'}),scan(failure,'29/11/2026',{time:'12:00'})];
     assert.equal(review(history).category,'review');
     const returned=review([...history,scan('Returned to depot')]);
-    assert.equal(returned.category,'review'); assert.equal(returned.reason,'local-cad-missing');
+    assert.equal(returned.category,'review'); assert.equal(returned.reason,'missing-cad-after-return');
   }
   assert.equal(review([scan('CAD','29/11/2026'),scan('Out for Delivery')]).category,'on_delivery');
   assert.equal(review([scan('CAD','29/11/2026'),scan('Out for Delivery','29/11/2026',{time:'09:00'})]).category,'review');
@@ -78,7 +78,7 @@ test('elapsed aging does not increase at Irish midnight; output is minimal and i
 test('current depot segment and unresolved constraints cannot borrow old evidence', () => {
   const transferred=[scan('CAD','27/11/2026'),scan('CAD','28/11/2026',{depot:'99'}),scan('CAD')];
   const fresh=review(transferred);
-  assert.equal(fresh.category,'ordinary');assert.deepEqual(fresh.cadDates,['2026-11-30']);
+  assert.equal(fresh.category,'attention');assert.deepEqual(fresh.cadDates,['2026-11-27','2026-11-30']);
   assert.equal(review([scan('CAD')],{status:'UNKNOWN'}).category,'review');
   const scheduled=review([scan('CAD','29/11/2026')],{deliveryConstraint:{kind:'scheduled',date:'2026-12-01'}});
   assert.equal(scheduled.agreedDeliveryDate,'2026-12-01');
@@ -111,7 +111,7 @@ test('today first CAD remains new despite earlier non-CAD intake events', () => 
 });
 
 
-test('strictly more than 48 hours uses first CAD in current stay and repeated CAD never resets it',()=>{
+test('strictly more than 48 hours uses earliest local CAD across cycles and repeated CAD never resets it',()=>{
  const history=[scan('CAD','28/11/2026',{time:'16:00'}),scan('CAD','29/11/2026')];
  const before=review(history,{checkedAt:'2026-11-30T15:59:59Z'});
  assert.equal(before.category,'ordinary');assert.equal(before.depotConfirmed,true);
@@ -121,8 +121,8 @@ test('strictly more than 48 hours uses first CAD in current stay and repeated CA
  assert.equal(after.date_arrive,'2026-11-28T16:00:00.000Z');
  const returned=[...history,scan('Out for Delivery','29/11/2026',{time:'09:00'}),scan('Returned to depot','29/11/2026',{time:'12:00'}),scan('CAD','29/11/2026',{time:'12:10'})];
  const newStay=review(returned);assert.equal(newStay.category,'ordinary');assert.equal(newStay.depotConfirmed,true);
- assert.equal(newStay.date_arrive,'2026-11-29T12:10:00.000Z');
- assert.equal(review([...history,scan('Out for Delivery','29/11/2026',{time:'09:00'})]).date_arrive,null);
+ assert.equal(newStay.date_arrive,'2026-11-28T16:00:00.000Z');
+ assert.equal(review([...history,scan('Out for Delivery','29/11/2026',{time:'09:00'})]).date_arrive,'2026-11-28T16:00:00.000Z');
 });
 
 test('today CAD sequence is parcel-specific and last status skips Nearest route',()=>{
@@ -139,7 +139,7 @@ test('today CAD sequence is parcel-specific and last status skips Nearest route'
  assert.equal(conflict.category,'review');assert.equal(conflict.Last_status_scan,'none');assert.equal(conflict.latest,null);
  const dispatched=review([...history,scan('Out for Delivery',undefined,{time:'12:00'})]);
  assert.equal(dispatched.category,'on_delivery');assert.equal(dispatched.sequence_for_today,'5');
- assert.equal(dispatched.date_arrive,null);
+ assert.equal(dispatched.date_arrive,'2026-11-26T08:00:00.000Z');
  const otherDepot=review([...history,scan('CAD',undefined,{time:'12:00',sequence:'90',depot:'99'})]);
  assert.equal(otherDepot.sequence_for_today,'5');
 });
@@ -166,7 +166,7 @@ test('confirmed depot presence is independent of unknown arrangements and never 
   assert.equal(review([old,latest],unknown).depotConfirmed,true);
   assert.equal(review([old,scan('Failed Delivery','29/11/2026'),latest],unknown).depotConfirmed,false);
   assert.equal(review([old,scan('Unknown movement','29/11/2026'),latest],unknown).depotConfirmed,false);
-  assert.equal(review([old,scan('Returned to depot','29/11/2026'),latest],unknown).depotConfirmed,true);
+  assert.equal(review([old,scan('Returned to depot','29/11/2026'),latest],unknown).depotConfirmed,false);
  }
  const held=review([old,scan('Goods Held')],unknown);assert.equal(held.depotConfirmed,true);assert.equal(held.category,'waiting');
  const conflict=review([old,scan('CAD'),scan('Delivered')],unknown);assert.equal(conflict.depotConfirmed,false);
@@ -174,15 +174,44 @@ test('confirmed depot presence is independent of unknown arrangements and never 
 });
 
 
-test('explicit return starts a new stay even when its departure scan is absent',()=>{
+test('explicit return without CAD flags the parcel and does not erase its original arrival',()=>{
  const old=scan('CAD','14/12/2026',{time:'08:00'});
  const returned=scan('Returned to depot','18/12/2026',{time:'10:00'});
  const options={checkedAt:'2026-12-18T12:00:00Z'};
  const withoutCad=review([old,returned],options);
- assert.equal(withoutCad.depotConfirmed,true);assert.equal(withoutCad.date_arrive,null);assert.equal(withoutCad.days_at_depot,null);
- assert.equal(withoutCad.category,'review');assert.equal(withoutCad.reason,'local-cad-missing');
+ assert.equal(withoutCad.depotConfirmed,false);assert.equal(withoutCad.date_arrive,'2026-12-14T08:00:00.000Z');assert.ok(withoutCad.days_at_depot>4);
+ assert.equal(withoutCad.category,'review');assert.equal(withoutCad.reason,'missing-cad-after-return');
  const current=review([old,returned,scan('CAD','18/12/2026',{time:'10:05'})],options);
- assert.equal(current.category,'ordinary');assert.equal(current.date_arrive,'2026-12-18T10:05:00.000Z');
+ assert.equal(current.category,'attention');assert.equal(current.date_arrive,'2026-12-14T08:00:00.000Z');
  const oldReturn=review([old,scan('Returned to depot','15/12/2026',{time:'10:00'}),scan('CAD','15/12/2026',{time:'10:05'})],options);
  assert.equal(oldReturn.category,'attention');assert.equal(oldReturn.reason,'returned-after-attempt');
+});
+
+
+test('owner policy retains earliest local CAD and flags return/next-day without a later CAD',()=>{
+ const old=scan('CAD','20/12/2026',{bay:'12'});
+ const options={checkedAt:'2026-12-24T12:00:00Z',deliveryConstraint:{kind:'unknown'}};
+ for(const type of ['Return to Depot','Returned to depot','Optimized for next day','Optimised for next day']) {
+  const marker=scan(type,'23/12/2026',{time:'16:00'});
+  const alert=review([old,scan('Out for Delivery','23/12/2026'),marker],options);
+  assert.equal(alert.date_arrive,'2026-12-20T08:00:00.000Z');
+  assert.equal(alert.reason,'missing-cad-after-return');assert.equal(alert.category,'review');
+  assert.equal(alert.depotConfirmed,false,'missing CAD requires physical verification');
+  assert.deepEqual(alert.cadAlert,{type,at:'2026-12-23T16:00:00.000Z'});
+  const cleared=review([old,marker,scan('CAD','24/12/2026')],options);
+  assert.equal(cleared.cadAlert,null);assert.equal(cleared.depotConfirmed,true);
+  assert.equal(cleared.date_arrive,'2026-12-20T08:00:00.000Z');
+  for(const later of ['Delivered','Out for Delivery']) {
+   const superseded=review([old,marker,scan(later,'24/12/2026')],options);
+   assert.equal(superseded.cadAlert,null);
+  }
+  assert.equal(review([old,marker,scan('CAD','24/12/2026',{parcel:'2'})],options).reason,'missing-cad-after-return');
+  assert.equal(review([old,marker,scan('CAD','24/12/2026',{depot:'99'})],options).cadAlert,null);
+ }
+ const afterOldDelivery=review([old,scan('Delivered','21/12/2026'),scan('Returned to depot','23/12/2026')],options);
+ assert.equal(afterOldDelivery.reason,'missing-cad-after-return');
+ const young=review([scan('CAD','23/12/2026'),scan('Returned to depot','23/12/2026',{time:'17:00'})],options);
+ assert.ok(young.days_at_depot<2);assert.equal(young.reason,'missing-cad-after-return');
+ const priorOther=review([scan('CAD','19/12/2026',{depot:'99'}),old,scan('CAD','24/12/2026')],options);
+ assert.equal(priorOther.date_arrive,'2026-12-20T08:00:00.000Z');
 });

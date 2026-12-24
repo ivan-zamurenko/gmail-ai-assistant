@@ -1224,3 +1224,25 @@ White pages, DPD logo with Ireland label/tricolour, red separators, green sectio
 accents and DPD Assistance footer now match the image. Existing facts, full media,
 text layout, navigation/telephone/credit links and long-address pagination remain.
 The plain-text report and source-data workflows are unchanged.
+
+### 2026-12-24 — Pending: ordinary list, earliest CAD and missing-CAD alerts
+
+Owner explicitly replaces the previous current-stay reset policy:
+- Read only My Depot ordinary Pending (P). Never fetch PA/Pending Alert or require
+  its link. A confirmed zero P count is empty even when PA is nonzero.
+- Age is elapsed time since the earliest CAD of the exact physical parcel at our
+  depot across its whole available history. Delivery attempts/returns/other-depot
+  movements never reset this date. CAD at another depot is not an arrival source.
+  The existing strict >48h age threshold remains; it is not continuous time onsite.
+- Return to Depot / Returned to depot and Optimized/Optimised for next day without
+  a later local CAD create a separate missing-CAD alert at any age, including unknown.
+  It means locate and verify the parcel, not proven loss or confirmed depot presence.
+  A different parcel's CAD cannot clear it. A later departure, delivery or move to
+  another depot supersedes the older alert. A new qualifying return starts a new check.
+- Alerts appear first in private list/PDF, with separate count on Pending/workday.
+  Normal aged count still requires confirmed depot presence. Never double-count the
+  alert queue as physically confirmed stock. Metadata includes trigger and timestamp.
+- Result snapshot v4 and client155+ gate isolate this change. Retained v1-v3 snapshots
+  are retired, never reinterpreted. Request version remains1; access/queue lifecycle
+  and bounded partial scans remain unchanged. Other unrecognised scan names still
+  require verified source examples before adding semantics.

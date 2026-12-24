@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInteractionHandler } from '../../bot/src/interactions.js';
 import { commands } from '../../bot/src/commands.js';
+import { calendarPlan } from '../../shared/depotCalendar.js';
 
 function fixture({ command = 'reschedule', sub = 'all', guild = 'synthetic-guild', admin = true,
   values = {}, options, userId = 'synthetic-actor', queueResult, queueError } = {}) {
@@ -68,10 +69,9 @@ test('registered depot modes enqueue once with safe defaults and explicit false 
   assert.equal(schema[0].default_member_permissions, '8');
   assert.equal(schema[1].default_member_permissions, '8');
   assert.ok(!schema[2].default_member_permissions);
-  const date = new Date();
-  do date.setDate(date.getDate() + 1);
-  while ([0, 6].includes(date.getDay()));
-  const future = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  // This is an admission test; choose a valid date from the established calendar,
+  // including holiday closures, rather than assuming every weekday is valid.
+  const future = calendarPlan().targetDate;
   for (const option of schema[0].options) {
     assert.ok(!option.options.some(value => value.name === 'confirm_live'));
     for (const dryRun of [undefined, true, false]) {

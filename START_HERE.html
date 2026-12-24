@@ -21,7 +21,7 @@
 <a class="nav" href="#doc-18" data-target="doc-18">Discord, Firestore и extension executor<small>.github/instructions/discord-queue.instructions.md</small></a>
 <a class="nav" href="#doc-19" data-target="doc-19">Gmail и AI<small>.github/instructions/gmail-ai.instructions.md</small></a>
 <a class="nav" href="#doc-20" data-target="doc-20">Проверки<small>.github/instructions/tests.instructions.md</small></a>
-<a class="nav" href="#doc-21" data-target="doc-21">Pending counting audit · 2026-12-24<small>.workflow/CURRENT.md</small></a>
+<a class="nav" href="#doc-21" data-target="doc-21">S09-21 Pending policy correction · 2026-12-24<small>.workflow/CURRENT.md</small></a>
 <a class="nav" href="#doc-22" data-target="doc-22">Спільний журнал DPD Assistance<small>.workflow/WORKLOG.md</small></a>
 <a class="nav" href="#doc-23" data-target="doc-23">Старт роботи Codex / Copilot<small>AGENT_START_RU.md</small></a>
 <a class="nav" href="#doc-24" data-target="doc-24">Конфигурация агентов: что применять и где<small>agent-config/README_RU.md</small></a>
@@ -1302,6 +1302,15 @@ Gmail manually, not retrying the command. No automatic reply-all, labels or read
 change. Files/images are not imported as source text. Unsupported/&gt;64KiB sources need
 manual handling; &gt;12000character AI input asks for manual editing while preserving
 full source display. Keep the existing single LaunchAgent; do not launch a second bot.
+
+### Pending policy update — 2026-12-24
+
+`/pending review` now reads only ordinary My Depot Pending. Pending Alert is excluded.
+Age starts at the first CAD of that physical parcel at our depot and is not reset
+by delivery attempts. The board and private PDF/list show separate missing-CAD
+return alerts, including young/unknown-age parcels, before aged confirmed parcels.
+Red flag means locate and verify, not confirmed loss. Requires extension6.3.0.155+;
+update/reload `dist/` on the work PC and run a new review. Old snapshots are retired.
 </pre></article>
 <article id="doc-8" tabindex="-1" hidden><p class="path"><a href="docs/queue-contract.md">docs/queue-contract.md</a></p><h1>Firestore queue — контракт бота и расширения</h1><pre class="markdown"># Firestore queue — контракт бота и расширения
 
@@ -1603,6 +1612,18 @@ unchanged. Since must be0: every snapshot covers all ages and only uses until as
 upper bound. Bot-local runId reconciles membership; it is not a Gmail token. Legacy v1
 requests/results are rejected rather than mixed with the unread-only cache. No queue
 permissions or OAuth scopes change; absent-version legacy helper is also unread Inbox-only.
+
+## Pending result v4 — 2026-12-24
+
+`pending_review` request remains reviewVersion1; minimum executor client6.3.0.155.
+Result `pendingReview.version=4` is P-only. `date_arrive` is the earliest local CAD,
+`days_at_depot` elapsed age from it across movement cycles. Every row has
+`cadAlert:null` or `{type,at}` for a verified Return/Optimized marker without a later
+local CAD. Flagged rows have reason `missing-cad-after-return`, category `review`
+and `depotConfirmed:false`; unknown arrival stays null. Trigger type/time, row
+identity and incompatible states are validated. v1-v3 can be read for retirement
+but cannot publish or open as current board results. Workday returns separate
+`count` (confirmed aged parcels) and `missingCad` (investigation alerts).
 </pre></article>
 <article id="doc-9" tabindex="-1" hidden><p class="path"><a href="docs/discord/RUNBOOK_RU.md">docs/discord/RUNBOOK_RU.md</a></p><h1>Discord + Firestore + Chrome — порядок подготовки и эксплуатации</h1><pre class="markdown"># Discord + Firestore + Chrome — порядок подготовки и эксплуатации
 
@@ -2218,7 +2239,26 @@ description: &quot;Synthetic fixtures, evidence and meaningful RED/GREEN checks.
 
 Актуальний набір test/ описано у docs/TESTING.md; архівні чотири security cases були розділені між спеціалізованими тестами. Root test уже есть; bot dependencies устанавливаются отдельно. Дополнять, не удалять. Firestore rules проверять Emulator, а не строковым regex; fixtures не должны импортировать startup бота с live credentials. Для двух contract mirrors нужен тест равенства значений. Discord reply failure проверять отдельно от depot execution.
 </pre></article>
-<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>Pending counting audit · 2026-12-24</h1><pre class="markdown"># Pending counting audit · 2026-12-24
+<article id="doc-21" tabindex="-1" hidden><p class="path"><a href=".workflow/CURRENT.md">.workflow/CURRENT.md</a></p><h1>S09-21 Pending policy correction · 2026-12-24</h1><pre class="markdown"># S09-21 Pending policy correction · 2026-12-24
+Root integrator / discord_owner / sole writer; base ed06388, branch codex.
+Owner: P-only, earliest local CAD across all cycles, visible missing-CAD return
+alerts. Scope: pending source/policy/projector/shared validator, queue contract
+comments, client capability gate, Pending UI/PDF/workday aggregates, tests,
+versions/docs/evidence/state/reader. Read-only reviewer pending_logic_review.
+Result snapshot v4 prevents old snapshots being relabelled; extension155 required.
+No live depot mutation or new live scan for testing. Collections stays blocked.
+Done: P-only source, earliest local CAD age, separate missing-CAD alerts,
+snapshot v4/client155 gate, Pending list/PDF and workday counters.
+Root1.1.154, bot0.3.55, extension6.3.0.155. Targeted64/64, full537/537,
+lint/build passed; synthetic actual PDF/list visually checked; review ACCEPT.
+Existing Mac bot restarted after idle0; fresh ready/running verified.
+No live depot scan or work-PC update: owner must install/reload dist155,
+refresh Dashboard and run /pending review. Old snapshots require a fresh scan.
+Evidence: S09-21-FIRST-CAD.json. Commit/push pending; no further product writer.
+
+---
+
+# Pending counting audit · 2026-12-24
 Root read-only diagnosis; no active product writer. Owner reports wrong &gt;2-day
 count and requests current logic. Source flow + 22 targeted tests checked; no
 live scan or changes. Current age resets at movement/return boundaries, counts
@@ -5028,6 +5068,14 @@ No product changes; root writer done. Next owner reads refreshed reports.
 - 2026-12-23 root — S09-19 PDF завершено: 535/535, lint/build, docs/roadmap/diff-check, review ACCEPT. Actual synthetic PDF та останню сторінку довгої адреси перевірено. Чинний бот оновлено після idle0, fresh ready/running. Evidence S09-19-IRELAND-PDF.json. Далі новий PDF через Discord; старі вкладення незмінні.
 
 - 2026-12-24 root — Pending read-only аудит: 22/22, синтетично підтверджено reset після return/OFD, приховування unknown age/Cancelled OFD та 48h1m→2.00 display. Ліміти 500 consignments/10000 scans/4min; runtime випадок не перевірено, код не змінено. Evidence S09-21-AUDIT-2026-12-24.json. Далі уточнити семантику першого CAD.
+
+- 2026-12-24 root — Власник уточнив Pending: лише P, вік від найпершого CAD нашого депо без reset, повернення/Optimized без наступного CAD — окремий видимий red flag. Root writer, pending_logic_review read-only. Результат v4, новий клієнт155; тести до коду.
+
+- 2026-12-24 root — Pending source/domain RED47/51 та board RED0/3 відтворені; після зміни targeted64/64. Вік від першого CAD, P-only, v4 cadAlert, окремі aged/alert counts і client155 gate; review ACCEPT. Далі повні gates та синтетичний PDF/board preview.
+
+- 2026-12-24 root — Перший full gate536/537: старий admission fixture обрав закритий календарем день; виправлено лише вибір валідної дати через calendarPlan. Lint виявив globalThis у новому тесті — виправлено. Actual synthetic Pending PDF/list показують2missingCAD+1aged без дублювання. Далі повтор повних gates.
+
+- 2026-12-24 root — Pending correction verified:537/537, lint/build, synthetic PDF/list and independent review PASS. Existing bot restarted after idle0, fresh ready/running confirmed. Root154/bot55/client155; no live scan or work-PC rollout. Evidence S09-21-FIRST-CAD.json. Next commit/push and owner reload155/rescan.
 </pre></article>
 <article id="doc-23" tabindex="-1" hidden><p class="path"><a href="AGENT_START_RU.md">AGENT_START_RU.md</a></p><h1>Старт роботи Codex / Copilot</h1><pre class="markdown"># Старт роботи Codex / Copilot
 
@@ -7368,6 +7416,28 @@ White pages, DPD logo with Ireland label/tricolour, red separators, green sectio
 accents and DPD Assistance footer now match the image. Existing facts, full media,
 text layout, navigation/telephone/credit links and long-address pagination remain.
 The plain-text report and source-data workflows are unchanged.
+
+### 2026-12-24 — Pending: ordinary list, earliest CAD and missing-CAD alerts
+
+Owner explicitly replaces the previous current-stay reset policy:
+- Read only My Depot ordinary Pending (P). Never fetch PA/Pending Alert or require
+  its link. A confirmed zero P count is empty even when PA is nonzero.
+- Age is elapsed time since the earliest CAD of the exact physical parcel at our
+  depot across its whole available history. Delivery attempts/returns/other-depot
+  movements never reset this date. CAD at another depot is not an arrival source.
+  The existing strict &gt;48h age threshold remains; it is not continuous time onsite.
+- Return to Depot / Returned to depot and Optimized/Optimised for next day without
+  a later local CAD create a separate missing-CAD alert at any age, including unknown.
+  It means locate and verify the parcel, not proven loss or confirmed depot presence.
+  A different parcel&#39;s CAD cannot clear it. A later departure, delivery or move to
+  another depot supersedes the older alert. A new qualifying return starts a new check.
+- Alerts appear first in private list/PDF, with separate count on Pending/workday.
+  Normal aged count still requires confirmed depot presence. Never double-count the
+  alert queue as physically confirmed stock. Metadata includes trigger and timestamp.
+- Result snapshot v4 and client155+ gate isolate this change. Retained v1-v3 snapshots
+  are retired, never reinterpreted. Request version remains1; access/queue lifecycle
+  and bounded partial scans remain unchanged. Other unrecognised scan names still
+  require verified source examples before adding semantics.
 </pre></article>
 <article id="doc-41" tabindex="-1" hidden><p class="path"><a href="docs/depot-contract.md">docs/depot-contract.md</a></p><h1>Depot: lookup, CAD и изменение даты</h1><pre class="markdown"># Depot: lookup, CAD и изменение даты
 
@@ -10185,6 +10255,22 @@ one-page typical output, exact functional URI annotations, full Unicode text and
 bounded long-address fragments. The new fixed footer is excluded from body-text
 bounds, not from PDF output. Actual synthetic PDFs are inspected for header/footer
 spacing, portrait media, missing media and multipage address continuation.
+
+### Pending v4 owner correction — 2026-12-24
+
+Supersedes earlier current-stay reset and P/PA expectations. Existing source tests
+now verify P-only, absent/malformed PA ignored, P=0/PA&gt;0 empty, malformed P still
+rejected, and unchanged reschedule protections. Domain tests retain earliest exact
+local CAD across departure/return; Return/Optimized without later CAD flags unknown
+or young age, another parcel cannot clear, and later OFD/delivery/other depot can.
+Projection/validation test v4 flag type/time/category/location; alerts are prioritized
+before row truncation. Board tests private list/PDF and workday counts including
+alerts, no duplicate rows, and legacy v3 retirement. Existing workday PDF test covers
+the separate red-flag count. Fixtures are synthetic; no live depot scan or mutation.
+
+The existing Discord admission happy-path fixture now uses calendarPlan().targetDate
+instead of a weekday-only loop; the 2026-12-24 full gate exposed its holiday-dependent
+failure. Calendar rules/validation and queue assertions are unchanged.
 </pre></article>
 <article id="doc-55" tabindex="-1" hidden><p class="path"><a href="docs/toolchain.md">docs/toolchain.md</a></p><h1>Toolchain v1.2 — две установки и три уровня проверок</h1><pre class="markdown"># Toolchain v1.2 — две установки и три уровня проверок
 
@@ -15763,6 +15849,13 @@ npm run lint; npm test; npm run build; git diff --check
 node tools/roadmap.mjs validate; node tools/check-docs.mjs; node --test tools/tests/*.test.mjs
 
 Evidence .workflow/evidence/S09-21.json. Pure classification is not a shipped /pending command.
+
+## Owner correction — 2026-12-24
+
+Ordinary P only; age since earliest CAD at this depot without movement resets.
+Return/Optimized without later CAD is a visible investigation alert regardless of
+age. Snapshot v4, separate alert count, retire v3; client155 required. No change
+to reschedule, queue permissions or live write behavior. See S09-21-FIRST-CAD evidence.
 </pre></article>
 <article id="doc-131" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-22.md">roadmap/tasks/S09-22.md</a></p><h1>S09-22 — /pending review</h1><pre class="markdown"># S09-22 — /pending review
 Owner requested command2026-12-01; root sole writer, product_review read-only.
@@ -15778,6 +15871,13 @@ Scope existing depotScript/executor/contracts, bot commands/interactions/recover
 No daily automation, permanent snapshot, delivery-task persistence/cards/reactions in this command.
 Existing transient queue result retention applies. Live data not used in tests.
 Evidence .workflow/evidence/S09-22.json.
+
+## Owner correction — 2026-12-24
+
+Ordinary P only; age since earliest CAD at this depot without movement resets.
+Return/Optimized without later CAD is a visible investigation alert regardless of
+age. Snapshot v4, separate alert count, retire v3; client155 required. No change
+to reschedule, queue permissions or live write behavior. See S09-21-FIRST-CAD evidence.
 </pre></article>
 <article id="doc-132" tabindex="-1" hidden><p class="path"><a href="roadmap/tasks/S09-23.md">roadmap/tasks/S09-23.md</a></p><h1>S09-23 — Delivery task board</h1><pre class="markdown"># S09-23 — Delivery task board
 Owner approved next step2026-12-01; root sole writer, independent read-only review.
@@ -16156,7 +16256,7 @@ Owner approved 2026-12-12. Root integrator; bounded Gmail/domain writers and rea
   [Картка](tasks/S08-05.md) · [Перевірки](../.workflow/evidence/S08-05.json)
 
 - DONE S09-21 — Parcel-level Pending review policy
-  [Картка](tasks/S09-21.md) · [Перевірки](../.workflow/evidence/S09-21.json)
+  [Картка](tasks/S09-21.md) · [Перевірки](../.workflow/evidence/S09-21-FIRST-CAD.json)
 
 - DONE S09-22 — Read-only /pending review command
   [Картка](tasks/S09-22.md) · [Перевірки](../.workflow/evidence/S09-22.json)

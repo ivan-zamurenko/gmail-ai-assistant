@@ -46,16 +46,16 @@ test('workday counts unread Gmail messages independent of thread and work status
 
 test('Pending uses the board’s >48h physical rows, partial disclosure and report expiry',async context=>{
   const opts=await fixture(context),pendingBoard=createPendingBoard(opts);
-  const row={consNumber:'123456789',parcel:'1',category:'attention',reason:'previous-day-pending',depotConfirmed:true,
+  const row={consNumber:'123456789',parcel:'1',category:'attention',reason:'previous-day-pending',depotConfirmed:true,cadAlert:null,
     checkedAt:at,bay:'12',sequence_for_today:'none',date_arrive:'2026-05-31T08:00:00Z',days_at_depot:49/24,
     Last_status_scan:'CAD scan',latest:{type:'CAD scan',depot:'22'}};
-  const review={version:3,depot:'22',checkedAt:at,total:3,processed:2,unchecked:1,failed:0,omitted:0,
+  const review={version:4,depot:'22',checkedAt:at,total:3,processed:2,unchecked:1,failed:0,omitted:0,
     counts:{attention:1,review:1,on_delivery:0,waiting:0,ordinary:0,delivered:0},
     rows:[row,{...row,parcel:'2',category:'review',date_arrive:'2026-05-31T09:00:00Z',days_at_depot:2}]};
   const url=await pendingBoard.publish({id:'demo',parcel:{pendingReview:review}},actor);
   assert.equal(await pendingBoard.currentUrl(),url);
   const result=await read({pendingBoard,senderLists:{workday(){throw Error('offline');}}});
-  assert.deepEqual(result.pending,{status:'partial',count:1,at});assert.equal(result.senders,null);
+  assert.deepEqual(result.pending,{status:'partial',count:1,missingCad:0,at});assert.equal(result.senders,null);
   opts.advance(12*3600000);
   assert.equal(await pendingBoard.currentUrl(),null);
   assert.equal((await read({pendingBoard},new Date(opts.now()))).pending.count,null);

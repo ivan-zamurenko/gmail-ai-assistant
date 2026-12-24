@@ -292,32 +292,25 @@ export async function depotMain({ dryRun = true, mode = 'cad', date = '', target
     return `/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`;
   }
 
-  // Dashboard has separate My Depot / Other Depot rows and a second Collections table.
-  // Read only the two confirmed Pending links from the My Depot delivery row.
+  // Owner policy: ordinary My Depot Pending only. PA is not a prerequisite
+  // and must never be fetched by this read-only review.
   function getMyDepotPendingUrls() {
     const unavailable=reason=>{
       console.warn('[DPD pending review]',{stage:'LINK',reason});
-      throw new Error('My Depot Pending links unavailable');
+      throw new Error('My Depot Pending link unavailable');
     };
     const candidates = [...document.querySelectorAll('tr')].filter(row =>
       /^\+?\s*My Depot$/i.test(row.cells[0]?.textContent.trim() ?? '')
-    ).map(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].map(link => {
-      const match=(link.getAttribute('href') ?? '').match(/CL\(\s*(['"])(\d+)\1\s*,\s*(['"])(P|PA)\3\s*\)/);
-      return match ? [match[0],match[2],match[4],link.textContent.trim()] : null;
-    }).filter(Boolean)).filter(links => links.length);
-    if (candidates.length !== 1) unavailable('MY_DEPOT_ROW_MISSING_OR_AMBIGUOUS');
-    const links = candidates[0];
-    if (links.length !== 2 || new Set(links.map(match => match[2])).size !== 2
-        || links.some(match => !/^\d+$/.test(match[1]) || !/^\d{1,4}$/.test(match[3]))) unavailable('PENDING_LINK_MISSING_OR_DUPLICATED');
+    ).flatMap(row => [...(row.cells[1]?.querySelectorAll('a') ?? [])].flatMap(link => {
+      const match=(link.getAttribute('href') ?? '').match(/CL\(\s*(['"])(\d+)\1\s*,\s*(['"])P\3\s*\)/);
+      return match ? [{rowNumber:match[2],count:link.textContent.trim()}] : [];
+    }));
+    if (candidates.length !== 1 || !/^\d{1,4}$/.test(candidates[0].count)) unavailable('PENDING_LINK_MISSING_OR_DUPLICATED');
     const {session,uid} = getSessionParams();
     if (!session || !uid) unavailable('SESSION_MISSING');
-    // Each list owns its token; Pending and PendingAlert need not share RowNo.
-    return ['P','PA'].flatMap(type => {
-      const match = links.find(link => link[2] === type);
-      if(Number(match[3])===0)return []; // Explicit Dashboard zero, never inferred from an empty response.
-      const parameters = new URLSearchParams({session,UID:uid,RowNo:match[1],Type:CONS_LIST_TYPE[type],DashName:'Customer'});
-      return [`/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`];
-    });
+    if(Number(candidates[0].count)===0)return [];
+    const parameters = new URLSearchParams({session,UID:uid,RowNo:candidates[0].rowNumber,Type:CONS_LIST_TYPE.P,DashName:'Customer'});
+    return [`/scripts/cgiip.exe/WService=wsInterlink/woConsignmentList.p?${parameters}`];
   }
 
   // The Route column has moved between depot releases, so trust the header over a fixed index.

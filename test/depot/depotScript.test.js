@@ -32,6 +32,7 @@ async function runReschedule(mode, {
   visibleDepotText = 'Depot 22',
   depotMenuItems = ['Depot 22'],
   missingMyDepot = false,
+  omitAlertLink = false,
   blueCount = 1,
   alertCount = 2,
   listNumber = '123456789',
@@ -42,6 +43,7 @@ async function runReschedule(mode, {
   linkQuote = "'",
   linkClosingQuote = null,
   emptyAlertResponse = false,
+  emptyPendingResponse = false,
   detailNumber = null,
   detailId = null,
   scans = null,
@@ -171,7 +173,7 @@ async function runReschedule(mode, {
     querySelectorAll: selector => selector === 'tr' ? [
       {cells:[fakeText('Other Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:CL('999', 'P')"}]}]},
       {cells:[fakeText('My Depot'),{querySelectorAll:()=>[{getAttribute:()=>"javascript:collections()"}]}]},
-      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>(duplicateBlue?['P','P','PA']:['P','PA']).map(type=>({textContent:String(type==='P'?blueCount:alertCount),getAttribute:()=>`javascript:CL(${linkQuote}${pendingTokens[type]}${linkClosingQuote ?? linkQuote}, ${linkQuote}${type}${linkClosingQuote ?? linkQuote})`}))}]}]),
+      ...(missingMyDepot ? [] : [{cells:[fakeText('My Depot'),{querySelectorAll:()=>(duplicateBlue?['P','P','PA']:omitAlertLink?['P']:['P','PA']).map(type=>({textContent:String(type==='P'?blueCount:alertCount),getAttribute:()=>`javascript:CL(${linkQuote}${pendingTokens[type]}${linkClosingQuote ?? linkQuote}, ${linkQuote}${type}${linkClosingQuote ?? linkQuote})`}))}]}]),
     ] : selector === '#menubar ul#depot > li' ? depotMenuItems.map(fakeText) : [],
     querySelector: () => ({
       getAttribute: () => headerAlert ? "javascript:CL('999', 'PA')" : "javascript:CL('123', 'P')",
@@ -217,7 +219,7 @@ async function runReschedule(mode, {
         assert.equal(listUrl.searchParams.get('Type'),listType==='P'?'Pending':'PendingAlert');
       }
       pendingReads += 1;
-      body = emptyAlertResponse && pendingReads === 2 ? 'emptyPending' : 'pending';
+      body = (emptyPendingResponse && pendingReads === 1) || (emptyAlertResponse && pendingReads === 2) ? 'emptyPending' : 'pending';
     } else if (String(url).includes('woConsignmentDetails.p')) {
       detailReads++; currentConsId = new globalThis.URL(url).searchParams.get('ConsId'); body = 'detail';
     }
@@ -777,10 +779,10 @@ test('review crossing Irish midnight never returns a mixed-day success snapshot'
   assert.ok(outcome.result.__error);assert.equal(outcome.saveWrites,0);
 });
 
- test('review reads both My Depot lists once, ignores hidden depot text and deduplicates parcels', async () => {
+ test('review reads only ordinary My Depot Pending once, ignores hidden depot text and deduplicates parcels', async () => {
   const outcome = await runReschedule('pending_review',{serialized:true});
   assert.equal(outcome.result.pendingReviewSource.depot,'22');
-  assert.equal(outcome.pendingReads,2);
+  assert.equal(outcome.pendingReads,1);
   assert.equal(outcome.result.pendingReviewSource.total,1);
   assert.equal(outcome.scanReads,1);
   assert.equal(outcome.saveWrites,0);
@@ -791,10 +793,13 @@ test('review crossing Irish midnight never returns a mixed-day success snapshot'
   }
 });
 
-test('review refuses an unverified empty second list rather than reporting a complete result', async () => {
-  const outcome = await runReschedule('pending_review',{emptyAlertResponse:true});
-  assert.equal(outcome.result.__error,'PENDING_REVIEW_LIST');
-  assert.equal(outcome.scanReads,0);
+test('review ignores Pending Alert entirely, including an unreadable alert response', async () => {
+  const outcome = await runReschedule('pending_review',{emptyAlertResponse:true,pendingTokens:{P:'123',PA:'invalid'}});
+  const noAlertLink=await runReschedule('pending_review',{serialized:true,omitAlertLink:true});
+  assert.equal(noAlertLink.result.pendingReviewSource.total,1);assert.equal(noAlertLink.pendingReads,1);
+  assert.equal(outcome.result.pendingReviewSource.total,1);
+  assert.equal(outcome.pendingReads,1);
+  assert.equal(outcome.scanReads,1);
   assert.equal(outcome.saveWrites,0);
 });
 
@@ -803,7 +808,7 @@ test('review ignores My/Other Depot counters without assuming a fixed depot numb
   for(const depot of ['22','31']) {
     const outcome=await runReschedule('pending_review',{serialized:true,depotMenuItems:[`Depot ${depot}`],visibleDepotText:`Depot ${depot}\n${counters}`});
     assert.equal(outcome.result.pendingReviewSource?.depot,depot);
-    assert.equal(outcome.pendingReads,2);
+    assert.equal(outcome.pendingReads,1);
     assert.equal(outcome.saveWrites,0);
   }
   for(const visibleDepotText of [counters,`Depot 22\nDepot 31\n${counters}`,`Depot 12345\n${counters}`]) {
@@ -883,13 +888,13 @@ test('protected sender policy blocks all reschedule modes before writes, includi
  });
 
 
-test('pending review follows distinct P/PA tokens and either quote style without admitting ambiguous links',async()=>{
+test('pending review uses P token and ignores PA token and either quote style without admitting ambiguous links',async()=>{
  for(const linkQuote of ["'",'"']) {
   const result=await runReschedule('pending_review',{serialized:true,pendingTokens:{P:'123',PA:'456'},linkQuote});
   assert.equal(result.result.pendingReviewSource?.total,1);
-  assert.equal(result.pendingReads,2);assert.equal(result.saveWrites,0);
+  assert.equal(result.pendingReads,1);assert.equal(result.saveWrites,0);
  }
- for(const settings of [{duplicateBlue:true},{pendingTokens:{P:'123',PA:'not-a-number'}},{missingMyDepot:true},{linkQuote:"'",linkClosingQuote:'"'}]){
+ for(const settings of [{duplicateBlue:true},{pendingTokens:{P:'not-a-number',PA:'456'}},{missingMyDepot:true},{linkQuote:"'",linkClosingQuote:'"'}]){
   const result=await runReschedule('pending_review',{serialized:true,...settings});
   assert.equal(result.result.__error,'PENDING_REVIEW_LINK');assert.equal(result.pendingReads,0);assert.equal(result.saveWrites,0);
   const diagnostic=result.diagnostics.find(args=>args[0]==='[DPD pending review]');
@@ -909,10 +914,10 @@ test('review accepts established8digit list identity and quoted selection; zero 
  const noAlerts=await runReschedule('pending_review',{serialized:true,alertCount:0,emptyAlertResponse:true});
  assert.equal(noAlerts.pendingReads,1);assert.equal(noAlerts.result.pendingReviewSource?.total,1);
  const onlyAlerts=await runReschedule('pending_review',{serialized:true,blueCount:0,alertCount:1,pendingTokens:{P:'123',PA:'456'}});
- assert.equal(onlyAlerts.pendingReads,1);assert.equal(onlyAlerts.result.pendingReviewSource?.total,1);
+ assert.equal(onlyAlerts.pendingReads,0);assert.equal(onlyAlerts.result.pendingReviewSource?.total,0);
  const empty=await runReschedule('pending_review',{serialized:true,blueCount:0,alertCount:0});
  assert.equal(empty.pendingReads,0);assert.equal(empty.scanReads,0);assert.equal(empty.result.pendingReviewSource?.total,0);
- for(const settings of [{listNumber:'1234567'},{listNumber:'1234567890'},{emptyAlertResponse:true},{malformedPendingRow:true}]) {
+ for(const settings of [{listNumber:'1234567'},{listNumber:'1234567890'},{emptyPendingResponse:true},{malformedPendingRow:true}]) {
   const outcome=await runReschedule('pending_review',{serialized:true,...settings});
   assert.equal(outcome.result.__error,'PENDING_REVIEW_LIST');assert.equal(outcome.scanReads,0);assert.equal(outcome.saveWrites,0);
   const log=outcome.diagnostics.find(args=>args[0]==='[DPD pending review]' && args[1]?.stage==='LIST');assert.ok(log);

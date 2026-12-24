@@ -4,7 +4,7 @@ export const CLIENT_MESSAGES = Object.freeze({
   unavailable:'The work-PC client did not respond. Check Chrome and the extension on the work PC. The operation has not started.',
   dashboard:'The client is connected. Open the signed-in Dashboard for one depot and try again.',
 });
-const minimumClientVersions = {pending_review:[6,3,0,151],reschedule:[6,3,0,143],reschedule_read:[6,3,0,143],reschedule_apply:[6,3,0,143],sender_scan:[6,3,0,135]};
+const minimumClientVersions = {pending_review:[6,3,0,155],reschedule:[6,3,0,143],reschedule_read:[6,3,0,143],reschedule_apply:[6,3,0,143],sender_scan:[6,3,0,135]};
 function supportsCommandVersion(version,command) {
   const actual = String(version ?? '').split('.').map(Number);
   const required = minimumClientVersions[command];

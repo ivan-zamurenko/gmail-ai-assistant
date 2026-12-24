@@ -477,3 +477,12 @@ Gmail manually, not retrying the command. No automatic reply-all, labels or read
 change. Files/images are not imported as source text. Unsupported/>64KiB sources need
 manual handling; >12000character AI input asks for manual editing while preserving
 full source display. Keep the existing single LaunchAgent; do not launch a second bot.
+
+### Pending policy update — 2026-12-24
+
+`/pending review` now reads only ordinary My Depot Pending. Pending Alert is excluded.
+Age starts at the first CAD of that physical parcel at our depot and is not reset
+by delivery attempts. The board and private PDF/list show separate missing-CAD
+return alerts, including young/unknown-age parcels, before aged confirmed parcels.
+Red flag means locate and verify, not confirmed loss. Requires extension6.3.0.155+;
+update/reload `dist/` on the work PC and run a new review. Old snapshots are retired.
